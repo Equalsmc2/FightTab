@@ -29,3 +29,19 @@ test("gamepad seats independently sample directions and attack edges",()=>{
   c.pads[2]={axes:[0,-1],buttons};c.poll();c.read("pad2");buttons[1].pressed=true;c.poll();
   assert.deepEqual(c.read("pad2"),[FT.B.UP|FT.B.SPECIAL,FT.B.UP|FT.B.SPECIAL]);assert.deepEqual(c.read("pad0"),[0,0]);
 });
+test("both keyboard layouts separate ability, directional special and existing heavy inputs",()=>{
+  for(const [seat,ability,special,up,heavy] of [["k1","KeyE","KeyH","KeyW","KeyG"],["k2","KeyI","KeyL","ArrowUp","KeyK"]]){
+    const c=controls(),B=FT.B;
+    c.key("keydown",ability);c.key("keyup",ability);assert.deepEqual(c.read(seat),[0,B.ABILITY]);
+    c.key("keydown",up);c.read(seat);c.key("keydown",special);c.key("keyup",special);c.key("keyup",up);
+    assert.deepEqual(c.read(seat),[0,B.SPECIAL|B.UP]);
+    c.key("keydown",heavy);assert.deepEqual(c.read(seat),[B.HEAVY,B.HEAVY]);
+  }
+});
+test("analog left trigger and B/Circle are independent, and touch Ability has its own input bit",()=>{
+  const c=controls(),B=FT.B,buttons=Array.from({length:16},()=>({value:0,pressed:false}));
+  c.pads[0]={buttons,axes:[0,0]};buttons[6].value=.7;c.poll();assert.deepEqual(c.read("pad0"),[B.ABILITY,B.ABILITY]);
+  buttons[6].value=0;buttons[1].pressed=true;c.poll();assert.deepEqual(c.read("pad0"),[B.SPECIAL,B.SPECIAL]);
+  c.targets[B.ABILITY].fire("pointerdown",1);c.targets[B.ABILITY].fire("pointerup",1);
+  assert.deepEqual(c.read("k1"),[0,B.ABILITY]);assert.ok(FT.inputMask&(B.UP|B.SPECIAL));
+});

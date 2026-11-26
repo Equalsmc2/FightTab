@@ -1,4 +1,4 @@
-# FightTab · After School 0.2.0
+# FightTab · After School 0.3.0
 
 The last bell rang at Maple Junction High, class of ’06. Lotte is trying to stop the school bus from leaving. Inés is trying to convince the attendance office she was on it the whole time.
 
@@ -43,7 +43,7 @@ The terminal may list more than one address, for example when a VPN is active. U
 
 ## Publish and play over the internet
 
-If the 0.1 rooms already work with Enter, continue directly to the upload in step 2.
+If your earlier FightTab rooms already work with Enter, continue directly to the upload in step 2. All players should open version 0.3.0 to play together.
 
 1. Run SETUP_ENTER_ONLINE.bat once as the owner of Enter. It targets **enter-f1c88** and uses your Google sign-in. It reads the deployed Firestore rules, backs them up under the Windows user's LocalAppData/FightTab/backups folder, compiles the combined rules at Google, and adds the FightTab collection. It enables anonymous sign-in for the existing project if needed. If Firebase Authentication has never been started, the BAT gives the project's Get started link.
 2. Run UPLOAD_FIGHTTAB.bat. Sign in to GitHub if prompted. The BAT pushes to **Equalsmc2/FightTab** and configures GitHub Pages to serve **main /docs**. It prints the Pages address. The first run can install Git and GitHub CLI.
@@ -63,10 +63,25 @@ The Firebase helper checks Enter's registered web app, refreshes the included pu
 | Jump | Space | Enter | A / Cross |
 | Light | F | J | X / Square |
 | Heavy | G | K | Y / Triangle |
-| Character ability | H | L | B / Circle |
+| Ability (Time Stop or Veil Step) | E | I | LT / L2 |
+| Special | H | L | B / Circle |
+| Up Special (recovery) | W + H | ↑ + L | Up + B / Circle |
 | Dodge | Left Shift | Right Shift | Either bumper |
 
 Hold jump for height, tap for a short hop, and jump again in the air. Down and jump drops through a floating platform. Tap down during descent to fast-fall. Aim up or down when pressing an attack to select its direction. Down and heavy in midair spikes. A directional dodge gives a short invulnerability window. Steering during hitstun provides limited control over the launch.
+
+### Directional specials
+
+Hold a direction and tap Special. With no direction held, you get the neutral move. On touch, hold an arrow with one thumb and tap Special with the other.
+
+| Input | Lotte | Inés |
+| --- | --- | --- |
+| Neutral | **Hall Pass** throws a folded pass straight ahead. | **Mixtape Toss** throws a CD that can hit on its way out and back. |
+| Side | **Pendulum Swing** sweeps her watch chain in front of her. | **Hallway Slide** sends her forward with a low kick. |
+| Up | **Bell Spring** launches her high off a binder. Steer toward the stage as she rises. | **Fire Escape** kicks diagonally upward. Hold up and toward the stage to aim. |
+| Down | **Pop Quiz** drops an exam that arms when it lands and bursts when a rival steps near. | **Heel Drop** dives heel-first and sends a shockwave across the ground on landing. |
+
+Up Special works even after a double jump. Landing on the courtyard or bleachers refreshes it. While airborne, your HUD shows whether the move is ready or spent. Time Stop and Veil Step use their own charges.
 
 A match lasts up to five minutes. At time, stocks decide first, then lower damage. Tied leaders enter sudden death on one stock at 150%. Simultaneous final ring-outs also trigger sudden death.
 
@@ -76,6 +91,7 @@ A match lasts up to five minutes. At time, stocks decide first, then lower damag
 | --- | --- |
 | docs/js/rules.js | Stage collision, blast boundaries, stocks, movement, attack timing, damage and knockback |
 | docs/js/fighters.js | Individual move tuning, walk speed, seal timing and teleport charges |
+| docs/js/props.js | Flight paths, collisions and arming for the hall pass, CD and pop quiz |
 | docs/js/engine.js | Fixed-step simulation shared by every play mode |
 | docs/art/manifest.js | Sprite sheets, animation frames, foot anchors and stage background |
 | ART.md | Pixel sizes, filenames and a working animation mapping example |
@@ -88,8 +104,4 @@ The browser code, editable rules, Windows launchers and uploader are all include
 
 ## Build verification
 
-The included Node regression suite covers 31 cases, including four-fighter replays, stock rules, cooldowns, interrupted casts, timed and dodgeable seals, blink collision, hit-confirm cancels, relay delivery, input handling and the shared Enter rules installer. The Windows launchers and Firebase setup target the existing project. A live internet room on Enter and a native Windows publish run require the signed-in owner environment.
-
-Four independent browser clients completed a LAN match with both students and mirror picks. All four screens received the time stop, the thaw, a guest's teleport, a sweep, stock losses and the same winner. The four-player rematch preserved the roster and reset the stocks. A fifth connection was declined, a departing guest forfeited, and leaving as host closed the room.
-
-The browser layout checks also exercised character selection and a quick-tap teleport at 390 × 844 and 740 × 360. A four-seat local match accepted P2's time stop on the second keyboard. Switch on sound in the toolbar for the two-note watch bell and Veil Step chirp.
+The included suite has 46 checks covering controls, stocks, all eight specials, recovery from either edge with jumps spent, landing resets, time stop, teleports, four-player replays and network input delivery. Run it with `node --test`. Live Enter rooms and native Windows publishing require the owner's signed-in environment.

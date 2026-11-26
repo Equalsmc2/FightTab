@@ -6,8 +6,9 @@
     const a=people[p.fighter],L=p.fighter==="lotte",t=p.anim||0,pose=p.pose;
     const P=(k,...v)=>poly(c,k,v),R=(k,...v)=>rect(c,k,...v),S=(k,...v)=>line(c,k,...v);
     const ink=a.ink,edge=ink, boot=a.boot;
-    const high=["upLight","upSmash"].includes(pose),low=["sweep","downLight"].includes(pose);
-    const strike=["jab","blinkJab","smash","aerial"].includes(pose);
+    const high=["upLight","upSmash","upSpecial"].includes(pose);
+    const low=["sweep","downLight","stompLand"].includes(pose) || pose==="sideSpecial"&&!L || pose==="downSpecial"&&L;
+    const strike=["jab","blinkJab","smash","aerial","neutralSpecial"].includes(pose) || pose==="sideSpecial"&&L;
     const m=FT.moveFor(p),active=m&&p.age>=m.startup&&p.age<m.startup+m.active+3;
     const prep=m&&p.age<m.startup,run=pose==="run",hop=pose==="jump",fall=pose==="fall";
     const blink=pose==="blink",dodge=pose==="dodge",wind=pose==="wind";
@@ -16,11 +17,14 @@
     let by=low?6:dodge?8:run?Math.abs(stride)>3?2:0:blink?2:idle;
     let rearK=[-5,-8],rearF=[-7,-2],frontK=[5,-9],frontF=[6,-2];
     if(run){rearK=[-4-stride*.55,-8];rearF=[-4-stride,-2-(stride>0?3:0)];frontK=[4+stride*.6,-9];frontF=[4+stride,-2-(stride<0?3:0)];}
-    if(hop||fall||pose==="aerial"||pose==="spike"){rearK=[-7,-10];rearF=[-9,-7];frontK=[6,hop?-13:-9];frontF=[8,hop?-9:-4];}
+    if(hop||fall||pose==="aerial"||pose==="spike"||pose==="upSpecial"){rearK=[-7,-10];rearF=[-9,-7];frontK=[6,hop?-13:-9];frontF=[8,hop?-9:-4];}
     if(low||dodge){rearK=[-7,-5];rearF=[-9,-2];frontK=[7,-6];frontF=[9,-2];}
     if(pose==="hit"){rearK=[-6,-8];rearF=[-8,-5];frontK=[4,-11];frontF=[9,-8];}
-    const kick=!L&&((pose==="smash"&&active)||pose==="spike"&&active||pose==="sweep"&&active);
+    const kick=!L && active && ["smash","spike","sweep","sideSpecial","upSpecial","downSpecial"].includes(pose);
     if(kick){frontK=pose==="spike"?[6,-6]:[11,-16+by];frontF=pose==="spike"?[8,7]:[22,pose==="sweep"?-3:-21];}
+    if(kick&&pose==="upSpecial"){frontK=[8,-21];frontF=[14,-36];rearK=[-5,-8];rearF=[-12,-6];}
+    if(kick&&pose==="sideSpecial"){frontK=[12,-5];frontF=[21,-3];}
+    if(kick&&pose==="downSpecial"){frontK=[2,-7];frontF=[4,5];rearK=[-6,-12];rearF=[-8,-7];}
     function leg(k,f,front){
       S(edge,bx-1,-13+by,k[0]-1,k[1]-1,5);S(edge,k[0]-1,k[1]-1,f[0]-1,f[1]-1,4);
       S(front?(L?"#515066":"#555069"):"#343648",bx,-13+by,k[0],k[1],3);
@@ -84,6 +88,9 @@
     if(high&&active){elbow=[4,-27];hand=[6,-39];}
     if(low&&active){elbow=[7,-12];hand=[16,-9];}
     if(strike&&active){elbow=[9,-20];hand=[pose==="smash"?22:17,-21];}
+    if(pose==="upSpecial"&&active&&!L){elbow=[-3,-17];hand=[-8,-19];}
+    if(pose==="sideSpecial"&&active&&L){elbow=[6,-22];hand=[12,-24];}
+    if(pose==="downSpecial"&&active&&L){elbow=[7,-15];hand=[12,-12];}
     if(pose==="hit"){elbow=[-5,-24];hand=[-8,-28];}
     if(wind){elbow=[6,-25];hand=[9,-31];}
     if(blink||dodge){elbow=[-4,-16];hand=[-10,-17];}

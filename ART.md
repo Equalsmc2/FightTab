@@ -10,7 +10,7 @@ FightTab draws Maple Junction High and both fighters from integer pixel coordina
 | docs/art/portraits.js | Yearbook faces, hair, jackets, accessories and features. |
 | docs/art/sprites.js | Battle outfits and movement, attack, teleport, windup and hit reaction poses. The middle of a fighter's feet is (0, 0). |
 | docs/art/courtyard.js | The brick gym, buses, pennants, spectators, folded note, stage and bleachers. |
-| docs/js/draw.js | Time-stop clock, seal warnings, teleport trails, hit sparks and player markers. |
+| docs/js/draw.js | Time-stop clock, seal warnings, teleport trails, hit sparks, flying passes and CDs, quiz slips, recovery effects and player markers. |
 
 Lotte uses the character ID **lotte**. Inés uses **ines**. A player's seat number and chosen character are independent. Edit a character to change her in every seat or use a seat override for a particular player port.
 
@@ -37,6 +37,8 @@ For an animated sheet, use equal-size cells in row-major order. For example, lay
 | Movement and reactions | idle, run, jump, fall, dodge, hit |
 | Light attacks | jab, upLight, downLight, aerial |
 | Heavy attacks | smash, upSmash, sweep, spike |
+| Directional specials | neutralSpecial, sideSpecial, upSpecial, downSpecial |
+| Inés's Heel Drop landing | stompLand |
 | Lotte's watch windup | wind |
 | Inés's arrival and quick follow-up | blink, blinkJab |
 

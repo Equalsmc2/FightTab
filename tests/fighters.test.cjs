@@ -7,7 +7,7 @@ const make=(roster=["lotte","ines"],training=false)=>{
 };
 function time(s,n,inputs=[]){for(let i=0;i<n;i++)FT.step(s,inputs);}
 function tap(s,slot,mask){const taps=[];taps[slot]=mask;FT.step(s,[],taps);}
-function stop(s,slot=0){tap(s,slot,B.SPECIAL);time(s,C.wind);assert.equal(s.stop?.owner,slot);}
+function stop(s,slot=0){tap(s,slot,B.ABILITY);time(s,C.wind);assert.equal(s.stop?.owner,slot);}
 function place(p,x,y=252,surface=0){Object.assign(p,{x,y,surface,vx:0,vy:0});}
 test("fighter choices support mirror picks, sparse seats, stock changes and sudden death",()=>{
   const s=FT.create([1,3],false,{1:"lotte",3:"lotte"});s.phase="play";
@@ -42,40 +42,40 @@ test("a seal is avoidable by dodging and expires if nobody enters it",()=>{
 });
 test("the windup can be interrupted and a stopped-time swing cannot also land as an ordinary hit",()=>{
   let s=make(),[a,b]=s.players;place(a,300);place(b,318);
-  FT.step(s,[B.SPECIAL,B.LIGHT]);time(s,8);assert.equal(s.stop,null);assert.ok(a.percent>0);assert.ok(a.watch);
+  FT.step(s,[B.ABILITY,B.LIGHT]);time(s,8);assert.equal(s.stop,null);assert.ok(a.percent>0);assert.ok(a.watch);
   s=make();[a,b]=s.players;place(a,300);place(b,318);stop(s);time(s,s.stop.left-3);tap(s,0,B.LIGHT);time(s,2);
   assert.equal(s.stop,null);FT.step(s);assert.equal(b.percent,0);
 });
 test("mirror casts choose one owner, enforce thaw protection and clean traps on KO or disconnect",()=>{
-  const s=make(["lotte","lotte","ines"]);FT.step(s,[B.SPECIAL,B.SPECIAL]);time(s,C.wind);assert.ok(s.stop);
+  const s=make(["lotte","lotte","ines"]);FT.step(s,[B.ABILITY,B.ABILITY]);time(s,C.wind);assert.ok(s.stop);
   const slot=s.stop.owner,other=slot===0?1:0;assert.equal(s.marks.length,1);
   FT.forfeit(s,slot);assert.equal(s.stop,null);assert.equal(s.marks.length,0);assert.equal(s.phase,"play");
-  time(s,47);tap(s,other,B.SPECIAL);time(s,8);assert.equal(s.stop,null);
+  time(s,47);tap(s,other,B.ABILITY);time(s,8);assert.equal(s.stop,null);
   time(s,C.thawGuard);stop(s,other);s.players[other].x=740;FT.step(s);assert.equal(s.stop,null);assert.equal(s.marks.length,0);
 });
 test("the watch recharges in live time and a held ability button cannot recast",()=>{
-  const s=make();FT.step(s,[B.SPECIAL]);time(s,C.wind+C.stop+C.watchCharge+3,[B.SPECIAL]);
+  const s=make();FT.step(s,[B.ABILITY]);time(s,C.wind+C.stop+C.watchCharge+3,[B.ABILITY]);
   assert.equal(s.players[0].watch,0);assert.equal(s.events.filter(e=>e.kind==="stop").length,1);
   FT.step(s);stop(s);assert.ok(s.stop);
 });
 test("neutral blink crosses the nearest fighter, faces them and offers a two-frame jab",()=>{
   const s=make(["ines","lotte","ines"]),[a,b,c]=s.players;place(a,256);place(b,279);place(c,309);
-  tap(s,0,B.SPECIAL);assert.equal(a.x,b.x+C.crossGap);assert.equal(a.face,-1);assert.equal(a.charges,1);assert.equal(b.percent,0);
+  tap(s,0,B.ABILITY);assert.equal(a.x,b.x+C.crossGap);assert.equal(a.face,-1);assert.equal(a.charges,1);assert.equal(b.percent,0);
   tap(s,0,B.LIGHT);assert.equal(a.attack,"blinkJab");FT.step(s);assert.equal(b.percent,5);
 });
 test("directional blink handles quick taps, air recovery and solid deck collision",()=>{
-  const s=make(["ines","lotte"]),[a]=s.players;place(a,270,210,-1);tap(s,0,B.SPECIAL|B.UP);
+  const s=make(["ines","lotte"]),[a]=s.players;place(a,270,210,-1);tap(s,0,B.ABILITY|B.UP);
   assert.ok(Math.abs(a.x-270)<.01 && a.y<155);assert.equal(a.charges,1);
-  time(s,C.blinkLock);place(a,270,238,-1);tap(s,0,B.SPECIAL|B.DOWN);assert.ok(a.y<=252.01);
+  time(s,C.blinkLock);place(a,270,238,-1);tap(s,0,B.ABILITY|B.DOWN);assert.ok(a.y<=252.01);
   assert.equal(a.charges,0);
-  const other=make(["ines","lotte"]);place(other.players[0],88,264,-1);tap(other,0,B.SPECIAL|B.RIGHT);
+  const other=make(["ines","lotte"]);place(other.players[0],88,264,-1);tap(other,0,B.ABILITY|B.RIGHT);
   assert.ok(other.players[0].x<=FT.R.platforms[0].x-FT.R.physics.halfWidth+1);
 });
 test("only a confirmed normal can cancel into blink; both charges refill in sequence",()=>{
-  const whiff=make(["ines","lotte"]),a=whiff.players[0];tap(whiff,0,B.LIGHT);tap(whiff,0,B.SPECIAL);assert.equal(a.charges,2);assert.ok(a.attack);
+  const whiff=make(["ines","lotte"]),a=whiff.players[0];tap(whiff,0,B.LIGHT);tap(whiff,0,B.ABILITY);assert.equal(a.charges,2);assert.ok(a.attack);
   const s=make(["ines","lotte"]),[q,b]=s.players;place(q,258);place(b,273);tap(s,0,B.LIGHT);time(s,2);
-  assert.ok(q.hits);tap(s,0,B.SPECIAL);time(s,3);assert.equal(q.charges,1);assert.equal(q.attack,"");assert.ok(q.x>b.x);
-  time(s,C.blinkLock);tap(s,0,B.SPECIAL|B.UP);assert.equal(q.charges,0);
+  assert.ok(q.hits);tap(s,0,B.ABILITY);time(s,3);assert.equal(q.charges,1);assert.equal(q.attack,"");assert.ok(q.x>b.x);
+  time(s,C.blinkLock);tap(s,0,B.ABILITY|B.UP);assert.equal(q.charges,0);
   const remaining=q.recharge;time(s,remaining-1);assert.equal(q.charges,0);FT.step(s);assert.equal(q.charges,1);
   time(s,C.blinkCharge);assert.equal(q.charges,2);assert.equal(q.recharge,0);
 });

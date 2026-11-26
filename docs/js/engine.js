@@ -2,7 +2,11 @@
   "use strict";
   const R = global.FT_RULES, P = R.physics;
   const F = global.FTFighters || require("./fighters.js"), C = F.tempo;
-  const B = { LEFT: 1, RIGHT: 2, UP: 4, DOWN: 8, JUMP: 16, LIGHT: 32, HEAVY: 64, SPECIAL: 128, DODGE: 256 };
+  const Props = global.FTProps || require("./props.js");
+  const B = { LEFT: 1, RIGHT: 2, UP: 4, DOWN: 8, JUMP: 16, LIGHT: 32, HEAVY: 64, ABILITY: 128, DODGE: 256, SPECIAL: 512 };
+  const directionMask=B.LEFT|B.RIGHT|B.UP|B.DOWN;
+  const actionMask=B.JUMP|B.LIGHT|B.HEAVY|B.ABILITY|B.DODGE|B.SPECIAL;
+  const inputMask=directionMask|actionMask;
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
   const sign = Math.sign;
   const approach = (x, target, d) => x + clamp(target - x, -d, d);
@@ -11,7 +15,7 @@
     return { slot, fighter, anim: 0, wind: 0, watch: 0, charges: C.blinkStock, recharge: 0,
       blinkLock: 0, follow: 0, setMark: false, x: R.starts[slot], y: fresh ? R.platforms[0].y : 84, vx: 0, vy: 0,
       face: slot % 2 ? -1 : 1, percent: 0, stocks, surface: fresh ? 0 : -1, jumps: 1,
-      airDodge: false, dodge: 0, cooldown: 0, inv: fresh ? 0 : 96,
+      recoveryUsed: false, airDodge: false, dodge: 0, cooldown: 0, inv: fresh ? 0 : 96,
       hitlag: 0, stun: 0, hitDir: 0, attack: "", age: 0, hits: 0, drop: 0, ignoredPlatform: -1,
       coyote: fresh ? P.coyote : 0, jumpBuffer: 0, jumpAim: 0, buffered: 0, bufferAim: 0, bufferTime: 0,
       fastFall: false, previous: 0, respawn: 0, offline: false, input: 0, pose: "idle" };
@@ -19,7 +23,7 @@
   function create(slots, training=false, roster={}) {
     if (slots.length < 2 || slots.length > 4 || new Set(slots).size !== slots.length ||
         slots.some(i => !Number.isInteger(i) || i < 0 || i > 3)) throw Error("Choose two to four different seats.");
-    return { tick: 0, worldTick: 0, stop: null, thawGuard: 0, marks: [], markId: 0, phase: training ? "play" : "ready", countdown: training ? 0 : 120,
+    return { tick: 0, worldTick: 0, stop: null, thawGuard: 0, marks: [], markId: 0, props: [], propId: 0, phase: training ? "play" : "ready", countdown: training ? 0 : 120,
       time: R.matchTicks, training, overtime: false, winner: -1, players: slots.map(i => spawn(i,R.stocks,true,F.valid(roster[i]) ? roster[i] : F.defaultFor(i))),
       eventId: 0, events: [] };
   }
@@ -33,12 +37,19 @@
   function moveFor(p, id=p.attack) { return F.names[p.fighter].moves[id]; }
   function activeBox(p) {
     const m = moveFor(p);
-    if (!m || p.age < m.startup || p.age >= m.startup+m.active) return null;
+    if (!m?.box || p.age < m.startup || p.age >= m.startup+m.active) return null;
     const [x,y,w,h] = m.box;
     return { x: p.x+(p.face===1 ? x : -x-w), y:p.y+y, w, h };
   }
   function knockSpeed(move, percent) { return Math.min(21, move.base + move.growth * percent); }
   function chooseMove(p, key, input) {
+    if(key===B.SPECIAL){
+      const vertical=Number(!!(input&B.DOWN))-Number(!!(input&B.UP));
+      if(vertical<0)return p.recoveryUsed?"":"upSpecial";
+      if(vertical>0)return "downSpecial";
+      if(!!(input&B.LEFT)!==!!(input&B.RIGHT))return "sideSpecial";
+      return "neutralSpecial";
+    }
     if (key===B.LIGHT && p.follow && !(input & (B.UP|B.DOWN))) return "blinkJab";
     if (key===B.HEAVY) return (input&B.UP) ? "upSmash" : (input&B.DOWN) ? (p.surface<0 ? "spike" : "sweep") : "smash";
     return (input&B.UP) ? "upLight" : (input&B.DOWN) ? "downLight" : (p.surface<0 ? "aerial" : "jab");
@@ -59,7 +70,7 @@
   }
   function clearStock(s,p) {
     if(s.stop?.owner===p.slot) resumeTime(s);
-    s.marks=s.marks.filter(m=>m.owner!==p.slot); p.wind=0;
+    s.marks=s.marks.filter(m=>m.owner!==p.slot); s.props=s.props.filter(o=>o.owner!==p.slot); p.wind=0;
   }
   function startStop(s) {
     if(s.stop || s.thawGuard) return;
@@ -138,10 +149,10 @@
     const edge = (input & ~p.previous) | presses;
     p.previous=input; p.input=input;
     if (p.respawn || p.stocks<=0 || p.offline) return;
-    const aim=(input|presses)&15;
+    const aim=(input|presses)&directionMask;
     const dx=Number(!!(aim&B.RIGHT))-Number(!!(aim&B.LEFT));
     if (edge&B.JUMP) {p.jumpBuffer=P.buffer;p.jumpAim=aim;}
-    const action=[B.DODGE,B.SPECIAL,B.HEAVY,B.LIGHT].find(key=>edge&key);
+    const action=[B.DODGE,B.ABILITY,B.SPECIAL,B.HEAVY,B.LIGHT].find(key=>edge&key);
     if (action) { p.buffered=action; p.bufferAim=aim; p.bufferTime=P.buffer; }
     updateAbility(p,s);
     if (p.hitlag>0) { p.hitlag--; return; }
@@ -151,7 +162,7 @@
     if (p.drop>0 && --p.drop===0) p.ignoredPlatform=-1;
     if (p.surface>=0) p.coyote=P.coyote;
     else if (p.coyote>0) p.coyote--;
-    if(p.bufferTime && p.buffered===B.SPECIAL && tryAbility(s,p,p.bufferAim))p.bufferTime=0;
+    if(p.bufferTime && p.buffered===B.ABILITY && tryAbility(s,p,p.bufferAim))p.bufferTime=0;
     if (p.stun===0 && !p.attack && !p.wind && p.dodge===0) {
       if (dx && !p.follow) p.face=dx;
       if (p.jumpBuffer>0) {
@@ -173,9 +184,10 @@
             if (p.surface<0) { p.airDodge=true; p.vy=((p.bufferAim&B.DOWN)?1:(p.bufferAim&B.UP)?-1:0)*3.5; }
             p.vx=actionX*4.5; p.bufferTime=0;
           }
-        } else if(key!==B.SPECIAL) {
+        } else if(key!==B.ABILITY) {
           const move=chooseMove(p,key,p.bufferAim);
-          if (move) {
+          const discOut=move==="neutralSpecial" && p.fighter==="ines" && s.props.some(o=>o.kind==="disc" && o.owner===p.slot);
+          if (move && !discOut) {
             if(actionX)p.face=actionX;
             p.attack=move; p.age=0; p.hits=0; p.setMark=false; p.follow=0; p.inv=0; p.bufferTime=0;
           }
@@ -197,13 +209,27 @@
     if (p.attack) {
       p.age++;
       const m=moveFor(p);
-      if(s.stop && !p.setMark && p.age===m.startup) {seal(s,p);p.setMark=true;}
+      const special=F.names[p.fighter].specials[p.attack];
+      if(p.age===m.startup){
+        if(special){
+          emit(s,"special",p,{move:p.attack,face:p.face});
+          if(m.prop)Props.release(s,p,m.prop);
+          if(m.lift){
+            p.recoveryUsed=true;p.surface=-1;p.coyote=0;p.fastFall=false;
+            p.vy=-m.lift;p.vx=p.face*m.drift;
+          }
+        }else if(s.stop&&!p.setMark && p.attack!=="stompLand"){seal(s,p);p.setMark=true;}
+      }
+      if(p.age>=m.startup && p.age<m.startup+m.active){
+        if(m.drive)p.vx=p.face*m.drive*(p.surface<0?.77:1);
+        if(m.dive&&p.surface<0){p.vy=Math.max(p.vy,m.dive);p.vx*=.82;}
+      }
       if (p.age>=m.startup+m.active+m.recovery) { p.attack=""; p.age=0; }
     }
-    if (!grounded) {
-      if (!p.stun && !p.dodge && (edge&B.DOWN) && p.vy>0) p.fastFall=true;
+    if (p.surface<0) {
+      if (!p.stun && !p.dodge && !(edge&B.SPECIAL) && (edge&B.DOWN) && p.vy>0) p.fastFall=true;
       const cap=p.fastFall?P.fastFall:P.fall;
-      const gravity=P.gravity*(p.fastFall?1.8:1)*((p.input&B.JUMP)||p.vy>=0||p.stun?1:1.8);
+      const gravity=P.gravity*(p.fastFall?1.8:1)*((p.input&B.JUMP)||p.vy>=0||p.stun||p.attack==="upSpecial"?1:1.8);
       p.vy=p.vy>cap ? Math.max(cap,p.vy-.10) : Math.min(cap,p.vy+gravity);
     }
     const ox=p.x, oy=p.y;
@@ -224,8 +250,12 @@
       });
       if (landing>=0) {
         p.y=R.platforms[landing].y; p.vy=0; p.surface=landing; p.jumps=1;
-        p.airDodge=false; p.fastFall=false;
+        p.airDodge=false; p.fastFall=false; p.recoveryUsed=false;
       }
+    }
+    if(p.surface>=0 && p.attack==="downSpecial" && moveFor(p).dive && p.age>=moveFor(p).startup){
+      p.attack="stompLand";p.age=1;p.vx*=.35;
+      emit(s,"stomp",p,{y:p.y});
     }
     p.pose=p.stun?"hit":p.dodge?"dodge":p.wind?"wind":p.follow>7?"blink":p.attack|| (p.surface<0?(p.vy<0?"jump":"fall"):Math.abs(p.vx)>.7?"run":"idle");
   }
@@ -234,7 +264,7 @@
   }
   function sudden(s, group) {
     if (group.length<2) { end(s,group); return; }
-    s.stop=null; s.thawGuard=0; s.marks=[];
+    s.stop=null; s.thawGuard=0; s.marks=[]; s.props=[];
     s.overtime=true; s.phase="ready"; s.countdown=90; s.time=0;
     s.players.forEach(p=>{
       if (group.includes(p)) {Object.assign(p,spawn(p.slot,1,true,p.fighter)); p.percent=150;}
@@ -255,24 +285,27 @@
     if(!frozen)s.worldTick++;
     for (const p of s.players) {
       if(frozen && p.slot!==s.stop.owner){
-        p.previous=(inputs[p.slot]||0)&511; p.input=p.previous; continue;
+        p.previous=(inputs[p.slot]||0)&inputMask; p.input=p.previous; continue;
       }
       if (p.respawn>0) {
         if (--p.respawn===0) Object.assign(p,spawn(p.slot,p.stocks,false,p.fighter));
         continue;
       }
-      advance(s,p,(inputs[p.slot]||0)&511,(taps[p.slot]||0)&511);
+      advance(s,p,(inputs[p.slot]||0)&inputMask,(taps[p.slot]||0)&inputMask);
     }
     // Collect first so simultaneous hits and four-way trades are independent of array order.
     const hits=[];
-    if(!frozen)checkMarks(s,hits);
+    if(!frozen){
+      checkMarks(s,hits);
+      Props.advance(s,hits,hurtbox,overlaps,emit);
+    }
     for (const a of s.players) {
       if (frozen || !a.stocks || a.offline || a.respawn || !a.attack || a.setMark || a.stun) continue;
       const box=activeBox(a);
       if (!box) continue;
       for (const b of s.players) {
         if (a===b || !b.stocks || b.respawn || b.inv || b.offline || (a.hits&(1<<b.slot))) continue;
-        if (overlaps(box,hurtbox(b))) { a.hits|=1<<b.slot; hits.push({a,b,move:moveFor(a),face:a.face}); }
+        if (overlaps(box,hurtbox(b))) { a.hits|=1<<b.slot; hits.push({a,b,move:moveFor(a),face:a.attack==="stompLand"?(sign(b.x-a.x)||a.face):a.face}); }
       }
     }
     for (const b of s.players) {
@@ -322,8 +355,11 @@
     const rhythm=s.tick+slot*11, off=p.x<112 || p.x>528;
     if (off || p.y>276) {
       const steer=p.x<320?B.RIGHT:B.LEFT;
-      if(p.y>241 && p.vy>=0 && rhythm%7===0)
-        return steer|B.UP|(p.jumps?B.JUMP:B.SPECIAL);
+      if(p.y>241 && p.vy>=0 && rhythm%7===0){
+        if(p.jumps)return steer|B.JUMP;
+        if(!p.recoveryUsed)return steer|B.UP|B.SPECIAL;
+        if(!s.stop)return steer|B.UP|B.ABILITY;
+      }
       if(s.stop?.owner===slot && p.y>220 && p.jumps && p.vy>=0)return steer|B.JUMP;
       return steer|(p.vy<0?B.JUMP:0);
     }
@@ -334,10 +370,16 @@
       if(rhythm%14===0)mask|=B.LIGHT;
       return mask;
     }
-    if(p.fighter==="lotte" && !p.watch && !s.thawGuard && dist<77 && Math.abs(dy)<30 && rhythm%17===0)return B.SPECIAL;
+    if(p.fighter==="lotte" && !p.watch && !s.thawGuard && dist<77 && Math.abs(dy)<30 && rhythm%17===0)return B.ABILITY;
     if(p.fighter==="ines" && p.charges && !p.blinkLock && Math.abs(dy)<28 &&
-      (p.attack&&p.hits || dist>27&&dist<78&&rhythm%18===0))return B.SPECIAL;
+      (p.attack&&p.hits || dist>27&&dist<78&&rhythm%18===0))return B.ABILITY;
     if(p.follow>5)return B.LIGHT;
+    if(!p.attack && !p.stun && !p.wind){
+      if(p.fighter==="lotte" && p.surface>=0 && dist<52 && Math.abs(dy)<24 && rhythm%83===0)return B.DOWN|B.SPECIAL;
+      if(p.fighter==="ines" && dy>23 && dist<25 && p.surface<0 && rhythm%13===0)return B.DOWN|B.SPECIAL;
+      if(Math.abs(dy)<22 && dist>48 && dist<125 && rhythm%61===0)return B.SPECIAL;
+      if(Math.abs(dy)<17 && dist>18 && dist<47 && rhythm%31===0)return (d>0?B.RIGHT:B.LEFT)|B.SPECIAL;
+    }
     if (dy< -28 && (p.surface>=0 || p.vy>=0&&p.jumps) && rhythm%15===0) mask|=B.JUMP;
     if (p.vy<0) mask|=B.JUMP;
     if(dy>20 && p.surface>0 && rhythm%19===0) mask|=B.DOWN|B.JUMP;
@@ -350,6 +392,6 @@
     }
     return mask;
   }
-  global.FT = {B, R, create, step, bot, forfeit, hurtbox, activeBox, knockSpeed, moveFor, fighters:F.names, tempo:C};
+  global.FT = {B, R, directionMask, actionMask, inputMask, edition:3, create, step, bot, forfeit, hurtbox, activeBox, knockSpeed, moveFor, fighters:F.names, tempo:C};
   if (typeof module !== "undefined") module.exports=global.FT;
 })(globalThis);

@@ -72,6 +72,6 @@ test("fixed-step replay is deterministic and four CPUs complete a stock match",(
 
 test("coalesced press and release preserve sweep, recovery, and drop-through directions",()=>{
   const s=match();step(s,[0],[B.DOWN|B.HEAVY]);assert.equal(s.players[0].attack,"sweep");
-  const air=match();at(air.players[1],86,240,-1);step(air,[],[0,B.UP|B.SPECIAL]);assert.ok(air.players[1].y<190);assert.equal(air.players[1].charges,1);
+  const air=match();at(air.players[1],86,240,-1);step(air,[],[0,B.UP|B.ABILITY]);assert.ok(air.players[1].y<190);assert.equal(air.players[1].charges,1);
   const semisolid=match();at(semisolid.players[1],410,196,2);step(semisolid,[0,0],[0,B.DOWN|B.JUMP]);assert.equal(semisolid.players[1].ignoredPlatform,2);
 });

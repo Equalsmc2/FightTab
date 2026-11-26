@@ -198,7 +198,7 @@
       this.relaying=true;this.cb.status(this.lan?"Joining the LAN host…":"Joining through Enter’s relay…");
       const reader=new FTRelay.Reader();this.lastHost=Date.now();
       this.outbox=new FTRelay.Writer(data=>this.dir.up(this.code,this.local,data),this.lan?36:165,e=>this.fail(e));
-      this.outbox.push({t:"hello",edition:2,fighter:this.fighter});
+      this.outbox.push({t:"hello",edition:FT.edition,fighter:this.fighter});
       const disconnected=()=>this.fail(Error("The host left the room."));
       this.watches.push(this.dir.watchRoom(this.code,row=>{
         if(this.closed)return;if(!row){disconnected();return;}
@@ -267,7 +267,7 @@
           if(this.closed||p.live||p.ctl?.readyState!=="open"||p.sim?.readyState!=="open")return;
           p.live=true;
           if(this.local===0) this.roster();
-          else {this.stopWatch();this.cb.status("Connected. Waiting for the host to start.");this.send(0,{t:"hello",edition:2,fighter:this.fighter});}
+          else {this.stopWatch();this.cb.status("Connected. Waiting for the host to start.");this.send(0,{t:"hello",edition:FT.edition,fighter:this.fighter});}
         };
         ch.onclose=()=>this.remove(slot,p,true);
       };
@@ -292,13 +292,13 @@
       else this.fail(Error(p.live?"The host left the room.":"The peer connection could not open."));
     }
     receiveRoster(m) {
-      if(m.edition!==2){this.fail(Error("This room uses another FightTab version. Everyone should open the same build."));return;}
+      if(m.edition!==FT.edition){this.fail(Error("This room uses another FightTab version. Everyone should open the same build."));return;}
       if(!Array.isArray(m.slots)||!m.slots.includes(this.local))return;
       this.slots=m.slots;this.fighters=m.fighters||{};this.cb.lobby(this.slots);
     }
     roster() {
       this.slots=[0,...[...this.peers].filter(([,p])=>p.live).map(([n])=>n).sort()];
-      this.broadcast({t:"roster",edition:2,slots:this.slots,fighters:{...this.fighters}});this.cb.lobby(this.slots);
+      this.broadcast({t:"roster",edition:FT.edition,slots:this.slots,fighters:{...this.fighters}});this.cb.lobby(this.slots);
     }
     send(n,m,frames=false) {
       if(this.local>0&&this.relaying){this.outbox?.push(m);return;}

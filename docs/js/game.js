@@ -47,7 +47,13 @@
       osc.connect(gain);gain.connect(audio.destination);osc.start(start);osc.stop(start+duration);
     }catch(_){}
   }
-  function eventSound(kind){
+  function eventSound(kind,move){
+    if(kind==="special"){
+      if(move==="upSpecial"){sound(330,.12,0,2.25,"sine");return;}
+      sound(move==="sideSpecial"?220:520,.065,0,.76);return;
+    }
+    if(kind==="stomp"){sound(145,.09,0,.48);return;}
+    if(kind==="quizPop"){sound(870,.08,0,.5);return;}
     if(kind==="stop"){sound(740,.16,0,1);sound(554,.22,.11,1);return;}
     if(kind==="blink"){sound(1160,.045,0,.63,"sine");sound(880,.05,.045,1.3,"sine");return;}
     if(kind==="thaw"){sound(554,.12,0,1);sound(740,.18,.08,1);return;}
@@ -144,24 +150,24 @@
     const own=room;opening=true;panel.querySelectorAll("button").forEach(b=>b.disabled=true);
     try{await room.seal();if(room!==own)return;
       if(room.slots.length<2){home("The other fighter left before the match started.");return;}
-      const next=myEpoch+1,slots=[...room.slots],fighters={...room.fighters};startNet(slots,next,fighters);room.broadcast({t:"start",edition:2,epoch:next,slots,fighters});}
+      const next=myEpoch+1,slots=[...room.slots],fighters={...room.fighters};startNet(slots,next,fighters);room.broadcast({t:"start",edition:FT.edition,epoch:next,slots,fighters});}
     catch(e){if(room===own){dispose();onlineSetup(FTNet.pretty(e));}}finally{opening=false;}
   }
   function networkMessage(from,m) {
     if(!room)return;
     if(room.local===0) {
       if(m.t==="hello"){
-        if(!state && m.edition===2 && FTFighters.valid(m.fighter)){room.fighters[from]=m.fighter;room.roster();}
+        if(!state && m.edition===FT.edition && FTFighters.valid(m.fighter)){room.fighters[from]=m.fighter;room.roster();}
         else if(!state)note("A guest has an older build. Open the same FightTab version on every device.");
         return;
       }
       if(m.t==="i"&&state&&m.epoch===myEpoch&&Number.isSafeInteger(m.seq)&&m.seq>lastSeq[from]&&
-        Number.isInteger(m.d)&&Number.isInteger(m.p)&&m.d>=0&&m.d<=511&&m.p>=0&&m.p<=511){
-        lastSeq[from]=m.seq;recentInputs[from]=m.d;remoteTaps[from]|=m.p;if(m.p&496)remoteTaps[from]|=m.d&15;
+        Number.isInteger(m.d)&&Number.isInteger(m.p)&&m.d>=0&&m.d<=FT.inputMask&&m.p>=0&&m.p<=FT.inputMask){
+        lastSeq[from]=m.seq;recentInputs[from]=m.d;remoteTaps[from]|=m.p;if(m.p&FT.actionMask)remoteTaps[from]|=m.d&FT.directionMask;
       }return;
     }
     if(from!==0)return;
-    if(m.t==="start"&&Number.isSafeInteger(m.epoch)&&m.epoch>myEpoch&&validSlots(m.slots)&&m.slots.includes(room.local)&&m.edition===2&&m.slots.every(i=>FTFighters.valid(m.fighters?.[i]))){startNet(m.slots,m.epoch,m.fighters);return;}
+    if(m.t==="start"&&Number.isSafeInteger(m.epoch)&&m.epoch>myEpoch&&validSlots(m.slots)&&m.slots.includes(room.local)&&m.edition===FT.edition&&m.slots.every(i=>FTFighters.valid(m.fighters?.[i]))){startNet(m.slots,m.epoch,m.fighters);return;}
     if(!state||m.epoch!==myEpoch)return;
     if(m.t==="hold"){hostAway=!!m.on;neutral();accum=0;return;}
     const s=m.s;
@@ -285,13 +291,13 @@
     hud.hidden=!state;if(!state)return;
     const meters=state.players.map(p=>p.fighter==="ines"?p.charges+" / 2":
       state.stop?.owner===p.slot?state.stop.placed+" / 3 seals":p.wind?"Winding":p.watch?Math.ceil(p.watch/60)+"s":state.thawGuard?"Rewinding":"Ready");
-    const key=state.players.map((p,i)=>[p.slot,p.fighter,p.percent,p.stocks,p.offline,meters[i]].join(",")).join("|");
+    const key=state.players.map((p,i)=>[p.slot,p.fighter,p.percent,p.stocks,p.offline,p.surface<0,p.recoveryUsed,meters[i]].join(",")).join("|");
     if(key===lastHud)return;lastHud=key;
     hud.style.setProperty("--ports",String(state.players.length));
     hud.innerHTML=state.players.map((p,i)=>{
       const f=characters[p.fighter],stocks='<span class="stock" aria-label="'+p.stocks+' stocks">'+'<i></i>'.repeat(p.stocks)+'</span>';
       return '<div class="hud-entry '+p.fighter+'" style="--seat:'+colors[p.slot]+'">'+face(p.fighter,"hud-face")+
-        '<div class="hud-name"><span class="port">P'+(p.slot+1)+'</span> <b>'+f.short+'</b><small>'+f.ability+' · '+meters[i]+'</small></div>'+
+        '<div class="hud-name"><span class="port">P'+(p.slot+1)+'</span> <b>'+f.short+'</b><small>'+f.ability+' · '+meters[i]+'</small>'+(p.stocks>0&&!p.offline&&!p.respawn&&p.surface<0?'<small class="recover-hint">↑ Special · '+(p.recoveryUsed?'spent':'ready')+'</small>':'')+'</div>'+
         '<div class="hud-score"><span class="damage">'+Math.round(p.percent)+'%</span>'+(p.offline||!p.stocks?'<span class="out">'+(p.offline?"LEFT":"OUT")+'</span>':stocks)+'</div></div>';
     }).join("");colorPortraits(hud);
   }
@@ -305,12 +311,18 @@
       const sec=Math.ceil(state.time/60);$("clock").textContent=state.training?"":state.overtime?"Sudden death":Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
       const banner=hostAway?"Host paused":state.phase==="ready"?(state.overtime?"Sudden death · ":"")+Math.ceil(state.countdown/60):"";
       callout.hidden=screen!=="match"||!banner;if(banner)callout.textContent=banner;
-      if(kind==="training"){const p=state.players[0],m=FT.moveFor(p);$("frameData").textContent=m?p.attack+" · "+(p.age<m.startup?"startup":p.age<m.startup+m.active?"active":"recovery")+" · frame "+p.age:p.pose;}
-      for(const e of state.events)if(e.id>lastSound){lastSound=e.id;eventSound(e.kind);}
+      if(kind==="training"){const p=state.players[0],m=FT.moveFor(p);$("frameData").textContent=m?(m.name||p.attack)+" · "+(p.age<m.startup?"startup":p.age<m.startup+m.active?"active":"recovery")+" · frame "+p.age:p.pose;}
+      for(const e of state.events)if(e.id>lastSound){lastSound=e.id;eventSound(e.kind,e.move);}
     }
     requestAnimationFrame(frame);
   }
+  function writeMoveList(){
+    const moves=[["Neutral","neutralSpecial"],["Side","sideSpecial"],["Up · recovery","upSpecial"],["Down","downSpecial"]];
+    $("specialList").innerHTML=moves.map(([label,id])=>'<tr><th scope="row">'+label+'</th>'+
+      Object.values(characters).map(f=>'<td><b>'+f.specials[id].name+'</b><small>'+f.specials[id].tip+'</small></td>').join("")+'</tr>').join("");
+  }
   async function init(){
+    writeMoveList();
     if(location.protocol==="http:"&&new URLSearchParams(location.search).get("lan")==="1"){
       try{const r=await fetch("/_fighttab/info",{signal:AbortSignal.timeout(2500)});const info=await r.json();lan=info.lan===true;
         if(lan&&["127.0.0.1","localhost"].includes(location.hostname))lanBase=info.inviteBase||"";}catch(_){}
