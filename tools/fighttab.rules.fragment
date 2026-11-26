@@ -1,0 +1,45 @@
+// BEGIN FightTab rooms v1
+    match /fighttab_rooms_v1/{code} {
+      function ftSigned() { return request.auth != null; }
+      function ftHost() { return ftSigned() && resource.data.host == request.auth.uid; }
+      allow get: if ftSigned() && code.matches('[A-HJ-NP-Z2-9]{12}');
+      allow create: if ftSigned() && code.matches('[A-HJ-NP-Z2-9]{12}')
+        && request.resource.data.keys().hasOnly(['host', 'version', 'open', 'expires', 'down'])
+        && request.resource.data.host == request.auth.uid && request.resource.data.version == 1
+        && request.resource.data.down == ''
+        && request.resource.data.open == true && request.resource.data.expires is timestamp
+        && request.resource.data.expires > request.time
+        && request.resource.data.expires <= request.time + duration.value(12, 'm');
+      allow update: if ftHost() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['open'])
+        && request.resource.data.open == false;
+      allow update: if ftHost() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['down'])
+        && request.resource.data.down is string && request.resource.data.down.size() <= 32000;
+      allow delete: if ftHost();
+      match /seats/{seat} {
+        function roomData() { return get(/databases/$(database)/documents/fighttab_rooms_v1/$(code)).data; }
+        function isHost() { return ftSigned() && roomData().host == request.auth.uid; }
+        function isOwner() { return ftSigned() && resource.data.uid == request.auth.uid; }
+        allow list: if isHost();
+        allow get: if isHost() || isOwner();
+        allow create: if ftSigned() && seat in ['1','2','3'] && roomData().open == true
+          && roomData().expires > request.time && roomData().host != request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid','nonce','offer','answer','mode','up'])
+          && request.resource.data.uid == request.auth.uid && request.resource.data.nonce is string
+          && request.resource.data.nonce.matches('[A-HJ-NP-Z2-9]{20}')
+          && request.resource.data.mode in ['direct','relay'] && request.resource.data.up == ''
+          && request.resource.data.offer is string
+          && (request.resource.data.offer.size() > 0 || request.resource.data.mode == 'relay')
+          && request.resource.data.offer.size() <= 20000 && request.resource.data.answer == '';
+        allow update: if isHost() && roomData().open == true && roomData().expires > request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer'])
+          && resource.data.answer == '' && request.resource.data.answer is string
+          && request.resource.data.answer.size() > 0 && request.resource.data.answer.size() <= 20000;
+        allow update: if isOwner() && roomData().open == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mode']) && request.resource.data.mode == 'relay';
+        allow update: if isOwner() && resource.data.mode == 'relay'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['up'])
+          && request.resource.data.up is string && request.resource.data.up.size() <= 8000;
+        allow delete: if isHost() || isOwner();
+      }
+    }
+    // END FightTab rooms v1
