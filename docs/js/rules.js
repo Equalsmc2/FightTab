@@ -24,8 +24,7 @@
       upSmash:   { startup: 9, active: 6, recovery: 20, damage: 12, base: 3.8, growth: .075, vector: [.18,-.99], box: [-13,-49,33,38], hitlag: 5 },
       sweep:     { startup: 9, active: 5, recovery: 17, damage: 10, base: 3.3, growth: .062, vector: [.96,-.32], box: [-13,-12,46,13], hitlag: 4 },
       spike:     { startup: 8, active: 7, recovery: 17, damage: 12, base: 3.4, growth: .064, vector: [.25,.98], box: [-11,-7,24,26], hitlag: 5 },
-      burst:     { startup: 8, active: 7, recovery: 22, damage: 10, base: 3.6, growth: .060, vector: [.89,-.48], box: [0,-25,30,22], hitlag: 4 },
-      rise:      { startup: 4, active: 9, recovery: 20, damage: 8,  base: 3.4, growth: .054, vector: [.37,-.93], box: [-10,-43,28,32], hitlag: 4 }
+      blinkJab:  { startup: 2, active: 3, recovery: 9, damage: 5, base: 2.2, growth: .035, vector: [.9,-.43], box: [2,-23,23,14], hitlag: 3 }
     }
   };
   global.FT_RULES = rules;

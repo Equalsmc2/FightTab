@@ -21,13 +21,10 @@ test("floating platforms permit drop-through, solid deck catches the fighter",()
   frames(s,90);assert.equal(p.surface,0);assert.equal(p.y,252);
   step(s,[B.DOWN|B.JUMP]);assert.ok(p.y<252);
 });
-test("fast fall, directional air dodge, and one rising recovery per landing",()=>{
+test("fast fall, directional air dodge, and dodge refresh on landing",()=>{
   const s=match(),p=at(s.players[0],75,193,-1);p.vy=1;
   step(s,[B.DOWN]);assert.equal(p.fastFall,true);step(s,[B.RIGHT|B.DODGE]);assert.ok(p.inv>0);assert.equal(p.airDodge,true);
-  frames(s,13);at(p,91,248,-1);step(s,[B.UP|B.SPECIAL]);frames(s,3,[B.UP]);assert.equal(p.attack,"rise");assert.ok(p.vy< -7);assert.equal(p.riseUsed,true);
-  p.attack="";step(s);step(s,[B.UP|B.SPECIAL]);assert.notEqual(p.attack,"rise");
-  at(p,140,250,-1);p.vy=3;step(s);assert.equal(p.riseUsed,false);assert.equal(p.surface,0);
-  step(s);assert.equal(p.attack,"rise");
+  frames(s,13);at(p,140,250,-1);p.vy=3;step(s);assert.equal(p.airDodge,false);assert.equal(p.surface,0);
 });
 test("light startup, active box, one hit per target and capped dodge invulnerability",()=>{
   const s=match([0,1,2,3]);s.players.forEach((p,i)=>at(p,i?307+i:300,252));step(s,[B.LIGHT]);
@@ -48,8 +45,8 @@ test("input edges between simulation ticks and landing jump buffer survive",()=>
   const p=at(s.players[1],405,250,-1);p.jumps=0;p.coyote=0;p.vy=3;step(s,[0,B.JUMP]);assert.equal(p.surface,0);
   step(s);assert.ok(p.vy<0);assert.equal(p.surface,-1);
 });
-test("direction selects up, sweep, spike and recovery",()=>{
-  for(const [input,air,expect] of [[B.UP|B.LIGHT,false,"upLight"],[B.DOWN|B.HEAVY,false,"sweep"],[B.DOWN|B.HEAVY,true,"spike"],[B.UP|B.SPECIAL,true,"rise"]]){
+test("direction selects up, sweep and spike",()=>{
+  for(const [input,air,expect] of [[B.UP|B.LIGHT,false,"upLight"],[B.DOWN|B.HEAVY,false,"sweep"],[B.DOWN|B.HEAVY,true,"spike"]]){
     const s=match();if(air)at(s.players[0],60,120,-1);step(s,[input]);assert.equal(s.players[0].attack,expect);}
 });
 test("each blast boundary costs one stock; respawn resets damage and protects the fighter",()=>{
@@ -75,6 +72,6 @@ test("fixed-step replay is deterministic and four CPUs complete a stock match",(
 
 test("coalesced press and release preserve sweep, recovery, and drop-through directions",()=>{
   const s=match();step(s,[0],[B.DOWN|B.HEAVY]);assert.equal(s.players[0].attack,"sweep");
-  const air=match();at(air.players[0],86,240,-1);step(air,[0],[B.UP|B.SPECIAL]);assert.equal(air.players[0].attack,"rise");
+  const air=match();at(air.players[1],86,240,-1);step(air,[],[0,B.UP|B.SPECIAL]);assert.ok(air.players[1].y<190);assert.equal(air.players[1].charges,1);
   const semisolid=match();at(semisolid.players[1],410,196,2);step(semisolid,[0,0],[0,B.DOWN|B.JUMP]);assert.equal(semisolid.players[1].ignoredPlatform,2);
 });

@@ -13,23 +13,45 @@
   const frameMs=1000/FT.R.tickRate;
   const visibleMatch=()=>state&&screen==="match"&&!paused&&!hostAway&&!help.open&&state.phase!=="done";
   input.enable(visibleMatch);
+  const characters=FT.fighters, picks=["lotte","ines","lotte","ines"];
+  const quotes={lotte:"I stopped the bell for everyone, obviously.",ines:"I was in homeroom. Briefly."};
+  let myFighter="lotte",soloMode="quick";
+  function face(id,cls=""){return '<canvas width="112" height="112" aria-hidden="true" data-portrait="'+id+'" class="portrait '+cls+'"></canvas>';}
+  function colorPortraits(root){root.querySelectorAll("canvas[data-portrait]").forEach(c=>FTPortrait(c,c.dataset.portrait));}
+  function cards(){
+    return '<div class="character-grid" role="group" aria-label="Choose your fighter">'+Object.entries(characters).map(([id,f])=>
+      '<button class="fighter-card '+id+'" aria-pressed="'+(id===myFighter)+'" data-do="pick-'+id+'">'+face(id)+
+      '<span class="card-copy"><b>'+f.name+'</b><small>'+f.role+' · '+f.ability+'</small></span></button>').join("")+'</div>';
+  }
+  function fighterSelect(mode){
+    soloMode=mode;clearNotice();const f=characters[myFighter];
+    view("select",'<div class="kicker">'+(mode==="training"?"Training":"Quick match")+'</div><h2>Pick your fighter</h2>'+cards()+
+      '<div class="fighter-bio"><strong>'+f.ability+'</strong><p>'+f.detail+'</p><q>'+quotes[myFighter]+'</q></div><div class="actions-row">'+
+      button("launchSolo",mode==="training"?"Start training":"Start match","",true)+button("home","Back")+'</div>');
+  }
   function button(activity,label,secondary="",primary=false){
     return '<button data-do="'+activity+'"'+(primary?' class="primary"':'')+'>'+label+(secondary?'<small>'+secondary+'</small>':'')+'</button>';
   }
   function view(name,html,center=true) {
-    screen=name;overlay.hidden=false;overlay.classList.toggle("center",center);panel.innerHTML=html;
+    screen=name;document.body.dataset.screen=name;overlay.hidden=false;overlay.classList.toggle("center",center);panel.innerHTML=html;colorPortraits(panel);
     callout.hidden=true;$("touch").hidden=true;
   }
   function clearNotice(){$("notice").textContent="";}
   function note(s){$("notice").textContent=s;}
-  function sound(f,duration=.055) {
+  function sound(f,duration=.055,delay=0,endRatio=.54,wave="triangle") {
     if(!enabledSound)return;
     try{audio||=new (window.AudioContext||window.webkitAudioContext)();if(audio.state!=="running")return;
-      const osc=audio.createOscillator(),gain=audio.createGain();osc.type="triangle";osc.frequency.setValueAtTime(f,audio.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(f*.54,audio.currentTime+duration);
-      gain.gain.setValueAtTime(.07,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
-      osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+duration);
+      const osc=audio.createOscillator(),gain=audio.createGain();const start=audio.currentTime+delay;osc.type=wave;osc.frequency.setValueAtTime(f,start);
+      osc.frequency.exponentialRampToValueAtTime(f*endRatio,start+duration);
+      gain.gain.setValueAtTime(.065,start);gain.gain.exponentialRampToValueAtTime(.001,start+duration);
+      osc.connect(gain);gain.connect(audio.destination);osc.start(start);osc.stop(start+duration);
     }catch(_){}
+  }
+  function eventSound(kind){
+    if(kind==="stop"){sound(740,.16,0,1);sound(554,.22,.11,1);return;}
+    if(kind==="blink"){sound(1160,.045,0,.63,"sine");sound(880,.05,.045,1.3,"sine");return;}
+    if(kind==="thaw"){sound(554,.12,0,1);sound(740,.18,.08,1);return;}
+    sound(kind==="ko"?105:kind==="hit"?200:440,kind==="ko"?.18:.05);
   }
   function neutral(){input.clear();if(room&&room.local>0&&state){room.send(0,{t:"i",epoch:myEpoch,seq:++seq,d:0,p:0});lastSent=0;}}
   function dispose() {
@@ -39,22 +61,28 @@
     menuButton.hidden=true;$("trainingTools").hidden=true;$("clock").textContent="";
   }
   function home(message="") {
-    dispose();clearNotice();$("modeLabel").textContent="Platform fighter";$("legend").hidden=false;
-    view("home",'<h1>Choose a match</h1><div class="menu-buttons">'+button("quick","Quick match","vs CPU",true)+
-      button("local","Local versus","2–4 players")+button("online",lan?"LAN room":"Online room","2–4 players")+
-      button("training","Training","practice")+'</div>',false);if(message)note(message);drawHud();
+    dispose();clearNotice();$("modeLabel").textContent="West Gym Courtyard";$("legend").hidden=true;
+    view("home",'<div class="cover"><div class="cover-pair" aria-hidden="true">'+
+      '<div class="snapshot lotte">'+face("lotte")+'<span>Lotte A.</span></div><div class="snapshot ines">'+face("ines")+'<span>Inés V.</span></div></div>'+
+      '<div class="mast"><p class="period">CLASS OF ’06</p><h1>Fight<span>Tab</span></h1><span class="after-school">After School!</span></div>'+
+      '<div class="mode-strip">'+button("quick","Quick match","vs CPU",true)+button("local","Local versus","2–4 on one device")+
+      button("online",lan?"LAN room":"Online room","2–4 devices")+button("training","Training","practice")+'</div></div>',false);
+    if(message)note(message);drawHud();
   }
   const deviceList=[["off","Empty"],["k1","Keyboard 1 / touch"],["k2","Keyboard 2"],["pad0","Gamepad 1"],["pad1","Gamepad 2"],["pad2","Gamepad 3"],["pad3","Gamepad 4"],["cpu","CPU"]];
   let localPicks=["k1","k2","off","off"];
   function localSetup() {
     clearNotice();let rows="";
-    localPicks.forEach((v,i)=>{rows+='<div class="row"><label for="seat'+i+'" style="color:'+colors[i]+'">P'+(i+1)+'</label><select id="seat'+i+'">'+
-      deviceList.map(([k,l])=>'<option value="'+k+'"'+(k===v?" selected":"")+'>'+l+'</option>').join("")+'</select></div>';});
-    view("local",'<h2>Local versus</h2><p class="sub">Choose a control or CPU for each seat.</p>'+rows+'<div class="actions-row">'+button("launchLocal","Start match","",true)+button("home","Back")+'</div>');
+    localPicks.forEach((v,i)=>{rows+='<div class="row seat-row"><label for="seat'+i+'">P'+(i+1)+'</label><select aria-label="Player '+(i+1)+' controls" id="seat'+i+'">'+
+      deviceList.map(([k,l])=>'<option value="'+k+'"'+(k===v?" selected":"")+'>'+l+'</option>').join("")+'</select>'+
+      '<select id="fighter'+i+'" aria-label="Player '+(i+1)+' fighter"'+(v==="off"?" disabled":"")+'>'+
+      Object.entries(characters).map(([id,f])=>'<option value="'+id+'"'+(picks[i]===id?" selected":"")+'>'+f.name+'</option>').join("")+'</select></div>';});
+    view("local",'<h2>Local versus</h2><p class="sub">Choose a control and a fighter for each seat.</p>'+rows+'<div class="actions-row">'+button("launchLocal","Start match","",true)+button("home","Back")+'</div>');
+    localPicks.forEach((_,i)=>{$("seat"+i).onchange=()=>{$("fighter"+i).disabled=$("seat"+i).value==="off";};});
   }
   function onlineSetup(message=""){
-    clearNotice();view("setup",'<h2>'+(lan?"LAN room":"Online room")+'</h2><p class="sub">'+(lan?"Share this LAN server and room code with players on the same network.":"Host a private room on Enter or join a friend’s invitation.")+'</p>'+
-      '<div class="menu-buttons">'+button("host","Create room","",true)+'</div><label class="form-label" for="joinCode">Room code</label><form class="joinline" id="joinForm"><input id="joinCode" placeholder="XXXX-XXXX-XXXX" autocomplete="off" maxlength="18" spellcheck="false" aria-label="Room code"><button type="submit">Join</button></form>'+
+    clearNotice();view("setup",'<h2>'+(lan?"LAN room":"Online room")+'</h2>'+cards()+'<p class="sub">'+(lan?"Share the room code with players on your Wi-Fi.":"Choose a fighter, then host or join a private room on Enter.")+'</p>'+
+      '<div class="room-join"><div class="menu-buttons">'+button("host","Create room","",true)+'</div><form class="joinline" id="joinForm"><input id="joinCode" placeholder="Room code" autocomplete="off" maxlength="18" spellcheck="false" aria-label="Room code"><button type="submit">Join</button></form></div>'+
       '<button class="linkbtn" data-do="home">Back</button>');$("joinCode").value=joinDefault; if(message)note(message);
     $("joinForm").addEventListener("submit",e=>{e.preventDefault();connect(false);});
   }
@@ -62,24 +90,26 @@
     input.clear();recentInputs.fill(0);remoteTaps.fill(0);lastSeq.fill(0);lastSent=-1;seq=0;history=[];lastAuthTick=-1;lastSound=0;lastHud="";accum=0;
   }
   function showMatch(){
-    screen="match";overlay.hidden=true;clearNotice();menuButton.hidden=false;$("touch").hidden=!touchCap;
+    screen="match";document.body.dataset.screen="match";overlay.hidden=true;clearNotice();menuButton.hidden=false;$("touch").hidden=!touchCap;
     $("trainingTools").hidden=kind!=="training";$("legend").hidden=touchCap;
     $("modeLabel").textContent=kind==="online"?(lan?"LAN versus":"Online versus")+" · You are P"+(localSlot+1):
       kind==="training"?"Training":kind==="quick"?"Quick match":"Local versus";
   }
-  function startLocal(mode,choices){
+  let playingPicks={};
+  function startLocal(mode,choices,roster=playingPicks){
+    playingPicks={...roster};
     kind=mode;devices=choices;localSlot=Math.max(0,choices.indexOf("k1"));const slots=choices.flatMap((v,i)=>v!=="off"?[i]:[]);
-    state=FT.create(slots,mode==="training");paused=false;hostAway=false;resetMotion();showMatch();drawHud();sound(480);
+    state=FT.create(slots,mode==="training",playingPicks);paused=false;hostAway=false;resetMotion();showMatch();drawHud();sound(480);
   }
   function lobby(slots) {
     if(!room||state||screen==="leaving")return;
-    const host=room.local===0;
-    const seats=colors.map((c,n)=>'<span style="--seat:'+c+'" class="'+(slots.includes(n)?"":"empty")+'">'+(slots.includes(n)?"P"+(n+1):"Open")+'</span>').join("");
+    const host=room.local===0, ready=slots.every(n=>FTFighters.valid(room.fighters[n]));
+    const seats=colors.map((c,n)=>'<span style="--seat:'+c+'" class="'+(slots.includes(n)?"":"empty")+'">'+(slots.includes(n)?"P"+(n+1)+" · "+(characters[room.fighters[n]]?.short||"Joining…"):"Open")+'</span>').join("");
     view("lobby",'<h2>Match room</h2><div id="roomCode"></div><div class="seats">'+seats+'</div><p class="status" id="lobbyStatus"></p><div class="actions-row">'+
       (host?button("launchOnline","Start match","",true):"")+button("copyInvite","Copy invite")+button("leaveRoom","Leave")+'</div>');
     $("roomCode").textContent=FTNet.display(room.code);
-    $("lobbyStatus").textContent=host?(slots.length<2?"Waiting for another fighter.":"You can start with "+slots.length+" fighters."):"You are P"+(room.local+1)+". Waiting for the host.";
-    const start=panel.querySelector('[data-do="launchOnline"]');if(start)start.disabled=slots.length<2||opening;
+    $("lobbyStatus").textContent=host?(slots.length<2?"Waiting for another fighter.":!ready?"Waiting for fighter selections.":"You can start with "+slots.length+" fighters."):"You are P"+(room.local+1)+". Waiting for the host.";
+    const start=panel.querySelector('[data-do="launchOnline"]');if(start)start.disabled=slots.length<2||!ready||opening;
   }
   async function connect(host) {
     if(opening)return;const code=host?"":FTNet.normalize($("joinCode").value);
@@ -97,7 +127,7 @@
         }
       }},
       error:m=>{if(room!==owner)return;dispose();onlineSetup(m);}
-    });
+    },myFighter);
     room=owner;
     const timeout=setTimeout(()=>{if(room===owner&&screen==="connecting"){dispose();onlineSetup("Connection timed out. Check Enter setup or use the LAN launcher.");}},45000);
     try{if(host)await owner.host();else await owner.join(code);}
@@ -105,34 +135,38 @@
     finally{opening=false;if(host||room!==owner)clearTimeout(timeout);if(room===owner&&screen==="lobby")lobby(owner.slots);}
   }
   function validSlots(a){return Array.isArray(a)&&a.length>=2&&a.length<=4&&new Set(a).size===a.length&&a.every(n=>Number.isInteger(n)&&n>=0&&n<4);}
-  function startNet(slots,epoch) {
+  function startNet(slots,epoch,roster) {
     myEpoch=epoch;kind="online";localSlot=room.local;room.locked=true;
-    state=FT.create(slots);paused=false;hostAway=false;resetMotion();showMatch();drawHud();sound(480);
+    state=FT.create(slots,false,roster);paused=false;hostAway=false;resetMotion();showMatch();drawHud();sound(480);
   }
   async function launchNet() {
-    if(!room||room.local!==0||opening||room.slots.length<2)return;
+    if(!room||room.local!==0||opening||room.slots.length<2||!room.slots.every(n=>FTFighters.valid(room.fighters[n])))return;
     const own=room;opening=true;panel.querySelectorAll("button").forEach(b=>b.disabled=true);
     try{await room.seal();if(room!==own)return;
       if(room.slots.length<2){home("The other fighter left before the match started.");return;}
-      const next=myEpoch+1,slots=[...room.slots];startNet(slots,next);room.broadcast({t:"start",epoch:next,slots});}
+      const next=myEpoch+1,slots=[...room.slots],fighters={...room.fighters};startNet(slots,next,fighters);room.broadcast({t:"start",edition:2,epoch:next,slots,fighters});}
     catch(e){if(room===own){dispose();onlineSetup(FTNet.pretty(e));}}finally{opening=false;}
   }
   function networkMessage(from,m) {
     if(!room)return;
     if(room.local===0) {
-      if(m.t==="hello"){room.roster();return;}
+      if(m.t==="hello"){
+        if(!state && m.edition===2 && FTFighters.valid(m.fighter)){room.fighters[from]=m.fighter;room.roster();}
+        else if(!state)note("A guest has an older build. Open the same FightTab version on every device.");
+        return;
+      }
       if(m.t==="i"&&state&&m.epoch===myEpoch&&Number.isSafeInteger(m.seq)&&m.seq>lastSeq[from]&&
         Number.isInteger(m.d)&&Number.isInteger(m.p)&&m.d>=0&&m.d<=511&&m.p>=0&&m.p<=511){
         lastSeq[from]=m.seq;recentInputs[from]=m.d;remoteTaps[from]|=m.p;if(m.p&496)remoteTaps[from]|=m.d&15;
       }return;
     }
     if(from!==0)return;
-    if(m.t==="start"&&Number.isSafeInteger(m.epoch)&&m.epoch>myEpoch&&validSlots(m.slots)&&m.slots.includes(room.local)){startNet(m.slots,m.epoch);return;}
+    if(m.t==="start"&&Number.isSafeInteger(m.epoch)&&m.epoch>myEpoch&&validSlots(m.slots)&&m.slots.includes(room.local)&&m.edition===2&&m.slots.every(i=>FTFighters.valid(m.fighters?.[i]))){startNet(m.slots,m.epoch,m.fighters);return;}
     if(!state||m.epoch!==myEpoch)return;
     if(m.t==="hold"){hostAway=!!m.on;neutral();accum=0;return;}
     const s=m.s;
     if(m.t!=="state"||!s||!Number.isInteger(s.tick)||s.tick<lastAuthTick||!["ready","play","done"].includes(s.phase)||
-      !Array.isArray(s.players)||!validSlots(s.players.map(p=>p.slot)))return;
+      !Array.isArray(s.players)||!validSlots(s.players.map(p=>p.slot))||!s.players.every(p=>FTFighters.valid(p.fighter)))return;
     if(screen==="results"&&s.phase!=="done")return;
     const authoritativeEnd=s.phase==="done",prev=state.tick;lastAuthTick=s.tick;state=s;
     // Re-run the local fighter's inputs over the latest confirmed world. Limit speculation to six frames.
@@ -145,9 +179,9 @@
   }
   function results() {
     if(screen==="results" || !state)return;
-    neutral();const winner=state.winner;
-    view("results",'<h2>'+(winner<0?"Draw":"P"+(winner+1)+" wins")+'</h2><p class="sub">'+
-      (state.overtime?"Sudden death":state.time<=0?"Time limit":"Last fighter standing")+'</p><div class="actions-row">'+
+    neutral();const winner=state.winner, victor=state.players.find(p=>p.slot===winner);
+    view("results",(victor?face(victor.fighter,"winner-face"):"")+'<h2>'+(winner<0?"Draw":characters[victor.fighter].short+" wins · P"+(winner+1))+'</h2><p class="sub">'+
+      (state.overtime?"Sudden death":state.time<=0?"Time limit":"Last fighter standing")+(victor?' · “'+(victor.fighter==="lotte"?"I still made the bus.":"Mark me present.")+'”':"")+'</p><div class="actions-row">'+
       (kind!=="online"||room?.local===0?button("rematch","Rematch","",true):'<span class="sub">Waiting for host rematch</span>')+
       button("home","Main menu")+'</div>');menuButton.hidden=true;
     if(kind==="online"&&room?.local===0&&room.slots.length<2){const b=panel.querySelector('[data-do="rematch"]');if(b)b.disabled=true;}
@@ -172,16 +206,26 @@
   }
   function resume(){if(!state)return;paused=false;accum=0;showMatch();}
   function action(a) {
+    if(a.startsWith("pick-")){
+      const id=a.slice(5);if(!FTFighters.valid(id))return;
+      myFighter=id;if(screen==="select")fighterSelect(soloMode);
+      else if(screen==="setup"){joinDefault=$("joinCode").value;onlineSetup();}
+      panel.querySelector('[data-do="'+a+'"]')?.focus();return;
+    }
     switch(a){
       case "home":home();break;
-      case "quick":startLocal("quick",["k1","cpu","off","off"]);break;
-      case "training":trainingCPU=false;$("dummyBtn").textContent="Dummy · Stand";startLocal("training",["k1","dummy","off","off"]);break;
+      case "quick":case "training":fighterSelect(a);break;
+      case "launchSolo":{
+        trainingCPU=false;$("dummyBtn").textContent="Dummy · Stand";
+        startLocal(soloMode,["k1",soloMode==="training"?"dummy":"cpu","off","off"],[myFighter,myFighter==="lotte"?"ines":"lotte"]);break;
+      }
       case "local":localSetup();break;
       case "launchLocal":{
         localPicks=[0,1,2,3].map(i=>$("seat"+i).value);const human=localPicks.filter(v=>v!=="off"&&v!=="cpu");
         if(localPicks.filter(v=>v!=="off").length<2||!human.length){note("Choose at least two fighters and one human control.");break;}
         if(new Set(human).size!==human.length){note("Give each human a different keyboard layout or gamepad.");break;}
-        startLocal("local",localPicks);break;
+        for(let i=0;i<4;i++)picks[i]=$("fighter"+i).value;
+        startLocal("local",localPicks,picks);break;
       }
       case "online":onlineSetup();break;
       case "host":connect(true);break;
@@ -238,26 +282,31 @@
     if(state.phase==="done")results();
   }
   function drawHud(){
-    const s=state||initial;const key=s.players.map(p=>[p.slot,p.percent,p.stocks,p.offline,p.respawn>0].join(",")).join("|")+"/"+(state?"game":"demo");
-    if(key===lastHud)return;lastHud=key;hud.innerHTML="";
-    for(let i=0;i<4;i++){
-      const p=s.players.find(x=>x.slot===i);const cell=document.createElement("div");cell.className="hud-entry";cell.style.setProperty("--seat",colors[i]);
-      cell.innerHTML='<span class="port">P'+(i+1)+'</span>'+(p?'<span class="damage">'+Math.round(p.percent)+'%</span>'+
-        (p.offline||!p.stocks?'<span class="out">'+(p.offline?"LEFT":"OUT")+'</span>':'<span class="stock" aria-label="'+p.stocks+' stocks">'+
-        '<i></i>'.repeat(p.stocks)+'</span>'):'<span class="blank">—</span>');hud.append(cell);
-    }
+    hud.hidden=!state;if(!state)return;
+    const meters=state.players.map(p=>p.fighter==="ines"?p.charges+" / 2":
+      state.stop?.owner===p.slot?state.stop.placed+" / 3 seals":p.wind?"Winding":p.watch?Math.ceil(p.watch/60)+"s":state.thawGuard?"Rewinding":"Ready");
+    const key=state.players.map((p,i)=>[p.slot,p.fighter,p.percent,p.stocks,p.offline,meters[i]].join(",")).join("|");
+    if(key===lastHud)return;lastHud=key;
+    hud.style.setProperty("--ports",String(state.players.length));
+    hud.innerHTML=state.players.map((p,i)=>{
+      const f=characters[p.fighter],stocks='<span class="stock" aria-label="'+p.stocks+' stocks">'+'<i></i>'.repeat(p.stocks)+'</span>';
+      return '<div class="hud-entry '+p.fighter+'" style="--seat:'+colors[p.slot]+'">'+face(p.fighter,"hud-face")+
+        '<div class="hud-name"><span class="port">P'+(p.slot+1)+'</span> <b>'+f.short+'</b><small>'+f.ability+' · '+meters[i]+'</small></div>'+
+        '<div class="hud-score"><span class="damage">'+Math.round(p.percent)+'%</span>'+(p.offline||!p.stocks?'<span class="out">'+(p.offline?"LEFT":"OUT")+'</span>':stocks)+'</div></div>';
+    }).join("");colorPortraits(hud);
   }
   function frame(now){
     if(!lastFrame)lastFrame=now;accum+=Math.min(110,now-lastFrame);lastFrame=now;
     let steps=0;while(accum>=frameMs&&steps<7){accum-=frameMs;tick();steps++;}
     if(accum<0)accum=0;
+    if(!state){initial.worldTick=Math.floor(now/frameMs);for(const p of initial.players)p.anim=initial.worldTick;}
     FTDraw.paint(canvas,state||initial,debug,state?localSlot:-1);drawHud();
     if(state){
       const sec=Math.ceil(state.time/60);$("clock").textContent=state.training?"":state.overtime?"Sudden death":Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
       const banner=hostAway?"Host paused":state.phase==="ready"?(state.overtime?"Sudden death · ":"")+Math.ceil(state.countdown/60):"";
       callout.hidden=screen!=="match"||!banner;if(banner)callout.textContent=banner;
-      if(kind==="training"){const p=state.players[0],m=FT.R.moves[p.attack];$("frameData").textContent=m?p.attack+" · "+(p.age<m.startup?"startup":p.age<m.startup+m.active?"active":"recovery")+" · frame "+p.age:p.pose;}
-      for(const e of state.events)if(e.id>lastSound){lastSound=e.id;sound(e.kind==="ko"?105:e.kind==="hit"?200:440,e.kind==="ko"?.18:.05);}
+      if(kind==="training"){const p=state.players[0],m=FT.moveFor(p);$("frameData").textContent=m?p.attack+" · "+(p.age<m.startup?"startup":p.age<m.startup+m.active?"active":"recovery")+" · frame "+p.age:p.pose;}
+      for(const e of state.events)if(e.id>lastSound){lastSound=e.id;eventSound(e.kind);}
     }
     requestAnimationFrame(frame);
   }

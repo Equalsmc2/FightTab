@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#14191f"><meta name="description" content="A two-to-four-player browser platform fighter.">
-<title>FightTab</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#214b52"><meta name="description" content="A four-player after-school platform fighter at Maple Junction High.">
+<title>FightTab · After School</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
 </head><body>
-<header><a href="#" id="brand" aria-label="FightTab main menu">Fight<span>Tab</span></a>
+<header><a href="#" id="brand" aria-label="FightTab main menu"><b class="monogram" aria-hidden="true">FT</b>Fight<span>Tab</span></a>
 <nav aria-label="Game tools"><button id="helpBtn">Controls</button><button id="boxesBtn" aria-pressed="false">Hitboxes</button><button id="soundBtn" aria-pressed="false">Sound off</button></nav></header>
 <main>
-<div class="matchbar"><div class="stage-name" id="modeLabel">Platform fighter</div><div class="match-info"><span id="clock"></span><button id="matchMenu" hidden>Match menu</button></div></div>
+<div class="matchbar"><div class="stage-name"><b id="campusName">Maple Junction High</b><span id="modeLabel">West Gym Courtyard</span></div><div class="match-info"><span id="clock"></span><button id="matchMenu" hidden>Match menu</button></div></div>
 <div id="arena">
 <canvas width="640" height="360" id="stage" aria-label="Platform fighting arena"></canvas>
 <div id="overlay"><section id="panel" aria-label="Match setup"></section></div>
@@ -16,9 +16,9 @@
 <div id="hud" aria-label="Fighter stocks and damage"></div>
 <div id="touch" aria-label="Touch controls" hidden>
 <div class="pad"><button data-bit="4" class="up" aria-label="Aim up">▲</button><button data-bit="1" class="left" aria-label="Move left">◀</button><button data-bit="8" class="down" aria-label="Aim down or fast fall">▼</button><button data-bit="2" class="right" aria-label="Move right">▶</button></div>
-<div class="actions"><button data-bit="16">Jump</button><button data-bit="32">Light</button><button data-bit="64">Heavy</button><button data-bit="128">Special</button><button data-bit="256">Dodge</button></div></div>
+<div class="actions"><button data-bit="16">Jump</button><button data-bit="32">Light</button><button data-bit="64">Heavy</button><button data-bit="128">Ability</button><button data-bit="256">Dodge</button></div></div>
 <div id="trainingTools" hidden><button id="dummyBtn">Dummy · Stand</button><button id="resetBtn">Reset positions</button><span id="frameData"></span></div>
-<div id="legend"><span><kbd>A</kbd><kbd>D</kbd> Move</span><span><kbd>Space</kbd> Jump</span><span><kbd>F</kbd><kbd>G</kbd> Attacks</span><span><kbd>H</kbd> Special</span><span><kbd>Shift</kbd> Dodge</span></div>
+<div id="legend"><span><kbd>A</kbd><kbd>D</kbd> Move</span><span><kbd>Space</kbd> Jump</span><span><kbd>F</kbd><kbd>G</kbd> Attacks</span><span><kbd>H</kbd> Ability</span><span><kbd>Shift</kbd> Dodge</span></div>
 <p id="notice" aria-live="polite"></p>
 </main>
 <dialog id="help"><div class="dialoghead"><h2>Controls</h2><button id="dismiss">Close</button></div>
@@ -27,13 +27,16 @@
 <tr><td>Move / aim</td><kbd>W A S D</kbd></td><td><kbd>Arrow keys</kbd></td><td>Left stick / D-pad</td></tr>
 <tr><td>Jump / double jump</td><td><kbd>Space</kbd></td><td><kbd>Enter</kbd></td><td>A / Cross</td></tr>
 <tr><td>Light / heavy</td><td><kbd>F / G</kbd></td><td><kbd>J / K</kbd></td><td>X / Square, Y / Triangle</td></tr>
-<tr><td>Special</td><td><kbd>H</kbd></td><td><kbd>L</kbd></td><td>B / Circle</td></tr>
+<tr><td>Ability</td><td><kbd>H</kbd></td><td><kbd>L</kbd></td><td>B / Circle</td></tr>
 <tr><td>Dodge</td><td><kbd>Left Shift</kbd></td><td><kbd>Right Shift</kbd></td><td>Either bumper</td></tr>
 </tbody></table>
 <p>Tap jump for a short hop. Hold it to jump higher. Down + jump drops through a floating platform. Tap down while descending to fast-fall.</p>
-<p>Aim up or down to change an attack. Down + heavy in the air spikes. Up + special gives one rising recovery per landing. Hold a direction in hitstun to steer your launch.</p>
+<p>Aim up or down to change an attack. Down + heavy in the air spikes. Hold a direction in hitstun to steer your launch.</p>
+<p><strong>Lotte · Time Stop.</strong> Press Ability to wind the watch. While everyone else is frozen, move and use Light or Heavy to plant extra seals. The seals arm in order after the clock restarts.</p>
+<p><strong>Inés · Veil Step.</strong> Tap Ability with no direction near a rival to cross behind them. Hold a direction to blink along it, including straight up. A hit lets you cancel the rest of your attack into a blink. Each charge returns in 2.6 seconds.</p>
 <p>Damage increases knockback. Cross a blast boundary and you lose one of your three stocks. The last fighter standing wins.</p>
 </dialog>
-<script src="js/config.js"></script><script src="art/manifest.js"></script><script src="js/rules.js"></script><script src="js/engine.js"></script>
+<script src="js/config.js"></script><script src="art/manifest.js"></script><script src="js/rules.js"></script><script src="js/fighters.js"></script><script src="js/engine.js"></script>
+<script src="art/pixels.js"></script><script src="art/portraits.js"></script><script src="art/courtyard.js"></script><script src="art/sprites.js"></script>
 <script src="js/draw.js"></script><script src="js/relay.js"></script><script src="js/rooms.js"></script><script src="js/input.js"></script><script src="js/game.js"></script>
 </body></html>

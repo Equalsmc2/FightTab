@@ -145,7 +145,8 @@
     return pc.localDescription.sdp;
   }
   class Room {
-    constructor(lan,callbacks) {
+    constructor(lan,callbacks,fighter="lotte") {
+      this.fighter=fighter; this.fighters={};
       this.lan=lan; this.cb=callbacks; this.slots=[0]; this.local=-1; this.code=""; this.peers=new Map();
       this.closed=false; this.locked=false; this.ownsRoom=false; this.watches=[]; this.timers=new Set();
       this.relaying=false;this.outbox=null;this.beat=null;
@@ -158,7 +159,7 @@
     untilOpen() {this.expiry=this.timer(()=>{if(!this.locked)this.fail(Error("The room invitation expired. Create a fresh room."));},595000);}
     fail(e) {if(!this.closed)this.cb.error(pretty(e));}
     async host() {
-      this.local=0; await this.init(); this.code=randomCode();
+      this.local=0; this.fighters[0]=this.fighter; await this.init(); this.code=randomCode();
       await this.dir.create(this.code); this.ownsRoom=true;
       if(this.closed) {await this.dir.destroy(this.code).catch(()=>{});return;}
       this.watches.push(this.dir.watchSeats(this.code,rows=>this.syncSeats(rows),e=>this.fail(e)));
@@ -197,12 +198,12 @@
       this.relaying=true;this.cb.status(this.lan?"Joining the LAN host…":"Joining through Enter’s relay…");
       const reader=new FTRelay.Reader();this.lastHost=Date.now();
       this.outbox=new FTRelay.Writer(data=>this.dir.up(this.code,this.local,data),this.lan?36:165,e=>this.fail(e));
-      this.outbox.push({t:"hello"});
+      this.outbox.push({t:"hello",edition:2,fighter:this.fighter});
       const disconnected=()=>this.fail(Error("The host left the room."));
       this.watches.push(this.dir.watchRoom(this.code,row=>{
         if(this.closed)return;if(!row){disconnected();return;}
         if(reader.take(row.down,m=>{
-          if(m.t==="roster"){if(Array.isArray(m.slots)&&m.slots.includes(this.local)){this.slots=m.slots;this.cb.lobby(this.slots);}return;}
+          if(m.t==="roster"){this.receiveRoster(m);return;}
           this.cb.message(0,m);
         }))this.lastHost=Date.now();
       },disconnected));
@@ -257,7 +258,7 @@
           try {const m=JSON.parse(e.data);
             if(!m||typeof m.t!=="string")return;
             if(this.local!==0 && m.t==="roster"){
-              if(Array.isArray(m.slots)) {this.slots=m.slots;this.cb.lobby(this.slots);}return;
+              this.receiveRoster(m);return;
             }
             this.cb.message(slot,m);
           }catch(_){}
@@ -266,7 +267,7 @@
           if(this.closed||p.live||p.ctl?.readyState!=="open"||p.sim?.readyState!=="open")return;
           p.live=true;
           if(this.local===0) this.roster();
-          else {this.stopWatch();this.cb.status("Connected. Waiting for the host to start.");this.send(0,{t:"hello"});}
+          else {this.stopWatch();this.cb.status("Connected. Waiting for the host to start.");this.send(0,{t:"hello",edition:2,fighter:this.fighter});}
         };
         ch.onclose=()=>this.remove(slot,p,true);
       };
@@ -286,13 +287,18 @@
       if(this.closed)return;
       if(this.local===0) {
         if(release&&(p.live||p.relay)&&(!this.locked||p.relay))this.dir.release(this.code,n,p.nonce).catch(()=>{});
-        if(p.live){this.roster();this.cb.left(n);}
+        if(p.live){delete this.fighters[n];this.roster();this.cb.left(n);}
       } else if(!p.live&&this.local>0&&!this.locked)this.fallback();
       else this.fail(Error(p.live?"The host left the room.":"The peer connection could not open."));
     }
+    receiveRoster(m) {
+      if(m.edition!==2){this.fail(Error("This room uses another FightTab version. Everyone should open the same build."));return;}
+      if(!Array.isArray(m.slots)||!m.slots.includes(this.local))return;
+      this.slots=m.slots;this.fighters=m.fighters||{};this.cb.lobby(this.slots);
+    }
     roster() {
       this.slots=[0,...[...this.peers].filter(([,p])=>p.live).map(([n])=>n).sort()];
-      this.broadcast({t:"roster",slots:this.slots});this.cb.lobby(this.slots);
+      this.broadcast({t:"roster",edition:2,slots:this.slots,fighters:{...this.fighters}});this.cb.lobby(this.slots);
     }
     send(n,m,frames=false) {
       if(this.local>0&&this.relaying){this.outbox?.push(m);return;}

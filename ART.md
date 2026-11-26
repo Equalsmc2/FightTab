@@ -1,50 +1,54 @@
-# Adding your art
+# Drawing for FightTab
 
-The colored test figures all share a moveset. You can draw one fighter first and test it in P1 while the other seats keep their test figures.
+FightTab draws Maple Junction High and both fighters from integer pixel coordinates and basic shapes. Each student has a 112 × 112 yearbook portrait and a separate animated battle sprite. The yearbook, selection cards and HUD use the same portrait. Every drawing and animation is included as editable source. The art direction for this project is drawn pixels and shapes, including future contributions.
 
-## First sprite
+## Edit the included drawings
 
-1. Draw a transparent, right-facing 64 × 64 PNG. Put the middle of the fighter's feet at pixel (32, 56).
-2. Save it as docs/art/p1.png.
-3. Add this line at the end of docs/art/manifest.js, then refresh the browser.
+| File | What to edit |
+| --- | --- |
+| docs/art/pixels.js | Skin, hair, clothing and eye palettes for each character. Pixel drawing and lettering primitives. |
+| docs/art/portraits.js | Yearbook faces, hair, jackets, accessories and features. |
+| docs/art/sprites.js | Battle outfits and movement, attack, teleport, windup and hit reaction poses. The middle of a fighter's feet is (0, 0). |
+| docs/art/courtyard.js | The brick gym, buses, pennants, spectators, folded note, stage and bleachers. |
+| docs/js/draw.js | Time-stop clock, seal warnings, teleport trails, hit sparks and player markers. |
 
-    window.FightTabArt.fighters[0].image = "art/p1.png";
+Lotte uses the character ID **lotte**. Inés uses **ines**. A player's seat number and chosen character are independent. Edit a character to change her in every seat or use a seat override for a particular player port.
 
-A one-frame image will work for every pose. For a sheet, use equal-size cells in row-major order. Frame zero is the top left. The renderer mirrors the image when the fighter faces left. The foot anchor stays at the simulation position.
+## Use a sprite you draw yourself
 
-## Animation sheet
+1. Draw a transparent 64 × 64 PNG facing right, with the feet centered at (32, 56).
+2. Save it as docs/art/lotte.png.
+3. Add the following line to the end of docs/art/manifest.js, save, and refresh. A still drawing is enough to try it in a match.
 
-For a 512 × 128 sheet with eight 64 × 64 cells per row, the following example uses frames 0 through 13. Add the mapping at the end of the manifest.
+        window.FightTabArt.characters.lotte.image = "art/lotte.png";
 
-    const p1 = window.FightTabArt.fighters[0];
-    p1.image = "art/p1.png";
-    p1.columns = 8;
-    p1.animations = {
-      idle: { frames: [0, 1], ticks: 12, loop: true },
-      run:  { frames: [2, 3, 4, 5], ticks: 4, loop: true },
-      jump: { frames: [6], ticks: 1 },
-      fall: { frames: [7], ticks: 1 },
-      jab:  { frames: [8, 9, 10], ticks: 3, loop: false },
-      hit:  { frames: [11], ticks: 1 },
-      rise: { frames: [12, 13], ticks: 4, loop: false }
+For an animated sheet, use equal-size cells in row-major order. For example, lay four 64 × 64 cells side by side in a 256 × 64 sheet. The following setup alternates two idle drawings and two running drawings. Unmapped poses use the idle drawing.
+
+    const student = window.FightTabArt.characters.lotte;
+    student.image = "art/lotte.png";
+    student.columns = 4;
+    student.animations = {
+      idle: { frames: [0, 1], ticks: 14, loop: true },
+      run: { frames: [2, 3], ticks: 5, loop: true }
     };
 
-| Pose group | Exact keys |
+| Pose | Exact keys |
 | --- | --- |
 | Movement and reactions | idle, run, jump, fall, dodge, hit |
 | Light attacks | jab, upLight, downLight, aerial |
 | Heavy attacks | smash, upSmash, sweep, spike |
-| Specials | burst, rise |
+| Lotte's watch windup | wind |
+| Inés's arrival and quick follow-up | blink, blinkJab |
 
-One tick is 1/60 second. Attack frames advance with the move and pause during hitstop. An unmapped pose uses the idle animation. P2, P3 and P4 use manifest indices 1, 2 and 3. Each seat supports its own sheet dimensions, anchor, scale and animation mapping.
+An animation tick is 1/60 second. Motion and attack drawings pause appropriately during time stop and hitlag. The renderer mirrors right-facing drawings for left and keeps feet at the simulation position. A seat-specific sheet can still be assigned to window.FightTabArt.fighters[0] through [3].
 
-## Stage
+## Draw your own stage
 
-Draw a 640 × 360 PNG and save it as docs/art/stage.png. Add this line to the manifest.
+The full canvas is 640 × 360 pixels. Save your own full-scene drawing as docs/art/stage.png and add the following to the manifest.
 
     window.FightTabArt.stage = "art/stage.png";
 
-The following are the default walkable tops. Coordinates start in the top-left corner of the stage. The background fills the whole canvas, so draw the platforms into your stage artwork.
+Include the platforms in a replacement stage. These are their walkable top edges, measured from the top-left of the canvas.
 
 | Surface | Left X | Top Y | Width |
 | --- | ---: | ---: | ---: |
@@ -53,4 +57,4 @@ The following are the default walkable tops. Coordinates start in the top-left c
 | Upper right | 374 | 196 | 104 |
 | Top center | 272 | 145 | 96 |
 
-Turn on **Hitboxes** to overlay green platform tops, blue hurtboxes and orange active attacks on your drawings. To change how an attack reaches or where a platform catches a landing, edit the corresponding numbers in docs/js/rules.js. Sprite size and transparent margins only affect drawing.
+Turn on **Hitboxes** to compare your drawings with the platform tops, fighter hurtboxes and active attack reach. The collision values are in docs/js/rules.js. Character-specific attacks and ability timing are in docs/js/fighters.js.
