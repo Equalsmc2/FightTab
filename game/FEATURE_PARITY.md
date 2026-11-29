@@ -50,7 +50,7 @@ Legend: ✅ implemented and exercised · 🟡 partial / simplified · ❌ not im
 | Net | Firebase rooms, WebRTC, relay fallback, invites, roster lock, rematch | 🟡 | Code ported unchanged from v0.6; **not run against live Firebase in this session** |
 | Net | LAN server multi-client | ✅ | 8 real Chromium clients |
 | Net | Latency/jitter/loss tolerance | ✅ | 120 ms / 30 ms / 5 % conditioned run |
-| Net | Client prediction / rollback | ❌ | Guests see 20 Hz snapshots with display smoothing; no prediction |
+| Net | Client prediction / rollback | 🟡 | Guests predict their own movement and attack animation and reconcile by replaying unacknowledged inputs; specials, grabs, doors and all hits are host-confirmed. Not rollback. |
 | Net | Reconnect after disconnect | ❌ | A dropped guest cannot rejoin a locked room |
 | Net | Background host tab keeps simulating | 🟡 | Worker timer drives the host when hidden; browsers may still throttle |
 | Ship | Windows launchers, setup, uploader (with PUBLISH confirm) | 🟡 | Scripts adapted; not executed on Windows in this session |

@@ -72,4 +72,6 @@ Run 6.3 px/f, air 5.2, jump −13.4 (short hop −9.2), double jump −12, gravi
 - **Trombone** friction raised and speed reduced (it slid ~340 px; now ~240 px, ~330 with the slide).
 - **Lasso** default aim changed to straight up (diagonal default missed fixtures directly overhead).
 - **Short key taps** are latched between frames (a press-and-release inside one frame was lost).
+- **Relay/LAN held inputs**: the v0.6 relay writer drops repeated input packets, so a held direction stopped refreshing and the host's stale-input rule released it after 0.5 s. Relayed guests now send on change plus a 200 ms keep-alive, the host waits 1.5 s before treating a relayed seat as idle, and LAN snapshots go out at 20 Hz with per-seat input acknowledgements.
+- **Guest prediction** added for the local fighter's movement after the 8-client LAN test showed ~8–16 ticks of visible input delay.
 - **CPU behaviour**: raiders stop fighting everyone they pass, hop over furniture and opponents, route around barricades, vary routes, and fight back only briefly when hit. This took matches from 0 captures to captures in most seeds.

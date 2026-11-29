@@ -83,13 +83,16 @@ node tests/match-run.cjs 4 4 normal
 node tools/serve.mjs --lan --port 4180
 node tests/browser-lan.cjs 7
 ```
-Host + 7 guests joined by invite code, lobby filled 4v4 (8 human seats, no CPUs), host started; each guest held "left" for 0.7 s and pressed light. On the host every guest's fighter moved −186 px; each guest's own view matched the host position; guests trailed the host by 7–16 ticks (snapshot interval + scheduling on one shared CPU). **PASS, no page errors.**
+Host + 7 guests joined by invite code, lobby filled 4v4 (8 human seats, no CPUs), host started; each guest held "left" for 0.7 s and pressed light. On the host every guest's fighter moved (−146 px for those who reached the gym wall, −246 to −293 px otherwise); each guest's predicted position converged to within a few pixels of the host after release. **PASS, no page errors.**
+
+This test also exposed a real bug, now fixed: in relay/LAN mode a held direction was de-duplicated by the relay writer and released by the host after 0.5 s (fighters used to stop after −186 px).
 
 ### LAN with conditioning (120 ms latency, 30 ms jitter, 5 % loss on unreliable frames, both directions)
 ```
 node tests/browser-lan.cjs 5 120,30,5
 ```
-All 5 guests' fighters moved on the host (−146 to −211 px), lag 8–13 ticks. **PASS, no page errors.**
+All 5 guests' fighters moved on the host (−146 px at the wall, −246 to −293 px otherwise); guest and host positions agreed within 5 px after release. **PASS, no page errors.**
+A per-tick trace (`hold 11923 / guest 11867`) shows the predicted local fighter leading the host by roughly the conditioned latency and converging exactly once the key is released.
 
 ### Not tested
 - **Live Firebase (Enter) rooms and internet WebRTC were not exercised in this session** (no authorization to create documents in the live project). The room/relay code is the v0.6.0 code with only the profile/edition changes; it should behave as before, but it needs a real two-household test.

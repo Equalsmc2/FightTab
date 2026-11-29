@@ -320,7 +320,8 @@
   function remoteBits(slot) {
     const st = Game.net && Game.net.inputs[slot]; if (!st) return 0;
     // a stale connection is neutral input, never AI control
-    if (performance.now() - st.last > 500) { st.press = 0; return 0; }
+    const relayed = Game.net.room.peers.get(slot)?.relay;
+    if (performance.now() - st.last > (relayed ? 1500 : 500)) { st.press = 0; return 0; }
     const b = st.held | st.press; st.press = 0; return b;
   }
   function hostLeft(slot) {
@@ -370,15 +371,15 @@
     const a = C.rooms[r1], b = C.rooms[r2]; if (!a || !b) return false;
     return a.x0 <= b.x1 + 60 && b.x0 <= a.x1 + 60 && a.y0 <= b.y1 + 60 && b.y0 <= a.y1 + 60;
   }
-  function snapFor(w, viewer, evs) {
+  function snapFor(w, viewer, evs, ack = 0) {
     const vis = f => !viewer || f.team === viewer.team || near(f.room, viewer.room) || (C.rooms[f.room]?.outdoor && C.rooms[viewer.room]?.outdoor);
     const F = w.fighters.filter(vis).map(f => [f.id, f.seat, f.team, q(f.x), q(f.y), q(f.vx), q(f.vy), f.face, SIDX[f.state] ?? 0, f.sf, f.hp, f.move, f.room,
       (f.grounded ? 1 : 0) | (f.crouch ? 2 : 0) | (f.frozen ? 4 : 0) | (f.counterLive ? 8 : 0) | (f.lassoUsed ? 16 : 0) | (f.spawnInv > 0 ? 32 : 0) | (f.inv > 0 ? 64 : 0),
       f.lasso ? [f.lasso.phase, q(f.lasso.tx), q(f.lasso.ty)] : 0, f.carry ? [f.carry.type === "prop" ? 1 : 2, f.carry.id] : 0, f.heldBy, f.banner,
-      f.stopCharge, f.stopRecharge, f.cdCounter, f.cdLed, f.tromb, f.respawn, f.guardT, f.label, f.combo.hits, f.stats]);
+      f.stopCharge, f.stopRecharge, f.cdCounter, f.cdLed, f.tromb, f.respawn, f.guardT, f.label, f.combo.hits, f.stats, f.jumps, f.airDash, f.fastFall ? 1 : 0, f.hs, f.hitstop]);
     const P = w.props.filter(p => !viewer || near(p.room, viewer.room) || p.kind === "trombone").map(p => [p.id, p.kind, q(p.x), q(p.y), Math.round(p.ang * 100) / 100, p.room, p.carrier, p.ext ? 1 : 0, p.variant, p.personal, p.owner, p.school]);
     return {
-      t: "state", k: w.tick, f: F, p: P,
+      t: "state", k: w.tick, a: ack, f: F, p: P,
       d: w.doors.map(d => [d.state[0], d.hp, d.dir]), br: w.breaks.map(b => b.broken ? 1 : 0), l: w.lifts.map(l => [q(l.y), q(l.target)]),
       b: w.banners.map(b => [b.state[0], q(b.x), q(b.y), b.carrier, b.room, b.timer]), st: w.stops.map(s => [s.owner, s.room, s.t, s.max, s.kind[0], s.start]),
       m: [w.match.score[0], w.match.score[1], w.match.time, w.match.over ? 1 : 0, w.match.winner], sp: w.spills.map(s => [s.x0, s.x1, s.y, s.room, s.kind[0], s.life]),
@@ -397,10 +398,16 @@
       const f = w.fighters.find(f => f.seat === s.seat);
       const peer = net.room.peers.get(s.slot);
       if (peer && peer.relay) { relayViewer = relayViewer || f; continue; }
-      net.room.send(s.slot, snapFor(w, f, evs), true);
+      net.room.send(s.slot, snapFor(w, f, evs, (net.inputs[s.slot] || {}).seq || 0), true);
     }
     // the relay carries one shared state for every relayed guest (coalesced to ~4 writes/s by FTRelay)
-    if (relayViewer && net.sendT % 12 === 0) net.room.outbox && net.room.outbox.push(snapFor(w, null, evs));
+    // Relayed guests share one snapshot (LAN server: ~20 Hz; Firestore relay: coalesced to ~4 writes/s).
+    if (relayViewer && (net.lan || net.sendT % 12 === 0) && net.room.outbox) {
+      const shared = snapFor(w, null, net.lan ? evs : (net.relayEv = (net.relayEv || []).concat(evs)).slice(-40));
+      if (!net.lan) net.relayEv = [];
+      shared.ak = {}; for (const [slot, st] of Object.entries(net.inputs)) shared.ak[slot] = st.seq;
+      net.room.outbox.push(shared);
+    }
     if (w.match.over && !net.sentEnd) { net.sentEnd = true; net.room.broadcast({ t: "end", r: summary(w) }); }
     if (!w.match.over) net.sentEnd = false;
   }
@@ -444,7 +451,14 @@
       const bits = s ? localBits(s) : 0;
       net.hist.unshift(bits); if (net.hist.length > 6) net.hist.pop();
       net.seq++;
-      net.room.send(0, { t: "i", s: net.seq, h: net.hist, d: bits }, true);
+      // Direct channels get every tick. Relayed/LAN links (coalesced writes that drop repeats) get
+      // changes plus a 200 ms keep-alive; p marks the packet so the relay does not de-duplicate it.
+      if (!net.room.relaying || bits !== net.lastSent || net.seq - (net.lastSentSeq || 0) >= 12) {
+        net.room.send(0, { t: "i", s: net.seq, h: net.hist, d: bits, p: 1 }, true);
+        net.lastSent = bits; net.lastSentSeq = net.seq;
+      }
+      net.log = net.log || []; net.log.push([net.seq, bits]); if (net.log.length > 90) net.log.shift();
+      predict(w, bits);
     }
     // apply the newest snapshot (own fighter immediately; interpolation for others)
     const snap = net.snaps[net.snaps.length - 1];
@@ -452,12 +466,42 @@
     // display smoothing between 20 Hz snapshots (render-only; the host stays authoritative)
     const k = 1 - Math.pow(0.5, dt / 22);
     for (const o of [...w.fighters, ...w.props]) {
-      if (o.tx === undefined) continue;
+      if (o.tx === undefined || o.predicted) continue;
       if (Math.abs(o.tx - o.x) > 140 || Math.abs(o.ty - o.y) > 140) { o.x = o.tx; o.y = o.ty; }
       else { o.x += (o.tx - o.x) * k; o.y += (o.ty - o.y) * k; }
     }
     const age = performance.now() - (net.lastSnapAt || performance.now());
     Game.netStatus = age > 1500 ? "Waiting for host…" : "";
+  }
+  // Guest-side prediction of the local fighter: movement and attack animation only. Specials,
+  // grabs, doors, banners and every hit stay host-confirmed. Each snapshot resets the fighter to the
+  // host state and replays the inputs the host has not processed yet.
+  const PREDICT = new Set(["stand", "crouch", "squat", "air", "land", "dash", "airdash", "attack", "guard"]);
+  const PRED_MASK = ~(B.special | B.ability | B.grab | B.interact | B.env | B.pass | B.ping);
+  function predictable(f) { return f && PREDICT.has(f.state) && !f.frozen && !f.heldBy && f.hitstop <= 0 && !(f.carry && f.carry.type === "fighter"); }
+  function predict(w, bits) {
+    const me = Game.local();
+    if (!predictable(me) || new URLSearchParams(location.search).has("nopredict")) { if (me) me.predicted = false; return; }
+    const saved = w.events.length;
+    FT.Fighter.input(w, me, bits & PRED_MASK);
+    FT.Fighter.update(w, me);
+    w.events.length = saved; // predicted effects are not replayed as sounds/effects
+    me.predicted = true; me.tx = me.x; me.ty = me.y; me.lastPX = me.x; me.lastPY = me.y;
+  }
+  function reconcile(w, snap) {
+    const net = Game.net, me = Game.local(); if (!me || !net.log) return;
+    const ack = snap.a || (snap.ak && snap.ak[net.room.local]) || 0;
+    net.log = net.log.filter(([q]) => q > ack);
+    if (!predictable(me)) { me.predicted = false; return; }
+    const ox = me.lastPX ?? me.tx, oy = me.lastPY ?? me.ty;
+    me.x = me.tx; me.y = me.ty; me.ground = null;
+    if (me.grounded) w.follow(me);
+    const saved = w.events.length;
+    for (const [, b] of net.log) { if (!predictable(me)) break; FT.Fighter.input(w, me, b & PRED_MASK); FT.Fighter.update(w, me); }
+    w.events.length = saved;
+    // small corrections are blended so the local fighter does not stutter
+    if (Math.abs(me.x - ox) < 24 && Math.abs(me.y - oy) < 24) { me.x = ox + (me.x - ox) * 0.5; me.y = oy + (me.y - oy) * 0.5; if (me.grounded) w.follow(me); }
+    me.predicted = true; me.tx = me.x; me.ty = me.y; me.lastPX = me.x; me.lastPY = me.y;
   }
   function applySnap(w, s) {
     w.tick = s.k;
@@ -467,10 +511,11 @@
       if (!f) { f = w.fighters.find(x => x.seat === a[1]); if (f) f.id = a[0]; else f = w.addFighter({ seat: a[1], team: a[2] }); f.id = a[0]; }
       seen.add(f.id);
       if (f.tx === undefined) { f.x = a[3]; f.y = a[4]; }
+      if (f.predicted) { f.lastPX = f.x; f.lastPY = f.y; }
       Object.assign(f, { team: a[2], tx: a[3], ty: a[4], vx: a[5], vy: a[6], face: a[7], state: STATES[a[8]] || "stand", sf: a[9], hp: a[10], move: a[11], room: a[12],
         grounded: !!(a[13] & 1), crouch: !!(a[13] & 2), frozen: !!(a[13] & 4), counterLive: !!(a[13] & 8), lassoUsed: !!(a[13] & 16), spawnInv: a[13] & 32 ? 1 : 0, inv: a[13] & 64 ? 1 : 0,
         lasso: a[14] ? { phase: a[14][0], tx: a[14][1], ty: a[14][2] } : null, carry: a[15] ? { type: a[15][0] === 1 ? "prop" : "fighter", id: a[15][1] } : null,
-        heldBy: a[16], banner: a[17], stopCharge: a[18], stopRecharge: a[19], cdCounter: a[20], cdLed: a[21], tromb: a[22], respawn: a[23], guardT: a[24], label: a[25], stats: a[27] || f.stats });
+        heldBy: a[16], banner: a[17], stopCharge: a[18], stopRecharge: a[19], cdCounter: a[20], cdLed: a[21], tromb: a[22], respawn: a[23], guardT: a[24], label: a[25], stats: a[27] || f.stats, jumps: a[28] ?? f.jumps, airDash: a[29] ?? f.airDash, fastFall: !!a[30], hs: a[31] || 0, hitstop: a[32] || 0 });
       f.combo.hits = a[26];
       f.hidden = false;
     }
@@ -496,6 +541,7 @@
     w.spills = s.sp.map(a => ({ x0: a[0], x1: a[1], y: a[2], room: a[3], kind: a[4] === "p" ? "paint" : "soda", life: a[5] }));
     w.pings = (s.pg || []).map(a => ({ id: a[0], team: a[1], room: a[2], x: a[3], y: a[4], at: a[5], until: a[6] }));
     w.events = s.e || [];
+    reconcile(w, s);
     afterStep(w);
   }
   // Developer network conditioner: ?netsim=latencyMs,jitterMs,lossPercent (applies to this client's outgoing frames)
