@@ -16,8 +16,8 @@ proposes (tentative, open to change), and what changed after testing.
 
 ## 2. Tentative proposals (please review)
 
-### Canary's appearance (provisional)
-Warm dark-brown hair with a side-swept fringe and a low ponytail tied with a **canary-yellow scrunchie** (her one name-motif accent). Tiny dot eyes, small brows that read as determined, light cheeks. Fingerless work gloves and a coil of copper wire clipped at her belt (robotics club; also the source of her lasso). Below-the-knee pleated skirt with dark leggings and white sneakers.
+### Canary's appearance (creator direction, updated)
+**Blonde twin tails and blue eyes** (creator request), with a **mischievous** default look: heavy-lidded eyes, one cocked eyebrow and a lopsided smirk; the face goes level and focused for the counter stance and time stop. Pointed bangs with a side lock, twin tails tied with school-coloured ribbons (ice blue for Northfield, crimson for Suncrest) that swing on a spring with her movement. Fingerless work gloves and a coil of copper wire at her belt (robotics club; also the source of her lasso). Below-the-knee pleated skirt with dark leggings and white sneakers.
 - Northfield: navy cardigan, white collar, ice-blue trim, silver accents, "N".
 - Suncrest: orange varsity jacket with burgundy sleeves, gold "S", burgundy skirt.
 - Her faith is part of who she is in the profile and the lore, not a visual gimmick or a power source; the in-game rig carries no religious symbol at gameplay scale. A small three-bar cross pendant on her portrait is a possible addition if the creator wants it.
@@ -74,4 +74,5 @@ Run 6.3 px/f, air 5.2, jump −13.4 (short hop −9.2), double jump −12, gravi
 - **Short key taps** are latched between frames (a press-and-release inside one frame was lost).
 - **Relay/LAN held inputs**: the v0.6 relay writer drops repeated input packets, so a held direction stopped refreshing and the host's stale-input rule released it after 0.5 s. Relayed guests now send on change plus a 200 ms keep-alive, the host waits 1.5 s before treating a relayed seat as idle, and LAN snapshots go out at 20 Hz with per-seat input acknowledgements.
 - **Guest prediction** added for the local fighter's movement after the 8-client LAN test showed ~8–16 ticks of visible input delay.
+- **Attack presentation**: the pale smear blobs were replaced by tapered motion trails that follow the striking hand or foot, plus a spiky impact star and speed streaks on hit.
 - **CPU behaviour**: raiders stop fighting everyone they pass, hop over furniture and opponents, route around barricades, vary routes, and fight back only briefly when hit. This took matches from 0 captures to captures in most seeds.

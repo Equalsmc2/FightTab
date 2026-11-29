@@ -41,7 +41,8 @@
           case "hit": {
             const big = e.lvl >= 3 || e.dmg >= 9;
             this.burst(e.x, e.y, R, big ? 10 : 6, big ? "#fff3b0" : "#ffffff", big ? 5 : 3.5, "spark");
-            this.ring(e.x, e.y, R, big ? 26 : 16, "#fff");
+            this.fx.push({ x: e.x, y: e.y, life: big ? 11 : 8, max: big ? 11 : 8, kind: "star", room: R, r: big ? 30 : 18, rot: Math.random(), col: big ? "#ffd84a" : "#fff4c4" });
+            for (let i = 0; i < (big ? 5 : 3); i++) this.fx.push({ x: e.x - (e.dir || 1) * 6, y: e.y + (Math.random() - 0.5) * 26, life: 9, max: 9, kind: "streak", room: R, dir: e.dir || 1, len: 26 + Math.random() * (big ? 40 : 20) });
             if (big) { this.shake(5); if (e.dmg >= 10) this.impact = Math.max(this.impact, 3); }
             else this.shake(2);
             break;
@@ -298,7 +299,14 @@
         if (!visible(p.room, p.x, p.y)) continue;
         const k = Math.max(0, p.life / p.max);
         ctx.save(); ctx.globalAlpha = k;
-        if (p.kind === "ring") { ctx.strokeStyle = p.col; ctx.lineWidth = 2.5 * k; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.3 - k * 0.6), 0, 7); ctx.stroke(); }
+        if (p.kind === "star") {
+          const r = p.r * (0.7 + (1 - k) * 0.5);
+          ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, rr = i % 2 ? r * 0.38 : r * (i % 4 ? 0.8 : 1); ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath();
+          ctx.fillStyle = p.col; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = "#221c26"; ctx.stroke();
+          ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, 7); ctx.fill();
+        } else if (p.kind === "streak") { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.4 * k; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.dir * p.len * (1.4 - k), p.y); ctx.stroke(); }
+        else if (p.kind === "ring") { ctx.strokeStyle = p.col; ctx.lineWidth = 2.5 * k; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.3 - k * 0.6), 0, 7); ctx.stroke(); }
         else if (p.kind === "spark") { ctx.strokeStyle = p.col; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 2.5, p.y - p.vy * 2.5); ctx.stroke(); }
         else if (p.kind === "dust") { ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.4 - k * 0.6), 0, 7); ctx.fill(); }
         else { ctx.translate(p.x, p.y); ctx.rotate(p.rot += fr ? 0 : 0.2); ctx.fillStyle = p.col; ctx.fillRect(-3, -1.5, 6, 3); }
