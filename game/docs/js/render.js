@@ -242,7 +242,8 @@
       // carried banner on the back
       const b = world.banners.find(b => b.state === "carried" && b.carrier === f.id);
       if (b) { const fb = Object.assign({}, b, { x: f.x - f.face * 12, y: f.y - 10, face: f.face }); E().bannerFlag(ctx, fb, this.t); }
-      const info = FT.Char.draw(ctx, f, { t: frozen ? 0 : this.t, anim: a, seat: f.seat, uniform: f.uniform, alpha, hasTromb: tromb, squash: a.sq, blink: a.blink > 0, wink: a.wink, smearColor: f.team ? "#ffe2bf" : "#dceaff" });
+      const drawFn = this.settings.style === "min" && FT.CharMin ? FT.CharMin.drawOutlined : this.settings.style === "pixel" && FT.CharMin ? ((c, ff, o) => FT.CharMin.drawPixel(c, ff, o, 2)) : FT.Char.draw;
+      const info = drawFn(ctx, f, { t: frozen ? 0 : this.t, anim: a, seat: f.seat, uniform: f.uniform, alpha, hasTromb: tromb, squash: a.sq, blink: a.blink > 0, wink: a.wink, smearColor: f.team ? "#ffe2bf" : "#dceaff" });
       a.hand = info.hand;
       // held prop
       if (f.carry && f.carry.type === "prop") { const p = world.prop(f.carry.id); if (p) E().prop(ctx, p); }

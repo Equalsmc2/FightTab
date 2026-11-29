@@ -144,6 +144,7 @@
           <label class="chk"><input type="checkbox" data-set="flashes" ${s.flashes ? "checked" : ""}> Impact flashes</label>
           <label class="chk"><input type="checkbox" data-set="intense" ${s.intense ? "checked" : ""}> Intense effects (impact frames)</label>
           <label class="chk"><input type="checkbox" data-set="labels" ${s.labels ? "checked" : ""}> Name tags over fighters</label>
+          <label>Fighter art style (trial) <select data-set="style"><option value="" ${!s.style ? "selected" : ""}>Cute chibi</option><option value="min" ${s.style === "min" ? "selected" : ""}>Minimal</option><option value="pixel" ${s.style === "pixel" ? "selected" : ""}>Minimal pixel</option></select></label>
         </div>
         <div class="row end"><button class="btn" data-act="back">Done</button></div>
       </div>`;
