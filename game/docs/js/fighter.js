@@ -9,6 +9,8 @@
   const prof = f => FT.fighters[f.char];
 
   const has = (f, n) => f.buf[n] > 0;
+  // direction held when a button was pressed (so buffered inputs keep their direction)
+  const dirOf = (f, btn) => (btn && f.pdir && f.pdir[btn] !== undefined && f.buf[btn] > 0 ? f.pdir[btn] : f.held & 15);
   const use = (f, n) => { f.buf[n] = 0; };
   const held = (f, n) => (f.held & B[n]) !== 0;
   const horiz = f => (held(f, "right") ? 1 : 0) - (held(f, "left") ? 1 : 0);
@@ -22,7 +24,7 @@
     const press = f.held & ~f.prevHeld;
     if (f.frozen) { f.buf = {}; return; }
     if (f.hitstop <= 0) for (const k in f.buf) if (f.buf[k] > 0) f.buf[k]--;
-    for (let i = 0; i < NAMES.length; i++) if (press & B[NAMES[i]]) f.buf[NAMES[i]] = BUF;
+    for (let i = 0; i < NAMES.length; i++) if (press & B[NAMES[i]]) { f.buf[NAMES[i]] = BUF; f.pdir[NAMES[i]] = f.held & 15; }
     f.prefV = held(f, "up") ? -1 : held(f, "down") ? 1 : 0;
     if (inHitstun(f)) f.prefV = 0;
   }
@@ -143,19 +145,20 @@
     if (has(f, "pass")) { use(f, "pass"); if (f.banner >= 0) w.passBanner(f, { x: horiz(f), y: vert(f) }); }
     if (has(f, "ping")) { use(f, "ping"); w.ping(f, "here"); }
     if (has(f, "ability")) { use(f, "ability"); if (tryAbility(w, f, P)) return true; }
-    if (has(f, "special")) { use(f, "special"); if (trySpecial(w, f, P)) return true; }
+    if (has(f, "special")) { f.spDir = dirOf(f, "special"); use(f, "special"); const r = trySpecial(w, f, P); f.spDir = undefined; if (r) return true; }
     if (has(f, "grab")) { use(f, "grab"); if (tryGrab(w, f, P)) return true; }
     for (const [btn, L] of [["heavy", "H"], ["medium", "M"], ["light", "L"]]) {
       if (has(f, btn)) {
         if (f.carry && f.carry.type === "fighter") { use(f, btn); return false; }
         if (f.carry && f.carry.type === "prop") { use(f, btn); throwProp(w, f); return true; }
-        use(f, btn); startAttack(w, f, pickMove(f, L)); f.chain = [f.move]; f.chainRB = false; return true;
+        const mv = pickMove(f, L); use(f, btn); startAttack(w, f, mv); f.chain = [f.move]; f.chainRB = false; return true;
       }
     }
     return false;
   }
   function pickMove(f, L) {
-    const v = vert(f), h = horiz(f);
+    const btn = { L: "light", M: "medium", H: "heavy" }[L], d = dirOf(f, btn);
+    const v = (d & B.down ? 1 : 0) - (d & B.up ? 1 : 0), h = (d & B.right ? 1 : 0) - (d & B.left ? 1 : 0);
     if (!f.grounded) return "j" + (v < 0 ? "8" : v > 0 ? "2" : "") + L;
     if (v > 0) return "2" + L;
     if (v < 0) return "8" + L;
@@ -222,9 +225,9 @@
     f.vx = f.adx * A.speed * k; f.vy = f.ady * A.speed * k;
     if (f.sf >= 4) {
       for (const [btn, L] of [["heavy", "H"], ["medium", "M"], ["light", "L"]]) if (has(f, btn)) {
-        use(f, btn); f.vx *= 0.8; f.vy *= 0.5; startAttack(w, f, pickMove(f, L)); f.chain = [f.move]; return;
+        const mv = pickMove(f, L); use(f, btn); f.vx *= 0.8; f.vy *= 0.5; startAttack(w, f, mv); f.chain = [f.move]; return;
       }
-      if (has(f, "special")) { use(f, "special"); if (trySpecial(w, f, P)) return; }
+      if (has(f, "special")) { f.spDir = dirOf(f, "special"); use(f, "special"); const r = trySpecial(w, f, P); f.spDir = undefined; if (r) return; }
     }
     if (f.sf >= A.frames) { f.vx *= 0.7; f.vy *= 0.4; setState(f, f.grounded ? "land" : "air"); f.lag = 3; }
     if (f.grounded && f.sf > 2) { f.lag = 3; setState(f, "land"); }
@@ -261,7 +264,7 @@
     if (f.grounded && has(f, "jump")) { use(f, "jump"); setState(f, "squat"); return; }
     if (has(f, "grab")) { use(f, "grab"); if (tryGrab(w, f, P)) return; }
     for (const [btn, L] of [["heavy", "H"], ["medium", "M"], ["light", "L"]]) if (has(f, btn)) {
-      use(f, btn); startAttack(w, f, pickMove(f, L)); f.chain = [f.move]; return;
+      const mv = pickMove(f, L); use(f, btn); startAttack(w, f, mv); f.chain = [f.move]; return;
     }
   }
   // ---------------------------------------------------------------- attacks
@@ -301,7 +304,7 @@
         if (!f.grounded && has(f, "dash") && f.airDash > 0) { use(f, "dash"); startAirDash(w, f, P, false); return; }
         if (!f.grounded && has(f, "jump") && f.jumps > 0 && lvl >= 2) { use(f, "jump"); f.jumps--; f.vy = P.airJump; setState(f, "air"); w.ev("jump2", { id: f.id, x: f.x, y: f.y, room: f.room }); return; }
       }
-      if (has(f, "special")) { use(f, "special"); if (trySpecial(w, f, P)) return; }
+      if (has(f, "special")) { f.spDir = dirOf(f, "special"); use(f, "special"); const r = trySpecial(w, f, P); f.spDir = undefined; if (r) return; }
     }
     if (f.sf >= total) { f.crouch = f.grounded && held(f, "down"); stand(f); }
   }
@@ -599,14 +602,15 @@
   }
   // ---------------------------------------------------------------- specials
   function trySpecial(w, f, P) {
-    const S = P.specials, v = vert(f), h = horiz(f);
+    const d = f.spDir !== undefined ? f.spDir : f.held & 15;
+    const S = P.specials, v = (d & B.down ? 1 : 0) - (d & B.up ? 1 : 0), h = (d & B.right ? 1 : 0) - (d & B.left ? 1 : 0);
     if (f.carry && f.carry.type === "fighter") return false;
     const myStop = w.stops.find(s => s.owner === f.id);
     if (v < 0) {
       if (f.lassoUsed) { w.ev("deny", { id: f.id, x: f.x, y: f.y - 90, room: f.room }); return false; }
       f.lassoUsed = true;
-      let ax = h || f.face, ay = -1;
-      if (h) ax = h; else ax = f.face * 0.55;
+      // up = nearly straight up; up + side = 45 degrees
+      let ay = -1, ax = h ? h * 0.95 : f.face * 0.05;
       if (h) f.face = h;
       const len = Math.hypot(ax, ay); ax /= len; ay /= len;
       setState(f, "lasso"); f.lasso = { phase: "wind", dx: ax, dy: ay, len: 0, tx: f.x, ty: f.y - 50, t: 0 };
@@ -682,6 +686,8 @@
       markPersonal(w, f, p);
       w.ev("toss", { id: f.id, x: p.x, y: p.y, room: f.room, kind: "trombone" });
     }
+    // the second press can come any time while the trombone is in the air
+    if (f.sf > S.s && has(f, "special") && f.tromb) { const t = w.prop(f.tromb); if (t && !t.ext && !t.grounded) { use(f, "special"); t.ext = true; t.vx += Math.sign(t.vx || f.face) * 2.2; t.armed = Math.max(t.armed, 30); t.hitT = {}; w.ev("slide", { id: f.id, x: t.x, y: t.y - 10, room: t.room }); } }
     if (f.sf >= S.s + S.r) stand(f);
   }
   function segBlocked(w, x0, y0, x1, y1) {
@@ -706,7 +712,7 @@
       const px = hx + L.dx * prev, py = hy + L.dy * prev;
       L.tx = hx + L.dx * L.len; L.ty = hy + L.dy * L.len;
       // anchors near the wire tip latch first
-      let anchor = null, ad = 30;
+      let anchor = null, ad = 40;
       for (const a of w.anchors) {
         const d = distToSeg(a.x, a.y, px, py, L.tx, L.ty);
         if (d < ad && !segBlocked(w, hx, hy, a.x, a.y)) { ad = d; anchor = a; }

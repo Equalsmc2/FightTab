@@ -66,7 +66,7 @@
       // Side: LED scatter. Pieces spawn at frame s.
       led: { s: 9, r: 18, cd: 66, pieces: 6, dmg: 2, perTarget: 3, stunPieces: 2, life: [38, 52] },
       // Neutral: trombone toss with second-press slide extension.
-      trombone: { s: 14, r: 16, vx: 7.2, vy: -6.2, dmg: 9, slideDmg: 11, slideWindow: 42, recall: 360 },
+      trombone: { s: 14, r: 16, vx: 6.4, vy: -5.8, dmg: 9, slideDmg: 11, slideWindow: 42, recall: 360 },
       // Up: wire lasso.
       lasso: { s: 6, range: 250, speed: 24, reel: 12.5, maxReel: 44, whip: 3, r: 14 }
     },

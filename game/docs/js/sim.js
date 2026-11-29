@@ -17,7 +17,7 @@
     toolbox: [30, 20, 5, "metal", 120, 1, 0, 0.15, 0.6], robot: [44, 34, 10, "metal", 150, 1, 0, 0.2, 0.3],
     stand: [26, 56, 2, "metal", 60, 1, 0, 0.2, 0.5], easel: [34, 64, 4, "wood", 50, 1, 0, 0.2, 0.5],
     paint: [14, 18, 1.2, "can", 8, 1, 0, 0.25, 0.4],
-    trombone: [70, 18, 5, "brass", 9999, 1, 0, 0.3, 0.45], led: [6, 6, 0.05, "glass", 9999, 0, 0, 0.35, 0.3],
+    trombone: [70, 18, 5, "brass", 9999, 1, 0, 0.18, 1.1], led: [6, 6, 0.05, "glass", 9999, 0, 0, 0.35, 0.3],
     debris: [10, 6, 0.4, "wood", 9999, 0, 0, 0.25, 0.6]
   };
   const STRENGTH = { glass: 60, wood: 150, plastic: 120, metal: 260, paper: 40, can: 30, brass: 9999, rubber: 9999, concrete: 9999 };
@@ -79,7 +79,7 @@
         combo: { hits: 0, used: {}, wb: false, gb: false, by: 0, grav: 1, dmg: 0 }, kd: false, trip: false, wbFlag: false, gbFlag: false, slamOk: false,
         escapeCd: 0, slamCd: 0, cdCounter: 0, cdLed: 0, tromb: 0, trombT: 0, trombExt: false,
         stopCharge: 1, stopRecharge: 0, lasso: null, carry: null, heldBy: 0, holdT: 0, door: null, doorLock: 0, doorLockId: -1,
-        drop: null, dropT: 0, guardT: 0, parryCd: 0, respawn: 0, spawnInv: 0, ladder: -1, held: 0, prevHeld: 0, buf: {},
+        drop: null, dropT: 0, guardT: 0, parryCd: 0, respawn: 0, spawnInv: 0, ladder: -1, held: 0, prevHeld: 0, buf: {}, pdir: {},
         stairBias: 0, hitstunAttacker: 0, stats: { kos: 0, downs: 0, caps: 0, returns: 0, dmg: 0, steals: 0 }, banner: -1,
         lastHitBy: 0, frozen: false, label: o.label || "", school: o.team, uniform: o.uniform ?? o.team, color: o.color ?? o.seat
       };
@@ -331,7 +331,7 @@
       st.state = "swing"; st.t = 42; st.cd = 24; st.dir = sign(dx); st.hp -= 1;
       if (st.hp <= 0) st.state = "broken";
       b.vx *= 0.86;
-      if (isF) { b.slamCd = 100; b.hs += 8; b.slamOk = false; }
+      if (isF) { b.slamCd = 100; b.hs += 8; b.slamOk = false; b.vx = sign(dx) * Math.max(Math.abs(b.vx), 9); b.vy = Math.min(b.vy, -3); b.grounded = false; b.state = "tumble"; }
       this.ev("slam", { x: (d.x0 + d.x1) / 2, y: d.y1 - 60, room: this.roomAt(b.x, b.y - 30), door: d.id, broken: st.state === "broken", power: speed * (b.mass || 1), dir: sign(dx) });
       return true;
     }
