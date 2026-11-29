@@ -303,6 +303,9 @@
       pr("stand", CL + 180, UP_Y); pr("stand", CL + 640, UP_Y); pr("chair", CL + 700, UP_Y); pr("chair", CL + 800, UP_Y); pr("toolbox", CL + 360, UP_Y - 90, "case");
     }
     // Roof
+    dc(6, "roofdeck", N.w0, ROOF_Y, N.ext1 - N.w0, 6);
+    dc(6, "vent", G + 300, ROOF_Y, 40, 46); dc(6, "vent", CL + 160, ROOF_Y, 34, 40); dc(6, "dish", ST + 560, ROOF_Y, 60, 70);
+    dc(6, north ? "solar" : "solar", CL + 520, ROOF_Y, 280, 46); dc(6, "tennisball", G + 860, ROOF_Y, 6, 6); dc(6, "tennisball", HL + 640, ROOF_Y, 6, 6);
     dc(6, "hvac", HL + 200, ROOF_Y, 250, 90); dc(6, "tank", HL + 900, ROOF_Y, 160, 150); dc(6, "antenna", HL + 320, ROOF_Y, 10, 260);
     dc(6, "antenna", CL + 380, ROOF_Y, 8, 230);
     pr("chair", ST + 200, ROOF_Y, "lawn"); pr("cone", CL + 800, ROOF_Y);

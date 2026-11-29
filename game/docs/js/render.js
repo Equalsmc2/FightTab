@@ -188,7 +188,14 @@
       // time-stop presentation (room-local)
       this.drawStops(ctx, world, view, visRooms, visible, opt);
       if (this.settings.hitboxes) this.debugBoxes(ctx, world);
-      // labels
+      // labels: stagger tags that would overlap in a crowd
+      const tags = fighters.filter(f => f.state !== "ko").sort((a, b) => a.x - b.x);
+      const placed = [];
+      for (const f of tags) {
+        let lift = 0;
+        for (const q of placed) if (Math.abs(q.x - f.x) < 62 && Math.abs(q.y - (f.y - lift)) < 15) lift += 16;
+        f.tagLift = lift; placed.push({ x: f.x, y: f.y - lift });
+      }
       for (const f of fighters) this.label(ctx, f, opt);
       this.drawPings(ctx, world, opt.team, view);
       this.drawPops(ctx, visible);
@@ -268,7 +275,7 @@
       if (!this.settings.labels || f.state === "ko") return;
       const local = opt.localIds && opt.localIds.includes(f.id);
       const col = FT.Char.SEAT_COLORS[f.seat % 8];
-      const y = f.y - 92;
+      const y = f.y - 92 - (f.tagLift || 0);
       ctx.save();
       ctx.font = '800 9px "Archivo", Arial, sans-serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       const tag = (f.seat + 1) + " " + (f.label || f.name);

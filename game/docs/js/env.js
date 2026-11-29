@@ -137,7 +137,7 @@
   }
   function skyline(ctx, view) {
     // distant suburb: parallax rooftops and trees (drawn in screen-relative world space)
-    const par = 0.35, base = -10;
+    const par = 0.35, base = view.y < -900 ? view.y + view.h * 0.8 : -10;
     ctx.save();
     for (let layer = 0; layer < 2; layer++) {
       const k = layer ? 0.55 : par, col = layer ? "#a7b59a" : "#c3c7b3";
@@ -356,6 +356,17 @@
       case "tank": rect(ctx, x + 10, y - h, w - 20, h - 40, "#8f9aa8"); ink(ctx, x + 10, y - h, w - 20, h - 40, 2.5); for (let i = 0; i < 4; i++) rect(ctx, x + 16 + i * 40, y - 40, 6, 40, "#5d6570"); break;
       case "antenna": rect(ctx, x, y - h, w, h, "#7d8792"); ctx.fillStyle = "#c0392b"; ctx.beginPath(); ctx.arc(x + w / 2, y - h, 5 + Math.sin(T * 4) * 1, 0, 7); ctx.fill(); ctx.strokeStyle = "#7d8792"; ctx.lineWidth = 2; for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(x - 14 + i * 2, y - h + i * 40); ctx.lineTo(x + w + 14 - i * 2, y - h + i * 40); ctx.stroke(); } break;
       case "skylight": case "hatch": break; // drawn by the structure pass
+      case "roofdeck": {
+        rect(ctx, x, y - 6, w, 6, "#8d857c");
+        ctx.fillStyle = "#a39a8e"; for (let i = 0; i < w; i += 7) { if (x + i < view.x - 10 || x + i > view.x + view.w + 10) continue; ctx.fillRect(x + i, y - 6 + (rnd(i) * 4 | 0), 3, 2); }
+        // flashing along the edges
+        rect(ctx, x, y - 30, 14, 30, "#9a948a"); ink(ctx, x, y - 30, 14, 30, 1.5);
+        break;
+      }
+      case "vent": rect(ctx, x, y - h, w, h, "#a7afb8"); ink(ctx, x, y - h, w, h, 2); rect(ctx, x - 6, y - h - 10, w + 12, 10, "#8f9aa8"); ink(ctx, x - 6, y - h - 10, w + 12, 10, 2); break;
+      case "dish": ctx.strokeStyle = "#7d8792"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x + w / 2, y); ctx.lineTo(x + w / 2, y - h * 0.5); ctx.stroke(); ctx.fillStyle = "#e8ecf0"; ctx.beginPath(); ctx.ellipse(x + w / 2, y - h * 0.65, w / 2, h * 0.35, -0.5, 0, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke(); break;
+      case "solar": for (let i = 0; i < w; i += 70) { ctx.save(); ctx.translate(x + i, y); ctx.fillStyle = "#3b3f48"; ctx.fillRect(10, -26, 4, 26); ctx.fillRect(50, -40, 4, 40); ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(64, -46); ctx.lineTo(64, -40); ctx.lineTo(0, -18); ctx.closePath(); ctx.fillStyle = "#2d5f9e"; ctx.fill(); ctx.strokeStyle = "#bcd6ee"; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); } break;
+      case "tennisball": ctx.fillStyle = "#d9f26a"; ctx.beginPath(); ctx.arc(x, y - 5, 5, 0, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke(); break;
       case "fireescape": {
         // landing grating, rail, and a steel stair that follows the walkable slope exactly
         ctx.strokeStyle = "#3b3f48"; ctx.lineWidth = 4;
