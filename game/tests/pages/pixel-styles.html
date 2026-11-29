@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#efe7d8"><canvas id="c" width="1500" height="1150"></canvas>
+<script src="../../docs/js/util.js"></script><script src="../../docs/js/campus.js"></script><script src="../../docs/js/moves.js"></script>
+<script src="../../docs/js/char.js"></script><script src="../../docs/js/char-min.js"></script><script src="../../docs/js/pixel.js"></script>
+<script>
+const x=document.getElementById('c').getContext('2d');x.imageSmoothingEnabled=false;
+const P=FT.Char.POSES,A=FT.Char.ATK;
+const poses=[['idle',P.idle],['run',P.run1],['jab',A.jab[1]],['roundhouse',A.roundhouse[1]],['launcher',A.launcher[1]],['heel drop',A.heeldrop[1]],['counter',P.counter],['hit',P.hit]];
+const F=u=>({x:0,y:0,face:1,state:'stand',sf:0,vx:0,uniform:u,char:'canary'});
+const O=(pose,u,n)=>({pose,t:0.4,uniform:u,seat:0,hasTromb:true,fx:true,anim:{hairX:n==='run'?-0.9:0,vx:n==='run'?5:0}});
+function title(t,sub,y){x.fillStyle='#2a2430';x.font='bold 18px sans-serif';x.fillText(t,16,y);x.font='13px sans-serif';x.fillStyle='#6b6570';x.fillText(sub,16,y+18);}
+// A: hand-placed sprite
+title('A · Hand-pixeled sprite','Every pixel placed by hand (idle shown). Most authentic, but each pose/attack frame must be hand-drawn.',30);
+FT.Pixel.drawSprite(x,140,250,5,0);FT.Pixel.drawSprite(x,320,250,5,1,1,FT.Pixel.SPRITE_JAB);FT.Pixel.drawSprite(x,1000,250,5,1);FT.Pixel.drawSprite(x,1200,250,5,0,1,FT.Pixel.SPRITE_JAB);x.save();x.translate(1365,160);x.fillStyle='#fff';x.strokeStyle='#3a2430';x.lineWidth=3;x.beginPath();for(let i=0;i<16;i++){const a=i/16*6.283,r=i%2?9:24;x.lineTo(Math.cos(a)*r,Math.sin(a)*r);}x.closePath();x.fill();x.stroke();x.restore();
+FT.Pixel.drawSprite(x,470,250,3,0);FT.Pixel.drawSprite(x,560,250,3,1);FT.Pixel.drawSprite(x,640,250,2,0);FT.Pixel.drawSprite(x,700,250,2,1);
+x.fillStyle='#6b6570';x.font='12px sans-serif';x.fillText('×5 idle + hand-drawn jab        ×3        ×2 (≈ in-game)                                              Suncrest idle + jab with an impact',100,272);
+// B, C, D: rig-based pixel renders (all poses come free from the animation rig)
+const rows=[
+ ['B · Chibi pixel','Her cute design rendered as pixels: limited palette + 1-px outline. Keeps every animated pose.',(c,f,o)=>FT.Pixel.pixelate(c,FT.Char.draw,f,o,1.7,'chibi'+f.uniform),300,2.4],
+ ['C · Minimal pixel','Slim fighting-game figure as pixels. Clearest action, least facial detail.',(c,f,o)=>FT.Pixel.pixelate(c,FT.CharMin.draw,f,o,2,'min','#24202b'),590,2.4],
+ ['D · Tiny 16-bit','Very low resolution, big chunky pixels — reads like a classic arcade sprite.',(c,f,o)=>FT.Pixel.pixelate(c,FT.Char.draw,f,o,3,'chibi'+f.uniform),880,2.4]];
+for(const [t,s,fn,y0,sc] of rows){title(t,s,y0);
+  poses.forEach(([n,pose],i)=>{const cx=70+i*182;
+    for(const u of [0,1]){x.save();x.translate(cx+u*80,y0+235);x.scale(2.1,2.1);x.imageSmoothingEnabled=false;fn(x,F(u),O(pose,u,n));x.restore();}
+    if(y0===300){x.fillStyle='#6b6570';x.font='12px sans-serif';x.fillText(n,cx,y0+40);}
+  });}
+</script>
