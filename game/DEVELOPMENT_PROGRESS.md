@@ -18,7 +18,7 @@ Branch: `claude/epic-volta-io05gh` in `Equalsmc2/FightTab`. The new game lives i
 ## Known limitations (prioritized)
 1. **No live Firebase / internet test yet** (see above).
 2. **Guests have no client-side prediction.** They see 20 Hz snapshots with smoothing; their own inputs feel roughly one round trip + 50 ms late. Next step: predict the local fighter's movement (not combat) and reconcile.
-3. **CPU matches sometimes end 0–0** (3 of 10 seeds). Next: carrier escorts that body-block, defenders that stay home, smarter pick-up timing.
+3. **CPU matches occasionally end 0–0** (1 of 10 seeds) and rarely reach three captures. Next: carrier escorts that body-block, defenders that stay home, smarter pick-up timing.
 4. **No reconnect** for dropped guests; host leaving ends the room (as in v0.6).
 5. **Relay fallback is slow** (~4 updates/s shared Firestore document) and costs Firestore writes: about 4 writes/s for the host plus ~6/s per relayed guest while a match runs. Direct WebRTC uses no Firestore writes after setup. Without a TURN service some strict NATs will fall back to the relay. A TURN service would need a paid or self-hosted provider; not added.
 6. **Host trust:** the host's browser decides everything; a modified host can cheat. Guests cannot (inputs are validated and rate-limited).

@@ -40,7 +40,7 @@ Legend: ✅ implemented and exercised · 🟡 partial / simplified · ❌ not im
 | World | Freight lift with switches | ✅ | Robotics↔Classroom and Band↔Cafeteria |
 | World | No starting prop blocks a door | ✅ | test 23 |
 | CPU | Navigate whole campus (doors, stairs, ladders, lift, drops), steal/return/hunt/escort/defend, fight, specials, time stop, pings | ✅ | CPU match table |
-| CPU | Never scoreless | 🟡 | 7/10 seeded matches had captures; 3 ended 0–0 in brawls |
+| CPU | Never scoreless | 🟡 | 9/10 seeded matches had captures; one 4v4 ended 0–0 |
 | Art | Original rig, 2 uniforms, authored poses for every state, smears, secondary hair motion | ✅ | screenshots |
 | Art | Environment art for every room, facades, roofs, street | ✅ | tour montage |
 | UI | Menu, school select, online/LAN lobby, practice tools, HUD, map, pause, settings, controls/remap, results/rematch | ✅ | screenshots |

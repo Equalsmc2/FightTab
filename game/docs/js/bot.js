@@ -98,8 +98,15 @@
       }
       const goal = this.chooseGoal(w, f);
       const foe = this.closestFoe(w, f);
+      // carrying: an opportunist uses the stop to slip away, or passes to a teammate ahead
+      if (goal.kind === "home" && foe && foe.d < 260 && f.stopCharge && f.stopRecharge <= 0 && f.grounded && !w.stops.some(s => s.owner === f.id)) return B.ability;
+      if (goal.kind === "home" && foe && foe.d < 90) {
+        const homeDir = Math.sign(C.stands[f.team].x - f.x);
+        const mate = w.fighters.find(o => o.team === f.team && o !== f && o.state !== "dead" && o.room === f.room && (o.x - f.x) * homeDir > 60 && Math.abs(o.x - f.x) < 360 && Math.abs(o.y - f.y) < 80);
+        if (mate && this.rng() < 0.2) { f.face = homeDir; return B.pass | (homeDir > 0 ? B.right : B.left); }
+      }
       const myStop = w.stops.find(s => s.owner === f.id && s.kind === "full");
-      if (myStop && foe) return this.stopPlay(w, f, foe.o);
+      if (myStop && foe && goal.kind !== "home") return this.stopPlay(w, f, foe.o);
       if (foe && this.shouldFight(w, f, foe, goal)) { bits = this.fight(w, f, foe.o, foe.d); if (bits !== null) return bits; }
       return this.navigate(w, f, goal);
     }

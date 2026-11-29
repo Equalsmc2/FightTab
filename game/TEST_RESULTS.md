@@ -53,20 +53,20 @@ node tests/match-run.cjs 6 3 normal
 node tests/match-run.cjs 4 4 normal
 ```
 
-| Seeds | Size | Score | Time | KOs | Rooms visited | Door uses | Slams | Time stops | Longest gap without a capture |
+| Seed | Size | Score | Time | KOs | Rooms visited | Door uses | Slams | Time stops | Longest gap without a capture |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 3v3 | 2–1 | 480 s | 43 | 11 | 405 | 0 | 5 | 171 s |
-| 2 | 3v3 | 0–0 | 480 s | 43 | 15 | 337 | 1 | 9 | 480 s |
-| 3 | 3v3 | 0–0 | 480 s | 51 | 11 | 364 | 0 | 13 | 480 s |
-| 4 | 3v3 | **3–1 (won)** | 329 s | 18 | 11 | 280 | 0 | 17 | 99 s |
-| 5 | 3v3 | 2–1 | 480 s | 32 | 13 | 358 | 0 | 20 | 172 s |
-| 6 | 3v3 | 2–2 | 480 s | 42 | 13 | 364 | 1 | 5 | 134 s |
-| 1 | 4v4 | 1–2 | 480 s | 55 | 14 | 522 | 0 | 6 | 142 s |
+| 2 | 3v3 | 2–2 | 480 s | 41 | 13 | 416 | 1 | 4 | 245 s |
+| 3 | 3v3 | 1–2 | 480 s | 41 | 11 | 376 | 0 | 11 | 243 s |
+| 4 | 3v3 | 2–1 | 480 s | 35 | 14 | 386 | 0 | 9 | 224 s |
+| 5 | 3v3 | 0–1 | 480 s | 47 | 11 | 360 | 0 | 11 | 385 s |
+| 6 | 3v3 | 0–2 | 480 s | 45 | 12 | 372 | 0 | 4 | 261 s |
+| 1 | 4v4 | 0–1 | 480 s | 61 | 12 | 446 | 1 | 13 | 343 s |
 | 2 | 4v4 | 0–0 | 480 s | 63 | 14 | 508 | 0 | 7 | 480 s |
-| 3 | 4v4 | 1–0 | 480 s | 66 | 12 | 436 | 1 | 22 | 404 s |
-| 4 | 4v4 | 2–2 | 480 s | 52 | 13 | 518 | 0 | 11 | 143 s |
+| 3 | 4v4 | 2–0 | 480 s | 61 | 12 | 504 | 3 | 12 | 391 s |
+| 4 | 4v4 | 1–0 | 480 s | 58 | 12 | 477 | 1 | 13 | 353 s |
 
-7 of 10 matches scored; 3 were 0–0 brawls. Bots use LEDs (11–43 per match), trombone (3–17), time stop, doors and ladders; they rarely land counters (0–1) or lasso latches (0–1). These numbers show the objective loop works end to end; they say nothing about human fun or balance.
+9 of 10 matches scored; one 4v4 seed ended 0–0. (Before the last CPU change — carriers using time stop to escape and passing ahead to teammates — it was 7 of 10; the earlier run also had one 3v3 match won 3–1 at 329 s.) None reached three captures in this sample. Bots use LEDs (11–43 per match), trombone (3–17), time stop, doors and ladders; they rarely land counters (0–1) or lasso latches (0–1). These numbers show the objective loop works end to end; they say nothing about human fun or balance.
 
 ## C. Real browser (Chromium, served from `tools/serve.mjs`)
 
