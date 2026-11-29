@@ -16,6 +16,9 @@ proposes (tentative, open to change), and what changed after testing.
 
 ## 2. Tentative proposals (please review)
 
+### Art style (creator choice)
+Fighters use a **chunky 16-bit pixel style** (creator picked option D from the pixel-style sheet, `screenshots/19_pixel_styles.png`): the animated vector rig is rendered at 1/3 resolution each frame, limited to a per-school palette, given a 1-pixel outline and snapped to the pixel grid. Menu and HUD portraits use a finer pixel grid. Settings → Fighter art style can switch to the cute vector, minimal or minimal-pixel versions.
+
 ### Canary's appearance (creator direction, updated)
 **Blonde twin tails and blue eyes**, cute and **mischievous** (creator requests). Big sparkly blue eyes with highlights and a lash flick, a cat-like grin with one tiny fang, one cocked eyebrow, blush marks, a springy ahoge strand, and an occasional wink when she idles. Fluffy twin tails tied high with big ribbon bows (ice blue for Northfield, pink-red for Suncrest) that swing on a spring with her movement; the tips curl. Soft plum-brown outlines instead of black, small round hands, white knee socks and rounded sneakers, a rounded pleated skirt with a hem stripe and a matching bow at the collar. The face turns calm and focused for the counter stance and time stop. A small copper wire loop at her hip nods to robotics club.
 - Northfield: navy cardigan, white collar, ice-blue trim, silver accents, "N".

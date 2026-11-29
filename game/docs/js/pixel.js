@@ -37,7 +37,7 @@
     }
     x.putImageData(img, 0, 0);
     ctx.save(); ctx.imageSmoothingEnabled = false; if (opts.alpha !== undefined) ctx.globalAlpha *= opts.alpha;
-    ctx.drawImage(c, Math.round(f.x - S), Math.round(f.y - S), W * px, H * px);
+    ctx.drawImage(c, Math.round(f.x / px) * px - S, Math.round(f.y / px) * px - S, W * px, H * px);
     ctx.restore();
     return info ? { hand: [info.hand[0] - S + f.x, info.hand[1] - S + f.y], head: [info.head[0] - S + f.x, info.head[1] - S + f.y] } : null;
   }
@@ -118,5 +118,14 @@
     }
     ctx.restore();
   }
+  // Draw Canary in the chosen art style. Default "pixel16": chunky 16-bit pixel render of the rig.
+  function drawFighter(ctx, f, opts, style) {
+    style = style ?? (FT.Game && FT.Game.settings && FT.Game.settings.style) ?? "pixel16";
+    if (style === "cute" || style === "") return FT.Char.draw(ctx, f, opts);
+    if (style === "min" && FT.CharMin) return FT.CharMin.drawOutlined(ctx, f, opts);
+    if (style === "pixel" && FT.CharMin) return FT.CharMin.drawPixel(ctx, f, opts, 2);
+    return pixelate(ctx, FT.Char.draw, f, opts, opts.px || 3, "chibi" + (opts.uniform ?? f.uniform ?? f.team ?? 0));
+  }
+  FT.drawFighter = drawFighter;
   FT.Pixel = { pixelate, drawSprite, SPRITE_IDLE, SPRITE_JAB, PALETTES };
 })(globalThis);

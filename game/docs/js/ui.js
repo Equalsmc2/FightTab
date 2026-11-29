@@ -33,7 +33,7 @@
     const sc = h / 84;
     ctx.save(); ctx.translate(w * 0.47, h * 1.04); ctx.scale(sc, sc);
     const pose = FT.Char.POSES[cv.dataset.pose || "idle"];
-    FT.Char.draw(ctx, { x: 0, y: 0, face: 1, state: "stand", sf: 0, vx: 0, char: "canary", uniform: u, team: u }, { pose, t: 0, seat: 0, uniform: u, fx: false, hasTromb: true });
+    FT.drawFighter(ctx, { x: 0, y: 0, face: 1, state: "stand", sf: 0, vx: 0, char: "canary", uniform: u, team: u }, { pose, t: 0, seat: 0, uniform: u, fx: false, hasTromb: true, px: 1.4 });
     ctx.restore();
   }
   const wordmark = () => `<div class="wordmark"><span class="w1">FIGHT</span><span class="w2">TAB</span><i></i></div>`;
@@ -144,7 +144,7 @@
           <label class="chk"><input type="checkbox" data-set="flashes" ${s.flashes ? "checked" : ""}> Impact flashes</label>
           <label class="chk"><input type="checkbox" data-set="intense" ${s.intense ? "checked" : ""}> Intense effects (impact frames)</label>
           <label class="chk"><input type="checkbox" data-set="labels" ${s.labels ? "checked" : ""}> Name tags over fighters</label>
-          <label>Fighter art style (trial) <select data-set="style"><option value="" ${!s.style ? "selected" : ""}>Cute chibi</option><option value="min" ${s.style === "min" ? "selected" : ""}>Minimal</option><option value="pixel" ${s.style === "pixel" ? "selected" : ""}>Minimal pixel</option></select></label>
+          <label>Fighter art style <select data-set="style">${[["pixel16", "16-bit pixel"], ["cute", "Cute vector"], ["min", "Minimal"], ["pixel", "Minimal pixel"]].map(([v, l]) => `<option value="${v}" ${(s.style || "pixel16") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         </div>
         <div class="row end"><button class="btn" data-act="back">Done</button></div>
       </div>`;

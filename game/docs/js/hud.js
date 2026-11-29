@@ -70,7 +70,7 @@
     // portrait (live rig, idle pose)
     ctx.save(); ctx.beginPath(); rr(ctx, x, y, 62, 90, 12); ctx.clip();
     ctx.translate(x + 31, y + 132); ctx.scale(1.55, 1.55);
-    FT.Char.draw(ctx, { x: 0, y: 0, face: 1, state: "stand", sf: 0, vx: 0, char: "canary", uniform: f.uniform, team: f.team }, { pose: FT.Char.POSES.idle, t: 0, seat: f.seat, uniform: f.uniform, fx: false });
+    FT.drawFighter(ctx, { x: 0, y: 0, face: 1, state: "stand", sf: 0, vx: 0, char: "canary", uniform: f.uniform, team: f.team }, { pose: FT.Char.POSES.idle, t: 0, seat: f.seat, uniform: f.uniform, fx: false, px: 2 });
     ctx.restore();
     ctx.fillStyle = FT.Char.SEAT_COLORS[f.seat % 8]; rr(ctx, x + 6, y + 6, 22, 18, 5); ctx.fill();
     ctx.fillStyle = INK; ctx.font = FB(12); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(f.seat + 1, x + 17, y + 15.5);

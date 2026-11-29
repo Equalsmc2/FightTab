@@ -11,7 +11,7 @@
     remote: {}, results: null, lastSnap: null, toast: "", toastT: 0
   };
   function loadSettings() {
-    const d = { shake: 1, flashes: 1, intense: 1, labels: true, hitboxes: false, name: "", school: 0, size: 3, diff: "normal" };
+    const d = { shake: 1, flashes: 1, intense: 1, labels: true, style: "pixel16", hitboxes: false, name: "", school: 0, size: 3, diff: "normal" };
     try { Object.assign(d, JSON.parse(localStorage.getItem("fighttab.settings") || "{}")); } catch (_) {}
     return d;
   }
