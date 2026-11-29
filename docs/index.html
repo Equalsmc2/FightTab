@@ -1,46 +1,34 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#214b52"><meta name="description" content="A four-player after-school platform fighter at Maple Junction High.">
-<title>FightTab · After School</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
-</head><body>
-<header><a href="#" id="brand" aria-label="FightTab main menu"><b class="monogram" aria-hidden="true">FT</b>Fight<span>Tab</span></a>
-<nav aria-label="Game tools"><button id="helpBtn">Controls</button><button id="boxesBtn" aria-pressed="false">Hitboxes</button><button id="soundBtn" aria-pressed="false">Sound off</button></nav></header>
-<main>
-<div class="matchbar"><div class="stage-name"><b id="campusName">Maple Junction High</b><span id="modeLabel">West Gym Courtyard</span></div><div class="match-info"><span id="clock"></span><button id="matchMenu" hidden>Match menu</button></div></div>
-<div id="arena">
-<canvas width="640" height="360" id="stage" aria-label="Platform fighting arena"></canvas>
-<div id="overlay"><section id="panel" aria-label="Match setup"></section></div>
-<div id="callout" role="status" hidden></div>
-</div>
-<div id="hud" aria-label="Fighter stocks and damage"></div>
-<div id="touch" aria-label="Touch controls" hidden>
-<div class="pad"><button data-bit="4" class="up" aria-label="Aim up">▲</button><button data-bit="1" class="left" aria-label="Move left">◀</button><button data-bit="8" class="down" aria-label="Aim down or fast fall">▼</button><button data-bit="2" class="right" aria-label="Move right">▶</button></div>
-<div class="actions"><button data-bit="16">Jump</button><button data-bit="32">Light</button><button data-bit="64">Heavy</button><button data-bit="512">Special</button><button data-bit="128">Ability</button><button data-bit="256">Dodge</button></div></div>
-<div id="trainingTools" hidden><button id="dummyBtn">Dummy · Stand</button><button id="resetBtn">Reset positions</button><span id="frameData"></span></div>
-<div id="legend"><span><kbd>A</kbd><kbd>D</kbd> Move</span><span><kbd>Space</kbd> Jump</span><span><kbd>F</kbd><kbd>G</kbd> Attacks</span><span><kbd>E</kbd> Ability</span><span><kbd>H</kbd> Special</span><span><kbd>W</kbd> + <kbd>H</kbd> Recover</span><span><kbd>Shift</kbd> Dodge</span></div>
-<p id="notice" aria-live="polite"></p>
-</main>
-<dialog id="help"><div class="dialoghead"><h2>Controls</h2><button id="dismiss">Close</button></div>
-<table><thead><tr><th>Action</th><th>Keyboard 1</th><th>Keyboard 2</th><th>Gamepad</th></tr></thead>
-<tbody>
-<tr><td>Move / aim</td><td><kbd>W A S D</kbd></td><td><kbd>Arrow keys</kbd></td><td>Left stick / D-pad</td></tr>
-<tr><td>Jump / double jump</td><td><kbd>Space</kbd></td><td><kbd>Enter</kbd></td><td>A / Cross</td></tr>
-<tr><td>Light / heavy</td><td><kbd>F / G</kbd></td><td><kbd>J / K</kbd></td><td>X / Square, Y / Triangle</td></tr>
-<tr><td>Character ability</td><td><kbd>E</kbd></td><td><kbd>I</kbd></td><td>LT / L2</td></tr>
-<tr><td>Directional special</td><td><kbd>H</kbd></td><td><kbd>L</kbd></td><td>B / Circle</td></tr>
-<tr><td>Dodge</td><td><kbd>Left Shift</kbd></td><td><kbd>Right Shift</kbd></td><td>Either bumper</td></tr>
-</tbody></table>
-<p>Tap jump for a short hop. Hold it to jump higher. Down + jump drops through a floating platform. Tap down while descending to fast-fall.</p>
-<p>Aim up or down to change an attack. Down + heavy in the air spikes. Hold a direction in hitstun to steer your launch.</p>
-<p><strong>Lotte · Time Stop.</strong> Press Ability to wind the watch. While everyone else is frozen, move and use Light or Heavy to plant extra seals. The seals arm in order after the clock restarts.</p>
-<p><strong>Inés · Veil Step.</strong> Tap Ability with no direction near a rival to cross behind them. Hold a direction to blink along it, including straight up. A hit lets you cancel the rest of your attack into a blink. Each charge returns in 2.6 seconds.</p>
-<h3>Special moves</h3>
-<p>Tap Special alone or hold a direction as you press it. Up + Special is your recovery. You can use it once before landing, even after spending your double jump. Aim diagonally up to take off toward the stage.</p>
-<table class="movelist"><thead><tr><th>Direction</th><th>Lotte</th><th>Inés</th></tr></thead><tbody id="specialList"></tbody></table>
-<p>Damage increases knockback. Cross a blast boundary and you lose one of your three stocks. The last fighter standing wins.</p>
-</dialog>
-<script src="js/config.js"></script><script src="art/manifest.js"></script><script src="js/rules.js"></script><script src="js/fighters.js"></script><script src="js/props.js"></script><script src="js/engine.js"></script>
-<script src="art/pixels.js"></script><script src="art/portraits.js"></script><script src="art/courtyard.js"></script><script src="art/sprites.js"></script>
-<script src="js/draw.js"></script><script src="js/relay.js"></script><script src="js/rooms.js"></script><script src="js/input.js"></script><script src="js/game.js"></script>
-</body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FightTab</title>
+<meta name="description" content="FightTab — a supernatural school-rivalry fighting game. Play in the browser with friends.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23253a66'/%3E%3Cpath d='M8 6h18l-2 6H15l-1 3h8l-2 6h-8l-2 7H4z' fill='%23f4c430' stroke='%231d1a22' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+<canvas id="game" aria-label="FightTab game view"></canvas>
+<div id="ui" role="dialog" aria-live="polite"></div>
+<script src="js/config.js"></script>
+<script src="js/util.js"></script>
+<script src="js/campus.js"></script>
+<script src="js/moves.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/fighter.js"></script>
+<script src="js/bot.js"></script>
+<script src="js/char.js"></script>
+<script src="js/char-min.js"></script>
+<script src="js/pixel.js"></script>
+<script src="js/env.js"></script>
+<script src="js/render.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/input.js"></script>
+<script src="js/relay.js"></script>
+<script src="js/net.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

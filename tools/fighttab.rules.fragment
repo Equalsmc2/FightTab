@@ -1,5 +1,5 @@
-// BEGIN FightTab rooms v1
-    match /fighttab_rooms_v1/{code} {
+// BEGIN FightTab rooms v2
+    match /fighttab_rooms_v2/{code} {
       function ftSigned() { return request.auth != null; }
       function ftHost() { return ftSigned() && resource.data.host == request.auth.uid; }
       allow get: if ftSigned() && code.matches('[A-HJ-NP-Z2-9]{12}');
@@ -16,12 +16,12 @@
         && request.resource.data.down is string && request.resource.data.down.size() <= 32000;
       allow delete: if ftHost();
       match /seats/{seat} {
-        function roomData() { return get(/databases/$(database)/documents/fighttab_rooms_v1/$(code)).data; }
+        function roomData() { return get(/databases/$(database)/documents/fighttab_rooms_v2/$(code)).data; }
         function isHost() { return ftSigned() && roomData().host == request.auth.uid; }
         function isOwner() { return ftSigned() && resource.data.uid == request.auth.uid; }
         allow list: if isHost();
         allow get: if isHost() || isOwner();
-        allow create: if ftSigned() && seat in ['1','2','3'] && roomData().open == true
+        allow create: if ftSigned() && seat in ['1','2','3','4','5','6','7'] && roomData().open == true
           && roomData().expires > request.time && roomData().host != request.auth.uid
           && request.resource.data.keys().hasOnly(['uid','nonce','offer','answer','mode','up'])
           && request.resource.data.uid == request.auth.uid && request.resource.data.nonce is string
@@ -42,4 +42,4 @@
         allow delete: if isHost() || isOwner();
       }
     }
-    // END FightTab rooms v1
+    // END FightTab rooms v2

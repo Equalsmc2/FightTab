@@ -1,3 +1,7 @@
+/* Room service: Firebase (Enter project) signalling + WebRTC data channels, with the
+   original Firestore relay fallback and LAN server directory. Ported from FightTab v0.6.0
+   rooms.js; the collection, document shape and rules are unchanged so no live rules change
+   is required. Client compatibility is enforced by FT.edition in the roster handshake. */
 (function (global) {
   "use strict";
   const ABC="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -14,7 +18,7 @@
     const code=String(err?.code||"");
     if (code.includes("operation-not-allowed")||code.includes("admin-restricted-operation")||code.includes("configuration-not-found"))
       return "Enter needs anonymous sign-in. The project owner can run SETUP_ENTER_ONLINE.bat once.";
-    if (code.includes("permission-denied")) return "Enter denied room access. Run SETUP_ENTER_ONLINE.bat with the Enter project owner account.";
+    if (code.includes("permission-denied")) return "Enter denied room access. The project owner may need to run SETUP_ENTER_ONLINE.bat once.";
     if (code.includes("unavailable")||code.includes("network-request-failed")||/dynamically imported|module script/i.test(err?.message||""))
       return "Could not reach Enter. Check the connection or use the LAN launcher.";
     return err?.message||"Could not open the room.";
@@ -36,8 +40,8 @@
   }
   async function cloudDirectory() {
     const {F,db,uid,user}=await firebase();
-    const room=c=>F.doc(db,"fighttab_rooms_v1",c);
-    const seat=(c,n)=>F.doc(db,"fighttab_rooms_v1",c,"seats",String(n));
+    const room=c=>F.doc(db,"fighttab_rooms_v2",c);
+    const seat=(c,n)=>F.doc(db,"fighttab_rooms_v2",c,"seats",String(n));
     // createDocument is atomic even when an older project has more permissive rules.
     async function createOnly(collection,id,fields) {
       const url="https://firestore.googleapis.com/v1/projects/"+global.FightTabConfig.projectId+
@@ -50,15 +54,15 @@
     }
     const txt=stringValue=>({stringValue});
     return {
-      async create(c) { await createOnly("fighttab_rooms_v1",c,{host:txt(uid),version:{integerValue:String(signalVersion)},open:{booleanValue:true},down:txt(""),expires:{timestampValue:new Date(until()).toISOString()}}); },
+      async create(c) { await createOnly("fighttab_rooms_v2",c,{host:txt(uid),version:{integerValue:String(signalVersion)},open:{booleanValue:true},down:txt(""),expires:{timestampValue:new Date(until()).toISOString()}}); },
       async check(c) {
         const doc=await F.getDocFromServer(room(c));
         if(!doc.exists() || !doc.data().open || doc.data().expires.toMillis()<=Date.now()) throw Error("This room is closed or has expired.");
         if(doc.data().version!==signalVersion) throw Error("Both players need the same FightTab version.");
       },
       async claim(c,data) {
-        for(let n=1;n<=3;n++) {
-          try { await createOnly("fighttab_rooms_v1/"+c+"/seats",String(n),{nonce:txt(data.nonce),offer:txt(data.offer),mode:txt(data.mode),up:txt(""),uid:txt(uid),answer:txt("")}); return n; }
+        for(let n=1;n<=7;n++) {
+          try { await createOnly("fighttab_rooms_v2/"+c+"/seats",String(n),{nonce:txt(data.nonce),offer:txt(data.offer),mode:txt(data.mode),up:txt(""),uid:txt(uid),answer:txt("")}); return n; }
           catch(e) { if(e.code!=="permission-denied"&&e.code!=="already-exists") throw e; }
         }
         throw Error("No open seat. The room may be full, closed, or missing the FightTab rules.");
@@ -145,8 +149,8 @@
     return pc.localDescription.sdp;
   }
   class Room {
-    constructor(lan,callbacks,fighter="lotte") {
-      this.fighter=fighter; this.fighters={};
+    constructor(lan,callbacks,profile={}) {
+      this.fighter=profile; this.fighters={};
       this.lan=lan; this.cb=callbacks; this.slots=[0]; this.local=-1; this.code=""; this.peers=new Map();
       this.closed=false; this.locked=false; this.ownsRoom=false; this.watches=[]; this.timers=new Set();
       this.relaying=false;this.outbox=null;this.beat=null;
@@ -231,7 +235,7 @@
         if(!rows.some(r=>r.slot===n&&r.nonce===p.nonce))this.remove(n,p,false);
       }
       for(const r of rows) {
-        if(!Number.isInteger(r.slot)||r.slot<1||r.slot>3)continue;
+        if(!Number.isInteger(r.slot)||r.slot<1||r.slot>7)continue;
         let existing=this.peers.get(r.slot);
         if(r.mode==="relay"){
           if(!existing?.relay){if(this.locked)continue;existing=this.hostRelay(r);}
@@ -292,7 +296,7 @@
       else this.fail(Error(p.live?"The host left the room.":"The peer connection could not open."));
     }
     receiveRoster(m) {
-      if(m.edition!==FT.edition){this.fail(Error("This room uses another FightTab version. Everyone should open the same build."));return;}
+      if(m.edition!==FT.edition){this.fail(Error("This room was made with a different FightTab build. Everyone should open the same page."));return;}
       if(!Array.isArray(m.slots)||!m.slots.includes(this.local))return;
       this.slots=m.slots;this.fighters=m.fighters||{};this.cb.lobby(this.slots);
     }

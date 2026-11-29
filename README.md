@@ -1,107 +1,102 @@
-# FightTab · After School 0.3.0
+# FightTab 1.0 — Canary
 
-The last bell rang at Maple Junction High, class of ’06. Lotte is trying to stop the school bus from leaving. Inés is trying to convince the attendance office she was on it the whole time.
+A supernatural school-rivalry fighting game for the browser. Two fictional American high schools —
+**Northfield Academy (Owls)** and **Suncrest High (Wildcats)** — share Maple Street in Maple Junction,
+around 2019. Steal the other school's banner and bring it home. One fighter, **Canary**, with a
+simple power (time stop) and a lot of ways to use it.
 
-FightTab is a browser platform fighter for two to four players. Everyone starts with three stocks and 0% damage. Higher damage sends you farther on the next hit. The last fighter standing wins. The entire courtyard, portraits, sprites and effects are drawn with editable pixel shapes.
+*Simple powers. Complex interactions. Extraordinary situations in ordinary places.*
 
-## The two students
+Everything here — art, animation, sound, music — is authored directly in code (Canvas vector
+drawing and WebAudio synthesis). No generated images, samples or third-party assets.
 
-| Fighter | How her Ability button works |
+## Play
+
+| What you want | How |
 | --- | --- |
-| Lotte Arendt · Setup | A tap winds her stopwatch. After a short, interruptible windup, everyone else freezes for one second. Lotte can move, jump or swing to bank up to three clock seals. |
-| Inés Vega · Rushdown | A neutral tap blinks behind the nearest rival in range and turns to face them. Outside that range, she blinks forward. Hold any direction to aim the teleport, including upward over a ledge. |
+| Play right now, offline | Open `docs/index.html`, or double-click `PLAY_FIGHTTAB.bat` (uses Node.js if present) |
+| Play with friends over the internet | The FightTab website (GitHub Pages) → **Play Online** → Create room → share the invite |
+| Play on the same Wi-Fi | `PLAY_LAN.bat` on one computer; everyone opens the address it prints → **LAN Room** |
+| Two players on one computer | **Local Versus** (split screen; keyboard + keyboard or gamepads) |
+| Learn and lab | **Practice** (dummy behaviours, hitboxes, frame data, prop spawning, room teleport) |
 
-**Lotte's first trick.** Freeze time beside a landing spot. The watch leaves a first seal automatically. Cross to another exit and press Light, then jump and press Light again. The seals arm in order after time resumes. A rival entering a seal sets it off. Lotte also regains an air jump when time stops. The watch recharges in 6.5 seconds of live play.
+### School Rivalry rules (defaults)
+- 3v3 or 4v4 (6–8 seats). Spawn in your own gym, where your banner stands.
+- Touch the enemy banner to take it; bring it to your gym's **HOME** stand. You can capture even while your own banner is missing.
+- First to **3** captures wins; after **8 minutes** the higher score wins; a tie is a draw.
+- **100 HP**. At 0 you are KO'd, drop any banner, and respawn in your gym after **5 s** (1.5 s spawn protection that ends when you attack).
+- **B** passes/throws a carried banner. Your team touching a dropped banner returns it; an untouched dropped banner returns after **24 s**.
+- Friendly fire is off for attacks and for objects your team threw or knocked (including Canary's LEDs and trombone). Neutral objects (nobody touched them) hurt anyone.
+- No roles, plans, routes or tutorials are assigned. The map (M) is factual: rooms, doors, your teammates, banners. It never shows enemies.
 
-**Inés's first trick.** Land a Light and tap Ability during the hit or recovery. Follow it with a neutral Light for a fast jab from her new side. A missed swing has to recover normally. She starts each stock with two blink charges. Each spent charge takes 2.6 seconds to return, one at a time.
+## Controls (remappable in Controls)
 
-Mirror matches work in local and network rooms. Player tags identify each seat even when all four pick the same student.
-
-## Play on Windows
-
-Extract the whole ZIP first. Keep the BAT files next to the docs and tools folders.
-
-| What you want to do | File to open |
-| --- | --- |
-| Fight a CPU, train, or play on one device | PLAY_FIGHTTAB.bat |
-| Play with other devices on your Wi-Fi | PLAY_LAN.bat |
-| Connect internet rooms to the existing Enter project | SETUP_ENTER_ONLINE.bat |
-| Publish this folder or a later art update to Equalsmc2/FightTab | UPLOAD_FIGHTTAB.bat |
-
-**Quick match** lets you choose a student and fight the other one as a CPU. **Local versus** has four configurable seats. Pick a student for each occupied seat and assign separate keyboard layouts, standard gamepads, or CPUs. Press a button on each gamepad so the browser can see it. **Training** gives you a standing or fighting dummy, unlimited respawns, position reset, hitboxes, and the current move frame.
-
-The regular launcher opens the game directly from disk when Node.js is unavailable. Local play has no build step or network dependency. The LAN launcher uses Node.js 20 or newer and can install Node.js LTS through Windows Package Manager on first use.
-
-## Play on the same Wi-Fi
-
-1. One person runs PLAY_LAN.bat and leaves its window open. If Windows asks for local network access, choose your private network.
-2. On that game's main menu, choose **LAN room**, pick a fighter, then choose **Create room**.
-3. Use **Copy invite** or give friends the LAN address printed by the BAT and the twelve-character room code. Other players open the link, pick a fighter and press **Join**.
-4. The host can start once two to four seats have confirmed fighter selections.
-
-The terminal may list more than one address, for example when a VPN is active. Use the host computer's Wi-Fi address. The LAN server carries the match locally.
-
-## Publish and play over the internet
-
-If your earlier FightTab rooms already work with Enter, continue directly to the upload in step 2. All players should open version 0.3.0 to play together.
-
-1. Run SETUP_ENTER_ONLINE.bat once as the owner of Enter. It targets **enter-f1c88** and uses your Google sign-in. It reads the deployed Firestore rules, backs them up under the Windows user's LocalAppData/FightTab/backups folder, compiles the combined rules at Google, and adds the FightTab collection. It enables anonymous sign-in for the existing project if needed. If Firebase Authentication has never been started, the BAT gives the project's Get started link.
-2. Run UPLOAD_FIGHTTAB.bat. Sign in to GitHub if prompted. The BAT pushes to **Equalsmc2/FightTab** and configures GitHub Pages to serve **main /docs**. It prints the Pages address. The first run can install Git and GitHub CLI.
-3. Open the published page. Choose **Online room**, pick a fighter and choose **Create room**. Share the invite. Guests join from their own browsers and can use touch, keyboard, or a gamepad. Keep the host's game tab visible.
-
-The host resolves movement, hits, stocks, and results. Enter matches players through Firestore. Directly connected fighters exchange inputs and snapshots over WebRTC. When a guest cannot connect directly during setup, Enter can relay that seat. A relayed match uses more of the shared project's Firestore quota and can feel less responsive. On the relay, the host coalesces state writes to about four per second for the whole room. Optional short-lived TURN credentials can be supplied by an HTTPS endpoint configured in docs/js/config.js.
-
-Invitations accept new players for roughly ten minutes while the lobby is open. Starting the match locks the roster. Connected fighters can rematch. A departing guest forfeits the current match. If the host leaves, the room closes. Normal exits remove the room records. An abruptly closed browser can leave expired invitation data.
-
-The Firebase helper checks Enter's registered web app, refreshes the included public web key if needed, and appends a marked block under the active document rules. Existing broader Firestore permissions can also apply to the new collection. The uploader clones the current GitHub branch before copying this folder over matching files. It preserves other files and uses a normal push. Keep working in your extracted folder for subsequent uploads.
-
-## Controls
-
-| Action | Keyboard 1 | Keyboard 2 | Standard gamepad |
+| Action | Keyboard P1 | Keyboard P2 | Gamepad |
 | --- | --- | --- | --- |
-| Move and aim | W A S D | Arrows | Left stick or D-pad |
-| Jump | Space | Enter | A / Cross |
-| Light | F | J | X / Square |
-| Heavy | G | K | Y / Triangle |
-| Ability (Time Stop or Veil Step) | E | I | LT / L2 |
-| Special | H | L | B / Circle |
-| Up Special (recovery) | W + H | ↑ + L | Up + B / Circle |
-| Dodge | Left Shift | Right Shift | Either bumper |
+| Move / aim | A D W S | Arrows | Left stick |
+| Jump (tap = short hop) | Space | Num0 or / | A |
+| Dash · air dash · (with guard) dodge/roll · combo break-away | Left Shift | Right Shift | LT |
+| Light / Medium / Heavy | J / K / L | Num1-3 or , . ; | X / Y / B |
+| Guard (tap just before a hit = parry) | U | Num4 or ' | LB |
+| Grab · throw · pick up objects or a teammate | I | Num5 or [ | RB |
+| Directional special | O | Num6 or ] | RT |
+| Time stop | E | Num7 or \ | Right stick (click or flick) |
+| Use door | F | Num8 or Enter | D-pad ↑ |
+| Switch (freight lift) | G | Num9 or - | D-pad ↓ |
+| Pass banner · Ping team | B · Q | Num+ · Num- | D-pad ← · → |
+| Map · Pause/menu · Practice tools | M · Esc · Tab | | Back · Start |
 
-Hold jump for height, tap for a short hop, and jump again in the air. Down and jump drops through a floating platform. Tap down during descent to fast-fall. Aim up or down when pressing an attack to select its direction. Down and heavy in midair spikes. A directional dodge gives a short invulnerability window. Steering during hitstun provides limited control over the launch.
+Online, Esc opens the menu without pausing anyone.
 
-### Directional specials
+### Canary's kit
+- **Normals:** Light, Medium and Heavy, each neutral/forward/up/down, on the ground and in the air (24 moves). Chain L → M → H on hit; up-heavy launches and can be jump-cancelled; air normals can be air-dash-cancelled on hit; air down-heavy is a spiking heel drop.
+- **Down special — Counter:** a short stance (frames 3–17). A strike during it is cancelled and time stops in the room for 21 frames (0.35 s). You get the moment; you choose what to do with it. Throws beat it. 2.5 s cooldown.
+- **Side special — LED scatter:** a handful (6) of broken LED bulbs. 2 damage each, at most 3 pieces per target per throw, only the first 2 add hitstun. Short-lived, no traps.
+- **Neutral special — Trombone toss:** a short, weighty arc. Press special again while it flies to shoot the slide out (longer reach, harder hit). Walk over it to pick it back up; anyone can grab and throw it. If it is far away and abandoned, she fetches it after 6 s.
+- **Up special — Wire lasso:** casts a wire straight up (or 45° with a direction). It latches onto real fixtures (lamps, pipes, ropes, rails, ledges, ladders) and reels her in; misses recoil with a small hop. Once per airtime.
+- **Time stop (E):** everyone else in her room freezes; other rooms, the match clock and the network keep running. She can move, carry teammates, rearrange furniture, throw things (they fly a few frames then hang in the air). **The first damaging contact she lands restarts time** (it is applied once). She can also end it early with E (refunds part of the recharge). It ends after 2.5 s, if she leaves the room, or if she is KO'd. 12 s recharge.
 
-Hold a direction and tap Special. With no direction held, you get the neutral move. On touch, hold an arrow with one thumb and tap Special with the other.
+### The campus
+17 rooms in one continuous side-view world: Northfield gym, Main Hall, Library, stairwell, Classroom 114, Robotics Lab, roof and Owl Courtyard; Maple Street; and Suncrest's mirrored-but-different Sun Court, roof, Band Room, Cafeteria, stairwell, Arts Wing, Commons and gym. Each gym is reachable by the ground floor, the upper floor (through the bleacher balcony) and from the roof through a skylight you have to break. Stairs are real stairs (hold up to climb, down to descend); roofs are reached by ladders through a stairwell hatch or a fire escape. Doors open with F; **hit someone hard into a closed door and they burst through into the next room** (both directions; three slams break it off its hinges). Furniture can be pushed, thrown, broken and used as barricades. Windows, skylights and a worn library floor break under enough force. The freight lift has real switches.
 
-| Input | Lotte | Inés |
-| --- | --- | --- |
-| Neutral | **Hall Pass** throws a folded pass straight ahead. | **Mixtape Toss** throws a CD that can hit on its way out and back. |
-| Side | **Pendulum Swing** sweeps her watch chain in front of her. | **Hallway Slide** sends her forward with a low kick. |
-| Up | **Bell Spring** launches her high off a binder. Steer toward the stage as she rises. | **Fire Escape** kicks diagonally upward. Hold up and toward the stage to aim. |
-| Down | **Pop Quiz** drops an exam that arms when it lands and bursts when a rival steps near. | **Heel Drop** dives heel-first and sends a shockwave across the ground on landing. |
+## Windows launchers
 
-Up Special works even after a double jump. Landing on the courtyard or bleachers refreshes it. While airborne, your HUD shows whether the move is ready or spent. Time Stop and Veil Step use their own charges.
-
-A match lasts up to five minutes. At time, stocks decide first, then lower damage. Tied leaders enter sudden death on one stock at 150%. Simultaneous final ring-outs also trigger sudden death.
-
-## Change the game
-
-| File | What it controls |
+| File | Does |
 | --- | --- |
-| docs/js/rules.js | Stage collision, blast boundaries, stocks, movement, attack timing, damage and knockback |
-| docs/js/fighters.js | Individual move tuning, walk speed, seal timing and teleport charges |
-| docs/js/props.js | Flight paths, collisions and arming for the hall pass, CD and pop quiz |
-| docs/js/engine.js | Fixed-step simulation shared by every play mode |
-| docs/art/manifest.js | Sprite sheets, animation frames, foot anchors and stage background |
-| ART.md | Pixel sizes, filenames and a working animation mapping example |
+| `PLAY_FIGHTTAB.bat` | Starts a local server (Node.js ≥ 18) and opens the game, or opens `docs/index.html` directly |
+| `PLAY_LAN.bat` | LAN server for same-Wi-Fi play (Node.js ≥ 20, offers to install Node LTS via winget) |
+| `SETUP_ENTER_ONLINE.bat` | One-time Firebase setup for the existing **Enter** project (`enter-f1c88`); only needed if online rooms were never configured |
+| `UPLOAD_FIGHTTAB.bat` | Publishes this folder to `Equalsmc2/FightTab` `main` and GitHub Pages `/docs`. **This replaces the live website**; it asks you to type PUBLISH first |
 
-Run the regression suite with Node.js from the extracted folder.
+## Online play: how it works
+- Hosting: the existing GitHub Pages site serves `docs/` (static files only).
+- Rooms: the existing Firestore collection `fighttab_rooms_v2` in the **Enter** project, anonymous sign-in, the same document shapes and security rules as v0.6.0 — **no rules change is required**. Builds are kept apart by an edition string in the roster handshake, so v0.6 players and 1.0 players cannot end up in the same match.
+- Play: WebRTC data channels between each guest and the host (inputs up, 20 Hz per-guest snapshots down). The host's browser runs the authoritative simulation (health, hits, doors, banners, time stop, scoring). If a direct connection fails, the guest falls back to the Firestore relay (about 4 updates/s — playable for testing, not for serious fights).
+- Invites last ~10 minutes; starting the match locks the roster. If a guest disconnects, their fighter stands idle (never AI-controlled). If the host leaves, the room closes.
 
-    node --test
+See `DEVELOPMENT_PROGRESS.md` for limitations and the deployment checklist.
 
-The browser code, editable rules, Windows launchers and uploader are all included in this folder.
+## Develop and test
 
-## Build verification
+```
+node --test                          # 28 simulation, relay and Firebase-setup tests
+node tests/match-run.cjs 6 3         # seeded all-CPU 3v3 matches (captures, KOs, rooms)
+node tools/serve.mjs                 # local server on :4173
+node tools/serve.mjs --lan --port 4180
+node tests/browser-lan.cjs 7         # 8 real Chromium clients over LAN (needs Playwright)
+node tests/browser-lan.cjs 5 120,30,5   # with 120 ms latency, 30 ms jitter, 5 % loss
+node tests/browser-perf.cjs          # frame time in Chromium, 4v4
+node tests/browser-screens.cjs       # regenerates screenshots/
+```
 
-The included suite has 46 checks covering controls, stocks, all eight specials, recovery from either edge with jumps spent, landing resets, time stop, teleports, four-player replays and network input delivery. Run it with `node --test`. Live Enter rooms and native Windows publishing require the owner's signed-in environment.
+| File | What it holds |
+| --- | --- |
+| `docs/js/campus.js` | The whole campus: rooms, walls, doors, stairs, ladders, breakables, lift, props, decor, nav graph |
+| `docs/js/moves.js` | Canary's data: movement constants, 24 normals (frames, boxes, damage, knockback), specials, time stop |
+| `docs/js/sim.js` | Fixed-step world: physics, props/materials, doors/slams, time domains, banners, match rules |
+| `docs/js/fighter.js` | Fighter state machine, cancels, guard/parry, grabs, hit resolution, specials, time stop |
+| `docs/js/bot.js` | Independent CPU players (navigation, objectives, fighting) |
+| `docs/js/char.js` · `env.js` · `render.js` · `hud.js` | Character rig and poses, environment art, renderer, HUD |
+| `docs/js/audio.js` | Synthesized sound effects and music |
+| `docs/js/net.js` · `relay.js` · `config.js` | Rooms (Firebase/WebRTC/relay/LAN), ported from v0.6.0 |
+| `docs/js/main.js` · `ui.js` · `input.js` | Game shell, online protocol, menus, input |

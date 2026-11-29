@@ -31,7 +31,7 @@ async function handle(req,res) {
     if(!lan)reject(404,"Start PLAY_LAN.bat to host a LAN room.");
     const origin=req.headers.origin;
     if(origin && new URL(origin).host!==req.headers.host)reject(403,"Use the LAN game page.");
-    const m=/^\/_fighttab\/rooms\/([A-HJ-NP-Z2-9]{12})(?:\/(seats)(?:\/([1-3]))?)?$/.exec(url.pathname);
+    const m=/^\/_fighttab\/rooms\/([A-HJ-NP-Z2-9]{12})(?:\/(seats)(?:\/([1-7]))?)?$/.exec(url.pathname);
     const key=req.headers["x-fighttab-session"];if(!m||typeof key!=="string"||!/^[A-HJ-NP-Z2-9]{32}$/.test(key))reject(400,"Invalid room or session.");
     const [,code,seats,num]=m, n=Number(num), method=req.method, r=rooms.get(code);
     if(!seats&&method==="POST"){
@@ -62,7 +62,7 @@ async function handle(req,res) {
       if(typeof d.offer!=="string"||d.offer.length>20000||!["direct","relay"].includes(d.mode)||
         (d.mode==="direct"&&!/^v=0/.test(d.offer))||!/^[A-HJ-NP-Z2-9]{20}$/.test(d.nonce))reject(400,"Invalid offer.");
       if([...r.seats.values()].some(s=>s.owner===key)||owner)reject(409,"Already in this room.");
-      const slot=[1,2,3].find(i=>!r.seats.has(i));if(!slot)reject(409,"This four-player room is full.");
+      const slot=[1,2,3,4,5,6,7].find(i=>!r.seats.has(i));if(!slot)reject(409,"This eight-player room is full.");
       r.seats.set(slot,{owner:key,slot,offer:d.offer,nonce:d.nonce,answer:"",mode:d.mode,up:""});json(res,201,{slot});return;
     }
     const s=r.seats.get(n);if(!s||(!owner&&s.owner!==key))reject(403,"Seat unavailable.");

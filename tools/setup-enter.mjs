@@ -10,7 +10,7 @@ const base="https://firebaserules.googleapis.com/v1/", release="projects/"+proje
 const identity="https://identitytoolkit.googleapis.com/admin/v2/projects/"+project+"/config";
 const cache=join(process.env.LOCALAPPDATA||join(homedir(),".cache"),"FightTab");
 const fragmentPath=fileURLToPath(new URL("./fighttab.rules.fragment",import.meta.url));
-const start="// BEGIN FightTab rooms v1", end="// END FightTab rooms v1";
+const start="// BEGIN FightTab rooms v2", end="// END FightTab rooms v2";
 export function mergeRules(source,fragment){
   const mask=source.replace(/\/\/[^\n\r]*|\/\*[\s\S]*?\*\/|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g,s=>s.replace(/[^\r\n]/g," "));
   const matches=[...mask.matchAll(/\bmatch\s+\/databases\/\{([A-Za-z_]\w*)\}\/documents\s*\{/g)];
@@ -27,7 +27,7 @@ export function mergeRules(source,fragment){
     throw Error("The existing FightTab block has local edits. Review it before updating.");
   }
   // Mask comments and strings but keep every character offset unchanged.
-  if(mask.includes("fighttab_rooms_v1"))throw Error("This project already defines FightTab rooms without the managed markers.");
+  if(mask.includes("fighttab_rooms_v2"))throw Error("This project already defines FightTab rooms without the managed markers.");
   const add=fragment.trimEnd().split(/\r?\n/).join(eol);
   return source.slice(0,pos)+eol+add+eol+source.slice(pos);
 }

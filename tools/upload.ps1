@@ -27,6 +27,11 @@ if (-not (Native-Succeeds $gh @('auth','status','--hostname','github.com'))) { N
 $remote = (Native $gh @('repo','view',$repo,'--json','nameWithOwner','--jq','.nameWithOwner') | Out-String).Trim()
 if ($remote -ine $repo) { throw "Could not verify $repo." }
 $who = (Native $gh @('api','user') | Out-String | ConvertFrom-Json)
+Write-Host ''
+Write-Host 'This publishes this folder to the LIVE website (Equalsmc2/FightTab, branch main, GitHub Pages /docs).'
+Write-Host 'Everyone who opens the site will get this version. Online rooms only match players on the same build.'
+$confirm = Read-Host 'Type PUBLISH to continue'
+if ($confirm -cne 'PUBLISH') { Write-Host 'Nothing was uploaded.'; exit 0 }
 $work = Join-Path ([IO.Path]::GetTempPath()) ("FightTab-upload-" + [Guid]::NewGuid().ToString('N'))
 $checkout = Join-Path $work 'repo'
 New-Item -ItemType Directory -Path $work | Out-Null
@@ -45,7 +50,7 @@ try {
                 throw 'The repository project marker differs. No upload was made.'
             }
         } else { Native $git @('symbolic-ref','HEAD','refs/heads/main') }
-        $paths = @('docs','tools','tests','.fighttab-project','README.md','ART.md','PLAY_FIGHTTAB.bat','PLAY_LAN.bat','SETUP_ENTER_ONLINE.bat','UPLOAD_FIGHTTAB.bat')
+        $paths = @('docs','tools','tests','.fighttab-project','README.md','DESIGN_DECISIONS.md','FEATURE_PARITY.md','TEST_RESULTS.md','DEVELOPMENT_PROGRESS.md','PLAY_FIGHTTAB.bat','PLAY_LAN.bat','SETUP_ENTER_ONLINE.bat','UPLOAD_FIGHTTAB.bat')
         foreach ($p in $paths) {
             $src = Join-Path $projectRoot $p
             if (-not (Test-Path -LiteralPath $src)) { throw "Extract the complete ZIP before uploading. Missing $p." }
@@ -59,7 +64,7 @@ try {
         & $git diff --cached --quiet
         if ($LASTEXITCODE -eq 1) {
             $email = "$($who.id)+$($who.login)@users.noreply.github.com"
-            Native $git @('-c',"user.name=$($who.login)",'-c',"user.email=$email",'commit','-m','Update FightTab platform fighter')
+            Native $git @('-c',"user.name=$($who.login)",'-c',"user.email=$email",'commit','-m','Update FightTab (1.0 Canary rebuild)')
             Native $git @('-c','credential.https://github.com.helper=','-c','credential.https://github.com.helper=!gh auth git-credential','push','origin','HEAD:main')
         } elseif ($LASTEXITCODE -eq 0) { Write-Host 'GitHub already has these files.' }
         else { throw 'Could not compare the staged files.' }

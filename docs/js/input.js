@@ -1,41 +1,90 @@
-(function(global){
+/* Keyboard + gamepad input with remapping. Produces one bitmask per local player per tick. */
+(function (g) {
   "use strict";
-  const B=FT.B, maps=[
-    {KeyA:B.LEFT,KeyD:B.RIGHT,KeyW:B.UP,KeyS:B.DOWN,Space:B.JUMP,KeyF:B.LIGHT,KeyG:B.HEAVY,KeyE:B.ABILITY,KeyH:B.SPECIAL,ShiftLeft:B.DODGE},
-    {ArrowLeft:B.LEFT,ArrowRight:B.RIGHT,ArrowUp:B.UP,ArrowDown:B.DOWN,Enter:B.JUMP,KeyJ:B.LIGHT,KeyK:B.HEAVY,KeyI:B.ABILITY,KeyL:B.SPECIAL,ShiftRight:B.DODGE}];
-  const keys=new Set(),held=[0,0],edge=[0,0],touch=new Map(),prevPad=[0,0,0,0],padEdge=[0,0,0,0];let touchEdge=0,active=()=>false;
-  function refresh(){maps.forEach((map,i)=>{held[i]=0;for(const k of keys)held[i]|=map[k]||0;});}
-  addEventListener("keydown",e=>{
-    if(!active() || e.ctrlKey || e.metaKey || e.altKey || !maps.some(m=>m[e.code]))return;
-    e.preventDefault();if(keys.has(e.code))return;keys.add(e.code);refresh();
-    maps.forEach((m,i)=>{const bit=m[e.code]||0;edge[i]|=bit;if(bit&FT.actionMask)edge[i]|=held[i]&FT.directionMask;});
-  });
-  addEventListener("keyup",e=>{if(keys.delete(e.code)){refresh();if(active())e.preventDefault();}});
-  const touchMask=()=>[...touch.values()].reduce((a,b)=>a|b,0);
-  document.querySelectorAll("#touch [data-bit]").forEach(btn=>{
-    const bit=Number(btn.dataset.bit);
-    btn.addEventListener("pointerdown",e=>{e.preventDefault();if(!active())return;btn.setPointerCapture(e.pointerId);touch.set(e.pointerId,bit);touchEdge|=bit;if(bit&FT.actionMask)touchEdge|=touchMask()&FT.directionMask;btn.classList.add("pressed");});
-    const off=e=>{touch.delete(e.pointerId);if(!(touchMask()&bit))btn.classList.remove("pressed");};
-    for(const type of ["pointercancel","pointerup","lostpointercapture"])btn.addEventListener(type,off);
-    btn.addEventListener("contextmenu",e=>e.preventDefault());
-  });
-  function clear(){keys.clear();held.fill(0);edge.fill(0);touch.clear();touchEdge=0;padEdge.fill(0);
-    document.querySelectorAll("#touch .pressed").forEach(b=>b.classList.remove("pressed"));}
-  function pads(){let devices=[];try{devices=navigator.getGamepads?.()||[];}catch(_){}
-    for(let i=0;i<4;i++){
-      const p=devices[i];let m=0;if(p){
-        const b=k=>!!p.buttons[k]?.pressed, x=p.axes[0]||0,y=p.axes[1]||0;
-        if(x<-.30||b(14))m|=B.LEFT;if(x>.30||b(15))m|=B.RIGHT;if(y<-.4||b(12))m|=B.UP;if(y>.4||b(13))m|=B.DOWN;
-        if(b(0))m|=B.JUMP;if(b(2))m|=B.LIGHT;if(b(3))m|=B.HEAVY;if(b(1))m|=B.SPECIAL;if(b(6)||(p.buttons[6]?.value||0)>.5)m|=B.ABILITY;if(b(4)||b(5))m|=B.DODGE;
-      }const pressed=m&~prevPad[i];padEdge[i]|=pressed;if(pressed&FT.actionMask)padEdge[i]|=m&FT.directionMask;prevPad[i]=m;
-    }
+  const FT = g.FT, { B } = FT.util;
+  const ACTIONS = [
+    ["left", "Move left"], ["right", "Move right"], ["up", "Up / aim / climb"], ["down", "Down / crouch / drop"],
+    ["jump", "Jump"], ["dash", "Dash · air dash · dodge"], ["light", "Light attack"], ["medium", "Medium attack"], ["heavy", "Heavy attack"],
+    ["guard", "Guard · parry"], ["grab", "Grab · throw · pick up"], ["special", "Directional special"], ["ability", "Time stop"],
+    ["interact", "Use door"], ["env", "Switch / environment"], ["pass", "Pass banner"], ["ping", "Ping (team)"]
+  ];
+  const DEFAULTS = [
+    { left: ["KeyA"], right: ["KeyD"], up: ["KeyW"], down: ["KeyS"], jump: ["Space"], dash: ["ShiftLeft"], light: ["KeyJ"], medium: ["KeyK"], heavy: ["KeyL"],
+      guard: ["KeyU"], grab: ["KeyI"], special: ["KeyO"], ability: ["KeyE"], interact: ["KeyF"], env: ["KeyG"], pass: ["KeyB"], ping: ["KeyQ"] },
+    { left: ["ArrowLeft"], right: ["ArrowRight"], up: ["ArrowUp"], down: ["ArrowDown"], jump: ["Numpad0", "Slash"], dash: ["ShiftRight"], light: ["Numpad1", "Comma"], medium: ["Numpad2", "Period"], heavy: ["Numpad3", "Semicolon"],
+      guard: ["Numpad4", "Quote"], grab: ["Numpad5", "BracketLeft"], special: ["Numpad6", "BracketRight"], ability: ["Numpad7", "Backslash"], interact: ["Numpad8", "Enter"], env: ["Numpad9", "Minus"], pass: ["NumpadAdd", "Equal"], ping: ["NumpadSubtract", "Backspace"] }
+  ];
+  // Standard gamepad mapping (remappable).
+  const PAD = { jump: [0], heavy: [1], light: [2], medium: [3], guard: [4], grab: [5], dash: [6], special: [7], ability: [11], interact: [12], env: [13], pass: [14], ping: [15] };
+  const SYS = { map: ["KeyM"], tools: ["Tab"], pause: ["Escape"] };
+  let maps = load();
+  function load() {
+    try { const s = JSON.parse(localStorage.getItem("fighttab.keys") || "null"); if (Array.isArray(s) && s.length === 2) return s; } catch (_) {}
+    return JSON.parse(JSON.stringify(DEFAULTS));
   }
-  function sample(device,includePad=false) {
-    if(device==="k1"){const m=held[0]|touchMask()|(includePad?prevPad[0]:0),e=edge[0]|touchEdge|(includePad?padEdge[0]:0);
-      edge[0]=0;touchEdge=0;if(includePad)padEdge[0]=0;return [m,e];}
-    if(device==="k2"){const e=edge[1];edge[1]=0;return [held[1],e];}
-    if(device?.startsWith("pad")){const i=Number(device.at(-1)),e=padEdge[i];padEdge[i]=0;return [prevPad[i],e];}
-    return [0,0];
+  function save() { try { localStorage.setItem("fighttab.keys", JSON.stringify(maps)); } catch (_) {} }
+  const down = new Set();
+  const tapped = new Set(); // keys pressed since the last sample, so sub-frame taps still register
+  const sysPressed = new Set();
+  let capture = null;
+  function gameKey(code) {
+    if (Object.values(SYS).some(v => v.includes(code))) return true;
+    return maps.some(m => Object.values(m).some(v => v.includes(code)));
   }
-  global.FTInput={sample,pads,clear,enable(fn){active=fn;}};
+  g.addEventListener("keydown", e => {
+    if (capture) { e.preventDefault(); const c = capture; capture = null; c(e.code); return; }
+    const t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA")) return;
+    if (gameKey(e.code) && FT.Input.active) e.preventDefault();
+    if (!down.has(e.code)) for (const k in SYS) if (SYS[k].includes(e.code)) sysPressed.add(k);
+    down.add(e.code); tapped.add(e.code);
+  });
+  g.addEventListener("keyup", e => { down.delete(e.code); });
+  g.addEventListener("blur", () => { down.clear(); tapped.clear(); });
+  g.addEventListener("visibilitychange", () => { if (document.hidden) down.clear(); });
+
+  function keyboardBits(player) {
+    const m = maps[player]; let bits = 0;
+    for (const a in m) if (m[a].some(c => down.has(c) || tapped.has(c))) bits |= B[a];
+    for (const a in m) for (const c of m[a]) tapped.delete(c);
+    if ((bits & B.left) && (bits & B.right)) bits &= ~(B.left | B.right);
+    return bits;
+  }
+  const padPrevAbility = {};
+  function padBits(index) {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    const p = pads && pads[index]; if (!p || !p.connected) return 0;
+    let bits = 0;
+    const ax = p.axes[0] || 0, ay = p.axes[1] || 0;
+    if (ax < -0.4) bits |= B.left; if (ax > 0.4) bits |= B.right;
+    if (ay < -0.55) bits |= B.up; if (ay > 0.55) bits |= B.down;
+    const b = i => p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > 0.5);
+    if (b(12) && !PAD.interact.includes(12)) bits |= B.up;
+    for (const a in PAD) if (PAD[a].some(b)) bits |= B[a];
+    // right stick flick also triggers the ability
+    const rx = p.axes[2] || 0, ry = p.axes[3] || 0;
+    if (Math.hypot(rx, ry) > 0.75) bits |= B.ability;
+    if (b(9)) sysPressed.add("pause");
+    if (b(8)) { if (!padPrevAbility[index]) sysPressed.add("map"); padPrevAbility[index] = 1; } else padPrevAbility[index] = 0;
+    return bits;
+  }
+  FT.Input = {
+    ACTIONS, DEFAULTS, active: true,
+    // device: "kb1", "kb2", "pad0".."pad3"
+    bits(device) {
+      if (device === "kb1") return keyboardBits(0);
+      if (device === "kb2") return keyboardBits(1);
+      if (device && device.startsWith("pad")) return padBits(+device.slice(3));
+      if (device === "kb1+pad") return keyboardBits(0) | padBits(0);
+      return 0;
+    },
+    sys(name) { const v = sysPressed.has(name); sysPressed.delete(name); return v; },
+    clearSys() { sysPressed.clear(); },
+    keys: () => maps,
+    rebind(player, action, cb) { capture = code => { if (code !== "Escape") { maps[player][action] = [code]; save(); } cb(maps[player][action]); }; },
+    reset() { maps = JSON.parse(JSON.stringify(DEFAULTS)); save(); },
+    label(code) { return (code || "").replace(/^Key/, "").replace(/^Digit/, "").replace("ShiftLeft", "L-Shift").replace("ShiftRight", "R-Shift").replace("Space", "Space").replace(/^Numpad/, "Num ").replace("Arrow", "") },
+    pads() { return [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(Boolean).map(p => p.index); },
+    PAD
+  };
 })(globalThis);

@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#e9e2d4">
+<canvas id="c" width="1800" height="760"></canvas>
+<script src="../../docs/js/util.js"></script><script src="../../docs/js/campus.js"></script><script src="../../docs/js/moves.js"></script><script src="../../docs/js/char.js"></script>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const names=['idle','crouch','run1','run2','rise','fall','airdash','guard','hit','tumble','down','climb1','grab','counter','stopSnap','toss1','led1','lasso2','reel','carry'];
+const atk=Object.keys(FT.Char.ATK);
+function cell(i,row,pose,label,u,s){const cx=70+i*88, cy=150+row*190;x.save();x.translate(cx,cy);x.scale(s,s);
+ FT.Char.draw(x,{x:0,y:0,face:1,state:'stand',sf:0,vx:0,uniform:u,char:'canary'},{pose,t:0,seat:i%8,uniform:u,hasTromb:true});x.restore();
+ x.fillStyle='#333';x.font='11px sans-serif';x.textAlign='center';x.fillText(label,cx,cy+18);}
+names.forEach((n,i)=>cell(i,0,FT.Char.POSES[n],n,0,1.8));
+atk.forEach((n,i)=>cell(i,1,FT.Char.ATK[n][1],n,1,1.8));
+names.forEach((n,i)=>cell(i,2,FT.Char.POSES[n],n,1,1));
+atk.forEach((n,i)=>cell(i,3,FT.Char.ATK[n][0],n+'·s',0,1));
+x.save();x.translate(1400,700);FT.Char.drawTrombone(x,0,0,0,false,2);FT.Char.drawTrombone(x,0,40,0,true,2);for(let i=0;i<6;i++)FT.Char.ledPiece(x,220+i*20,0,i,2.5,i*0.6,1);x.restore();
+</script>

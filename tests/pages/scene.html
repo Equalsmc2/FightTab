@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#111}canvas{width:100%;height:100%;display:block}</style>
+<canvas id="c"></canvas>
+<script src="../../docs/js/util.js"></script><script src="../../docs/js/campus.js"></script><script src="../../docs/js/moves.js"></script>
+<script src="../../docs/js/sim.js"></script><script src="../../docs/js/fighter.js"></script><script src="../../docs/js/char.js"></script><script src="../../docs/js/char-min.js"></script><script src="../../docs/js/pixel.js"></script>
+<script src="../../docs/js/env.js"></script><script src="../../docs/js/render.js"></script>
+<script>
+const q=new URLSearchParams(location.search);
+const w=new FT.World({seed:5});
+const n=+(q.get('n')||4);
+for(let i=0;i<n;i++){const f=w.addFighter({seat:i,team:i%2,label:['Canary','Mo','Jess','Theo','Ava','Sam','Riley','Kai'][i]});}
+const x=+(q.get('x')||300),y=+(q.get('y')||0);
+w.fighters.forEach((f,i)=>{f.x=x+(i-1.5)*70;f.y=y;f.face=i%2?-1:1;f.room=w.roomAt(f.x,f.y-30);f.grounded=false;});
+const steps=+(q.get('steps')||30);const B=FT.util.B;
+const script=(q.get('in')||'').split(',').filter(Boolean).map(Number);
+for(let i=0;i<steps;i++){w.step({0:script[i]||0});}
+if(q.get('stop')){w.beginStop(w.fighters[0],q.get('stop'),100);}
+const r=new FT.Renderer(document.getElementById('c'),{shake:0,flashes:1,intense:0,hitboxes:!!q.get('hb'),labels:true,style:q.get('style')||'pixel16'});
+for(let i=0;i<3;i++){r.consume(w.events);r.frame(w,w.fighters[0],1/60,{localIds:[w.fighters[0].id],team:0});}
+</script>
