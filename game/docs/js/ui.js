@@ -30,8 +30,8 @@
     const u = +cv.dataset.portrait, ctx = cv.getContext("2d"), dpr = Math.min(2, g.devicePixelRatio || 1);
     const w = cv.clientWidth || +cv.width, h = cv.clientHeight || +cv.height;
     cv.width = w * dpr; cv.height = h * dpr; ctx.scale(dpr, dpr);
-    const sc = h / 105;
-    ctx.save(); ctx.translate(w / 2, h * 0.93); ctx.scale(sc, sc);
+    const sc = h / 84;
+    ctx.save(); ctx.translate(w * 0.47, h * 1.04); ctx.scale(sc, sc);
     const pose = FT.Char.POSES[cv.dataset.pose || "idle"];
     FT.Char.draw(ctx, { x: 0, y: 0, face: 1, state: "stand", sf: 0, vx: 0, char: "canary", uniform: u, team: u }, { pose, t: 0, seat: 0, uniform: u, fx: false, hasTromb: true });
     ctx.restore();

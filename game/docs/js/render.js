@@ -232,7 +232,7 @@
         a.hvy += ((f.grounded ? 0 : clamp(f.vy * 0.08, -1, 1)) - a.hairY) * 0.25; a.hvy *= 0.72; a.hairY += a.hvy;
         a.vx = f.vx;
         if (f.state === "climb" && Math.abs(f.vy) > 0.1) a.climb += 1;
-        a.blinkT -= dt; if (a.blinkT < 0) { a.blink = 0.12; a.blinkT = 2.5 + Math.random() * 3; }
+        a.blinkT -= dt; if (a.blinkT < 0) { a.wink = Math.random() < 0.25 && f.state === "stand"; a.blink = a.wink ? 0.45 : 0.12; a.blinkT = 2.5 + Math.random() * 3; }
         if (a.blink > 0) a.blink -= dt;
         a.sq *= 0.8;
       }
@@ -242,7 +242,7 @@
       // carried banner on the back
       const b = world.banners.find(b => b.state === "carried" && b.carrier === f.id);
       if (b) { const fb = Object.assign({}, b, { x: f.x - f.face * 12, y: f.y - 10, face: f.face }); E().bannerFlag(ctx, fb, this.t); }
-      const info = FT.Char.draw(ctx, f, { t: frozen ? 0 : this.t, anim: a, seat: f.seat, uniform: f.uniform, alpha, hasTromb: tromb, squash: a.sq, blink: a.blink > 0, smearColor: f.team ? "#ffe2bf" : "#dceaff" });
+      const info = FT.Char.draw(ctx, f, { t: frozen ? 0 : this.t, anim: a, seat: f.seat, uniform: f.uniform, alpha, hasTromb: tromb, squash: a.sq, blink: a.blink > 0, wink: a.wink, smearColor: f.team ? "#ffe2bf" : "#dceaff" });
       a.hand = info.hand;
       // held prop
       if (f.carry && f.carry.type === "prop") { const p = world.prop(f.carry.id); if (p) E().prop(ctx, p); }
