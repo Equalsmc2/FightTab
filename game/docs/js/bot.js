@@ -20,7 +20,7 @@
     if (e.type === "skylight") return w.breaks[C.breakables.find(k => k.kind === "skylight" && Math.abs((k.x0 + k.x1) / 2 - N.nodes[e.to].x) < 900)?.id]?.broken ?? false;
     return true;
   }
-  function path(w, from, to) {
+  function path(w, from, to, jitter = 0) {
     const n = N.nodes.length, dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), via = new Array(n);
     const done = new Uint8Array(n);
     dist[from] = 0;
@@ -30,7 +30,7 @@
       if (u < 0 || u === to) break;
       done[u] = 1;
       for (const e of adj[u]) {
-        let c = e.cost;
+        let c = e.cost * (jitter ? 1 + (((u * 73856093) ^ (e.to * 19349663) ^ jitter) >>> 0) % 100 / 160 : 1);
         if (e.type === "skylight" || e.type === "patch") {
           const k = brkNear(w, N.nodes[u]);
           c += k && w.breaks[k.id].broken ? 0 : 600;
@@ -224,7 +224,7 @@
       const here = nearestNode(f);
       const dest = nodeFor(goal.x, goal.y, goal.room);
       if (key !== this.goalKey || !this.plan || --this.repath <= 0) {
-        this.goalKey = key; this.repath = 240; this.plan = path(w, here, dest) || []; this.step = 0; this.start = here;
+        if (key !== this.goalKey) this.jitter = Math.floor(this.rng() * 1e6); this.goalKey = key; this.repath = 240; this.plan = path(w, here, dest, this.jitter) || []; this.step = 0; this.start = here;
         // skip a first waypoint that lies behind us on the way to the second
         while (this.plan.length >= 2 && this.plan[0].type === "walk") {
           const n0 = N.nodes[this.plan[0].node], n1 = N.nodes[this.plan[1].node];
@@ -296,9 +296,10 @@
       // dash-run along long straight stretches
       if (Math.abs(dx) > 260 && f.grounded && f.state === "stand" && Math.abs(y - f.y) < 30 && w.tick % 34 === this.seat * 4) bits |= B.dash;
       if (y < f.y - 30) bits |= B.up; else if (y > f.y + 30 && f.grounded && f.ground && typeof f.ground.id === "string" && Math.abs(x - f.x) < 140) bits |= B.down | (this.alt() ? B.jump : 0);
-      // hop over furniture instead of shoving it along
+      // hop over furniture (and anyone standing in the way) instead of shoving into them
       if (f.grounded && (bits & (B.left | B.right))) {
         const dir = bits & B.right ? 1 : -1;
+        if (w.fighters.some(o => o.team !== f.team && o.state !== "dead" && o.room === f.room && Math.abs(o.y - f.y) < 30 && (o.x - f.x) * dir > 0 && Math.abs(o.x - f.x) < 70)) bits |= B.jump;
         if (w.props.some(p => p.block && !p.carrier && Math.abs(p.y - f.y) < 20 && (p.x - f.x) * dir > 0 && Math.abs(p.x - f.x) < p.w / 2 + 30)) bits |= B.jump;
       }
       // unstick: jump over obstacles / furniture

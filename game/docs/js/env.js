@@ -241,6 +241,8 @@
         break;
       }
       case "windowsTall": windowPane(ctx, x, y - h, w, h, P); lightShaft(ctx, x, y, w, 20, 200, 0.12); break;
+      case "clerestory": for (let i = 0; i * 230 < w; i++) { windowPane(ctx, x + i * 230, y, 170, h, P, { mullions: 3 }); lightShaft(ctx, x + i * 230, y + h, 170, 10, 360, 0.08); } break;
+      case "spiritband": { const cols = d.school ? ["#e2772d", "#7a2335", "#f5c542"] : ["#253a66", "#bcd6ee", "#f3eee1"]; for (let i = 0; i < w; i += 60) { ctx.fillStyle = cols[(i / 60) % 3]; ctx.beginPath(); ctx.moveTo(x + i, y); ctx.lineTo(x + i + 60, y); ctx.lineTo(x + i + 30, y + h); ctx.closePath(); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.stroke(); } text(ctx, d.text, x + w / 2, y + h + 26, 22, d.school ? "#7a2335" : "#2d3f66"); break; }
       case "windowsRow": windowPane(ctx, x, y, w, h, P); lightShaft(ctx, x, y + h, w, 10, 300, 0.12); break;
       case "lockers": lockers(ctx, x, y, w, h, P); break;
       case "trophy": {
@@ -355,10 +357,16 @@
       case "antenna": rect(ctx, x, y - h, w, h, "#7d8792"); ctx.fillStyle = "#c0392b"; ctx.beginPath(); ctx.arc(x + w / 2, y - h, 5 + Math.sin(T * 4) * 1, 0, 7); ctx.fill(); ctx.strokeStyle = "#7d8792"; ctx.lineWidth = 2; for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(x - 14 + i * 2, y - h + i * 40); ctx.lineTo(x + w + 14 - i * 2, y - h + i * 40); ctx.stroke(); } break;
       case "skylight": case "hatch": break; // drawn by the structure pass
       case "fireescape": {
+        // landing grating, rail, and a steel stair that follows the walkable slope exactly
         ctx.strokeStyle = "#3b3f48"; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(x, -540 - 46); ctx.lineTo(x + 240, -540 - 46); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, -586); ctx.lineTo(x + 240, -586); ctx.stroke();
         ctx.lineWidth = 2; for (let i = 0; i <= 240; i += 30) { ctx.beginPath(); ctx.moveTo(x + i, -586); ctx.lineTo(x + i, -540); ctx.stroke(); }
-        ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + 240, -586); ctx.lineTo(x + 740, -46); ctx.stroke();
+        const n = 22;
+        for (let i = 0; i < n; i++) {
+          const ax = x + 240 + (i / n) * 500, ay = -540 + (i / n) * 540, bx = x + 240 + ((i + 1) / n) * 500;
+          rect(ctx, ax, ay - 2, bx - ax + 1, 5, "#4d525c");
+        }
+        ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + 240, -540); ctx.lineTo(x + 740, 0); ctx.moveTo(x + 240, -586); ctx.lineTo(x + 740, -46); ctx.stroke();
         ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + 30, -540); ctx.lineTo(x + 30, 0); ctx.moveTo(x + 230, -540); ctx.lineTo(x + 230, 0); ctx.stroke();
         break;
       }
@@ -514,10 +522,37 @@
     rect(ctx, sw.x - 4, sw.y - 68, 8, 14, active ? "#f5c542" : "#c0392b");
     ctx.fillStyle = "#24252c"; ctx.font = '700 9px Arial'; ctx.textAlign = "center"; ctx.fillText("LIFT", sw.x, sw.y - 80);
   }
+  // Anchors are real fixtures (lamps, pipes, ropes, hooks); the brass ring is where a wire can catch.
   function anchorMark(ctx, a) {
-    // anchors are physical fixtures; a small bolt ring reveals they can hold a wire
-    ctx.strokeStyle = "#5d6570"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(a.x, a.y, 4, 0, 7); ctx.stroke();
-    ctx.fillStyle = "#c98b3a"; ctx.beginPath(); ctx.arc(a.x, a.y, 1.6, 0, 7); ctx.fill();
+    const x = a.x, y = a.y;
+    ctx.save(); ctx.lineCap = "round";
+    switch (a.kind) {
+      case "light": case "projector": {
+        ctx.strokeStyle = "#3b3f48"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y - 60); ctx.lineTo(x, y); ctx.stroke();
+        if (a.kind === "projector") { rect(ctx, x - 22, y + 2, 44, 18, "#e8e3d6"); ink(ctx, x - 22, y + 2, 44, 18, 2); ctx.fillStyle = "#3b3f48"; ctx.beginPath(); ctx.arc(x + 14, y + 11, 5, 0, 7); ctx.fill(); break; }
+        ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(x - 26, y + 22); ctx.lineTo(x + 26, y + 22); ctx.lineTo(x + 12, y + 4); ctx.lineTo(x - 12, y + 4); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#2d3f66"; ctx.beginPath(); ctx.moveTo(x - 23, y + 20); ctx.lineTo(x + 23, y + 20); ctx.lineTo(x + 10, y + 6); ctx.lineTo(x - 10, y + 6); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "rgba(255,236,180,.95)"; ctx.fillRect(x - 18, y + 20, 36, 3);
+        ctx.globalAlpha = 0.1; ctx.fillStyle = "#ffe6a8"; ctx.beginPath(); ctx.moveTo(x - 18, y + 22); ctx.lineTo(x + 18, y + 22); ctx.lineTo(x + 90, y + 260); ctx.lineTo(x - 90, y + 260); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+        break;
+      }
+      case "chandelier": {
+        ctx.strokeStyle = "#5d4330"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y - 50); ctx.lineTo(x, y + 8); ctx.moveTo(x - 40, y + 20); ctx.quadraticCurveTo(x, y + 4, x + 40, y + 20); ctx.stroke();
+        for (const dx of [-40, -14, 14, 40]) { ctx.fillStyle = "#fff1c9"; ctx.beginPath(); ctx.arc(x + dx, y + 24, 5, 0, 7); ctx.fill(); }
+        break;
+      }
+      case "pipe": rect(ctx, x - 70, y - 4, 140, 9, "#8f9aa8"); ink(ctx, x - 70, y - 4, 140, 9, 1.5); rect(ctx, x - 4, y - 40, 8, 36, "#7d8792"); break;
+      case "rope": {
+        ctx.strokeStyle = "#c8a46a"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, y - 440); ctx.lineTo(x, y + 160); ctx.stroke();
+        ctx.strokeStyle = "#8a6a4a"; ctx.lineWidth = 1; for (let k = y - 430; k < y + 160; k += 9) { ctx.beginPath(); ctx.moveTo(x - 2.5, k); ctx.lineTo(x + 2.5, k + 5); ctx.stroke(); }
+        ctx.fillStyle = "#c8a46a"; ctx.beginPath(); ctx.arc(x, y + 162, 6, 0, 7); ctx.fill();
+        break;
+      }
+      case "crane": ctx.strokeStyle = "#3b3f48"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y - 10); ctx.lineTo(x, y + 26); ctx.stroke(); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + 5, y + 32, 6, Math.PI, Math.PI * 0.2, true); ctx.stroke(); break;
+      case "rail": rect(ctx, x - 3, y - 4, 6, 40, "#5d6570"); break;
+    }
+    ctx.strokeStyle = "#a8772a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.stroke();
+    ctx.restore();
   }
   // ---------------------------------------------------------------- props
   function prop(ctx, p) {

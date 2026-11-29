@@ -139,14 +139,14 @@
   }
   function practice(ctx, VW, VH, w, me, opt) {
     if (!me) return;
-    const x = VW - 260, y = 70;
-    ctx.save(); ctx.fillStyle = "rgba(29,26,34,.82)"; rr(ctx, x, y, 244, 150, 10); ctx.fill();
+    const x = VW - 330, y = 70;
+    ctx.save(); ctx.fillStyle = "rgba(29,26,34,.82)"; rr(ctx, x, y, 314, 150, 10); ctx.fill();
     ctx.fillStyle = "#f4c430"; ctx.font = FB(12); ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText("PRACTICE · Tab for tools", x + 12, y + 16);
     ctx.font = F(700, 11); ctx.fillStyle = "#fff";
     const m = me.state === "attack" ? FT.fighters.canary.moves[me.move] : null;
     const lines = [
       "State: " + me.state + "  frame " + me.sf,
-      m ? `${me.move} ${m.name}: ${m.s}f startup · ${m.a} active · ${m.r} recovery` : "Move: —",
+      m ? `${me.move} ${m.name}: ${m.s}f start · ${m.a} active · ${m.r} recovery` : "Move: —",
       "Last combo: " + (opt.lastCombo || "—"),
       "Dummy: " + (opt.dummy || "stand") + "  · hitboxes " + (opt.hitboxes ? "on" : "off"),
       "Speed " + Math.abs(me.vx).toFixed(1) + " / " + me.vy.toFixed(1) + " px/f",

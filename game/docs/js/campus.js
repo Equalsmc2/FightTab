@@ -250,6 +250,10 @@
     dc(0, "windowsHigh", G + 120, -1020, 1000, 120);
     pr("ball", G + 520, 0); pr(north ? "lacrosse" : "ball", G + 700, 0); pr("cart", G + 820, 0);
     // Hall / Commons
+    dc(1, "clerestory", HL + 60, -470, 1000, 90);
+    dc(1, "spiritband", HL + 620, -372, 300, 34, { text: north ? "GO OWLS" : "GO CATS" });
+    dc(4, "clerestory", CL + 60, -470, 600, 90);
+    dc(5, "clerestory", CL + 400, UP_Y - 470, 500, 90);
     if (north) {
       dc(1, "lockers", HL + 30, 0, 300, 120); dc(1, "lockers", HL + 760, 0, 300, 120);
       dc(1, "trophy", HL + 340, 0, 160, 150); dc(1, "board", HL + 540, -210, 200, 120, { text: "CLUBS" });

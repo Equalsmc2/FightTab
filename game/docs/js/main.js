@@ -284,7 +284,7 @@
       error: msg => cb.error(msg), status: s => cb.status(s),
       left: slot => { delete net.slots[slot]; delete net.ready[slot]; hostLeft(slot); cb.lobby(); }
     }, profile);
-    net.room.fighters[0] = profile;
+    net.room.fighters[0] = profile; conditioner(net.room);
     await net.room.host();
     return net;
   };
@@ -413,6 +413,7 @@
       message: (slot, m) => guestMessage(m, cb),
       error: msg => cb.error(msg), status: s => cb.status(s), left: () => {}
     }, profile);
+    conditioner(net.room);
     await net.room.join(code);
     return net;
   };
@@ -448,6 +449,13 @@
     // apply the newest snapshot (own fighter immediately; interpolation for others)
     const snap = net.snaps[net.snaps.length - 1];
     if (snap && snap !== net.applied) { applySnap(w, snap); net.applied = snap; }
+    // display smoothing between 20 Hz snapshots (render-only; the host stays authoritative)
+    const k = 1 - Math.pow(0.5, dt / 22);
+    for (const o of [...w.fighters, ...w.props]) {
+      if (o.tx === undefined) continue;
+      if (Math.abs(o.tx - o.x) > 140 || Math.abs(o.ty - o.y) > 140) { o.x = o.tx; o.y = o.ty; }
+      else { o.x += (o.tx - o.x) * k; o.y += (o.ty - o.y) * k; }
+    }
     const age = performance.now() - (net.lastSnapAt || performance.now());
     Game.netStatus = age > 1500 ? "Waiting for host…" : "";
   }
@@ -458,7 +466,8 @@
       let f = w.fighters.find(f => f.id === a[0]);
       if (!f) { f = w.fighters.find(x => x.seat === a[1]); if (f) f.id = a[0]; else f = w.addFighter({ seat: a[1], team: a[2] }); f.id = a[0]; }
       seen.add(f.id);
-      Object.assign(f, { team: a[2], x: a[3], y: a[4], vx: a[5], vy: a[6], face: a[7], state: STATES[a[8]] || "stand", sf: a[9], hp: a[10], move: a[11], room: a[12],
+      if (f.tx === undefined) { f.x = a[3]; f.y = a[4]; }
+      Object.assign(f, { team: a[2], tx: a[3], ty: a[4], vx: a[5], vy: a[6], face: a[7], state: STATES[a[8]] || "stand", sf: a[9], hp: a[10], move: a[11], room: a[12],
         grounded: !!(a[13] & 1), crouch: !!(a[13] & 2), frozen: !!(a[13] & 4), counterLive: !!(a[13] & 8), lassoUsed: !!(a[13] & 16), spawnInv: a[13] & 32 ? 1 : 0, inv: a[13] & 64 ? 1 : 0,
         lasso: a[14] ? { phase: a[14][0], tx: a[14][1], ty: a[14][2] } : null, carry: a[15] ? { type: a[15][0] === 1 ? "prop" : "fighter", id: a[15][1] } : null,
         heldBy: a[16], banner: a[17], stopCharge: a[18], stopRecharge: a[19], cdCounter: a[20], cdLed: a[21], tromb: a[22], respawn: a[23], guardT: a[24], label: a[25], stats: a[27] || f.stats });
@@ -472,7 +481,8 @@
       let p = byId.get(a[0]);
       if (!p || p.kind !== a[1]) { p = w.addProp(a[1], a[2], a[3]); if (!p) continue; p.id = a[0]; }
       live.add(p.id);
-      Object.assign(p, { x: a[2], y: a[3], ang: a[4], room: a[5], carrier: a[6], ext: !!a[7], variant: a[8], personal: a[9], owner: a[10], school: a[11] });
+      if (p.tx === undefined) { p.x = a[2]; p.y = a[3]; }
+      Object.assign(p, { tx: a[2], ty: a[3], ang: a[4], room: a[5], carrier: a[6], ext: !!a[7], variant: a[8], personal: a[9], owner: a[10], school: a[11] });
     }
     // props in rooms we can see but missing from the snapshot were destroyed
     const viewerRoom = (Game.local() || {}).room;
@@ -487,6 +497,16 @@
     w.pings = (s.pg || []).map(a => ({ id: a[0], team: a[1], room: a[2], x: a[3], y: a[4], at: a[5], until: a[6] }));
     w.events = s.e || [];
     afterStep(w);
+  }
+  // Developer network conditioner: ?netsim=latencyMs,jitterMs,lossPercent (applies to this client's outgoing frames)
+  function conditioner(room) {
+    const q = new URLSearchParams(location.search).get("netsim"); if (!q) return;
+    const [lat, jit, loss] = q.split(",").map(Number);
+    const orig = room.send.bind(room);
+    room.send = (n, m, frames) => {
+      if (frames && Math.random() * 100 < (loss || 0)) return;
+      setTimeout(() => orig(n, m, frames), (lat || 0) / 2 + Math.random() * (jit || 0));
+    };
   }
   Game.endNet = function () { if (Game.net) { try { Game.net.room.close(); } catch (_) {} Game.net = null; } };
   g.addEventListener("beforeunload", () => Game.endNet());
