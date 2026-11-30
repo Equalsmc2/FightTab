@@ -20,11 +20,11 @@
     tray:     { hold: [12, -38], grips: { n: [-7, 3], f: [3, 3] },   stance: "chest", note: "flat, both palms under the rim" },
     cone:     { hold: [10, -26], grips: { n: [0, -13] }, ang: 0.5,   stance: "light", note: "held by the neck, tipped forward" },
     stand:    { hold: [8, -34],  grips: { n: [0, 4], f: [0, -8] },   stance: "long",  note: "upright stem, hands spaced along it" },
-    easel:    { hold: [6, -36],  grips: { n: [0, 4], f: [0, -10] }, ang: 1.45, stance: "long", note: "folded and tucked under the arm, nearly level" },
+    easel:    { hold: [-7, -42], grips: { n: [2, 8], f: [-2, -2] }, ang: -0.45, stance: "long", behind: true, note: "folded and shouldered behind her, board tipped back, hand on the frame" },
     toolbox:  { hold: [2, -15],  grips: { n: [0, -10.5] },           stance: "side",  note: "by its handle, hanging beside the hip; body leans away" },
     trashcan: { hold: [19, -32], grips: { n: [-3, -10], f: [-6, -15] }, stance: "bulky", note: "two hands round the rim and side, in front of the torso, leaning back" },
     chair:    { hold: [20, -30], grips: { n: [-12, -17], f: [-8, -1] }, ang: 0.3, stance: "bulky", flip: true, note: "backrest top and seat edge, legs angled away from the body" },
-    robot:    { hold: [24, -30], grips: { n: [-19, 8], f: [-17, 3] }, stance: "cradle", flip: true, note: "cradled from underneath at the back corners, knees bent" },
+    robot:    { hold: [23, -31], grips: { n: [-19, 8], f: [-17, 3] }, stance: "cradle", flip: true, note: "cradled from underneath at the back corners, knees bent" },
     desk:     { hold: [38, -28], grips: { n: [-30, -18], f: [-24, -18] }, stance: "heavy", note: "both hands under the near rim, knees bent, weight back" },
     trombone: { hold: [22, -44], grips: { n: [-14, 4], f: [-6, 2] }, stance: "chest", flip: true, note: "both hands on the brace and slide" }
   };
@@ -57,7 +57,9 @@
   function simStep(w, p, c) {
     if (p.carryFor !== c.id || p.cdx === undefined) { p.carryFor = c.id; p.cdx = p.x - c.x; p.cdy = p.y - c.y; }
     const t = target(p, c), r = rate(p);
-    p.cdx = approach(p.cdx, t.dx, r); p.cdy = approach(p.cdy, t.dy, r);
+    // move along the straight line to the grip, at most r per tick (no diagonal speed-up)
+    const ex = t.dx - p.cdx, ey = t.dy - p.cdy, L = Math.hypot(ex, ey);
+    if (L <= r) { p.cdx = t.dx; p.cdy = t.dy; } else { p.cdx += ex / L * r; p.cdy += ey / L * r; }
     p.ang = approach(p.ang || 0, t.ang, 0.16);
     p.flip = profile(p).flip ? (c.face < 0 ? 1 : 0) : 0;
     p.x = c.x + p.cdx; p.y = c.y + p.cdy;
@@ -101,7 +103,7 @@
     } else if (!attack && f.state !== "air") {
       out.lean = (out.lean || 0) * 0.35 + st.lean;
       if (st.knee) { out.nl = [out.nl[0] + st.knee * 0.5, out.nl[1] - st.knee]; out.fl = [out.fl[0] + st.knee * 0.3, out.fl[1] - st.knee * 0.7]; }
-    } else if (f.state === "air") out.lean = (out.lean || 0) * 0.5 + st.lean * 0.5;
+    } else if (f.state === "air") { out.lean = st.lean; out.y = Math.min(out.y, 20); }
     out.yaw = 0;
     const reach = {};
     for (const k of ["n", "f"]) { const q = gripWorld(p, k, f.face || 1); if (q) reach[k === "n" ? "na" : "fa"] = toRig(f, q); }

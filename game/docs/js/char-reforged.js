@@ -148,6 +148,12 @@
       const need = Math.max(1.6 - Math.min(s0.nl.f[1], s0.fl.f[1]), 2.4 - Math.min(s0.nl.k[1], s0.fl.k[1]));
       pose = Object.assign({}, pose, { y: pose.y + need });
     }
+    if (pose.fit) {
+      // Rolls: rest the lowest point of the curled body (head included) on the floor.
+      const s0 = skeleton(pose), head = [s0.neck[0] + s0.up[0] * 7, s0.neck[1] + s0.up[1] * 7];
+      const low = Math.min(s0.nl.f[1], s0.fl.f[1], s0.nl.k[1], s0.fl.k[1], s0.na.h[1], s0.fa.h[1], s0.hip[1] - 2, head[1] - 8);
+      pose = Object.assign({}, pose, { y: pose.y + (1 - low) });
+    }
     if (pose.reach) pose = solveReach(pose);
     const s = skeleton(pose), P = projector(s, pose);
     const front = s.cy >= 0;                       // which body side faces the viewer
@@ -195,6 +201,7 @@
       const cuff = [e[0] + (h[0] - e[0]) * 0.78, e[1] + (h[1] - e[1]) * 0.78];
       ras.cap(r, e, 2.75, ink); ras.cap(e, h, 2.5, ink); ras.disc(h, 2.6, ink);
       ras.cap(r, e, 1.75, sleeve); ras.cap(e, cuff, 1.55, sleeve);
+      if (!isFar) { const o = [0, -0.9]; ras.line([r[0] + o[0], r[1] + o[1]], [e[0] + o[0], e[1] + o[1]], c32(U.topL)); }
       ras.px(cuff[0], cuff[1], c32(isFar ? U.collarD : U.collar));
       ras.disc(h, 1.6, skin);
       if (!isFar) ras.px(h[0] - 0.5, h[1] - 1, c32(B.skin));

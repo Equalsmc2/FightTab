@@ -73,7 +73,7 @@ try {
         & $git diff --cached --quiet
         if ($LASTEXITCODE -eq 1) {
             $email = "$($who.id)+$($who.login)@users.noreply.github.com"
-            Native $git @('-c',"user.name=$($who.login)",'-c',"user.email=$email",'commit','-m','Update FightTab (1.1.0 Campus Reforged)')
+            Native $git @('-c',"user.name=$($who.login)",'-c',"user.email=$email",'commit','-m','Update FightTab (1.2.0 Character Reforged)')
             Native $git @('-c','credential.https://github.com.helper=','-c','credential.https://github.com.helper=!gh auth git-credential','push','origin','HEAD:main')
         } elseif ($LASTEXITCODE -eq 0) { Write-Host 'GitHub already has these files.' }
         else { throw 'Could not compare the staged files.' }

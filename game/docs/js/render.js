@@ -361,6 +361,11 @@
         a.hvx += ((-f.vx * 0.18) - a.hairX) * 0.3; a.hvx *= 0.7; a.hairX += a.hvx;
         a.hvy += ((f.grounded ? 0 : clamp(f.vy * 0.08, -1, 1)) - a.hairY) * 0.25; a.hvy *= 0.72; a.hairY += a.hvy;
         a.vx = f.vx;
+        // Presentation triggers for the stepped turn cel and the air-jump flip (frozen with the fighter).
+        if (a.lastFace !== undefined && a.lastFace !== f.face && f.state === "stand" && f.grounded && Math.abs(f.vx) < 2) a.turnT = 5;
+        a.lastFace = f.face; if (a.turnT > 0) a.turnT -= dt * 60;
+        if (a.lastJumps !== undefined && f.jumps < a.lastJumps && !f.grounded) a.flipT = 14;
+        a.lastJumps = f.jumps; if (a.flipT > 0) a.flipT -= dt * 60;
         if (f.state === "climb" && Math.abs(f.vy) > 0.1) a.climb += 1;
         a.blinkT -= dt; if (a.blinkT < 0) { a.wink = Math.random() < 0.25 && f.state === "stand"; a.blink = a.wink ? 0.45 : 0.12; a.blinkT = 2.5 + Math.random() * 3; }
         if (a.blink > 0) a.blink -= dt;
@@ -385,8 +390,10 @@
         // Layers: body and far arm, then the one real object (or the ally), then the near arm gripping it.
         const ro = rider && { t: poseTime, anim: this.anim(rider), seat: rider.seat, uniform: rider.uniform, world };
         if (rider) drawFn(ctx, rider, Object.assign({}, ro, { layer: "back" }));
+        const behind = held && FT.Carry && FT.Carry.profile(held).behind;
+        if (behind) drawHeld(held);
         drawFn(ctx, f, Object.assign({}, base, { layer: "back" }));
-        if (held) drawHeld(held);
+        if (held && !behind) drawHeld(held);
         if (rider) drawFn(ctx, rider, Object.assign({}, ro, { layer: "front" }));
         info = drawFn(ctx, f, Object.assign({}, base, { layer: "front" }));
       } else {
