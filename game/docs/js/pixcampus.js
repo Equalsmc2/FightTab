@@ -114,53 +114,136 @@
   function slopeY(p, x) { if (p.x1 === p.x0) return p.y0; return p.y0 + (p.y1 - p.y0) * (x - p.x0) / (p.x1 - p.x0); }
   // standable surfaces always get a bright lip so players can read where they can land
   function lip(pen, x, y, w, col) { pen.h(x, y, w, col); }
-  function paintPlat(pen, p, school) {
+  // ------------------------------------------------------------------ staircases (1.5.2)
+  // One renderer for every flight. The walking line (collision) is never moved: each tread is centred on
+  // it, so feet always land on a tread within half a riser. A style says what the flight is made of and
+  // what holds it up: a closed under-stair wall (interior), a masonry base (traditional exterior) or open
+  // steel on footed columns (modern exterior / fire stair).
+  const STAIR_STYLES = {
+    nInterior: { rise: 5, tread: P.wood[4], treadHi: P.wood[6], nosing: P.navy[4], riser: "#d9ccb2", riserLo: "#c4b597", support: "wall", infill: P.plasterN[2], infillLine: P.plasterN[1], panel: P.wood[2], stringer: P.wood[1], rail: P.wood[3], railHi: P.wood[5], baluster: "#efe7d6", newel: P.wood[2], guard: "balusters" },
+    sInterior: { rise: 5, tread: P.concrete[4], treadHi: P.concrete[5], nosing: P.yellow[2], riser: P.concrete[3], riserLo: P.concrete[2], support: "wall", infill: "#a39b8f", infillLine: "#8c8479", block: true, stringer: P.steel[2], rail: P.orange[3], railHi: P.orange[5], baluster: P.steel[3], newel: P.steel[1], guard: "mesh" },
+    nExterior: { rise: 5, tread: P.concrete[5], treadHi: "#ddd6c8", nosing: P.concrete[3], riser: P.concrete[4], riserLo: P.concrete[3], support: "masonry", stringer: P.concrete[4], rail: "#2a2a33", railHi: "#4a4a55", baluster: "#2a2a33", newel: "#2a2a33", guard: "balusters" },
+    sExterior: { rise: 5, tread: P.steel[4], treadHi: P.steel[5], nosing: P.steel[2], riser: null, riserLo: null, support: "columns", stringer: P.orange[3], stringerLo: P.orange[2], rail: P.orange[3], railHi: P.orange[5], baluster: P.steel[3], newel: P.steel[2], column: P.steel[2], columnHi: P.steel[4], guard: "mesh" }
+  };
+  function stairFlight(pen, p, style, floorY) {
+    const xa = X(p.x0), xb = X(p.x1), ya = X(p.y0), yb = X(p.y1);
+    const lo = ya > yb ? [xa, ya] : [xb, yb], hi = ya > yb ? [xb, yb] : [xa, ya];
+    const run = Math.abs(hi[0] - lo[0]), rise = lo[1] - hi[1], dir = Math.sign(hi[0] - lo[0]);
+    const n = Math.max(4, Math.round(rise / style.rise)), h = rise / n, r = run / n;
+    const lineY = x => lo[1] - (x - lo[0]) * dir * (rise / run);
+    const S = style, x0 = Math.min(xa, xb), x1 = Math.max(xa, xb);
+    // support under the flight
+    for (let x = x0; x <= x1; x++) {
+      const top = Math.round(lineY(x)) + Math.ceil(h / 2) + 5;
+      if (S.support === "wall" && top < floorY) {
+        pen.r(x, top, 1, floorY - top, S.infill);
+        if (S.block) for (let y = top; y < floorY; y++) { const c = Math.floor((floorY - y) / 5); if ((floorY - y) % 5 === 0 || (x + (c & 1) * 8) % 16 === 0) pen.p(x, y, S.infillLine); }
+        else if ((x - x0) % 30 === 0) pen.v(x, top, floorY - top, S.infillLine);
+      } else if (S.support === "masonry" && top < floorY) {
+        // brick base pierced by an arcade, so the stair reads as a built structure rather than a wall
+        const span = floorY - top, bay = 46, cxA = x0 + Math.floor((x - x0) / bay) * bay + bay / 2, archH = Math.min(span - 14, 74), halfW = 15;
+        for (let y = top; y < floorY; y++) {
+          if (archH > 26 && Math.abs(x - cxA) < halfW) { const ay = floorY - archH + halfW, inside = y > ay || Math.hypot(x - cxA, y - ay) < halfW; if (inside) { if (y === floorY - 1) pen.p(x, y, P.concrete[2]); continue; } if (Math.hypot(x - cxA, y - ay) < halfW + 3 && y <= ay) { pen.p(x, y, P.concrete[4]); continue; } }
+          const course = Math.floor((y - floorY) / 4), joint = (x + (course & 1) * 6) % 12 === 0; pen.p(x, y, y % 4 === 0 || joint ? P.mortarN[1] : P.brickN[(x * 7 + course * 3) % 5 === 0 ? 2 : 3]); }
+      }
+    }
+    // oak wainscot panels on the closed under-stair wall (low band only, where there is room)
+    if (S.support === "wall" && S.panel) for (let x = x0 + 8; x < x1 - 30; x += 30) { const top = Math.round(lineY(x + 24)) + Math.ceil(h / 2) + 10, pt = Math.max(top, floorY - 34); if (floorY - pt > 12) { pen.r(x, pt, 24, floorY - pt - 4, S.panel); pen.h(x, pt, 24, P.wood[4]); pen.r(x + 2, pt + 2, 20, floorY - pt - 8, P.wood[3]); } }
+    if (S.support === "wall") for (let x = x0; x <= x1; x++) { const top = Math.round(lineY(x)) + Math.ceil(h / 2) + 5; if (top < floorY) pen.r(x, floorY - 4, 1, 4, S.panel ? P.wood[1] : P.steel[1]); }
+    if (S.support === "masonry") for (let x = x0; x <= x1; x++) { const top = Math.round(lineY(x)) + Math.ceil(h / 2) + 5; pen.r(x, top, 1, 2, P.concrete[5]); pen.p(x, top + 2, P.concrete[2]); }
+    if (S.support === "columns") {
+      for (let k = 1; k <= 3; k++) {
+        const cx = Math.round(lo[0] + (hi[0] - lo[0]) * k / 3.4), top = Math.round(lineY(cx)) + Math.ceil(h / 2) + 6;
+        pen.r(cx - 3, top + 3, 6, floorY - top - 3, S.column); pen.v(cx - 2, top + 3, floorY - top - 3, S.columnHi); pen.v(cx + 2, top + 3, floorY - top - 3, P.steel[0]); pen.r(cx - 4, floorY - 3, 8, 3, P.concrete[3]); pen.h(cx - 4, floorY - 3, 8, P.concrete[5]);
+        if (k > 1) { const px = Math.round(lo[0] + (hi[0] - lo[0]) * (k - 1) / 3.4), pt = Math.round(lineY(px)) + Math.ceil(h / 2) + 6, ty = Math.max(top, pt) + 10; if (ty < floorY - 10) { pen.r(Math.min(px, cx), ty, Math.abs(cx - px), 2, S.column); pen.h(Math.min(px, cx), ty, Math.abs(cx - px), S.columnHi); } }
+      }
+    }
+    // stringer band following the slope
+    const sth = S.support === "columns" ? 8 : 5;
+    for (let x = x0; x <= x1; x++) { const y = Math.round(lineY(x)) + Math.ceil(h / 2); pen.r(x, y, 1, sth, S.stringer); pen.p(x, y + sth, P.ink); if (S.stringerLo) { pen.p(x, y + sth - 1, S.stringerLo); pen.p(x, y + 1, P.orange[5]); } }
+    // treads and risers, each centred on the walking line
+    for (let i = 0; i < n; i++) {
+      const cx = lo[0] + dir * (i + 0.5) * r, top = Math.round(lineY(cx));
+      const ta = Math.round(lo[0] + dir * i * r), tb = Math.round(lo[0] + dir * (i + 1) * r), tx = Math.min(ta, tb), tw = Math.abs(tb - ta) + 1;
+      if (S.riser) { pen.r(tx, top, tw, Math.ceil(h) + 1, S.riser); pen.h(tx, top + Math.ceil(h), tw, S.riserLo); }
+      pen.r(tx, top - 1, tw, 2, S.tread); pen.h(tx, top - 1, tw, S.treadHi);
+      const nx = dir > 0 ? tx : tx + tw - 1; pen.v(nx, top - 1, 2, S.nosing);
+      if (!S.riser) { pen.h(tx, top + 1, tw, P.ink2); for (let g = tx + 1; g < tx + tw; g += 2) pen.p(g, top, S.stringer === P.orange[3] ? P.steel[2] : S.tread); }
+    }
+    // guard: top rail 20px above the line, balusters or mesh, newel posts at both ends
+    const railY = x => Math.round(lineY(x)) - 20;
+    if (S.guard === "mesh") for (let x = x0; x <= x1; x++) { const ry = railY(x); for (let y = ry + 2; y < ry + 18; y++) if ((x + y) % 3 === 0) pen.p(x, y, S.baluster); }
+    else for (let x = x0 + 2; x <= x1 - 2; x += 4) { const ry = railY(x); pen.v(x, ry + 1, 19, S.baluster); }
+    for (let x = x0; x <= x1; x++) { const ry = railY(x); pen.p(x, ry, S.railHi); pen.p(x, ry + 1, S.rail); pen.p(x, ry + 2, P.ink2); }
+    for (const [nx, ny] of [lo, hi]) { pen.r(nx - 2, ny - 23, 4, 23, S.newel); pen.r(nx - 3, ny - 25, 6, 3, S.railHi); }
+  }
+  // Decks, walkways and landings: a real slab or deck with a fascia, a guard and something holding it up.
+  function deck(pen, p, school, floorY, kind) {
+    const x0 = X(p.x0), x1 = X(p.x1), w = x1 - x0, y = X(p.y0);
+    const steel = kind === "fire" || school === S, face = kind === "loft" ? P.wood : steel ? P.steel : P.wood;
+    // slab edge / deck fascia
+    pen.r(x0, y, w, 7, face[2]); pen.h(x0, y, w, face[5]); pen.h(x0, y + 1, w, face[4]); pen.h(x0, y + 7, w, P.ink);
+    if (kind !== "loft") for (let i = 0; i < w; i += 4) pen.p(x0 + i, y + 4, face[1]);
+    // supports: columns with footings down to the floor below (or brackets on short drops)
+    if (floorY !== undefined && floorY - y > 12) {
+      const col = kind === "fire" ? (school === N ? "#2a2a33" : P.steel[2]) : school === N ? P.wood[1] : P.steel[2];
+      for (const cx of [x0 + 3, x1 - 4].concat(w > 160 ? [Math.round((x0 + x1) / 2)] : [])) {
+        pen.r(cx - 1, y + 8, 3, floorY - y - 8, col); pen.v(cx, y + 8, floorY - y - 8, P.steel[4]);
+        pen.r(cx - 3, floorY - 3, 7, 3, P.concrete[3]); pen.h(cx - 3, floorY - 3, 7, P.concrete[5]);
+      }
+      if (kind === "fire") { pen.line(x0 + 3, y + 26, x0 + 22, y + 8, school === N ? "#2a2a33" : P.steel[1]); pen.line(x1 - 4, y + 26, x1 - 23, y + 8, school === N ? "#2a2a33" : P.steel[1]); }
+    }
+    // guard rail
+    const rc = kind === "loft" ? P.wood[3] : kind === "fire" && school === N ? "#2a2a33" : school === S ? P.orange[3] : P.wood[3];
+    pen.h(x0, y - 21, w, rc); pen.h(x0, y - 20, w, P.ink2);
+    if (school === S && kind !== "loft") { for (let x = x0; x < x1; x++) for (let yy = y - 18; yy < y - 1; yy++) if ((x + yy) % 3 === 0) pen.p(x, yy, P.steel[3]); }
+    else for (let x = x0 + 1; x < x1; x += 4) pen.v(x, y - 19, 19, kind === "fire" ? "#2a2a33" : "#efe7d6");
+    pen.r(x0, y - 23, 3, 23, rc); pen.r(x1 - 3, y - 23, 3, 23, rc);
+  }
+  // Gym bleachers: telescoping seat rows on a steel frame, with an aisle stair (half-height steps on the
+  // walking line) and an aisle handrail. Short X-braces per bay instead of long diagonals.
+  function bleachers(pen, p, school, floorY) {
+    const xa = X(p.x0), xb = X(p.x1), ya = X(p.y0), yb = X(p.y1);
+    const lo = ya > yb ? [xa, ya] : [xb, yb], hi = ya > yb ? [xb, yb] : [xa, ya];
+    const run = Math.abs(hi[0] - lo[0]), rise = lo[1] - hi[1], dir = Math.sign(hi[0] - lo[0]), rows = 16, rr = run / rows, rh = rise / rows;
+    const x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), lineY = x => lo[1] - (x - lo[0]) * dir * (rise / run);
+    const seat = school === N ? P.wood : P.steel, frame = school === N ? P.navy[1] : P.steel[1], accent = school === N ? P.navy[4] : P.orange[3];
+    // understructure: translucent shadow, posts every second row, short X-bracing per bay
+    for (let x = x0; x <= x1; x++) { const yy = Math.round(lineY(x)); pen.c.fillStyle = "rgba(24,18,28,0.30)"; pen.c.fillRect(x - pen.ox, yy - pen.oy, 1, floorY - yy); }
+    for (let k = 0; k <= rows; k += 2) {
+      const px = Math.round(lo[0] + dir * k * rr), py = Math.round(lineY(px)) + 2;
+      if (floorY - py > 2) { pen.r(px - 1, py, 2, floorY - py, frame); pen.r(px - 3, floorY - 2, 6, 2, P.concrete[3]); }
+      // horizontal girts tie each pair of posts (no long diagonals)
+      if (k + 2 <= rows) { const qx = Math.round(lo[0] + dir * (k + 2) * rr), qy = Math.round(lineY(qx)) + 2, low = Math.max(py, qy);
+        for (let gy = floorY - 14; gy > low + 4; gy -= 30) pen.h(Math.min(px, qx), gy, Math.abs(qx - px), frame); }
+    }
+    // seat rows: plank seat with a footboard below, school accent on alternate rows
+    for (let k = 0; k < rows; k++) {
+      const sx = Math.round(lo[0] + dir * k * rr), ex = Math.round(lo[0] + dir * (k + 1) * rr), tx = Math.min(sx, ex), tw = Math.abs(ex - sx) + 1;
+      const top = Math.round(lo[1] - (k + 1) * rh);
+      pen.r(tx, top, tw, 3, seat[4]); pen.h(tx, top, tw, seat[6] || seat[5]); pen.h(tx, top + 3, tw, seat[1]);
+      pen.r(tx, top + 3, tw, Math.round(rh) - 3, "rgba(30,24,34,0.45)"); pen.r(tx, top + Math.round(rh * 0.55), tw, 2, seat[3]);
+      if (k % 2 === 0) pen.h(tx, top + 1, tw, accent);
+    }
+    // aisle stair on the walking line: two half-height steps per row, yellow nosing, centre handrail
+    const n = rows * 2, h = rise / n, r = run / n; // aisle
+    for (let i = 0; i < n; i++) {
+      const cx = lo[0] + dir * (i + 0.5) * r, top = Math.round(lineY(cx));
+      const ta = Math.round(lo[0] + dir * i * r), tb = Math.round(lo[0] + dir * (i + 1) * r), tx = Math.min(ta, tb), tw = Math.abs(tb - ta) + 1;
+      pen.r(tx, top, tw, Math.ceil(h) + 1, school === N ? P.wood[3] : P.steel[3]); pen.r(tx, top - 1, tw, 2, school === N ? P.wood[5] : P.steel[5]);
+      pen.p(dir > 0 ? tx : tx + tw - 1, top - 1, P.yellow[2]);
+    }
+    for (let x = x0; x <= x1; x++) { const ry = Math.round(lineY(x)) - 16; pen.p(x, ry, P.steel[5]); pen.p(x, ry + 1, P.steel[2]); }
+    for (let k = 0; k <= rows; k += 3) { const px = Math.round(lo[0] + dir * k * rr), py = Math.round(lineY(px)); pen.v(px, py - 16, 16, P.steel[2]); }
+  }
+  function paintPlat(pen, p, school, floorY) {
+    if (floorY === undefined) floorY = X(0);
     const x0 = X(p.x0), x1 = X(p.x1), w = x1 - x0, y = X(p.y0), Lk = LOOK[school];
     switch (p.kind) {
-      case "bleachers": {
-        const steps = 18, ya = X(Math.max(p.y0, p.y1)), top0 = X(Math.min(p.y0, p.y1)), rising = p.y1 < p.y0;
-        const sw = w / steps, sh = (ya - top0) / steps, c = pen.c;
-        const seat = school === N ? P.wood : P.steel, frame = school === N ? P.wood[0] : P.steel[1];
-        // shadowed understructure (translucent so the wall reads through), diagonal braces, posts
-        for (let i = 0; i < w; i++) { const t = rising ? i / w : 1 - i / w, yy = Math.round(ya - (ya - top0) * t); c.fillStyle = "rgba(24,18,28,0.42)"; c.fillRect(x0 + i - pen.ox, yy - pen.oy, 1, ya - yy); }
-        for (let i = 0; i <= steps; i += 3) { const sx = x0 + Math.round(i * sw), t = rising ? i / steps : 1 - i / steps, yy = Math.round(ya - (ya - top0) * t); pen.v(sx, yy, ya - yy, frame); }
-        for (let i = 0; i < steps; i += 3) { const sxa = x0 + Math.round(i * sw), sxb = x0 + Math.round(Math.min(steps, i + 3) * sw), ta = rising ? i / steps : 1 - i / steps; pen.line(sxa, Math.round(ya - (ya - top0) * ta) + 6, sxb, ya - 2, frame); }
-        for (let i = 0; i < steps; i++) {
-          const k = rising ? i : steps - 1 - i, sx = x0 + Math.round(i * sw), top = ya - Math.round((k + 1) * sh), ww = Math.ceil(sw) + 1;
-          pen.r(sx, top, ww, Math.round(sh), seat[2]); // riser face
-          pen.r(sx, top, ww, 3, seat[4]); pen.h(sx, top, ww, seat[6] || seat[5]); pen.h(sx, top + 3, ww, seat[1]);
-          if (school === S && k % 2 === 0) pen.h(sx, top + 1, ww, P.orange[4]);
-          if (school === N && k % 4 === 1) pen.p(sx + 3, top + 1, P.navy[5]);
-        }
-        break;
-      }
-      case "stairs": case "firestairs": {
-        const steps = p.kind === "stairs" ? 27 : 22, ya = X(Math.max(p.y0, p.y1)), up = p.y1 < p.y0;
-        const sw = w / steps, sh = (X(Math.max(p.y0, p.y1)) - X(Math.min(p.y0, p.y1))) / steps;
-        const tread = p.kind === "firestairs" ? P.steel : school === N ? P.plasterN : P.concrete;
-        for (let i = 0; i < steps; i++) {
-          const k = up ? i : steps - 1 - i, sx = x0 + Math.round(i * sw), top = ya - Math.round((k + 1) * sh), ww = Math.ceil(sw) + 1;
-          if (p.kind === "firestairs") { pen.r(sx, top, ww, 2, P.steel[3]); pen.h(sx, top, ww, P.steel[5]); pen.p(sx + 1, top + 1, P.steel[1]); }
-          else { pen.r(sx, top, ww, Math.round(sh) + 1, tread[2]); pen.h(sx, top, ww, school === N ? P.navy[5] : P.orange[5]); pen.h(sx, top + 1, ww, tread[4]); }
-        }
-        // stringer under the flight
-        for (let i = 0; i <= w; i++) { const t = i / w, yy = X(p.y0 + (p.y1 - p.y0) * t); pen.r(x0 + i, yy + (p.kind === "stairs" ? Math.round(sh) + 1 : 2), 1, p.kind === "stairs" ? 4 : 3, p.kind === "firestairs" ? P.steel[1] : school === N ? P.wood[2] : P.steel[2]); }
-        // handrail with posts
-        const rail = p.kind === "firestairs" ? P.steel[2] : school === N ? P.wood[3] : P.orange[3];
-        for (let i = 0; i <= w; i++) { const t = i / w, yy = X(p.y0 + (p.y1 - p.y0) * t) - 26; pen.p(x0 + i, yy, rail); pen.p(x0 + i, yy + 1, P.ink2); }
-        for (let i = 0; i <= w; i += 14) { const t = i / w, yy = X(p.y0 + (p.y1 - p.y0) * t); pen.v(x0 + i, yy - 26, 26, p.kind === "firestairs" ? P.steel[1] : school === N ? P.wood[1] : P.steel[2]); }
-        break;
-      }
-      case "balcony": case "walkway": case "fire": case "loft": {
-        const deck = p.kind === "balcony" ? (school === N ? P.wood : P.steel) : p.kind === "loft" ? P.wood : P.steel;
-        pen.r(x0, y, w, 6, deck[2]); lip(pen, x0, y, w, deck[5]); pen.h(x0, y + 1, w, deck[4]); pen.h(x0, y + 6, w, P.ink);
-        if (p.kind !== "loft") for (let i = 0; i < w; i += 3) pen.p(x0 + i, y + 3, deck[1]);
-        // guard rail
-        const rc = p.kind === "balcony" && school === S ? P.orange[3] : p.kind === "loft" ? P.wood[3] : P.steel[3];
-        pen.h(x0, y - 27, w, rc); pen.h(x0, y - 26, w, P.ink2); pen.h(x0, y - 14, w, rc);
-        for (let i = 0; i < w; i += p.kind === "loft" ? 5 : 10) pen.v(x0 + i, y - 27, 27, p.kind === "loft" ? P.wood[2] : P.steel[2]);
-        break;
-      }
+      case "bleachers": bleachers(pen, p, school, floorY); break;
+      case "stairs": stairFlight(pen, p, STAIR_STYLES[school === N ? "nInterior" : "sInterior"], floorY); break;
+      case "firestairs": stairFlight(pen, p, STAIR_STYLES[school === N ? "nExterior" : "sExterior"], floorY); break;
+      case "balcony": case "walkway": case "fire": case "loft": deck(pen, p, school, p.kind === "loft" ? undefined : floorY, p.kind); break;
       case "trophy": break; // drawn as the trophy case in the room art
       case "lift": break;
       default: {
@@ -237,12 +320,21 @@
       case "maple": M.maple(pen, L, fy, W, floorH, school === N ? P.maple : ["#8a5a2c", "#ad7a40", "#c99a5a", "#ddb576", "#ecca90", "#f6dba8"], Q.id); break;
       case "terrazzo": M.speckle(pen, L, fy, W, floorH, "#cdbfa3", ["#9e9078", "#e8dcc4", P.navy[4]], 0.2, Q.id); pen.h(L, fy + 3, W, P.navy[3]); break;
       case "carpet": M.speckle(pen, L, fy, W, floorH, P.navy[2], [P.navy[3], P.navy[1]], 0.25, Q.id); break;
-      case "vct": for (let x = L; x < L + W; x += 8) pen.r(x, fy, 8, floorH, Math.floor((x - L) / 8) % 2 ? "#d8d0bd" : "#bfb6a1"); pen.dither(L, fy, W, floorH, "#a99f88", 1); break;
+      case "vct": for (let x = L; x < L + W; x += 8) for (const [ry, rh] of [[fy, 6], [fy + 6, floorH - 6]]) { const k = Math.floor((x - L) / 8) + (ry > fy ? 1 : 0); pen.r(x, ry, 8, rh, k % 2 ? "#d8d0bd" : "#bfb6a1"); pen.v(x, ry, rh, "#ada48f"); } if (true) for (let x = L + 40; x < L + W; x += 136) pen.r(x, fy + 7, 6, 2, "#c4bba6"); break;
       case "shop": M.speckle(pen, L, fy, W, floorH, P.concrete[3], [P.concrete[2], P.concrete[4]], 0.15, Q.id); pen.h(L, fy + 2, W, P.yellow[1]); break;
       case "concrete": M.speckle(pen, L, fy, W, floorH, "#a69f95", ["#8f887f", "#bcb5aa"], 0.14, Q.id); for (let x = L; x < L + W; x += 60) pen.v(x, fy, floorH, "#8a8379"); pen.h(L, fy + 1, W, "#d2ccc1"); break;
-      case "tile": for (let x = L; x < L + W; x += 10) pen.r(x, fy, 9, floorH, (Math.floor((x - L) / 10)) % 2 ? P.orange[5] : "#efe6d4"); pen.dither(L, fy, W, floorH, "#c9bfae", 1); break;
+      case "tile": for (let x = L; x < L + W; x += 10) for (const [ry, rh] of [[fy, 6], [fy + 6, floorH - 6]]) { const k = Math.floor((x - L) / 10) + (ry > fy ? 1 : 0); pen.r(x, ry, 10, rh, k % 2 ? P.orange[5] : "#efe6d4"); pen.v(x, ry, rh, "#cfc4b0"); } break;
+      // 1.5.2 materials: hallway VCT with school accent tiles, stair landings, sealed art-room concrete, band-room oak
+      case "vctS": for (let x = L; x < L + W; x += 8) for (const [ry, rh] of [[fy, 6], [fy + 6, floorH - 6]]) { const k = Math.floor((x - L) / 8) + (ry > fy ? 1 : 0); pen.r(x, ry, 8, rh, k % 7 === 0 ? P.orange[4] : k % 7 === 3 ? P.burg[4] : k % 2 ? "#d9d3c7" : "#c8c1b3"); } pen.h(L, fy + 6, W, "#b3ab9c"); break;
+      case "landingN": M.speckle(pen, L, fy, W, floorH, "#c9bba0", ["#a99a80", "#e4d8bf", P.navy[4]], 0.18, Q.id); for (let x = L; x < L + W; x += 48) pen.v(x, fy, floorH, "#b79a58"); pen.h(L, fy + floorH - 2, W, P.navy[3]); break;
+      case "landingS": M.speckle(pen, L, fy, W, floorH, "#9d978e", ["#86807a", "#b5afa6"], 0.12, Q.id); pen.r(L, fy + floorH - 3, W, 2, P.yellow[2]); for (let x = L; x < L + W; x += 40) pen.v(x, fy, floorH - 3, "#837d74"); break;
+      case "sealed": M.speckle(pen, L, fy, W, floorH, "#b4ada2", ["#9e978c", "#cac4b9"], 0.1, Q.id); for (let i = 0; i < W / 18; i++) { const x = L + Math.floor(hash(i, Q.id + 7) * W), y = fy + 2 + Math.floor(hash(i, Q.id + 9) * (floorH - 4)); pen.r(x, y, 2, 1, [P.orange[4], P.blue[1], P.pink ? P.pink[1] : P.burg[4], P.yellow[2]][i % 4]); } break;
+      case "stage": for (let y = fy; y < fy + floorH; y += 3) pen.r(L, y, W, 3, (y - fy) % 6 ? P.wood[4] : P.wood[3]); for (let x = L; x < L + W; x += 31) pen.v(x + ((x / 31) % 2) * 9, fy, floorH, P.wood[2]); break;
       default: M.speckle(pen, L, fy, W, floorH, P.concrete[3], [P.concrete[2]], 0.1, Q.id);
     }
+    // tile rows read as a receding plane; a baseboard / cove base seats the wall on the floor
+    if (["vct", "tile", "terrazzo"].includes(opts.floor)) pen.h(L, fy + 6, W, "rgba(20,14,26,0.18)");
+    if (opts.floor !== "maple") { pen.r(L, fy - 3, W, 3, school === N ? P.wood[1] : "#3b3540"); pen.h(L, fy - 3, W, school === N ? P.wood[3] : "#5a5262"); }
     // floor depth: seams converge slightly, a soft reflection under the baseboard, crisp front edge
     for (let x = L; x < L + W; x += 24) pen.line(x, fy + 1, x - 3, fy + floorH - 1, "rgba(0,0,0,0.12)");
     pen.r(L, fy, W, 2, "rgba(20,14,26,0.28)"); pen.r(L, fy + 2, W, 1, "rgba(255,255,255,0.10)");
@@ -299,7 +391,7 @@
 
   function decorateHall(pen, Q) {
     const { L, T, R, F, W, school } = Q;
-    const fy = shell(pen, Q, { floor: school === N ? "terrazzo" : "concrete", wainscot: 0 });
+    const fy = shell(pen, Q, { floor: school === N ? "terrazzo" : "vctS", wainscot: 0 });
     if (school === N) {
       // high windows over oak-trimmed lockers, notice boards between
       for (let x = L + 30; x + 70 < R; x += 180) { windowPane(pen, x, T + 26, 70, 52, N, { arch: true }); sunShaft(pen, x + 6, T + 26, 50, 52, fy - 60); }
@@ -331,7 +423,7 @@
   }
   function decorateLibrary(pen, Q, plats) {
     const { L, T, R, F, W, school } = Q;
-    const fy = shell(pen, Q, { floor: school === N ? "carpet" : "concrete", wainscot: school === N ? 26 : 0 });
+    const fy = shell(pen, Q, { floor: school === N ? "carpet" : "sealed", wainscot: school === N ? 26 : 0 });
     const spines = school === N ? [P.burg[3], P.navy[3], P.green[1], P.gold[2], P.wood[3], "#5b6d8a", P.red[1]] : [P.orange[4], P.teal[1], P.gold[3], P.burg[3], P.blue[1], P.pink[1]];
     const shelf = (x, w, h, seed) => {
       const y = fy - h; pen.r(x - 2, y - 3, w + 4, h + 3, P.wood[1]); pen.r(x, y, w, h, P.wood[0]);
@@ -367,7 +459,7 @@
   }
   function decorateStair(pen, Q) {
     const { L, T, R, F, W, school } = Q;
-    const fy = shell(pen, Q, { floor: school === N ? "terrazzo" : "concrete", wainscot: 0, stripe: false, wall: school === N ? P.plasterN : P.stucco });
+    const fy = shell(pen, Q, { floor: school === N ? "landingN" : "landingS", wainscot: 0, stripe: false, wall: school === N ? P.plasterN : P.stucco });
     if (school === N) {
       // painted block lower, cream plaster upper, navy level numbers
       M.cinder(pen, L, fy - 60, W, 60, "#c9c0a8", "#b2a88e", 3);
@@ -416,7 +508,7 @@
   }
   function decorateRobotics(pen, Q, plats) {
     const { L, T, R, F, W, school } = Q;
-    const fy = shell(pen, Q, { floor: school === N ? "shop" : "concrete", wainscot: 0, stripe: school === S, stripeY: 70 });
+    const fy = shell(pen, Q, { floor: school === N ? "shop" : "stage", wainscot: 0, stripe: school === S, stripeY: 70 });
     { const gy2 = X(-1012); pen.r(L, gy2, W, 7, school === N ? P.yellow[2] : P.steel[3]); for (let x = L; x < R; x += 10) pen.r(x, gy2, 5, 7, school === N ? P.ink : P.steel[2]); pen.h(L, gy2, W, school === N ? "#fff3b0" : P.steel[5]); pen.h(L, gy2 + 7, W, P.ink); }
     if (school === N) {
       // pegboard of tools, component bins, trophy shelf, competition banner
@@ -594,7 +686,7 @@
       aoBands(pen, Q.L, Q.T, Q.W, Q.H);
     } else if (r.theme === "roof") decorateRoof(pen, Q, plats);
     else decorateOutdoor(pen, Q, plats);
-    for (const p of plats) paintPlat(pen, p, Q.school);
+    for (const p of plats) paintPlat(pen, p, Q.school, Q.F);
     for (const a of C.anchors) if (roomOf(a.x, a.y) === id || roomOf(a.x, a.y + 30) === id) paintAnchor(pen, a, Q.school);
     // banner stands (objective markers) are painted as part of the gym floor
     C.stands.forEach((st, team) => { if (roomOf(st.x, -30) !== id) return; const x = X(st.x), fy = Q.F - 12; const ramp = team ? P.orange : P.navy; pen.r(x - 27, fy - 4, 54, 4, P.ink2); pen.r(x - 26, fy - 3, 52, 2, ramp[3]); pen.h(x - 26, fy - 3, 52, ramp[5]); for (let i = -36; i <= 36; i += 6) pen.r(x + i, fy + 2, 3, 1, ramp[4]); pen.textC("HOME", x, fy - 12, ramp[3]); });
@@ -604,6 +696,33 @@
   }
   // ------------------------------------------------------------------ facades seen from outdoors
   const facades = new Map();
+  // Ground section under each ground-floor room: interior floor slab and foundation, courtyard lawn,
+  // Maple Street curb, Sun Court plaza paving. Baked once per room, drawn under the walking line.
+  const grounds = new Map();
+  const GROUND = { 7: "lawn", 8: "street", 9: "plaza" };
+  function groundSection(rid) {
+    if (grounds.has(rid)) return grounds.get(rid);
+    const r = C.rooms[rid], L = X(r.x0), R = X(r.x1), W = R - L, Hh = 120, school = r.x0 > C.TOTAL / 2 ? S : N;
+    const cv = K.canvas(W, Hh), pen = new Pen(cv.getContext("2d"), L, 0), kind = GROUND[rid] || "interior";
+    if (kind === "interior") {
+      const edge = school === N ? P.wood[2] : "#5a5262";
+      pen.r(L, 0, W, 2, edge); pen.r(L, 2, W, 5, P.concrete[4]); pen.h(L, 2, W, P.concrete[5]); pen.h(L, 7, W, P.concrete[2]);
+      pen.r(L, 8, W, 9, P.concrete[1]); for (let x = L + 6; x < R; x += 24) pen.p(x, 12, P.concrete[0]); for (let x = L; x < R; x += 96) pen.v(x, 8, 9, P.concrete[0]);
+      pen.r(L, 17, W, Hh - 17, "#2b2421"); for (let i = 0; i < W / 9; i++) pen.p(L + Math.floor(hash(i, rid) * W), 38 + Math.floor(hash(i, rid + 3) * 70), "#3a302b");
+    } else if (kind === "street") {
+      pen.r(L, 0, W, 2, P.concrete[5]); pen.r(L, 2, W, 6, P.concrete[4]); pen.h(L, 8, W, P.concrete[2]); for (let x = L; x < R; x += 40) pen.v(x, 0, 8, P.concrete[3]);
+      pen.r(L, 9, W, 8, "#55504a"); for (let x = L; x < R; x += 3) pen.p(x, 10 + (x % 5), "#6e6862");
+      pen.r(L, 17, W, Hh - 17, "#3a2e26"); for (let i = 0; i < W / 7; i++) pen.p(L + Math.floor(hash(i, 88) * W), 20 + Math.floor(hash(i, 89) * 90), "#4b3d31");
+    } else if (kind === "lawn") {
+      pen.r(L, 0, W, 3, P.leaf[3]); for (let x = L; x < R; x += 2) pen.p(x, (x % 3) ? 0 : 1, P.leaf[4]); pen.h(L, 3, W, P.leaf[1]);
+      pen.r(L, 4, W, 14, "#5a4030"); for (let i = 0; i < W / 5; i++) pen.p(L + Math.floor(hash(i, 71) * W), 6 + Math.floor(hash(i, 72) * 11), i % 3 ? "#6e5240" : "#8b8274");
+      pen.r(L, 18, W, Hh - 18, "#3a2b22");
+    } else {
+      pen.r(L, 0, W, 4, P.stucco[4] || "#e3d2b8"); for (let x = L; x < R; x += 12) pen.v(x, 0, 4, P.stucco[2] || "#b9a68a"); pen.h(L, 4, W, P.burg[3]);
+      pen.r(L, 5, W, 5, "#c9b48f"); pen.r(L, 10, W, Hh - 10, "#3d3028"); for (let i = 0; i < W / 8; i++) pen.p(L + Math.floor(hash(i, 61) * W), 14 + Math.floor(hash(i, 62) * 90), "#4c3d32");
+    }
+    const out = { cv, ox: L, oy: 0 }; grounds.set(rid, out); return out;
+  }
   function bakeFacade(school) {
     if (facades.has(school)) return facades.get(school);
     const x0w = school ? C.TOTAL - 4400 : 0, x1w = school ? C.TOTAL : 4400;
@@ -802,5 +921,5 @@
     }
     const out = { cv, w, h, pad }; spriteCache.set(key, out); return out;
   }
-  FT.PixCampus = { bakeRoom, bakeFacade, drawBackdrop, solidArt, drawDoor, drawDoorSign, drawBreakable, drawLadder, drawLift, drawSwitch, drawSpill, drawBannerFlag, propSprite, LOOK, X };
+  FT.PixCampus = { groundSection, STAIR_STYLES, bakeRoom, bakeFacade, drawBackdrop, solidArt, drawDoor, drawDoorSign, drawBreakable, drawLadder, drawLift, drawSwitch, drawSpill, drawBannerFlag, propSprite, LOOK, X };
 })(globalThis);

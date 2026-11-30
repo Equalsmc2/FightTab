@@ -293,7 +293,12 @@
       C.solids.forEach((s, i) => {
         if (s.x1 < view.x - 30 || s.x0 > view.x + view.w + 30 || s.y1 < view.y - 30 || s.y0 > view.y + view.h + 30) return;
         if (hidden(s.x0, s.y0, s.x1, s.y1)) return;
-        if (s.kind === "ground") { const y = Math.round(s.y0 / PX) - vyp; ctx.fillStyle = "#2c2522"; ctx.fillRect(0, y, Wl, Hl); ctx.fillStyle = "#3e3430"; ctx.fillRect(0, y, Wl, 2); ctx.fillStyle = "#4d423c"; for (let x = -(vxp % 9 + 9) % 9; x < Wl; x += 9) ctx.fillRect(x, y + 4 + (x & 1), 3, 1); return; }
+        if (s.kind === "ground") {
+          const y = Math.round(s.y0 / PX) - vyp; ctx.fillStyle = "#2c2522"; ctx.fillRect(0, y, Wl, Hl); ctx.fillStyle = "#3e3430"; ctx.fillRect(0, y, Wl, 2);
+          // 1.5.2: each ground-floor room has its own section (floor slab, lawn, curb, plaza) under its floor
+          if (PC.groundSection) for (const r of C.rooms) if (r.y1 === 0 && r.x1 > view.x && r.x0 < view.x + view.w) { const g = PC.groundSection(r.id); ctx.drawImage(g.cv, g.ox - vxp, y); }
+          return;
+        }
         const a = PC.solidArt(i); if (a) ctx.drawImage(a.cv, a.ox - vxp, a.oy - vyp);
       });
       // 4. dynamic gameplay objects: lift, glass/floor breakables, doors, ladders, switches, spills
