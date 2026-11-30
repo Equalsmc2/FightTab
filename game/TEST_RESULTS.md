@@ -1,3 +1,56 @@
+# v1.5.0 — Motion Reforged test report
+
+**Automated (Node):** `node --test tests/*.test.*` gives 187/187 passing. That is the 171 from 1.4.2 (including the 41 approved E2 cels, pixel-identical) plus:
+- `sim-fingerprint.test.cjs`: identical scripted inputs (movement, jumps, dashes, the auto-combo and pursuit, grabs and carries, net, watch rev and time stop, LED volley) on 3 seeds reproduce the fingerprint recorded from the untouched 1.4.2 build. Gameplay outcomes are unchanged.
+- `motion-reforged-anim.test.cjs` (15 tests):
+  - the core registry
+  - authored, non-fallback cels for 34 reachable movement and traversal cases
+  - fixed bone lengths for all 96 new poses and the leg IK
+  - E2 art hash equal to 1.4.2
+  - planted-foot slip bounded to 0.7 per world unit in stance cels (1.4.2: 1.0) with no snaps
+  - brake, skid, pivot and start sequence with presentation-only facing (and none while carrying)
+  - eight-way air dash
+  - wall-slide hand and foot on the wall face, ledge hands on the lip (within 1 px)
+  - rope and net grips
+  - pursuit contact pinned to the active ticks
+  - mass-specific throws
+  - counter phases (10 startup, 12 window, whiff, settle)
+  - freeze and wall-time independence
+  - guest pose identical when rebuilt from snapshot fields
+  - footsteps on gait contacts
+
+**Chromium, real game page (paused loop, real World stepped tick by tick with scripted inputs):** 21 sequences captured with no page errors and reviewed as zoomed frame sheets and at full and half speed:
+- idle, accelerate, run, brake and reverse
+- emergency stop and pivot
+- run, jump, air dash, land and run
+- jump types, double jump and fast fall, dash jump, air dash directions
+- vault, slide under a desk, wall slide and kick, ledge grab and mantle
+- landing roll, floor tech, rope climb
+- net deployment and ally climbing, net entanglement
+- full five-hit aerial pursuit
+- heavy pickup, carry and throw; light pickup and throw
+- counter whiff
+- time stop, overlapping stop and resume
+
+The same scripts run on 1.4.2 give the 10 side-by-side comparisons in `screenshots/motion/beforeafter`. Issues found and fixed during review: an over-reclined slide that pushed the tails through the floor, a hang that couldn't reach its lip, and clip setups that hid the real behaviour (a vending machine in the run lane, a wall slide that landed before the kick).
+
+**Performance (same machine, headless Chromium, 2 alternating runs per configuration, `tests/perf-compare.cjs`):**
+
+| Configuration | 1.4.2 render p50/p95 | 1.5.0 render p50/p95 |
+| --- | --- | --- |
+| 720p, 4v4 CPU | 4.3/6.8 ms | 4.2/6.6 ms |
+| 720p, 2P split | 3.9/6.2 ms | 4.1/6.4 ms |
+| 1080p, 4v4 | 4.3/6.9 ms | 4.2/6.5 ms |
+| 1080p, 2P split | 4.6/7.4 ms | 4.5/7.1 ms |
+
+Frame times match between builds (the 1080p split screen runs at 33 ms in both, a property of this machine).
+
+**LAN (two Chromium clients, `tools/serve.mjs --lan`, `tests/browser-movement-lan.cjs`):** PASS. A guest performed the full keyboard pursuit route (liftPalm through flightMeteor) with the defender's damage replicated.
+
+**Not tested:** live internet/Firebase play, Windows launchers and the uploader (never executed), real-GPU timings, a human play-feel and readability review.
+
+---
+
 # v1.4.2 — Streamlined release
 
 Removed the dedicated movement laboratory, its UI, standalone HTML and build script. Normal Practice and the separate animation viewer remain. No movement or combat tuning changed from v1.4.1. Prior lab references below are historical. Internal movement benchmarks and engine tests remain available.
