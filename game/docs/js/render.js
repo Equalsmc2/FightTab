@@ -569,4 +569,13 @@
     }
   }
   FT.Renderer = Renderer;
+  // Campus Reforged: bake every room, facade and cut section ahead of time, one item per idle tick while the
+  // menu is up, so the first trip outdoors or into a new room never costs a frame (facades take ~50-90 ms).
+  if (g.document && g.setTimeout && FT.PixCampus && FT.campus) {
+    const jobs = [() => FT.PixCampus.bakeFacade(0), () => FT.PixCampus.bakeFacade(1)];
+    FT.campus.rooms.forEach(r => jobs.push(() => FT.PixCampus.bakeRoom(r.id)));
+    FT.campus.solids.forEach((s, i) => jobs.push(() => FT.PixCampus.solidArt(i)));
+    const next = () => { const j = jobs.shift(); if (!j) return; try { j(); } catch (_) {} g.setTimeout(next, 16); };
+    g.setTimeout(next, 250);
+  }
 })(globalThis);
