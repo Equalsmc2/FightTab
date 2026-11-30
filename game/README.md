@@ -1,4 +1,4 @@
-# FightTab 1.5.1 — Pickup & Motion Fix
+# FightTab 1.5.2 — Campus Refinement
 
 The default movement now has lower top speed, more gradual acceleration and braking, and stronger dash momentum retention. The dedicated movement laboratory has been removed from the release; ordinary Practice remains available.
 
@@ -255,3 +255,6 @@ spiked reactions, and mass-specific object throws. Footsteps follow the drawn fe
 byte-for-byte unchanged (simulation fingerprint test), and the E2 face and approved cels are untouched.
 A reusable animation core (`docs/js/anim-core.js`) is documented for future characters. Details:
 `MOTION_REFORGED.md`. Previews: `screenshots/motion`.
+
+## 1.5.2 — Campus Refinement
+Structural staircases, gym bleachers, fire stairs and decks, per-room flooring and ground sections. Gameplay and collision are unchanged. Details: `CAMPUS_REFINEMENT.md`.

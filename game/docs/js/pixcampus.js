@@ -242,7 +242,11 @@
     switch (p.kind) {
       case "bleachers": bleachers(pen, p, school, floorY); break;
       case "stairs": stairFlight(pen, p, STAIR_STYLES[school === N ? "nInterior" : "sInterior"], floorY); break;
-      case "firestairs": stairFlight(pen, p, STAIR_STYLES[school === N ? "nExterior" : "sExterior"], floorY); break;
+      case "firestairs": {
+        // upper switchback flights are carried by the landing and deck, so they are drawn open (no base or columns)
+        const st = STAIR_STYLES[school === N ? "nExterior" : "sExterior"], upper = Math.max(p.y0, p.y1) < -10;
+        stairFlight(pen, p, upper ? Object.assign({}, st, { support: "none" }) : st, floorY); break;
+      }
       case "balcony": case "walkway": case "fire": case "loft": deck(pen, p, school, p.kind === "loft" ? undefined : floorY, p.kind); break;
       case "trophy": break; // drawn as the trophy case in the room art
       case "lift": break;

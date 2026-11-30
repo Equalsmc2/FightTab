@@ -1,3 +1,8 @@
+# v1.5.2 — Campus Refinement test report
+197/197 Node tests passed: 193 from 1.5.1, plus 4 stair tests (all six flights climbable without falling through; stop, reverse and jump on interior stairs; a trash can carried up a flight; tread centring). The geometry-signature and simulation-fingerprint tests are unchanged and passing. A Chromium tour of all 17 rooms ran with no page errors, with before/after screenshots in `screenshots/campus152`. Not run: performance, LAN, live internet, Windows, or a human visual review.
+
+---
+
 # v1.4.2 — Streamlined release
 
 Removed the dedicated movement laboratory, its UI, standalone HTML and build script. Normal Practice and the separate animation viewer remain. No movement or combat tuning changed from v1.4.1. Prior lab references below are historical. Internal movement benchmarks and engine tests remain available.

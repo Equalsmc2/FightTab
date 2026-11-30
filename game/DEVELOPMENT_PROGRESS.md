@@ -1,3 +1,8 @@
+# v1.5.2 — Campus Refinement
+Rebuilt all staircases, bleachers, fire stairs and decks as supported structures with a reusable stair renderer, added a per-room floor material, baseboards and per-room ground sections, and replaced the generic ground strip. Collision, routes and gameplay are unchanged. The zig-zag outdoor stairs were attempted and reverted because the engine doesn't transfer a fighter from a flat landing onto a rising flight; see `CAMPUS_REFINEMENT.md`. 197/197 tests passing. Nothing deployed.
+
+---
+
 # 1.5.1 — Pickup & Motion Fix
 
 - F picks up the nearest reachable loose prop or banner (both sides); otherwise opens doors. I still grabs fighters/props and throws held objects. No new movement balance changes.

@@ -13,10 +13,10 @@ function setup(x, y) {
 const ends = p => { const lo = p.y0 > p.y1 ? [p.x0, p.y0] : [p.x1, p.y1], hi = p.y0 > p.y1 ? [p.x1, p.y1] : [p.x0, p.y0]; return { lo, hi, up: hi[0] > lo[0] ? B.right : B.left, down: hi[0] > lo[0] ? B.left : B.right }; };
 const lineY = (p, x) => p.y0 + (p.y1 - p.y0) * (x - p.x0) / (p.x1 - p.x0);
 
-test("every flight (4 interior/fire stairs, 2 gym bleachers) is climbable up and down without falling through", () => {
+test("every flight (2 interior stairs, 2 fire stairs, 2 gym bleachers) is climbable up and down without falling through", () => {
   assert.equal(FLIGHTS.length, 6);
   for (const p of FLIGHTS) {
-    const e = ends(p), s = setup(e.lo[0] + (e.up === B.right ? 12 : -12), e.lo[1]);
+    const e = ends(p), s = setup(e.lo[0] + (e.up === B.right ? 6 : -6), e.lo[1]);
     let minY = 0, fell = false;
     for (let i = 0; i < 260; i++) { s.run(1, e.up | B.up); minY = Math.min(minY, s.f.y); const lx = Math.max(Math.min(p.x0, p.x1), Math.min(Math.max(p.x0, p.x1), s.f.x)); if (s.f.y > lineY(p, lx) + 40 && Math.min(p.x0, p.x1) < s.f.x && s.f.x < Math.max(p.x0, p.x1)) fell = true; }
     assert.ok(minY <= e.hi[1] + 2, `${p.kind} at ${p.x0}: reached ${minY.toFixed(0)} of ${e.hi[1]}`);
