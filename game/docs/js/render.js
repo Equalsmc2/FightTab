@@ -372,6 +372,13 @@
         a.hvx += ((-f.vx * 0.18) - a.hairX) * 0.3; a.hvx *= 0.7; a.hairX += a.hvx;
         a.hvy += ((f.grounded ? 0 : clamp(f.vy * 0.08, -1, 1)) - a.hairY) * 0.25; a.hvy *= 0.72; a.hairY += a.hvy;
         a.accel=f.vx-(a.vx??f.vx);a.vx=f.vx;
+        // Motion context for the character animation (presentation only, frozen with the fighter).
+        if (FT.AnimCore) {
+          FT.AnimCore.track(a, f, dt);
+          FT.AnimCore.stepsDriven = true;
+          if (a.footstep && opt.localIds && opt.localIds[0] === f.id && FT.Audio && FT.Audio.footstep) FT.Audio.footstep();
+          a.footstep = false;
+        }
         // Presentation triggers for the stepped turn cel and the air-jump flip (frozen with the fighter).
         if (a.lastFace !== undefined && a.lastFace !== f.face && f.state === "stand" && f.grounded && Math.abs(f.vx) < 2) a.turnT = 5;
         a.lastFace = f.face; if (a.turnT > 0) a.turnT -= dt * 60;

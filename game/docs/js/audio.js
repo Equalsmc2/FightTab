@@ -104,7 +104,8 @@
         tone("sawtooth",70+k*85,95+k*145,.075,.025);noise("bandpass",450+k*400,700+k*650,.055,.04,0,2);}
     }
     duck(stopped);
-    if(listener && listener.grounded && !listener.frozen && !listener.hitstop && (listener.state==="stand"||listener.state==="stopwind") && Math.abs(listener.vx)>1.5){
+    // When the animation core drives footsteps (on drawn foot contacts), skip the distance counter.
+    if(!FT.AnimCore?.stepsDriven && listener && listener.grounded && !listener.frozen && !listener.hitstop && (listener.state==="stand"||listener.state==="stopwind") && Math.abs(listener.vx)>1.5){
       if(stepX!==null){const d=Math.abs(listener.x-stepX);stepDist+=d<30?d:0;}
       if(stepDist>=56){stepDist%=56;sound("step",SFX.step,.095,{gap:.10,index:stepSide++%2});} stepX=listener.x;
     } else {stepX=null;if(!listener?.hitstop)stepDist=0;}
@@ -256,6 +257,8 @@
     async testSound(){if(await unlock()) {sound("punch2",()=>SFX.hit(2,6),.65);return true;}return false;},
     status(){return {state:ac?.state||"unavailable",samples:buffers.size,expected:new Set(Object.values(FT.sampleBank||{}).flat()).size};},
     set(k, v) { S[k] = v; if(k === "samples") { if(v) loadSamples(); else resetEffects(); } apply(); save(); },
-    bump(v) { intensity = Math.min(1, intensity + v); }
+    bump(v) { intensity = Math.min(1, intensity + v); },
+    // Footstep on an animation foot contact (called by the renderer for the local fighter).
+    footstep() { if (!ac || !started) return; sound("step", SFX.step, .095, { gap: .10, index: stepSide++ % 2 }); }
   };
 })(globalThis);

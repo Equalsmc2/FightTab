@@ -105,9 +105,10 @@
       tail:[0,0]
     });
   });
-  function climbIndex(f,a) {
+  function climbIndex(f,a,world) {
     if(f.netClimb)return ((Math.floor((f.netTravel||0)/3)%8)+8)%8;
-    const ladders=FT.campus.ladders;
+    // world.climbs holds ladders and the gym ropes (1.4.0); campus.ladders is the fallback.
+    const ladders=world && world.climbs ? world.climbs : FT.campus.ladders;
     const l=ladders[f.ladder] || ladders.find(l=>Math.abs(f.x-(l.x0+l.x1)/2)<22 && f.y>=l.y0-4 && f.y<=l.y1+5);
     const distance=l ? l.y1-f.y : (a.climb ?? f.sf ?? 0)*3.6;
     return ((Math.floor(distance/3)%8)+8)%8;
@@ -350,6 +351,368 @@
     reel: K(20, -4, [40, -70], [-10, -50], [170, 20], [150, 30], Object.assign({ face: "focus" }, AIR))
   };
 
+  // ================================================================== Motion Reforged (1.5.0)
+  // New authored sets. Everything above this line (approved E2-era keyframes, the run cycle and the
+  // attack library) is kept byte-identical; these sets add weight, contact and transitions.
+  const AC = () => FT.AnimCore;
+  const scaleCycle = (p, k) => Object.assign({}, p, { y: p.y + k.y, lean: p.lean + k.lean,
+    nl: [p.nl[0] * k.hip, p.nl[1] * k.knee], fl: [p.fl[0] * k.hip, p.fl[1] * k.knee], na: [p.na[0] * k.arm, p.na[1]], fa: [p.fa[0] * k.arm, p.fa[1]] });
+  // Jog band: the approved run cycle with a shorter stride, a less committed lean and lower arms.
+  const JOG_CYCLE = RUN_CYCLE.map(p => scaleCycle(p, { hip: 0.62, knee: 0.72, arm: 0.55, lean: -5, y: 0.6 }));
+  // Careful rev walk: short, flat steps with the arms kept on the watch.
+  const REV_CYCLE = WALK_CYCLE.map(p => scaleCycle(p, { hip: 0.7, knee: 0.8, arm: 0, lean: -3, y: 0 }));
+  // Heavy shuffle (bulky/heavy carries): bent knees, short steps.
+  const SHUFFLE_CYCLE = WALK_CYCLE.map(p => scaleCycle(p, { hip: 0.75, knee: 1.25, arm: 1, lean: 0, y: -1.5 }));
+  // Stride length that keeps the stance foot planted: the near foot travels back between the contact
+  // cel (0) and the push-off cel (3); one cel of travel is a third of that, eight cels per cycle.
+  function strideOf(cycle) {
+    const sk = FT.CharReforged && FT.CharReforged.skeleton;
+    if (!sk) return 112;
+    const x0 = sk(cycle[0]).nl.f[0], x3 = sk(cycle[3]).nl.f[0];
+    return Math.max(40, 1.5 * 8 * (x0 - x3) / 3);
+  }
+  const STRIDE = {};
+  const strideFor = (name, cyc) => STRIDE[name] || (STRIDE[name] = strideOf(cyc));
+  // Cycle lengths (world units per two steps). A fully planted foot would need 81 (run), which reads
+  // as frantic at this rig's scale, so the cycle is a little longer and the stance foot is pinned in
+  // proportion: no snap at cel changes, and stance slip falls from 100% (1.4.2) to about a fifth.
+  const CYCLE_LEN = { run: 100, jog: 76, shuffle: 62, rev: 58 };
+  function gaitCel(name, cyc, dist) {
+    const L = CYCLE_LEN[name] || strideFor(name, cyc), c = AC().cycle(dist, L, 8);
+    const k = Math.min(1, strideFor(name, cyc) / L), leg = c.i < 4 ? "nl" : "fl";
+    return { pose: Object.assign({}, cyc[c.i], { plant: { leg, dx: -c.into / 1.5 * k } }), i: c.i, stride: L };
+  }
+  const M = {
+    // acceleration: shift weight forward, drive off the back foot, short first steps
+    push: K(16.5, 24, [-24, -14], [40, -72], [44, 70], [-44, 60], { face: "focus" }),
+    firstStep: K(17, 20, [34, -36], [-30, -28], [-36, 70], [46, 70], { face: "focus" }),
+    // coasting: upright, arms dropping, stride relaxes; settle brings the feet under her
+    settle: K(18, -6, [16, -18], [-6, -14], [-10, 30], [12, 34]),
+    // braking: drawn facing the travel direction; heel planted ahead, weight dragged back
+    brake: K(16, -18, [48, -10], [-28, -40], [-30, 60], [40, 70]),
+    skid: K(13.5, -28, [62, -8], [-24, -70], [-50, 80], [70, 50], { face: "focus", tail: [1, 0] }),
+    pivot: K(17, 6, [22, -30], [-18, -20], [30, 50], [-20, 50], { yaw: 70 }),
+    pivot2: K(17, 14, [-18, -20], [26, -40], [40, 60], [-30, 60], { yaw: 140 }),
+    // jumps
+    squatRun: K(14, 22, [50, -90], [-30, -60], [-40, 50], [40, 60]),
+    hop: K(21, 4, [46, -84], [12, -64], [40, 70], [-24, 70], AIR),
+    riseRun: K(22, 12, [72, -64], [-34, -46], [-52, 60], [84, 40], AIR),
+    riseDash: K(22, 28, [62, -34], [-52, -22], [-74, 20], [-62, 30], Object.assign({ face: "focus" }, AIR)),
+    apexRun: K(22, 8, [44, -92], [6, -34], [-24, 60], [44, 60], AIR),
+    fallBrace: K(22, 2, [30, -52], [8, -40], [126, 30], [98, 40], AIR),
+    kickoff: K(22, 0, [-6, -4], [92, -122], [158, 12], [138, 30], Object.assign({ face: "focus" }, AIR)),
+    stompSnap: K(22, 10, [10, -12], [-8, -18], [-44, 20], [-64, 30], Object.assign({ face: "focus" }, AIR)),
+    airBrake: K(22, -16, [62, -62], [30, -82], [42, 60], [-42, 60], AIR),
+    // air dashes by direction (relative to facing)
+    dashBurst: K(22, 20, [70, -110], [40, -100], [40, 80], [20, 90], Object.assign({ face: "focus" }, AIR)),
+    dashUp: K(22, -6, [22, -32], [-12, -62], [168, 8], [148, 20], Object.assign({ face: "focus" }, AIR)),
+    dashUpFwd: K(22, 28, [22, -42], [-30, -32], [128, 10], [100, 30], Object.assign({ face: "focus" }, AIR)),
+    dashDown: K(22, 34, [82, -122], [62, -112], [60, 40], [32, 60], Object.assign({ face: "focus" }, AIR)),
+    dashDownFwd: K(22, 42, [72, -92], [32, -82], [22, 40], [-22, 40], Object.assign({ face: "focus" }, AIR)),
+    dashUpBack: K(22, -34, [70, -70], [36, -40], [120, 20], [80, 40], Object.assign({ face: "focus" }, AIR)),
+    dashDownBack: K(22, -18, [86, -100], [50, -96], [30, 70], [10, 80], Object.assign({ face: "focus" }, AIR)),
+    dashEnd: K(22, 10, [60, -90], [20, -70], [40, 70], [-20, 70], AIR),
+    // landings
+    landSoft: K(16, 8, [40, -70], [-12, -50], [20, 40], [-10, 40]),
+    landHard: K(11, 26, [64, -118], [-18, -100], [44, 10], [-24, 20], { face: "focus" }),
+    // wall slide: facing the wall, near hand and foot on it
+    wallSlide: K(20, -10, [52, -74], [8, -30], [96, 30], [70, 50], Object.assign({ face: "focus", tail: [0, -1] }, AIR)),
+    wallKick: K(22, 28, [-36, -8], [-24, -18], [120, 20], [90, 40], Object.assign({ face: "focus", tail: [1, 0] }, AIR)),
+    wallKickTuck: K(22, 12, [80, -110], [60, -110], [60, 70], [40, 80], AIR),
+    // ledge
+    ledgeReach: K(18, -4, [14, -20], [-8, -30], [170, 4], [160, 10], AIR),
+    ledgeHang: K(18, -6, [8, -16], [-10, -24], [160, 10], [150, 20], AIR),
+    ledgeSway: K(18, -2, [16, -26], [-4, -16], [160, 10], [150, 20], AIR),
+    mantlePull: K(18, 10, [22, -40], [-8, -60], [150, 60], [140, 70], { face: "focus", ground: false }),
+    mantleChest: K(16, 36, [64, -104], [-10, -40], [90, 90], [80, 100], { face: "focus", ground: false }),
+    mantleKnee: K(14, 40, [96, -130], [-20, -60], [40, 80], [30, 90], { face: "focus", ground: false }),
+    mantleRise: K(13, 26, [64, -118], [-16, -96], [30, 50], [-10, 50]),
+    // vault: plant, swing over, release
+    vaultPlant: K(18, 46, [40, -90], [-30, -40], [70, 10], [60, 20], Object.assign({ face: "focus" }, AIR)),
+    vaultOver: K(22, 22, [104, -138], [92, -128], [40, 20], [30, 30], Object.assign({ face: "focus" }, AIR)),
+    vaultRelease: K(22, 0, [52, -40], [30, -62], [120, 30], [90, 40], AIR),
+    // floor slide (feet first), not the 2H combat slide kick
+    slideDrop: K(11, -24, [70, -60], [30, -110], [-60, 50], [50, 40], { face: "focus", ground: false, fit: true }),
+    slideRun: K(7, -54, [84, -6], [52, -84], [-132, 20], [64, 30], { face: "focus", ground: false, fit: true }),
+    slideSlow: K(8, -32, [72, -60], [40, -104], [-110, 40], [40, 50], { ground: false, fit: true }),
+    slideRecover: K(13, 22, [60, -110], [-22, -80], [22, 40], [-12, 40]),
+    // landing roll: absorb, shoulder contact, roll, rise
+    rollAbsorb: K(11, 34, [70, -124], [-10, -110], [70, 30], [50, 40], { face: "focus" }),
+    rollRise: K(12, 24, [66, -120], [-20, -96], [30, 50], [-14, 50]),
+    // recoveries
+    wallTech: K(22, -30, [-40, -20], [-20, -40], [120, 30], [90, 40], Object.assign({ face: "focus" }, AIR)),
+    airReady: K(22, -6, [60, -100], [20, -92], [62, 110], [42, 118], Object.assign({ face: "focus" }, AIR)),
+    // climbing transitions
+    climbCatch: K(19, -4, [50, -80], [30, -90], [170, 10], [160, 20], { yaw: -90, ground: false }),
+    climbPush: K(22, 10, [-20, -30], [40, -90], [120, 30], [100, 40], AIR),
+    // reactions
+    launched: K(22, -46, [26, -30], [-12, -54], [-128, 20], [152, 14], Object.assign({ face: "hurt", tail: [0, -1] }, AIR)),
+    spiked: K(22, 150, [18, -26], [4, -44], [64, 24], [34, 24], Object.assign({ face: "hurt" }, AIR)),
+    // object throws by mass (the object has already left the hands on the throw tick)
+    tossLight: K(18.5, 12, [22, -28], [-16, -6], [108, 8], [-12, 40], { face: "smirk" }),
+    tossFollow: K(18.5, 6, [18, -24], [-14, -6], [130, 30], [-8, 40]),
+    pushThrow: K(18, 20, [30, -34], [-26, -6], [86, -6], [96, -4], { face: "focus" }),
+    pushFollow: K(18, 12, [26, -30], [-22, -6], [70, 20], [80, 20]),
+    heave: K(16.5, 26, [46, -52], [-38, -10], [112, 10], [122, 10], { face: "focus" }),
+    heaveFollow: K(16, 30, [52, -60], [-40, -6], [70, 10], [80, 10], { face: "focus" }),
+    // counter
+    counterDrop: K(17.5, 4, [16, -28], [-16, -10], [30, 70], [-10, 80], { face: "focus" }),
+    counterWhiff: K(17, 16, [24, -36], [-22, -10], [100, 12], [64, 50], { face: "hurt" }),
+    // gym net special
+    netReach: K(18, -8, [14, -24], [-12, -8], [-150, 40], [20, 70], { face: "focus", bundle: "near" }),
+    netLoad: K(16.5, -14, [22, -40], [-18, -24], [160, 30], [150, 40], { face: "focus", bundle: "high" }),
+    netSmear: K(18, 4, [18, -30], [-18, -14], [110, 20], [100, 30], { face: "focus", smear: ["na", [160, 30]] }),
+    netRelease: K(19, 12, [20, -30], [-20, -10], [128, 4], [116, 10], { face: "smirk" }),
+    netFollow: K(18.5, 8, [16, -26], [-16, -8], [80, 20], [60, 30]),
+    // entanglement
+    tangle1: K(16, -6, [30, -64], [-22, -30], [20, 100], [14, 110], { face: "hurt", ropes: true }),
+    tangle2: K(16.5, 8, [20, -50], [-26, -40], [36, 90], [6, 120], { face: "hurt", ropes: true }),
+    tangle3: K(17, -12, [26, -40], [-16, -50], [60, 70], [44, 80], { face: "focus", ropes: true }),
+    netBurst: K(21, -8, [40, -60], [-30, -40], [140, 10], [-120, 20], Object.assign({ face: "focus" }, AIR))
+  };
+  // Five-hit aerial pursuit showcase: dedicated timelines keyed by move id (frame data unchanged).
+  const PURSUIT = {
+    liftPalm: {
+      a: [[K(12, 20, [64, -118], [-14, -90], [-34, 60], [22, 90], F), 2], [K(15.5, 10, [40, -72], [-16, -42], [36, 92], [2, 80], F), 2]],
+      sm: K(20, -4, [14, -20], [-18, -14], [110, 40], [-10, 70], Object.assign(smear("na", [-34, 60]), F)),
+      hit: K(23, -20, [2, -4], [-26, -10], [124, 4], [-36, 50], Object.assign({ tail: [0, 1], point: "nf" }, F)), hold: 3,
+      ft: [[K(22, -14, [6, -8], [-22, -12], [112, 30], [-30, 60], F), 2], [K(19, -6, [20, -40], [-14, -20], [60, 60], [-10, 50], { face: "smirk" }), 1]]
+    },
+    flightJab: {
+      a: [[K(22, 38, [40, -84], [-30, -44], [-34, 100], [32, 110], AF), 1]],
+      sm: K(22, 34, [34, -70], [-36, -36], [60, 30], [20, 112], Object.assign(smear("na", [-34, 100]), AF)),
+      hit: K(22, 30, [28, -60], [-42, -28], [92, 0], [12, 112], AF), hold: 2,
+      ft: [[K(22, 20, [50, -92], [-22, -60], [62, 40], [2, 100], AF), 2], [K(22, 10, [70, -110], [10, -80], [40, 70], [-10, 80], AF), 1]]
+    },
+    flightKnee: {
+      a: [[K(22, 12, [20, -44], [-22, -30], [62, 60], [42, 70], AF), 2]],
+      sm: K(22, 0, [80, -120], [-20, -26], [50, 40], [30, 50], Object.assign(smear("nl", [20, -44]), AF)),
+      hit: K(22, -12, [120, -142], [-26, -18], [36, 16], [18, 26], Object.assign({ tail: [0, 1] }, AF)), hold: 3,
+      ft: [[K(22, -4, [92, -122], [-10, -40], [30, 50], [10, 60], AF), 2]]
+    },
+    flightSpin: {
+      a: [[K(22, -4, [90, -120], [20, -90], [-30, 70], [50, 70], Object.assign({ yaw: -84 }, AF)), 3], [K(22, -12, [96, -70], [12, -90], [-50, 60], [50, 60], Object.assign({ yaw: -46 }, AF)), 2]],
+      sm: K(22, -16, [98, -24], [12, -90], [-60, 50], [46, 60], Object.assign({ yaw: -20, tailSwing: 0.8 }, smear("nl", [96, -70]), AF, { point: "n" })),
+      hit: K(22, -18, [100, -3], [14, -90], [-66, 46], [44, 56], Object.assign({ yaw: -6, point: "n", tailSwing: 1 }, AF)), hold: 3,
+      ft: [[K(22, -8, [84, -40], [12, -80], [-40, 60], [40, 60], Object.assign({ yaw: 110, tailSwing: 1 }, AF)), 2], [K(22, 4, [96, -126], [70, -120], [50, 80], [30, 80], Object.assign({ yaw: 250 }, AF)), 2], [K(22, 8, [96, -128], [76, -122], [56, 80], [36, 82], Object.assign({ yaw: 360 }, AF)), 1]]
+    },
+    flightMeteor: {
+      a: [[K(23, 10, [100, -132], [62, -122], [62, 80], [42, 80], AF), 2], [K(23, -26, [158, -12], [22, -82], [-30, 60], [50, 60], Object.assign({ point: "n", tail: [0, 1] }, AF)), 4]],
+      sm: K(23, 8, [96, -6], [36, -92], [20, 50], [40, 50], Object.assign(smear("nl", [158, -12]), AF, { point: "n" })),
+      hit: K(23, 34, [30, -6], [52, -112], [72, 28], [42, 48], Object.assign({ point: "n", tail: [1, -1] }, AF)), hold: 3,
+      ft: [[K(22, 22, [40, -40], [40, -102], [62, 50], [32, 60], AF), 2], [K(22, 8, [42, -82], [20, -90], [42, 62], [-20, 62], AF), 1]]
+    }
+  };
+
+  // ------------------------------------------------------------------ selection (1.5.0)
+  function thrownMass(f, world) {
+    if (!world) return 3;
+    let best = null; for (const p of world.props) if (p.owner === f.id && p.armed > 0 && (!best || p.armed > best.armed)) best = p;
+    return best ? best.mass : 3;
+  }
+  function locomotion(f, o, a, prof) {
+    const mo = AC().motion(f, a), dist = a.dist ?? (f.sf || 0) * mo.speed;
+    const carryGait = FT.Carry && o.world && (f.carry || f.banner >= 0) ? FT.Carry.gaitFor(f, o.world) : "run";
+    const travel = mo.dir, faceRev = travel && travel !== (f.face || 1);
+    if (mo.speed <= 0.6) {
+      if (a.pivotT > 0) return { pose: a.pivotT > 3 ? M.pivot : M.pivot2, name: "pivot" };
+      if (a.recoverT > 0) return { pose: M.slideRecover, name: "recover to stand" };
+      return null;
+    }
+    // Braking against motion (sim faces the input already): drawn facing the travel direction until the pivot.
+    if (faceRev || mo.phase === "brake") {
+      const hard = (a.brakeFrac || 0) > 0.8;
+      return { pose: Object.assign({}, hard && mo.frac > 0.35 ? M.skid : M.brake, { faceOverride: travel }), name: hard ? "emergency stop" : "brake", skid: hard };
+    }
+    if (carryGait === "walk") { const c = gaitCel("shuffle", SHUFFLE_CYCLE, dist); return { pose: c.pose, name: "carry shuffle " + c.i, step: c.i % 4 === 0 }; }
+    if (a.recoverT > 0) return { pose: M.slideRecover, name: "recover into run" };
+    if (mo.phase === "start") {
+      const d = dist - (a.startDist || 0);
+      if (d < 7) return { pose: M.push, name: "push off" };
+      if (d < 20) return { pose: M.firstStep, name: "first step" };
+    }
+    if (mo.phase === "coast" && mo.speed < 1.6) return { pose: M.settle, name: "settle" };
+    let c, band;
+    if (mo.frac < 0.62) { c = gaitCel("jog", JOG_CYCLE, dist); band = "jog"; }
+    else { c = gaitCel("run", RUN_CYCLE, dist); band = "run"; }
+    let p = c.pose;
+    if (mo.phase === "start") p = Object.assign({}, p, { lean: p.lean + 8 });
+    if (mo.phase === "coast") p = Object.assign({}, p, { lean: p.lean - 8, na: [p.na[0] * 0.5, p.na[1]], fa: [p.fa[0] * 0.5, p.fa[1]] });
+    return { pose: p, name: (mo.phase === "coast" ? "coast " : mo.phase === "start" ? "accelerate " : "") + band + " " + c.i, step: c.i % 4 === 0 };
+  }
+  function airCel(f, o, a) {
+    if (a.dismountT > 0) return { pose: M.climbPush, name: "jump off climb" };
+    if (a.recoveredT > 0) return { pose: M.airReady, name: "air recovery" };
+    if (a.escapeT > 0) return { pose: M.netBurst, name: "net escape" };
+    if (f.wallLock > 7 && f.wallSpent) return { pose: M.wallKick, name: "wall kick push" };
+    if (f.wallLock > 3 && f.wallSpent) return { pose: M.wallKickTuck, name: "wall kick turn" };
+    if (f.fastFall) return (a.ffT || 0) < 3 ? { pose: M.stompSnap, name: "fast fall snap" } : { pose: P.plummet, name: "fast fall" };
+    if (a.flipT > 0) { const k = a.flipT > 10 ? -1 : Math.min(2, Math.floor((10 - a.flipT) / 3.4)); return { pose: k < 0 ? M.kickoff : [P.flip1, P.flip2, P.flip3][k], name: k < 0 ? "double jump kick-off" : "double jump flip" }; }
+    const v = f.vy || 0, h = AC().inputX(f), vx = f.vx || 0;
+    if (h && Math.abs(vx) > 2 && h !== Math.sign(vx) && v > -6) return { pose: M.airBrake, name: "air brake" };
+    const kind = a.jumpKind || "stand";
+    if (v < -6) {
+      if (f.jumpCut && kind === "stand") return { pose: M.hop, name: "short hop" };
+      return { pose: kind === "dash" ? M.riseDash : kind === "run" ? M.riseRun : P.rise, name: kind + " jump rise" };
+    }
+    if (v < 2.5) return { pose: kind === "run" || kind === "dash" ? M.apexRun : P.apex, name: "apex" };
+    return { pose: v > 9 ? M.fallBrace : P.fall, name: v > 9 ? "long fall" : "fall" };
+  }
+  function airDashCel(f, a, prof) {
+    const fx = (f.adx || 0) * (f.face || 1), fy = f.ady || 0, A = prof.airDash || { frames: 11 };
+    if ((f.sf || 0) < 2) return { pose: M.dashBurst, name: "air dash burst" };
+    if ((f.sf || 0) >= A.frames - 2) return { pose: M.dashEnd, name: "air dash exit" };
+    const up = fy < -0.25, down = fy > 0.25, fwd = fx > 0.25, back = fx < -0.25 || f.backDash;
+    let pose = P.airdash, name = "air dash forward";
+    if (up && !fwd && !back) { pose = M.dashUp; name = "air dash up"; }
+    else if (down && !fwd && !back) { pose = M.dashDown; name = "air dash down"; }
+    else if (up && fwd) { pose = M.dashUpFwd; name = "air dash up-forward"; }
+    else if (down && fwd) { pose = M.dashDownFwd; name = "air dash down-forward"; }
+    else if (up && back) { pose = M.dashUpBack; name = "air dash up-back"; }
+    else if (down && back) { pose = M.dashDownBack; name = "air dash down-back"; }
+    else if (back) { pose = P.backDash; name = "air backdash"; }
+    return { pose, name };
+  }
+  function climbCel(f, o, a) {
+    if (a.mountT > 3) return { pose: M.climbCatch, name: "catch climb" };
+    const w = o.world, cl = w && w.climbs ? w.climbs[f.ladder] : FT.campus.ladders[f.ladder];
+    const rope = cl && cl.kind === "rope";
+    if (f.netClimb) {
+      const vx = f.vx || 0, vy = f.vy || 0;
+      if (Math.abs(vx) > Math.abs(vy) + 0.3) {
+        // sideways along the net: hands at the same knot row, alternating reach
+        const k = ((Math.floor((f.netTravel || 0) / 4) % 4) + 4) % 4, sw = vx > 0 ? 1 : -1;
+        const reach = [7.2 + sw * [3, 1, -1, 1][k], 7.2 - sw * [3, 1, -1, 1][k]];
+        return { pose: K(17, 0, [0, 0], [0, 0], [180, 0], [180, 0], { yaw: -90, ground: false, climbGrip: { hands: [34, 34], feet: [6, 6], hz: reach, fz: [3.5 + sw * (k % 2), 3.5 - sw * (k % 2)] }, tail: [0, 0] }), name: "net traverse " + k };
+      }
+    }
+    const i = climbIndex(f, a, w);
+    const base = CLIMB_CYCLE[i];
+    if (rope) {
+      // one rope: hands stacked on the line, legs wrapped round it
+      const g = base.climbGrip;
+      return { pose: Object.assign({}, base, { climbGrip: { hands: g.hands, feet: [g.feet[0] + 4, g.feet[1] + 4], hz: [1.6, 1.6], fz: [1.4, 1.4] } }), name: "rope climb " + (i + 1) };
+    }
+    return { pose: base, name: (f.netClimb ? "net climb " : "climb ") + (i + 1) };
+  }
+  function netCast(f, sf, S) {
+    const n = S.net || { s: 6, r: 12 };
+    if (sf < 2) return { pose: M.netReach, name: "retrieve net bundle", phase: "anticipation" };
+    if (sf < n.s - 1) return { pose: M.netLoad, name: "prepare throw", phase: "anticipation" };
+    if (sf === n.s - 1) return { pose: M.netSmear, name: "unfold smear", phase: "smear" };
+    if (sf < n.s + 4) return { pose: M.netRelease, name: "release net", phase: "contact" };
+    if (sf < n.s + 9) return { pose: M.netFollow, name: "follow-through", phase: "recovery" };
+    return { pose: P.ready, name: "return to stance", phase: "recovery" };
+  }
+  // 1.5.0 overrides, consulted before the original selector. Returns null to fall through.
+  function reforgedCel(f, o) {
+    const a = o.anim || {}, sf = f.sf || 0, prof = FT.fighters[f.char || "canary"] || FT.fighters.canary, S = prof.specials;
+    switch (f.state) {
+      case "stand": {
+        if (!f.grounded) return null;
+        const c = locomotion(f, o, a, prof); if (c) return c;
+        if (a.turnT > 0) return null;
+        return null;
+      }
+      case "squat": return Math.abs(f.vx || 0) > 2 ? { pose: M.squatRun, name: "running jump squat" } : null;
+      case "land": {
+        const pw = f.landSpeed || a.landPower || 0;
+        if (pw < 7) return { pose: M.landSoft, name: "soft landing" };
+        if (pw > 10 && sf < 4) return { pose: M.landHard, name: "hard landing" };
+        return null;
+      }
+      case "air": return airCel(f, o, a);
+      case "airdash": return airDashCel(f, a, prof);
+      case "slide": {
+        if (sf < 3) return { pose: M.slideDrop, name: "slide drop" };
+        return Math.abs(f.vx || 0) < 2.5 ? { pose: M.slideSlow, name: "slide stabilise" } : { pose: M.slideRun, name: "floor slide" };
+      }
+      case "landroll": {
+        const r = sf < 3 ? M.rollAbsorb : sf < 6 ? spin(TUCK, 80) : sf < 9 ? spin(TUCK, 200) : M.rollRise;
+        return { pose: r, name: ["impact absorb", "shoulder contact", "roll", "rise"][sf < 3 ? 0 : sf < 6 ? 1 : sf < 9 ? 2 : 3] };
+      }
+      case "recover": {
+        const fromWall = Math.sign(f.vx || 0) === -(f.face || 1) && Math.abs(f.vx || 0) > 3;
+        if (sf < 4) return { pose: fromWall ? M.wallTech : M.airReady, name: fromWall ? "wall tech" : "air tech" };
+        if (sf < 10) return { pose: [P.flip1, P.flip2][Math.floor((sf - 4) / 3) % 2], name: "tech flip" };
+        return { pose: M.airReady, name: "recovered" };
+      }
+      case "vault": return { pose: sf < 3 ? M.vaultPlant : sf < 9 ? M.vaultOver : M.vaultRelease, name: sf < 3 ? "vault plant" : sf < 9 ? "vault over" : "vault release", vault: sf < 9 };
+      case "wallslide": return { pose: M.wallSlide, name: "wall slide", wall: true };
+      case "ledge": return { pose: sf < 3 ? M.ledgeReach : Math.floor((a.stateT || 0) / 20) % 2 ? M.ledgeSway : M.ledgeHang, name: sf < 3 ? "ledge reach" : "ledge hang", ledge: true };
+      case "mantle": return { pose: M.mantlePull, name: "mantle", mantle: true };
+      case "climb": return climbCel(f, o, a);
+      case "lasso": return netCast(f, sf, S);
+      case "netted": {
+        const rate = Math.max(3, 8 - Math.min(5, f.netMash || 0));
+        return { pose: [M.tangle1, M.tangle2, M.tangle3][Math.floor((a.stateT || sf) / rate) % 3], name: "tangled struggle" };
+      }
+      case "hit": {
+        if (!f.grounded && a.wallPose <= 0) {
+          if ((f.vy || 0) > 7) return { pose: M.spiked, name: "spiked" };
+          if ((f.vy || 0) < -7) return { pose: M.launched, name: "launched" };
+        }
+        return null;
+      }
+      case "counter": {
+        const c = S.counter;
+        if (f.counterHit || a.counterFlash > 0) return null;
+        if (sf < 5) return { pose: M.counterDrop, name: "counter drop", phase: "anticipation" };
+        if (sf < c.s) return { pose: SP.counterWind, name: "counter coil (tell)", phase: "anticipation" };
+        if (sf < c.s + c.w) return { pose: SP.counter, name: "counter window", phase: "contact" };
+        if (sf < c.s + c.w + 12) return { pose: M.counterWhiff, name: "counter whiff", phase: "recovery" };
+        return { pose: P.ready, name: "counter settle", phase: "recovery" };
+      }
+      case "attack": {
+        if (f.move === "5L" && f.chain && f.chain.includes("throwprop")) {
+          const mass = thrownMass(f, o.world), d = a.throwDir || "forward";
+          if (d === "up") return { pose: P.throwUp, name: "throw up", phase: "throw" };
+          if (d === "down") return { pose: P.throwDown, name: "throw down", phase: "throw" };
+          const rel = mass <= 2 ? M.tossLight : mass < 8 ? M.pushThrow : M.heave, fol = mass <= 2 ? M.tossFollow : mass < 8 ? M.pushFollow : M.heaveFollow;
+          return { pose: sf < 7 ? rel : fol, name: (mass <= 2 ? "light toss" : mass < 8 ? "two-hand push throw" : "heavy heave") + (sf < 7 ? "" : " follow"), phase: "throw" };
+        }
+        const spec = PURSUIT[f.move];
+        if (spec) { const m = prof.moves[f.move]; return Object.assign({ move: f.move }, AC().attackCel(spec, m, sf)); }
+        return null;
+      }
+    }
+    return null;
+  }
+  // Contact targets for the traversal states, computed from geometry and replicated positions.
+  function contacts(p, f, o, cel) {
+    const core = AC(), toRig = q => core.toRig(f, q);
+    if (cel.wall) {
+      const wl = core.wallFor(f), wx = toRig([wl.x, f.y])[0];
+      p.faceOverride = wl.side;
+      const lx = Math.abs(wx);
+      p.reach = { na: [lx - 0.5, 30], fa: [lx - 0.5, 24] };
+      p.feet = { nl: [lx - 1, 8] };
+    }
+    if (cel.ledge || cel.mantle) {
+      const L = core.ledgeFor(f, o.world);
+      if (L) {
+        const q = toRig([L.x, L.y]), d = (f.y - L.y) / 1.5;
+        if (cel.ledge) {
+          // hang the body under the grip: shoulders a little below the lip
+          p.y = Math.min(p.y, q[1] - 20); p.reach = { na: [q[0] - 1, q[1] + 0.5], fa: [q[0] - 2.5, q[1] + 0.5] };
+        } else {
+          let base = d > 20 ? M.mantlePull : d > 8 ? M.mantleChest : d > 1 ? M.mantleKnee : M.mantleRise;
+          Object.assign(p, base, { ground: d <= 1 ? undefined : false });
+          if (d > 20) p.y = q[1] - 18;
+          else if (d > 8) p.y = q[1] - 9;
+          else if (d > 1) { p.y = q[1] - 2; p.feet = { nl: [q[0] + 3, q[1] + 1.6] }; }
+          if (d > 1) p.reach = { na: [q[0] + 1, q[1] + 0.5], fa: [q[0], q[1] + 0.5] };
+          p._mantle = d > 20 ? "pull" : d > 8 ? "chest over" : d > 1 ? "knee up" : "stand";
+        }
+      }
+    }
+    if (cel.vault && o.world) {
+      const ob = core.obstacleFor(f, o.world);
+      if (ob) { const q = toRig([ob.x - (f.face || 1) * ob.w * 0.25, ob.top]); if (q[1] > 6) p.reach = { na: [q[0], q[1] + 0.5], fa: [q[0] - 1.5, q[1] + 0.5] }; }
+    }
+    return p;
+  }
+
   // ------------------------------------------------------------------ cel selection
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   // Split `ticks` between weighted cels; returns the cel for local tick t.
@@ -377,6 +740,7 @@
 
   function celFor(f, o) {
     o = o || {};
+    const rc = reforgedCel(f, o); if (rc) return rc;
     const a = o.anim || {}, sf = f.sf || 0, prof = FT.fighters[f.char || "canary"] || FT.fighters.canary, S = prof.specials;
     const tick = Math.floor((o.t || 0) * 60);
     const speed = Math.abs(f.vx || 0);
@@ -447,7 +811,7 @@
       case "hold": return { pose: P.hold, name: "hold" };
       case "grabbed": return { pose: P.grabbed, name: "grabbed" };
       case "carried": return { pose: P.apex, name: "carried", rider: true };
-      case "climb": { const i=climbIndex(f,a); return { pose:CLIMB_CYCLE[i], name:"climb " + (i+1) }; }
+      case "climb": { const i=climbIndex(f,a,o.world); return { pose:CLIMB_CYCLE[i], name:"climb " + (i+1) }; }
       case "door": return { pose: P.door, name: "door" };
       case "led": {
         const s = S.led.s;
@@ -477,7 +841,7 @@
         if (f.stopCharge === undefined) return { pose: sf < prof.stop.wind - 3 ? SP.stopLift : SP.stopSnap, name: "watch" };
         const speedK = 1 + f.stopCharge / prof.stop.frames, ph = Math.floor((sf * speedK) % 18);
         let pose = ph < 7 ? SP.revGrip : ph < 11 ? SP.revPull : SP.revReset;
-        if (f.grounded && speed > 0.4) { const i = Math.floor((((a.dist ?? sf) / 84) % 1 + 1) % 1 * 8), w = WALK_CYCLE[i]; pose = Object.assign({}, pose, { nl: w.nl, fl: w.fl, y: w.y }); }
+        if (f.grounded && speed > 0.4) { const c = gaitCel("rev", REV_CYCLE, a.dist ?? sf), w = c.pose; pose = Object.assign({}, pose, { nl: w.nl, fl: w.fl, y: w.y, lean: (pose.lean || 0) - 2, plant: w.plant }); }
         return { pose, name: ph < 7 ? "rev grip" : ph < 11 ? "rev pull" : "rev reset", watch: true, cord: ph >= 7 && ph < 11 };
       }
       case "netted": return {pose:K(16, -5, [30,-65], [-22,-30], [24,85], [22,90], {face:"hurt",ground:f.grounded}),name:"tangled"};
@@ -499,6 +863,11 @@
     const a = o.anim || {};
     const cel = celFor(f, o);
     let p = Object.assign({}, cel.pose);
+    p = contacts(p, f, o, cel);
+    // restrained secondary motion: the skirt flares a little while falling or dashing, never while frozen
+    if (!f.grounded && !p.flare) p.flare = Math.round(Math.max(0, Math.min(4, (f.vy || 0) * 0.3)));
+    if (cel.skid) p.flare = 2;
+    if (f.carry || f.banner >= 0) delete p.faceOverride;
     if (["stopwind", "stopcast"].includes(f.state) || cel.watch) p.watch = true;
     if (cel.cord) p.cord = true;
     if (o.blink && !p.face) p.face = "hurt";
@@ -512,5 +881,14 @@
   }
   // Coverage manifest: every fighter state and move id that has authored cels.
   const STATES = ["stand", "squat", "crouch", "land", "air", "dash", "airdash", "dodge", "adodge", "recover", "guard", "gstun", "parried", "clash", "hit", "tumble", "down", "ko", "dead", "getup", "escape", "grab", "hold", "grabbed", "carried", "climb", "door", "led", "toss", "counter", "stopcast", "stopwind", "lasso", "netted","attack","slide","vault","wallslide","ledge","mantle","landroll"];
-  FT.CanaryAnim = { pose, celFor, attackCel, P, SP, A, RUN_CYCLE, WALK_CYCLE, CLIMB_CYCLE, STATES, K };
+  FT.CanaryAnim = { pose, celFor, attackCel, P, SP, A, M, PURSUIT, RUN_CYCLE, WALK_CYCLE, CLIMB_CYCLE, JOG_CYCLE, REV_CYCLE, SHUFFLE_CYCLE, strideFor, CYCLE_LEN, STATES, K };
+  // World distance between foot contacts for the gait currently drawn (0 when no gait plays).
+  function stepLength(f, a) {
+    const sp = Math.abs(f.vx || 0), run = (FT.fighters.canary.run || 6);
+    if (f.state === "stopwind") return sp > 0.4 ? CYCLE_LEN.rev / 2 : 0;
+    if (f.state !== "stand" || sp <= 0.6 || a.phase === "brake") return 0;
+    if (f.carry && FT.Carry && FT.Carry.STANCE && f.carry.type === "fighter") return CYCLE_LEN.shuffle / 2;
+    return sp / run < 0.62 ? CYCLE_LEN.jog / 2 : CYCLE_LEN.run / 2;
+  }
+  if (FT.AnimCore) FT.AnimCore.register("canary", { pose, celFor, stepLength, states: STATES, moves: A, pursuit: PURSUIT, cycles: { run: RUN_CYCLE, jog: JOG_CYCLE, walk: WALK_CYCLE, rev: REV_CYCLE, shuffle: SHUFFLE_CYCLE, climb: CLIMB_CYCLE }, poses: Object.assign({}, P, SP, M) });
 })(globalThis);

@@ -115,9 +115,10 @@
         return {mid:[root[0],root[1]+uy*along-uz*bend*side,root[2]+uz*along+uy*bend*side],tip:[root[0],root[1]+uy*d,root[2]+uz*d]};
       }
       for (const [i,side,leg,arm] of [[0,1,result.nl,result.na],[1,-1,result.fl,result.fa]]) {
-        const h=ladderLimb(arm.r,p.climbGrip.hands[i],side*7.2,BONE.upper,BONE.fore,side);
+        const g=p.climbGrip, hz=g.hz?g.hz[i]:7.2, fz=g.fz?g.fz[i]:3.5;
+        const h=ladderLimb(arm.r,g.hands[i],side*hz,BONE.upper,BONE.fore,side);
         arm.e=h.mid;arm.h=h.tip;
-        const k=ladderLimb(leg.r,p.climbGrip.feet[i],side*3.5,BONE.thigh,BONE.shin,-side);
+        const k=ladderLimb(leg.r,g.feet[i],side*fz,BONE.thigh,BONE.shin,-side);
         leg.k=k.mid;leg.f=k.tip;leg.a=0;leg.b=0;
       }
     }
@@ -133,6 +134,25 @@
     const au = aT - alpha, e = [r[0] + Math.sin(au * D) * u, r[1] - Math.cos(au * D) * u];
     const af = Math.atan2(t[0] - e[0], -(t[1] - e[1])) / D;
     return [Math.round(au * 2) / 2, Math.round((af - au) * 2) / 2];
+  }
+  // Leg IK with fixed thigh/shin lengths; the knee bends forward like a real knee.
+  function ikLeg(r, t) {
+    const u = BONE.thigh, f = BONE.shin, dx = t[0] - r[0], dy = t[1] - r[1];
+    const d = Math.max(Math.abs(u - f) + 0.2, Math.min(u + f - 0.01, Math.hypot(dx, dy)));
+    const aT = Math.atan2(dx, -dy) / D;
+    const alpha = Math.acos(Math.max(-1, Math.min(1, (u * u + d * d - f * f) / (2 * u * d)))) / D;
+    const au = aT + alpha, k = [r[0] + Math.sin(au * D) * u, r[1] - Math.cos(au * D) * u];
+    const af = Math.atan2(t[0] - k[0], -(t[1] - k[1])) / D;
+    return [Math.round(au * 2) / 2, Math.round((af - au) * 2) / 2];
+  }
+  // Contact targets in rig space: `plant` keeps a stance foot fixed on the floor while a stepped cel is
+  // held (the body keeps moving smoothly); `feet` puts feet on walls, ledges and obstacles.
+  function solveFeet(pose) {
+    const out = Object.assign({}, pose), s0 = skeleton(out);
+    if (pose.plant) { const k = pose.plant.leg, f0 = s0[k].f; out[k] = ikLeg(s0[k].r, [f0[0] + pose.plant.dx, f0[1]]); }
+    if (pose.feet) for (const k of ["nl", "fl"]) if (pose.feet[k]) out[k] = ikLeg(s0[k].r, pose.feet[k]);
+    delete out.plant; delete out.feet;
+    return out;
   }
   function solveReach(pose) {
     const out = Object.assign({}, pose), s0 = skeleton(out);
@@ -168,6 +188,7 @@
       const low = Math.min(s0.nl.f[1], s0.fl.f[1], s0.nl.k[1], s0.fl.k[1], s0.na.h[1], s0.fa.h[1], s0.hip[1] - 2, head[1] - 8);
       pose = Object.assign({}, pose, { y: pose.y + (1 - low) });
     }
+    if (pose.plant || pose.feet) pose = solveFeet(pose);
     if (pose.reach) pose = solveReach(pose);
     return pose;
   }
@@ -362,6 +383,19 @@
         ras.disc(w, 2.2, ink); ras.disc(w, 1.3, c32(B.watch)); ras.px(w[0], w[1], c32(B.watchD));
         if (pose.cord) ras.line(w, P(far.a.h), c32(B.cord));
       }
+      if (pose.bundle) {
+        // folded gym net: a knotted rope bundle in the hand (or held up in both hands)
+        const hn = P(near.a.h), hf = P(far.a.h), c = pose.bundle === "high" ? [(hn[0] + hf[0]) / 2, (hn[1] + hf[1]) / 2 - 1] : [hn[0] - 1, hn[1] - 1];
+        const rope = c32("#d8c39a"), knot = c32("#9c7f52");
+        ras.disc(c, 3.6, ink); ras.disc(c, 2.7, rope);
+        for (const [dx, dy] of [[-1, -1], [1, 0], [0, 2], [-2, 1], [2, -2]]) ras.px(c[0] + dx, c[1] + dy, knot);
+        ras.disc(hn, 1.6, c32(B.skin));
+      }
+      if (pose.ropes) {
+        // entangling net ropes wrapped over arms and body
+        const rope = c32("#cdb489"), shR = P(s.sh), hp = P(s.hip), nh = P(near.a.h), fk = P(far.l.k), nk = P(near.l.k);
+        for (const [a, b] of [[[shR[0] - 6, shR[1] - 2], [hp[0] + 6, hp[1] + 3]], [[shR[0] + 6, shR[1]], [hp[0] - 6, hp[1] + 2]], [[nh[0] - 3, nh[1]], [fk[0] + 3, fk[1]]], [[nk[0] - 4, nk[1] - 2], [nk[0] + 4, nk[1] + 3]]]) { ras.line([a[0], a[1] + 1], [b[0], b[1] + 1], ink); ras.line(a, b, rope); }
+      }
       if (opt.seatCol) { const e = P(near.a.r), q = P(near.a.e); ras.px((e[0] + q[0]) / 2, (e[1] + q[1]) / 2, c32(opt.seatCol)); }
     }
     if (!out.hands.near) out.hands.near = P(near.a.h);
@@ -400,6 +434,9 @@
   function draw(ctx, f, o = {}) {
     const A = FT.Anim || FT.CanaryAnim;
     const pose = o.reforgedPose || A.pose(f, o);
+    // Presentation-only facing (e.g. a skid drawn toward the travel direction while the simulation
+    // already faces the new input). Hitboxes and gameplay always use f.face.
+    if (pose.faceOverride && pose.faceOverride !== f.face) f = Object.assign({}, f, { face: pose.faceOverride });
     const U = FT.CanaryArt.UNIFORMS[o.uniform ?? f.uniform ?? f.team ?? 0] || FT.CanaryArt.UNIFORMS[0];
     const seatCol = o.seat !== undefined && FT.Char ? FT.Char.SEAT_COLORS[o.seat % 8] : "";
     const hair=o.hairOverride!==undefined?o.hairOverride:hairFor(f,pose,o);
@@ -415,5 +452,5 @@
     const hand = w(cel.out.hands.near || [OX, OY - 30]);
     return { hand, farHand: w(cel.out.hands.far || [OX, OY - 30]), head: w(cel.out.head || [OX, OY - 40]), pose };
   }
-  FT.CharReforged = { draw, paint, skeleton, ikArm, solveReach, Ras, BONE, W, H, OX, OY, PX, celFor, c32, hairFor, headLayout, preparePose, clearCache: () => { cels.clear(); hairCels.clear(); } };
+  FT.CharReforged = { draw, paint, skeleton, ikArm, ikLeg, solveFeet, solveReach, preparePose, Ras, BONE, W, H, OX, OY, PX, celFor, c32, hairFor, headLayout, clearCache: () => { cels.clear(); hairCels.clear(); } };
 })(globalThis);
