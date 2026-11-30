@@ -143,7 +143,7 @@
     const alpha = Math.acos(Math.max(-1, Math.min(1, (u * u + d * d - f * f) / (2 * u * d)))) / D;
     const au = aT + alpha, k = [r[0] + Math.sin(au * D) * u, r[1] - Math.cos(au * D) * u];
     const af = Math.atan2(t[0] - k[0], -(t[1] - k[1])) / D;
-    return [Math.round(au * 2) / 2, Math.round((af - au) * 2) / 2];
+    return [Math.round(au * 4) / 4, Math.round((af - au) * 4) / 4];
   }
   // Contact targets in rig space: `plant` keeps a stance foot fixed on the floor while a stepped cel is
   // held (the body keeps moving smoothly); `feet` puts feet on walls, ledges and obstacles.

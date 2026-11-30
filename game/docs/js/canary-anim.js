@@ -433,7 +433,7 @@
     vaultRelease: K(22, 0, [52, -40], [30, -62], [120, 30], [90, 40], AIR),
     // floor slide (feet first), not the 2H combat slide kick
     slideDrop: K(11, -24, [70, -60], [30, -110], [-60, 50], [50, 40], { face: "focus", ground: false, fit: true }),
-    slideRun: K(7, -54, [84, -6], [52, -84], [-132, 20], [64, 30], { face: "focus", ground: false, fit: true }),
+    slideRun: K(7, -46, [84, -6], [52, -84], [-124, 20], [64, 30], { face: "focus", ground: false, fit: true }),
     slideSlow: K(8, -32, [72, -60], [40, -104], [-110, 40], [40, 50], { ground: false, fit: true }),
     slideRecover: K(13, 22, [60, -110], [-22, -80], [22, 40], [-12, 40]),
     // landing roll: absorb, shoulder contact, roll, rise
@@ -694,7 +694,7 @@
         const q = toRig([L.x, L.y]), d = (f.y - L.y) / 1.5;
         if (cel.ledge) {
           // hang the body under the grip: shoulders a little below the lip
-          p.y = Math.min(p.y, q[1] - 20); p.reach = { na: [q[0] - 1, q[1] + 0.5], fa: [q[0] - 2.5, q[1] + 0.5] };
+          p.y = q[1] - 16; p.x = Math.max(0, q[0] - 7); p.reach = { na: [q[0] - 1, q[1] + 0.5], fa: [q[0] - 2.5, q[1] + 0.5] };
         } else {
           let base = d > 20 ? M.mantlePull : d > 8 ? M.mantleChest : d > 1 ? M.mantleKnee : M.mantleRise;
           Object.assign(p, base, { ground: d <= 1 ? undefined : false });

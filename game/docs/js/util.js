@@ -3,7 +3,7 @@
   "use strict";
   const FT = g.FT || (g.FT = {});
   FT.edition = "fighttab-1.4.2-weighted-momentum";
-  FT.version = "1.4.2";
+  FT.version = "1.5.0";
   FT.RESUME_FRAMES = 24; // 400 ms of room-local, authoritative reveal at 60 Hz.
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const lerp = (a, b, t) => a + (b - a) * t;

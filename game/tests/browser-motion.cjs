@@ -19,7 +19,7 @@ const CLIPS = {
   air_dash_directions: { script: [[6, ""], [12, "jump"], [6, ""], [2, "up+dash"], [30, ""], [12, "jump"], [6, ""], [2, "down+" + fwd + "+dash"], [40, ""], [12, "jump"], [6, ""], [2, back + "+dash"], [40, ""]] },
   vault_desk: { props: [["desk", 95]], script: [[50, fwd + "+up"], [20, fwd], [12, ""]] },
   slide_under_desk: { props: [["desk", 95]], script: [[10, fwd], [56, fwd + "+down"], [24, fwd], [12, ""]] },
-  wall_slide_kick: { props: [["locker", 95]], a: { dx: 95 - 20 - 14 - 1, y: -40, vy: 1, vx: 3, air: true }, script: [[24, fwd], [3, "jump"], [36, ""]] },
+  wall_slide_kick: { props: [["locker", 95]], a: { dx: 95 - 20 - 14 - 1, y: -100, vy: 1, vx: 3, air: true }, script: [[16, fwd], [3, "jump"], [36, ""]] },
   ledge_grab_mantle: { props: [["locker", 95]], a: { dx: 95 - 20 - 14 - 1, y: -75, vy: 1, vx: 3, air: true }, script: [[8, fwd + "+up"], [30, "up"], [40, fwd], [10, ""]] },
   landing_roll: { a: { y: -260, vy: 8, vx: 5, air: true }, script: [[22, fwd], [3, fwd + "+guard"], [30, fwd], [12, ""]] },
   floor_tech: { a: { y: -40, vy: 8, vx: 2, state: "tumble", hs: 40, air: true }, script: [[3, back + "+guard"], [30, ""]] },

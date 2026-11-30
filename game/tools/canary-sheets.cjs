@@ -4,12 +4,16 @@
 //   python3 tools/canary-sheet.py out.raw out.png [zoom] [columns]          (UNIFORM=1 for Suncrest)
 const path = require("path"), fs = require("fs");
 const FT = require(path.join(__dirname, "..", "tests", "load.cjs"));
-for (const f of ["canary-art.js", "char-reforged.js", "canary-anim.js"]) require(path.join(__dirname, "..", "docs", "js", f));
+for (const f of ["canary-art.js", "hair-physics.js", "char-reforged.js", "canary-anim.js"]) require(path.join(__dirname, "..", "docs", "js", f));
 const R = FT.CharReforged, A = FT.CanaryAnim, U = FT.CanaryArt.UNIFORMS[+(process.env.UNIFORM || 0)];
 const [mode, outFile, ...args] = process.argv.slice(2);
 const bufs = [], names = [];
 const paint = (pose, name) => { const ras = new R.Ras(R.W, R.H); R.paint(ras, pose, U, {}); bufs.push(Buffer.from(ras.u.buffer)); names.push(name); };
-if (mode === "moves") {
+if (mode === "motion") {
+  // every 1.5.0 Motion Reforged pose, plus the five pursuit timelines' key cels
+  for (const [n, pose] of Object.entries(A.M)) if (!args.length || args.some(x => n.startsWith(x))) paint(pose, n);
+  for (const [id, sp] of Object.entries(A.PURSUIT)) if (!args.length || args.includes("pursuit")) { sp.a.forEach((c, i) => paint(c[0], id + " antic " + (i + 1))); paint(sp.sm, id + " smear"); paint(sp.hit, id + " contact"); sp.ft.forEach((c, i) => paint(c[0], id + " follow " + (i + 1))); }
+} else if (mode === "moves") {
   for (const id of args.length ? args : Object.keys(FT.fighters.canary.moves)) {
     const m = FT.fighters.canary.moves[id], total = m.s + m.a + m.r; let last = null, start = 0;
     for (let sf = 0; sf <= total; sf++) { const c = A.celFor({ state: "attack", move: id, sf, char: "canary", face: 1 }, {}); if (last && c.pose !== last.pose) { paint(last.pose, `${id} ${last.name} ${start}-${sf - 1}`); start = sf; } if (!last || c.pose !== last.pose) last = c; }
