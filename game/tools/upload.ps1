@@ -60,11 +60,20 @@ try {
                 Get-ChildItem -Force -LiteralPath $src | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $dest -Recurse -Force }
             } else { Copy-Item -LiteralPath $src -Destination (Join-Path $checkout $p) -Force }
         }
-        Native $git (@('add','--') + $paths)
+        # The supplied commercial sound samples are not cleared for public redistribution.
+        # They stay out of the public repository unless the owner explicitly opts in; the game falls back to synthesized sounds.
+        $audioDir = Join-Path $checkout 'docs/audio'
+        $samples = @(Get-ChildItem -LiteralPath $audioDir -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in @('.mp3','.wav','.ogg') })
+        if ($samples.Count -gt 0) {
+            Write-Host "The package contains $($samples.Count) supplied sound samples whose redistribution rights are NOT verified." -ForegroundColor Yellow
+            $keep = Read-Host 'Type INCLUDE-AUDIO to publish them too, or press Enter to publish with synthesized sounds only'
+            if ($keep -cne 'INCLUDE-AUDIO') { $samples | Remove-Item -Force; Write-Host 'Sound samples left out of the upload.' }
+        }
+        Native $git (@('add','-A','--') + $paths)
         & $git diff --cached --quiet
         if ($LASTEXITCODE -eq 1) {
             $email = "$($who.id)+$($who.login)@users.noreply.github.com"
-            Native $git @('-c',"user.name=$($who.login)",'-c',"user.email=$email",'commit','-m','Update FightTab (1.0.17 Sound Direction)')
+            Native $git @('-c',"user.name=$($who.login)",'-c',"user.email=$email",'commit','-m','Update FightTab (1.1.0 Campus Reforged)')
             Native $git @('-c','credential.https://github.com.helper=','-c','credential.https://github.com.helper=!gh auth git-credential','push','origin','HEAD:main')
         } elseif ($LASTEXITCODE -eq 0) { Write-Host 'GitHub already has these files.' }
         else { throw 'Could not compare the staged files.' }

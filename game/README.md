@@ -1,4 +1,4 @@
-# FightTab 1.0.13 — Side Profile & Compact Combat
+# FightTab 1.1.0 — Campus Reforged
 
 A supernatural school-rivalry fighting game for the browser. Two fictional American high schools —
 **Northfield Academy (Owls)** and **Suncrest High (Wildcats)** — share Maple Street in Maple Junction,
@@ -7,8 +7,8 @@ simple power (time stop) and a lot of ways to use it.
 
 *Simple powers. Complex interactions. Extraordinary situations in ordinary places.*
 
-Everything here — art, animation, sound, music — is authored directly in code (Canvas vector
-drawing and WebAudio synthesis). No generated images. Version 1.0.9 adds selected user-supplied sound samples; the original synthesized audio remains available.
+Everything here — art, animation, sound, music — is authored directly in code (hand-placed pixel art
+and Canvas drawing, WebAudio synthesis). No generated images. Version 1.0.9 adds selected user-supplied sound samples; the original synthesized audio remains available.
 
 ## Play
 
@@ -87,6 +87,11 @@ node tests/browser-lan.cjs 7         # 8 real Chromium clients over LAN (needs P
 node tests/browser-lan.cjs 5 120,30,5   # with 120 ms latency, 30 ms jitter, 5 % loss
 node tests/browser-perf.cjs          # frame time in Chromium, 4v4
 node tests/browser-screens.cjs       # regenerates screenshots/
+node --test tests/*.test.*           # full suite (81 tests in 1.1.0)
+node tests/browser-tour.cjs screenshots/after          # all 17 areas at gameplay zoom
+node tests/browser-interactions.cjs screenshots/reforged  # doors, stairs, roof, window, props, freeze, split, 4v4
+node tests/perf-compare.cjs <baselineURL> <newURL> 3  # same-machine A/B frame cost
+python3 tests/contact-sheet.py screenshots/after screenshots/after_contact.png 4
 ```
 
 | File | What it holds |
@@ -96,7 +101,8 @@ node tests/browser-screens.cjs       # regenerates screenshots/
 | `docs/js/sim.js` | Fixed-step world: physics, props/materials, doors/slams, time domains, banners, match rules |
 | `docs/js/fighter.js` | Fighter state machine, cancels, guard/parry, grabs, hit resolution, specials, time stop |
 | `docs/js/bot.js` | Independent CPU players (navigation, objectives, fighting) |
-| `docs/js/char.js` · `env.js` · `render.js` · `hud.js` | Character rig and poses, environment art, renderer, HUD |
+| `docs/js/char.js` · `env.js` · `render.js` · `hud.js` | Character rig and poses, 1.0 vector environment art, renderer, HUD |
+| `docs/js/pixkit.js` · `pixcampus.js` | 1.1.0 pixel-art toolkit and every campus painter/sprite |
 | `docs/js/audio.js` | Synthesized sound effects and music |
 | `docs/js/net.js` · `relay.js` · `config.js` | Rooms (Firebase/WebRTC/relay/LAN), ported from v0.6.0 |
 | `docs/js/main.js` · `ui.js` · `input.js` | Game shell, online protocol, menus, input |
@@ -150,3 +156,17 @@ Replaced the YOMI locomotion cycle with a direction-correct planted-foot and lif
 - Punch/kick and swing routing follows the actual move; glass LEDs, metal instruments, cans, throws and doors use appropriate contact cues. Counter and manual freeze both use supplied time-stop and resume audio. Rev pulses follow the visible watch pull cadence; quiet local footsteps track traveled distance. Existing synthesized fallback and volume controls remain available.
 - Neutral arms hang closer to the torso. Normal attack windup/recovery and selected defensive/special recovery interpolation are snappier; contact frames, run gait, move data and collision rules are unchanged.
 - 70 automated tests passed. All 61 files decoded using Chromium WebAudio and representative real event calls started the expected sample buffers; six real-renderer combo previews (300 frames) completed without page errors. Browser normal page navigation was blocked, so the audio smoke test used in-memory asset transport. Human listening, full browser gameplay, live multiplayer and Windows publishing were not verified. No public deployment. Supplied commercial-game audio licensing has not been verified.
+
+## 1.1.0 — Campus Reforged
+All 17 campus areas rebuilt as hand-authored pixel art at a fixed 360-line internal resolution
+(1 art pixel = 1.5 world units, the same pixel as Canary's sprite), nearest-neighbour upscaled, with a
+pixel-snapped camera, layered parallax town backdrop and outlined sprites for everything interactive.
+Northfield (1920s brick, oak, navy) and Suncrest (stucco, glass, orange) now look like different schools
+on identical geometry. Combat, map layout, multiplayer and audio are unchanged. Details, area list,
+files changed and limitations: `CAMPUS_REFORGED.md`. Before/after shots: `screenshots/before`,
+`screenshots/after`, `screenshots/before_contact.png`, `screenshots/after_contact.png`,
+interaction captures in `screenshots/reforged`.
+
+Sound note: the supplied commercial sound samples in `docs/audio` are kept in the private build ZIP only.
+Their redistribution rights are not verified, so they are excluded from git, and the uploaders leave them
+out of a public upload unless you type `INCLUDE-AUDIO` (the game then uses its synthesized sounds).
