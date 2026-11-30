@@ -146,7 +146,7 @@
           <label class="chk"><input type="checkbox" data-set="intense" ${s.intense ? "checked" : ""}> Intense effects (impact frames)</label>
           <label class="chk"><input type="checkbox" data-set="labels" ${s.labels ? "checked" : ""}> Name tags over fighters</label>
           <label class="chk"><input type="checkbox" data-set="autoCombos" ${s.autoCombos !== false ? "checked" : ""}> Repeated-press auto-combos</label>
-          <label>Fighter art style <select data-set="style">${[["yomi", "YOMI-inspired pixel"], ["pixel16", "16-bit pixel"], ["cute", "Cute vector"], ["min", "Minimal"], ["pixel", "Minimal pixel"]].map(([v, l]) => `<option value="${v}" ${(s.style || "yomi") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+          <label>Fighter art style <select data-set="style">${[["reforged", "Canary Reforged pixel (default)"], ["yomi", "YOMI-inspired pixel (1.0)"], ["pixel16", "16-bit pixel"], ["cute", "Cute vector"], ["min", "Minimal"], ["pixel", "Minimal pixel"]].map(([v, l]) => `<option value="${v}" ${(s.style || "reforged") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         </div>
         <div class="row end"><button class="btn" data-act="back">Done</button></div>
       </div>`;

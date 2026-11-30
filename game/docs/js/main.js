@@ -11,9 +11,11 @@
     remote: {}, results: null, lastSnap: null, toast: "", toastT: 0
   };
   function loadSettings() {
-    const d = { shake: 1, flashes: 1, intense: 1, labels: true, autoCombos: true, style: "yomi", hitboxes: false, name: "", school: 0, size: 3, diff: "normal" };
+    const d = { shake: 1, flashes: 1, intense: 1, labels: true, autoCombos: true, style: "reforged", hitboxes: false, name: "", school: 0, size: 3, diff: "normal" };
     try { Object.assign(d, JSON.parse(localStorage.getItem("fighttab.settings") || "{}")); } catch (_) {}
     if (!d.yomiStyleDefault) { d.style = "yomi"; d.yomiStyleDefault = true; }
+    // 1.2.0: Canary Reforged becomes the default once; any later choice in Settings is kept.
+    if (!d.reforgedStyleDefault) { d.style = "reforged"; d.reforgedStyleDefault = true; }
     return d;
   }
   Game.saveSettings = () => { try { localStorage.setItem("fighttab.settings", JSON.stringify(Game.settings)); } catch (_) {} };
@@ -379,7 +381,7 @@
       (f.grounded ? 1 : 0) | (f.crouch ? 2 : 0) | (f.frozen ? 4 : 0) | (f.counterLive ? 8 : 0) | (f.lassoUsed ? 16 : 0) | (f.spawnInv > 0 ? 32 : 0) | (f.inv > 0 ? 64 : 0),
       f.lasso ? [f.lasso.phase, q(f.lasso.tx), q(f.lasso.ty), f.lasso.t || 0] : 0, f.carry ? [f.carry.type === "prop" ? 1 : 2, f.carry.id] : 0, f.heldBy, f.banner,
       f.stopCharge, f.stopRecharge, f.cdCounter, f.cdLed, f.tromb, f.respawn, f.guardT, f.label, f.combo.hits, f.stats, f.jumps, f.airDash, f.fastFall ? 1 : 0, f.hs, f.hitstop, f.chain, f.hitAny ? 1 : 0, f.blocked ? 1 : 0, f.chainRB ? 1 : 0]);
-    const P = w.props.filter(p => !viewer || near(p.room, viewer.room) || p.kind === "trombone").map(p => [p.id, p.kind, q(p.x), q(p.y), Math.round(p.ang * 100) / 100, p.room, p.carrier, p.ext ? 1 : 0, p.variant, p.personal, p.owner, p.school, ...(p.frozen && p.stopImpacts?.length ? [1,p.stopImpacts.length,q(p.vx),q(p.vy)] : [])]);
+    const P = w.props.filter(p => !viewer || near(p.room, viewer.room) || p.kind === "trombone").map(p => [p.id, p.kind, q(p.x), q(p.y), Math.round(p.ang * 100) / 100, p.room, p.carrier, p.ext ? 1 : 0, p.variant, p.personal, p.owner, p.school, p.flip || 0, p.carrier && p.cdx !== undefined ? q(p.cdx) : null, p.carrier && p.cdy !== undefined ? q(p.cdy) : null, ...(p.frozen && p.stopImpacts?.length ? [1,p.stopImpacts.length,q(p.vx),q(p.vy)] : [])]);
     return {
       t: "state", k: w.tick, a: ack, f: F, p: P,
       d: w.doors.map(d => [d.state[0], d.hp, d.dir]), br: w.breaks.map(b => b.broken ? 1 : 0), l: w.lifts.map(l => [q(l.y), q(l.target)]),
@@ -530,7 +532,7 @@
       if (!p || p.kind !== a[1]) { p = w.addProp(a[1], a[2], a[3]); if (!p) continue; p.id = a[0]; }
       live.add(p.id);
       if (p.tx === undefined) { p.x = a[2]; p.y = a[3]; }
-      Object.assign(p, { tx: a[2], ty: a[3], ang: a[4], room: a[5], carrier: a[6], ext: !!a[7], variant: a[8], personal: a[9], owner: a[10], school: a[11], frozen: !!a[12], storedCount:a[13]||0, storedVX:a[14]||0, storedVY:a[15]||0 });
+      Object.assign(p, { tx: a[2], ty: a[3], ang: a[4], room: a[5], carrier: a[6], ext: !!a[7], variant: a[8], personal: a[9], owner: a[10], school: a[11], flip: a[12] || 0, cdx: a[13] ?? undefined, cdy: a[14] ?? undefined, frozen: !!a[15], storedCount:a[16]||0, storedVX:a[17]||0, storedVY:a[18]||0 });
       if (p.kind === "trombone") Object.assign(p, FT.tromboneSize(p.ang, p.ext));
     }
     // props in rooms we can see but missing from the snapshot were destroyed

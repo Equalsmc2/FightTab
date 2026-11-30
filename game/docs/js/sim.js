@@ -535,11 +535,15 @@
         for (const impact of impacts) { this.propImpact(p, impact, "strike"); if (p.dead) return; }
       }
       if (p.personal > 0) p.personal--;
+      if (!p.carrier && p.cdx !== undefined && FT.Carry) FT.Carry.release(p);
       if (p.carrier) {
         if (p.kind === "trombone") p.slideRequest = 0;
         const c = this.fighter(p.carrier);
         if (!c || !c.carry || c.carry.id !== p.id) { p.carrier = 0; return; }
-        p.x = c.x + c.face * 4; p.y = c.y - c.h - 2; p.vx = c.vx; p.vy = c.vy; p.room = c.room; p.grounded = false; p.ang = 0; p.av = 0;
+        // Carried objects sit in the carrier's hands at a per-kind grip profile (FT.Carry), easing there from
+        // where they were picked up and swinging across the body on a turn. Deterministic: same on every client.
+        if (FT.Carry) FT.Carry.simStep(this, p, c); else { p.x = c.x + c.face * 4; p.y = c.y - c.h - 2; p.ang = 0; }
+        p.vx = c.vx; p.vy = c.vy; p.room = c.room; p.grounded = false; p.av = 0;
         if (p.kind === "trombone") Object.assign(p, tromboneSize(0, p.ext));
         return;
       }

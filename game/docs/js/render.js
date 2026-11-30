@@ -252,6 +252,7 @@
       ctx.translate(Math.round(p.x / PX) * PX, Math.round((p.y - p.h / 2) / PX) * PX);
       const q = Math.round((p.ang || 0) / (Math.PI / 2)) * (Math.PI / 2);
       ctx.rotate(Math.abs((p.ang || 0) - q) < 0.03 ? q : p.ang);
+      if (p.flip) ctx.scale(-1, 1);
       ctx.drawImage(spr.cv, -w / 2, -h / 2, w, h); ctx.restore();
     }
     withArt(ctx, fn) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); fn(new FT.PixKit.Pen(ctx, this.vxp, this.vyp)); ctx.restore(); }
@@ -306,11 +307,12 @@
         if (outdoorCur && r.outdoor) return true;
         return x > curR.x0 - 50 && x < curR.x1 + 50 && y > curR.y0 - 40 && y < curR.y1 + 40;
       };
-      for (const p of world.props) if (visible(p.room, p.x, p.y) && p.x > view.x - 80 && p.x < view.x + view.w + 80) this.drawPropPx(ctx, opt.interp ? Object.assign({}, p, opt.interp(p)) : p);
+      // Carried props are drawn once, by their carrier, between the body and the gripping hand.
+      for (const p of world.props) if (!(p.carrier && world.fighter(p.carrier)) && visible(p.room, p.x, p.y) && p.x > view.x - 80 && p.x < view.x + view.w + 80) this.drawPropPx(ctx, opt.interp ? Object.assign({}, p, opt.interp(p)) : p);
       this.withArt(ctx, pen => { for (const b of world.banners) if (b.state !== "carried" && visible(b.room, b.x, b.y)) PC.drawBannerFlag(pen, b, this.t, false); });
       const fighters = world.fighters.filter(f => f.state !== "dead" && visible(f.room, f.x, f.y));
       this.withArt(ctx, pen => { for (const f of fighters) { const gy = f.grounded ? f.y : this.groundBelow(world, f.x, f.y), d = gy - f.y; if (d > 300) continue; const k = 1 - d / 300, x = Math.round(f.x / PX), y = Math.round(gy / PX) - 1, hw = Math.round(9 * (0.6 + 0.4 * k)); pen.r(x - hw, y, hw * 2, 1, `rgba(20,14,26,${0.34 * k})`); pen.r(x - hw + 2, y - 1, hw * 2 - 4, 1, `rgba(20,14,26,${0.2 * k})`); } });
-      for (const f of fighters) this.fighter(ctx, world, f, dt, opt);
+      for (const f of fighters) if (!(f.state === "carried" && f.heldBy && fighters.some(c => c.id === f.heldBy && c.carry && c.carry.id === f.id) && (this.settings.style ?? "reforged") === "reforged")) this.fighter(ctx, world, f, dt, opt);
       for (const f of fighters) if (f.lasso && f.lasso.phase !== "wind") this.wire(ctx, f);
       this.drawFx(ctx, world, dt, visible);
       if (!outdoorCur) { ctx.fillStyle = "rgba(18,15,24,.88)"; for (const r of visRooms) if (r.id !== cur) ctx.fillRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0); }
@@ -373,10 +375,25 @@
       const b = world.banners.find(b => b.state === "carried" && b.carrier === f.id);
       if (b) { const fb = Object.assign({}, b, { x: f.x - f.face * 12, y: f.y - 10, face: f.face }); if (this.lr && ctx === this.lrx) this.withArt(ctx, pen => FT.PixCampus.drawBannerFlag(pen, fb, this.t, true)); else E().bannerFlag(ctx, fb, this.t); }
       const drawFn = (c, ff, o) => FT.drawFighter(c, ff, o, this.settings.style);
-      const info = drawFn(ctx, f, { t: poseTime, anim: a, seat: f.seat, uniform: f.uniform, alpha, hasTromb: tromb, squash: a.sq, blink: a.blink > 0, wink: a.wink, smearColor: f.team ? "#ffe2bf" : "#dceaff" });
+      const base = { t: poseTime, anim: a, seat: f.seat, uniform: f.uniform, alpha, hasTromb: tromb, squash: a.sq, blink: a.blink > 0, wink: a.wink, smearColor: f.team ? "#ffe2bf" : "#dceaff", world };
+      const reforged = (this.settings.style ?? "reforged") === "reforged" && FT.CharReforged;
+      const held = f.carry && f.carry.type === "prop" ? world.prop(f.carry.id) : null;
+      const rider = f.carry && f.carry.type === "fighter" ? world.fighter(f.carry.id) : null;
+      const drawHeld = p => { const q = p.cdx !== undefined ? Object.assign({}, p, { x: f.x + p.cdx, y: f.y + p.cdy }) : p; if (this.lr && ctx === this.lrx) this.drawPropPx(ctx, q); else E().prop(ctx, q); };
+      let info;
+      if (reforged && (held || rider)) {
+        // Layers: body and far arm, then the one real object (or the ally), then the near arm gripping it.
+        const ro = rider && { t: poseTime, anim: this.anim(rider), seat: rider.seat, uniform: rider.uniform, world };
+        if (rider) drawFn(ctx, rider, Object.assign({}, ro, { layer: "back" }));
+        drawFn(ctx, f, Object.assign({}, base, { layer: "back" }));
+        if (held) drawHeld(held);
+        if (rider) drawFn(ctx, rider, Object.assign({}, ro, { layer: "front" }));
+        info = drawFn(ctx, f, Object.assign({}, base, { layer: "front" }));
+      } else {
+        info = drawFn(ctx, f, base);
+        if (held) drawHeld(held);
+      }
       a.hand = info.hand;
-      // held prop
-      if (f.carry && f.carry.type === "prop") { const p = world.prop(f.carry.id); if (p) { if (this.lr && ctx === this.lrx) this.drawPropPx(ctx, p); else E().prop(ctx, p); } }
       if (f.state === "counter" && f.counterLive) {
         ctx.save(); ctx.strokeStyle = "rgba(244,196,48,.85)"; ctx.lineWidth = 2; ctx.setLineDash([3, 4]);
         ctx.beginPath(); ctx.ellipse(f.x, f.y - 38, 26, 42, 0, 0, 7); ctx.stroke(); ctx.restore();

@@ -518,6 +518,7 @@
     p.vx = f.face * (v < 0 ? sp * 0.3 : v > 0 ? sp * 0.6 : sp) + f.vx * 0.4;
     p.vy = v < 0 ? -sp * 0.95 : v > 0 ? (f.grounded ? -2 : sp * 0.7) : -3.2;
     p.x = f.x + f.face * (f.w / 2 + p.w / 2 - 6); p.y = f.y - 46 + p.h / 2;
+    if (FT.Carry) { FT.Carry.release(p); FT.Carry.clear(w, p, f.x); }
     p.av = f.face * (0.18 + 0.4 / Math.max(1, p.mass / 3));
     p.owner = f.id; p.team = f.team; p.armed = 90; p.grounded = false; p.hitT = {};
     markPersonal(w, f, p);
@@ -526,7 +527,7 @@
   }
   function dropCarry(w, f) {
     if (!f.carry) return;
-    if (f.carry.type === "prop") { const p = w.prop(f.carry.id); if (p) { p.carrier = 0; p.vx = f.vx * 0.5; p.vy = -2; p.grounded = false; } }
+    if (f.carry.type === "prop") { const p = w.prop(f.carry.id); if (p) { p.carrier = 0; p.vx = f.vx * 0.5; p.vy = -2; p.grounded = false; if (FT.Carry) { FT.Carry.release(p); FT.Carry.clear(w, p, f.x); } } }
     else { const o = w.fighter(f.carry.id); if (o) { o.heldBy = 0; setState(o, "air"); o.grounded = false; } }
     f.carry = null;
   }
