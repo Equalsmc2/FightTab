@@ -29,7 +29,7 @@
     if (inHitstun(f)) f.prefV = 0;
   }
 
-  function setState(f, s) { f.state = s; f.sf = 0; }
+  function setState(f, s) { if (f.state === "stopwind" && s !== "stopwind" && f.stopCharge < prof(f).stop.minCharge) f.stopCharge = 0; f.state = s; f.sf = 0; }
   function stand(f) { setState(f, f.grounded ? "stand" : "air"); f.crouch = false; }
 
   // ---------------------------------------------------------------- update
@@ -45,7 +45,7 @@
     if (f.inv > 0) f.inv--;
     if (f.spawnInv > 0) f.spawnInv--;
     for (const k of ["escapeCd", "slamCd", "cdCounter", "cdLed", "doorLock", "dropT", "parryCd"]) if (f[k] > 0) f[k]--;
-    if (f.stopRecharge > 0) { f.stopRecharge--; if (f.stopRecharge === 0) { f.stopCharge = 1; w.ev("ready", { id: f.id, room: f.room, x: f.x, y: f.y - 80 }); } }
+
     if (f.tromb && !w.prop(f.tromb)) { f.tromb = 0; }
     if (f.tromb) {
       const t = w.prop(f.tromb);
@@ -84,6 +84,7 @@
       case "toss": doToss(w, f, P); break;
       case "lasso": doLasso(w, f, P); break;
       case "stopwind": doStopWind(w, f, P); break;
+      case "stopcast": doStopCast(w, f, P); break;
       case "ko": f.vx *= 0.97; f.vy = Math.min(f.vy + P.gravity, P.fall); if (f.sf >= 54) { setState(f, "dead"); f.respawn = Math.max(10, w.opt.respawn - 54); } break;
     }
     // physics
@@ -144,7 +145,7 @@
   function actCommon(w, f, P) {
     if (has(f, "pass")) { use(f, "pass"); if (f.banner >= 0) w.passBanner(f, { x: horiz(f), y: vert(f) }); }
     if (has(f, "ping")) { use(f, "ping"); w.ping(f, "here"); }
-    if (has(f, "ability")) { use(f, "ability"); if (tryAbility(w, f, P)) return true; }
+    if (has(f, "ability")) { use(f, "ability"); if (held(f, "ability") && tryAbility(w, f, P)) return true; }
     if (has(f, "special")) { f.spDir = dirOf(f, "special"); use(f, "special"); const r = trySpecial(w, f, P); f.spDir = undefined; if (r) return true; }
     if (has(f, "grab")) { use(f, "grab"); if (tryGrab(w, f, P)) return true; }
     for (const [btn, L] of [["heavy", "H"], ["medium", "M"], ["light", "L"]]) {
@@ -254,6 +255,10 @@
     f.guardT++;
     f.crouch = held(f, "down") && f.grounded;
     if (f.grounded) f.vx = approach(f.vx, 0, 0.9); else { airDrift(f, P); f.vx *= 0.96; gravity(f, P); }
+    // Counter directly out of guard, including the tick guard is released.
+    if (has(f,"special") && (dirOf(f,"special") & B.down) && !(dirOf(f,"special") & B.up)) {
+      f.spDir=dirOf(f,"special"); use(f,"special"); const r=trySpecial(w,f,P); f.spDir=undefined; if(r)return;
+    }
     if (!held(f, "guard")) { f.parryCd = 16; stand(f); return; }
     if (has(f, "dash")) {
       use(f, "dash");
@@ -279,6 +284,8 @@
     const m = P.moves[f.move];
     const total = m.s + m.a + m.r;
     if (m.motion) for (const [a, b, v] of m.motion) if (f.sf >= a && f.sf < b) f.vx = f.face * v;
+    // Authored aerial attack motion; fixed velocity, never target tracking.
+    if (m.airLift && f.sf === 1 && !f.grounded) f.vy = Math.min(f.vy, m.airLift);
     if (m.hop && f.sf === 2 && f.grounded) { f.vy = m.hop; f.grounded = false; f.ground = null; }
     if (m.dive && f.sf >= m.s && f.sf < m.s + m.a && !f.grounded) { f.vx = f.face * m.dive[0]; f.vy = m.dive[1]; }
     if (f.grounded) { if (!m.motion || !m.motion.some(([a, b]) => f.sf >= a && f.sf < b)) f.vx = approach(f.vx, 0, 0.7); }
@@ -288,6 +295,15 @@
       const lvl = m.lvl;
       for (const [btn, L, l2] of [["heavy", "H", 3], ["medium", "M", 2], ["light", "L", 1]]) {
         if (!has(f, btn)) continue;
+        const d = dirOf(f, btn);
+        const route = P.autoRoutes?.[(!f.grounded ? "j" : "") + L];
+        // Only a fresh neutral press on a confirmed hit, in an uninterrupted matching chain.
+        // Blocked contacts, throws and directional overrides cannot advance auto chains.
+        const pos = route ? route.indexOf(f.move) : -1;
+        if (!(f.held & U.NO_AUTO) && !d && !f.blocked && pos >= 0 && pos + 1 < route.length &&
+            f.chain.length === pos + 1 && f.chain.every((v,i) => v === route[i]) && f.sf < m.s + m.a + 7) {
+          use(f, btn); const keep = f.chain.slice(); startAttack(w, f, route[pos+1]); f.chain = keep.concat(f.move); return;
+        }
         const id = pickMove(f, L), nm = P.moves[id];
         if (!nm || f.chain.includes(id) || f.chain.length >= 5 || !!nm.air !== !f.grounded) continue;
         const rb = l2 < lvl && !f.chainRB && !f.blocked;
@@ -304,6 +320,7 @@
         if (!f.grounded && has(f, "dash") && f.airDash > 0) { use(f, "dash"); startAirDash(w, f, P, false); return; }
         if (!f.grounded && has(f, "jump") && f.jumps > 0 && lvl >= 2) { use(f, "jump"); f.jumps--; f.vy = P.airJump; setState(f, "air"); w.ev("jump2", { id: f.id, x: f.x, y: f.y, room: f.room }); return; }
       }
+      if (!f.blocked && has(f, "ability") && held(f, "ability")) { use(f, "ability"); if (tryAbility(w, f, P)) return; }
       if (has(f, "special")) { f.spDir = dirOf(f, "special"); use(f, "special"); const r = trySpecial(w, f, P); f.spDir = undefined; if (r) return; }
     }
     if (f.sf >= total) { f.crouch = f.grounded && held(f, "down"); stand(f); }
@@ -407,11 +424,11 @@
         if (best.team !== f.team) {
           // A throw is damaging offensive contact; the grab itself is not.
           setState(f, "hold"); f.holdT = 0; f.holdId = best.id;
-          best.heldBy = f.id; best.state = "grabbed"; best.sf = 0; best.techT = best.frozen ? 0 : 8; best.carry && dropCarry(w, best);
+          best.heldBy = f.id; setState(best,"grabbed"); best.techT = best.frozen ? 0 : 8; best.carry && dropCarry(w, best);
           best.lasso = null; best.door = null;
           w.ev("grab", { id: f.id, x: f.x + f.face * 24, y: f.y - 40, room: f.room });
         } else {
-          f.carry = { type: "fighter", id: best.id }; best.heldBy = f.id; best.state = "carried"; best.sf = 0;
+          f.carry = { type: "fighter", id: best.id }; best.heldBy = f.id; setState(best,"carried");
           best.lasso = null; best.door = null;
           w.ev("lift", { id: f.id, x: best.x, y: best.y - 40, room: f.room }); stand(f);
         }
@@ -427,7 +444,7 @@
         if (bp) {
           f.grabbed = true; f.carry = { type: "prop", id: bp.id, mass: bp.mass };
           bp.carrier = f.id; bp.armed = 0; bp.vx = bp.vy = 0; bp.av = 0; bp.ang = 0; bp.grounded = false; bp.personal = 0;
-          if (bp.kind === "trombone" && bp.owner === f.id) { bp.dead = true; f.carry = null; f.tromb = 0; w.ev("retrieve", { id: f.id, x: f.x, y: f.y - 40, room: f.room }); }
+          if (bp.kind === "trombone" && (bp.instrumentOwner || bp.owner) === f.id) { bp.dead = true; f.carry = null; f.tromb = 0; w.ev("retrieve", { id: f.id, x: f.x, y: f.y - 40, room: f.room }); }
           else w.ev("pickupprop", { id: f.id, x: bp.x, y: bp.y, room: f.room, kind: bp.kind });
           stand(f); return;
         }
@@ -620,6 +637,7 @@
     if (v > 0) {
       if (myStop || f.cdCounter > 0 || !f.grounded && false) { w.ev("deny", { id: f.id, x: f.x, y: f.y - 90, room: f.room }); return false; }
       f.cdCounter = S.counter.cd; setState(f, "counter");
+      f.counterLive = true; f.crouch = false; f.fastFall = false;
       w.ev("counterstance", { id: f.id, x: f.x, y: f.y - 40, room: f.room });
       return true;
     }
@@ -627,15 +645,9 @@
       if (f.cdLed > 0) { w.ev("deny", { id: f.id, x: f.x, y: f.y - 90, room: f.room }); return false; }
       f.face = h; f.cdLed = S.led.cd; setState(f, "led"); return true;
     }
-    // neutral: trombone toss or, while it flies, extend the slide
+    // Neutral: toggle the loose instrument, in flight or at rest.
     if (f.tromb) {
-      const t = w.prop(f.tromb);
-      if (t && !t.carrier && !t.grounded && !t.ext && f.trombT <= S.trombone.slideWindow && t.owner === f.id) {
-        t.ext = true; t.vx += sign(t.vx || f.face) * 2.2; t.armed = Math.max(t.armed, 30); t.hitT = {};
-        w.ev("slide", { id: f.id, x: t.x, y: t.y - 10, room: t.room });
-        return false;
-      }
-      w.ev("deny", { id: f.id, x: f.x, y: f.y - 90, room: f.room });
+      if (!requestSlide(w, f)) w.ev("deny", { id: f.id, x: f.x, y: f.y - 90, room: f.room });
       return false;
     }
     if (f.banner >= 0) { w.ev("deny", { id: f.id, x: f.x, y: f.y - 90, room: f.room }); return false; }
@@ -654,7 +666,13 @@
   function counterTrigger(w, f, attacker) {
     const S = prof(f).specials.counter;
     f.counterLive = false; stand(f); f.inv = 3;
-    w.beginStop(f, "mini", S.mini);
+    // Never stack two freezes in one room. A counter still negates its triggering hit.
+    if (!w.stops.some(s=>s.room===f.room) && (w.roomCool[f.room]||0)<=w.tick) {
+      const charged = f.stopCharge > S.mini;
+      const frames = charged ? f.stopCharge : S.mini;
+      if (charged) f.stopCharge = 0;
+      w.beginStop(f, charged ? "full" : "mini", frames);
+    }
     w.ev("counter", { id: f.id, x: f.x, y: f.y - 44, room: f.room, by: attacker ? attacker.id : 0 });
   }
   function doLed(w, f, P) {
@@ -664,30 +682,42 @@
       const volley = w.nextId++;
       for (let i = 0; i < S.pieces; i++) {
         const r1 = w.rng(), r2 = w.rng(), r3 = w.rng();
-        const ang = (-0.62 + i / (S.pieces - 1) * 0.66 + (r1 - 0.5) * 0.18) + (f.grounded ? 0 : 0.28);
-        const sp = 6.2 + r2 * 2.8;
-        const p = w.addProp("led", f.x + f.face * 18, f.y - 46 + (r3 - 0.5) * 8, {
+        // One underhand fan, with distinct ballistic trajectories (positive y is down).
+        // Each slot has its own horizontal speed AND vertical launch speed.
+        const arcs = [[1.9, 9.6], [4.0, 8.2], [6.0, 6.8], [8.2, 7.6], [7.8, 5.0], [5.0, 3.9]];
+        const [horizontal, rise] = arcs[i % arcs.length];
+        const vx = horizontal + (r1 - 0.5) * 0.5;
+        const vy = -(rise + (r2 - 0.5) * 0.45);
+        const p = w.addProp("led", f.x + f.face * 16, f.y - 18 + (r3 - 0.5) * 8, {
           owner: f.id, team: f.team, armed: 70, volley, life: S.life[0] + Math.floor(r3 * (S.life[1] - S.life[0])), variant: ["amber", "white", "red", "green"][i % 4]
         });
-        p.vx = f.face * Math.cos(ang) * sp + f.vx * 0.3; p.vy = Math.sin(ang) * sp - 1; p.av = (r1 - 0.5) * 0.8;
+        p.vx = f.face * vx + f.vx * 0.3; p.vy = vy; p.av = (r1 - 0.5) * 0.8;
         markPersonal(w, f, p);
       }
-      w.ev("led", { id: f.id, x: f.x + f.face * 18, y: f.y - 46, room: f.room, dir: f.face });
+      w.ev("led", { id: f.id, x: f.x + f.face * 16, y: f.y - 18, room: f.room, dir: f.face });
     }
     if (f.sf >= S.s + S.r) stand(f);
+  }
+  function requestSlide(w, f) {
+    const t = w.prop(f.tromb);
+    if (!t || t.dead || t.carrier || t.slideCd > 0 || t.slideRequest) return false;
+    // Queue on the physical body. A frozen instrument executes only after thaw.
+    t.slideRequest = f.id;
+    return true;
   }
   function doToss(w, f, P) {
     const S = P.specials.trombone;
     specialPhysics(f, P, 0.7);
     if (f.sf === S.s) {
-      const p = w.addProp("trombone", f.x + f.face * 26, f.y - 40, { owner: f.id, team: f.team, armed: 80 });
+      const p = w.addProp("trombone", f.x + f.face * 26, f.y - 40, { owner: f.id, team: f.team, armed: 80, instrumentOwner: f.id });
       p.vx = f.face * S.vx + f.vx * 0.35; p.vy = f.grounded ? S.vy : -2.6; p.av = f.face * 0.21; p.ang = 0;
       f.tromb = p.id; f.trombT = 0;
       markPersonal(w, f, p);
       w.ev("toss", { id: f.id, x: p.x, y: p.y, room: f.room, kind: "trombone" });
     }
-    // the second press can come any time while the trombone is in the air
-    if (f.sf > S.s && has(f, "special") && f.tromb) { const t = w.prop(f.tromb); if (t && !t.ext && !t.grounded) { use(f, "special"); t.ext = true; t.vx += Math.sign(t.vx || f.face) * 2.2; t.armed = Math.max(t.armed, 30); t.hitT = {}; w.ev("slide", { id: f.id, x: t.x, y: t.y - 10, room: t.room }); } }
+    if (f.sf > S.s && has(f, "special") && dirOf(f, "special") === 0 && f.tromb) {
+      use(f, "special"); requestSlide(w, f);
+    }
     if (f.sf >= S.s + S.r) stand(f);
   }
   function segBlocked(w, x0, y0, x1, y1) {
@@ -772,36 +802,52 @@
   }
   // ---------------------------------------------------------------- time stop
   function tryAbility(w, f, P) {
-    const mine = w.stops.find(s => s.owner === f.id && s.kind === "full");
+    const mine = w.stops.find(s => s.owner === f.id);
     if (mine) {
       if (w.tick - mine.start >= P.stop.minCancel) w.endStop(mine, "manual");
       return false;
     }
-    if (!f.stopCharge || f.stopRecharge > 0) { w.ev("deny", { id: f.id, x: f.x, y: f.y - 90, room: f.room }); return false; }
-    if (f.carry && f.carry.type === "fighter" && false) return false;
-    setState(f, "stopwind"); f.stopCharge = 0;
-    w.ev("stopwind", { id: f.id, x: f.x, y: f.y - 50, room: f.room });
-    return true;
+    if (f.stopCharge < P.stop.minCharge) {
+      f.stopCharge=0;
+      f.crouch=false; f.fastFall=false;
+      setState(f,"stopwind");
+      w.ev("stopwind", { id:f.id,x:f.x,y:f.y-50,room:f.room });
+      return true;
+    }
+    if (f.stopCharge < P.stop.minCharge) { w.ev("deny", { id:f.id,x:f.x,y:f.y-90,room:f.room }); return false; }
+    f.crouch=false; f.fastFall=false; setState(f,"stopcast"); return true;
   }
   function doStopWind(w, f, P) {
-    specialPhysics(f, P, 0.5);
-    if (f.sf >= P.stop.wind) { f.stopReady = true; stand(f); }
+    // Release locks this single rev. The next E press always spends a valid bank.
+    if (!held(f,"ability")) { use(f,"ability"); stand(f); return; }
+    // Countering during a rev also ends the charging session.
+    if (has(f,"special") && (dirOf(f,"special") & B.down) && !(dirOf(f,"special") & B.up)) {
+      f.spDir=dirOf(f,"special"); use(f,"special"); const ok=trySpecial(w,f,P); f.spDir=undefined;
+      if(ok){use(f,"ability");return;}
+    }
+    f.stopCharge = Math.min(P.stop.frames, f.stopCharge + P.stop.revRate);
+    const h=horiz(f), mul=P.stop.revMove*carryMul(f);
+    if(h) f.face=h;
+    f.vx=approach(f.vx,h*(f.grounded?P.run:P.airMax)*mul,f.grounded?P.accel:P.airAccel);
+    f.crouch=false;
+    if(!f.grounded) f.vy=Math.min(f.vy+P.gravity,P.fall);
+    if(f.grounded && has(f,"jump")){use(f,"jump");f.grounded=false;f.ground=null;f.vy=P.shortHop;f.y-=1;}
+    // Keep the rev pose and capped walking speed while E is held, even at full charge.
   }
-  // Resolve this tick's completed wind-ups together so update order cannot pick a winner.
+  function doStopCast(w,f,P) {
+    // Three simulation frames after input; a hit during startup interrupts without spending.
+    specialPhysics(f,P);
+    if(f.sf>=P.stop.startup){f.stopReady=f.stopCharge;stand(f);}
+  }
+  // Same-tick activations resolve together. A denied attempt does not consume stored charge.
   function resolveStops(w) {
-    const ready = w.fighters.filter(f => f.stopReady);
-    if (!ready.length) return;
-    const byRoom = new Map();
-    for (const f of ready) { f.stopReady = false; if (!byRoom.has(f.room)) byRoom.set(f.room, []); byRoom.get(f.room).push(f); }
-    for (const [room, list] of byRoom) {
-      const P = prof(list[0]).stop;
-      const blocked = w.stops.some(s => s.room === room) || (w.roomCool[room] || 0) > w.tick;
-      if (list.length > 1 || blocked) {
-        for (const f of list) { f.stopRecharge = Math.round(P.recharge * (blocked && list.length === 1 ? 0.25 : 1)); }
-        w.ev("stopclash", { room, x: list[0].x, y: list[0].y - 60, ids: list.map(f => f.id), blocked });
-        continue;
-      }
-      w.beginStop(list[0], "full", P.frames);
+    const ready=w.fighters.filter(f=>f.stopReady);
+    const byRoom=new Map();
+    for(const f of ready){const frames=f.stopReady;f.stopReady=0;if(!alive(f))continue;if(!byRoom.has(f.room))byRoom.set(f.room,[]);byRoom.get(f.room).push({f,frames});}
+    for(const [room,list] of byRoom){
+      const blocked=w.stops.some(s=>s.room===room)||(w.roomCool[room]||0)>w.tick;
+      if(list.length>1||blocked){if(!blocked)w.roomCool[room]=w.tick+prof(list[0].f).stop.roomCooldown;w.ev("stopclash",{room,x:list[0].f.x,y:list[0].f.y-60,ids:list.map(x=>x.f.id),blocked});continue;}
+      const {f,frames}=list[0];f.stopCharge=0;w.beginStop(f,"full",frames);
     }
   }
   // ---------------------------------------------------------------- hits
@@ -849,14 +895,28 @@
           if (!U.overlap(r, pr)) continue;
           a.hitIds.push(-p.id);
           const k = 6 / Math.sqrt(Math.max(0.5, p.mass));
-          p.vx = a.face * hb.kb[0] * k + a.vx * 0.3; p.vy = Math.min(hb.kb[1] * k - 2.5, -2) * (p.block ? 0.2 : 1);
-          if (p.block) p.vy = 0;
-          p.grounded = p.block ? p.grounded : false; p.av = a.face * 0.3 / Math.max(1, p.mass / 4);
+          const vx = a.face * hb.kb[0] * k + a.vx * 0.3;
+          const vy = p.block ? 0 : Math.min(hb.kb[1] * k - 2.5, -2);
+          const av = a.face * 0.3 / Math.max(1, p.mass / 4);
+          // Frozen objects keep their pose; every strike adds its impulse to stored velocity.
+          // Cap only extreme accumulated speeds to keep collision substeps bounded.
+          if (p.frozen) {
+            p.vx += vx; p.vy += vy; p.av = clamp(p.av + av, -2, 2);
+            const speed = Math.hypot(p.vx, p.vy);
+            if (speed > 60) { p.vx *= 60 / speed; p.vy *= 60 / speed; }
+          } else { p.vx = vx; p.vy = vy; p.av = av; }
+          if (!p.block || p.vy < 0) { p.grounded = false; p.ground = null; }
           p.owner = a.id; p.team = a.team; p.armed = 50; p.hitT = {};
           if (p.kind === "trombone") p.armed = 30;
-          markPersonal(w, a, p);
-          w.propImpact(p, hb.dmg * 10 * (lvl / 2), "strike");
-          w.ev("strikeprop", { x: p.x, y: p.y - p.h / 2, room: p.room, kind: p.kind, lvl });
+          const impact = hb.dmg * 10 * (lvl / 2);
+          if (p.frozen) {
+            // No personal-time release for a strike: even destruction waits for resume.
+            (p.stopImpacts ||= []).push(impact);
+          } else {
+            markPersonal(w, a, p);
+            w.propImpact(p, impact, "strike");
+          }
+          w.ev("strikeprop", { id:p.id, x:p.x, y:p.y-p.h/2, room:p.room, kind:p.kind, lvl, frozen:!!p.frozen, dir:a.face });
           if (!a.hitAny) a.hitstop = Math.max(a.hitstop, 3);
         }
         for (const k of C.breakables) {
@@ -934,7 +994,7 @@
     d.vx = kx; d.vy = ky;
     if (ky < -1.5 || !d.grounded) { d.grounded = false; d.ground = null; d.y -= 1; }
     const big = Math.hypot(kx, ky) > 9.5 || hb.launch || hb.meteor;
-    d.state = big ? "tumble" : "hit"; d.sf = 0; d.hs = hs; d.crouch = false;
+    setState(d,big ? "tumble" : "hit"); d.hs = hs; d.crouch = false;
     d.wbFlag = !!hb.wallbounce; d.gbFlag = !!hb.groundbounce; d.kd = !!hb.knockdown; d.trip = !!hb.trip;
     d.slamOk = !!hb.slam || Math.abs(kx) >= 8;
     d.combo.grav = 1 + 0.03 * c.hits;
@@ -1008,7 +1068,7 @@
   }
   function respawn(w, f) {
     respawnAt(w, f);
-    f.hp = prof(f).hp; f.spawnInv = 90; f.inv = 0;
+    f.hp = prof(f).hp; f.stopCharge=0; f.stopReady=0; f.spawnInv = 90; f.inv = 0;
     w.ev("spawn", { id: f.id, x: f.x, y: f.y, room: f.room });
   }
   function respawnAt(w, f) {

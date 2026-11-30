@@ -79,3 +79,30 @@ Run 6.3 px/f, air 5.2, jump −13.4 (short hop −9.2), double jump −12, gravi
 - **Guest prediction** added for the local fighter's movement after the 8-client LAN test showed ~8–16 ticks of visible input delay.
 - **Attack presentation**: the pale smear blobs were replaced by tapered motion trails that follow the striking hand or foot, plus a spiky impact star and speed streaks on hit.
 - **CPU behaviour**: raiders stop fighting everyone they pass, hop over furniture and opponents, route around barricades, vary routes, and fight back only briefly when hit. This took matches from 0 captures to captures in most seeds.
+
+## 1.0.9 presentation
+- Keep exact combat timing and use confirmed simulation events for impact silhouettes, audio, throw reactions and frozen-prop release trails. Freeze object markers display recorded strikes and net momentum rather than invented force. Only props with accumulated strikes add extra snapshot fields.
+- Preserve compact character anatomy; new poses use a four-phase running cycle and state-specific defense/landing/recovery and special cels. Previous artwork options remain available.
+- Selected 54 samples for matching physical and time events; do not indiscriminately import the 75 MB archive. Fallback synth sound and music remain. Sample source attribution is not a license; public distribution permission must be verified.
+
+## Watch rev (1.0.11)
+Initial balance: empty bank, 1:1 rev-to-duration ratio, 5-second cap, 0.5-second minimum activation, 45% locomotion, no passive recharge, no early-release refund. Charge persists on interruption but resets on KO respawn. Counter spends only when bank >120 frames; existing room cooldown prevents chained overlapping stops.
+
+### 1.0.13 — Side Profile
+Removed the far-eye hint and second brow in the default YOMI renderer; only the near eye is rendered. No changes to simulation, run cycle, audio, or infrastructure.
+
+## 1.0.13 Compact combat
+Keep one eye in the YOMI side profile. Limit limb lengths after interpolation; reduce smear width and curvature. Align shorter attack envelopes to compact contact poses with modest tolerance. Preserve tested combo routes through fixed attack movement rather than stretched limbs or target tracking.
+
+## v1.0.16 — Fabric, Hit Particles & Locked Watch
+
+- Both legs render behind a pelvis-aligned skirt with knee-responsive hem and pleats. Refined anticipation/recovery, idle, jumps, dashes and defensive poses; existing gait and attack data unchanged.
+- Confirmed hits emit short contact flashes, moving directional sparks and tumbling fragments. Reduced-effects setting lowers particle count; effect count and lifetime are bounded.
+- Hold E with an empty watch to rev; release to lock the bank (0.5 s minimum, 5 s maximum). The next press activates the entire bank after the existing three-frame startup, even if held or combined with down. No top-ups. Hits interrupt revving and lock valid charge; startup interruption retains it. Counter still uses a bank over 2 seconds and otherwise grants 2 seconds without consuming the bank. HUD displays BANK, REV, SET or STOP. Bot and controls updated.
+- 68/68 automated tests passed, including no-top-up behavior, counter thresholds, animation/skirt coverage and particle lifetime. Updated renderer pose sheet and combo GIFs included. Live multiplayer and Windows execution not retested.
+
+## v1.0.17 — Sound Direction & Animation Timing
+- Reaudited 61 supplied sound samples by original filename, source category, decoded waveform and duration; trimmed leading silence and excess tails, level-matched short sounds and preserved the time-stop/resume recordings. Source and measured processing details are in `docs/audio/sources.json`.
+- Punch/kick and swing routing follows the actual move; glass LEDs, metal instruments, cans, throws and doors use appropriate contact cues. Counter and manual freeze both use supplied time-stop and resume audio. Rev pulses follow the visible watch pull cadence; quiet local footsteps track traveled distance. Existing synthesized fallback and volume controls remain available.
+- Neutral arms hang closer to the torso. Normal attack windup/recovery and selected defensive/special recovery interpolation are snappier; contact frames, run gait, move data and collision rules are unchanged.
+- 70 automated tests passed. All 61 files decoded using Chromium WebAudio and representative real event calls started the expected sample buffers; six real-renderer combo previews (300 frames) completed without page errors. Browser normal page navigation was blocked, so the audio smoke test used in-memory asset transport. Human listening, full browser gameplay, live multiplayer and Windows publishing were not verified. No public deployment. Supplied commercial-game audio licensing has not been verified.

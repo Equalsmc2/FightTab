@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="c" width="640" height="280"></canvas>
+<script src="../../docs/js/util.js"></script><script src="../../docs/js/campus.js"></script><script src="../../docs/js/moves.js"></script><script src="../../docs/js/char.js"></script><script src="../../docs/js/char-yomi.js"></script>
+<script>
+const ctx=c.getContext('2d');
+window.frame=(d)=>{ctx.fillStyle='#e9e3d7';ctx.fillRect(0,0,640,280);ctx.fillStyle='#253a54';ctx.font='bold 15px sans-serif';ctx.fillText('FORWARD GAIT  /  BOTH DIRECTIONS',20,24);for(const [i,face] of [[0,1],[1,-1]]){let x=320,y=123+133*i;ctx.fillStyle='#cbc5ba';ctx.fillRect(0,y+5,640,3);for(let j=-10;j<20;j++){const m=j*48-face*d*2;ctx.fillStyle='#9c9c91';ctx.fillRect((m%640+640)%640,y+9,10,3);}ctx.save();ctx.translate(x,y);ctx.scale(1.6,1.6);FT.CharYomi.draw(ctx,{char:'canary',state:'stand',x:0,y:0,face,grounded:true,vx:6.3*face,vy:0,sf:12,team:i,uniform:i},{anim:{dist:d},uniform:i,hasTromb:true});ctx.restore();}return c.toDataURL();};
+</script>

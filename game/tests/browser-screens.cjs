@@ -40,7 +40,7 @@ const out = path.join(__dirname, "..", "screenshots") + path.sep;
   // full time stop: dummy mid-jump, LEDs in the air, then stop
   await p.evaluate(() => { const me = FT.Game.world.fighters[0]; me.x = FT.campus.rooms[1].x0 + 420; FT.Game.practiceCmd("reset"); FT.Game.practiceCmd("dummy", "jump"); FT.Game.practiceCmd("infinite"); });
   await p.waitForTimeout(700);
-  await key(["KeyE"]); await p.waitForTimeout(260);
+  await key(["KeyE"], 700); await p.waitForTimeout(260);
   await key(["KeyD", "KeyO"]); await p.waitForTimeout(300); await key(["KeyO"]); await p.waitForTimeout(400);
   await key(["KeyA"], 250); await shot("09_full_time_stop", 30);
   await p.waitForTimeout(2500);

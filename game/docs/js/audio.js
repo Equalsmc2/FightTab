@@ -1,16 +1,19 @@
-/* Code-synthesized sound effects and music (WebAudio). No samples, no external assets. */
+/* Sample-backed physical effects with synthesized fallbacks and original WebAudio music. */
 (function (g) {
   "use strict";
   const FT = g.FT;
   let ac = null, master, sfxBus, musBus, musFilter, noiseBuf, started = false;
-  const S = { music: 0.55, sfx: 0.8, mute: false };
+  const S = { music: 0.55, sfx: 0.8, mute: false, samples: true };
   try { Object.assign(S, JSON.parse(localStorage.getItem("fighttab.audio") || "{}")); } catch (_) {}
   const save = () => { try { localStorage.setItem("fighttab.audio", JSON.stringify(S)); } catch (_) {} };
   function init() {
     if (ac) return ac;
     const AC = g.AudioContext || g.webkitAudioContext; if (!AC) return null;
     ac = new AC();
-    master = ac.createGain(); master.connect(ac.destination);
+    master = ac.createGain();
+    // Catch overlapping impacts in an eight-player fight without turning every sound into a wall of noise.
+    const limiter = ac.createDynamicsCompressor(); limiter.threshold.value = -10; limiter.knee.value = 12; limiter.ratio.value = 6; limiter.attack.value = 0.003; limiter.release.value = 0.12;
+    master.connect(limiter); limiter.connect(ac.destination);
     sfxBus = ac.createGain(); sfxBus.connect(master);
     musFilter = ac.createBiquadFilter(); musFilter.type = "lowpass"; musFilter.frequency.value = 16000; musFilter.connect(master);
     musBus = ac.createGain(); musBus.connect(musFilter);
@@ -20,7 +23,7 @@
     return ac;
   }
   function apply() { if (!ac) return; master.gain.value = S.mute ? 0 : 1; sfxBus.gain.value = S.sfx; musBus.gain.value = S.music * 0.5; }
-  function unlock() { init(); if (ac && ac.state === "suspended") ac.resume(); started = true; }
+  function unlock() { init(); if (ac && ac.state === "suspended") ac.resume().catch(()=>{}); started = true; if (S.samples) loadSamples(); }
   ["pointerdown", "keydown", "touchstart"].forEach(e => g.addEventListener(e, unlock, { passive: true }));
 
   // --- primitives
@@ -40,8 +43,71 @@
   }
   // rate limiting per sound name so overlapping events don't spam
   const last = {};
-  function ok(name, gap = 0.03) { if (!ac || !started) return false; const t = ac.currentTime; if (last[name] && t - last[name] < gap) return false; last[name] = t; return true; }
+  function ok(name, gap = 0.03) { if (!ac || !started) return false; const t = ac.currentTime; if (last[name] !== undefined && t - last[name] < gap) return false; last[name] = t; return true; }
 
+  // The browser loads only the selected, compressed assets; no network service is involved.
+  const buffers = new Map(), voices = new Set(), tagged = new Map();
+  let loading = null, ducked = null, listenerRoom = null, stepX = null, stepDist = 0, stepSide = 0, revPull = new Map();
+  function loadSamples() {
+    if (loading || !ac || !FT.sampleBank || !g.fetch) return loading;
+    const files = [...new Set(Object.values(FT.sampleBank).flat())];
+    loading = Promise.allSettled(files.map(async name => {
+      const res = await g.fetch("audio/" + name + "?v=" + FT.version);
+      if (!res.ok) throw Error("Missing SFX: " + name);
+      const buf = await ac.decodeAudioData(await res.arrayBuffer()); buffers.set(name,buf);
+    }));
+    return loading;
+  }
+  function cut(tag) {
+    const v = tagged.get(tag); if (!v) return;
+    tagged.delete(tag);
+    const t = ac.currentTime;
+    try { v.gain.gain.cancelScheduledValues(t); v.gain.gain.setTargetAtTime(0,t,.012); v.source.stop(t+.055); } catch (_) {}
+  }
+  function playSample(key, volume = .65, opt = {}) {
+    if (!S.samples || !ac || !started || ac.state !== "running") return false;
+    const choices = (FT.sampleBank?.[key] || []).filter(n => buffers.has(n));
+    if (!choices.length) return false;
+    if (!ok("sample:"+key,opt.gap ?? .035)) return true;
+    if (opt.tag) cut(opt.tag);
+    if (voices.size >= 18 && !opt.tag) return true;
+    const name=choices[opt.index === undefined ? Math.floor(Math.random()*choices.length) : opt.index % choices.length], source=ac.createBufferSource(), gain=ac.createGain();
+    source.buffer=buffers.get(name);
+    source.playbackRate.value=opt.fixed ? 1 : .965 + Math.random()*.07;
+    gain.gain.value=volume;
+    source.connect(gain); gain.connect(sfxBus);
+    const v={source,gain}; voices.add(v); if(opt.tag) tagged.set(opt.tag,v);
+    source.onended=()=>{ voices.delete(v); if(opt.tag && tagged.get(opt.tag)===v) tagged.delete(opt.tag); source.disconnect(); gain.disconnect(); };
+    source.start(); return true;
+  }
+  function sound(key, fallback, volume, opt) { if (!playSample(key,volume,opt)) fallback?.(); }
+  // One foot contact per half gait cycle (112 px in the side-profile renderer).
+  function sync(world, room, listener) {
+    if (!ac) return;
+    if (listenerRoom !== room) { cut("charge"); cut("stop"); cut("resume"); listenerRoom=room; stepX=null;stepDist=0;revPull.clear(); }
+    const stopped=world.stops.some(s=>s.room===room);
+    if (!stopped) cut("stop");
+    const rev=world.fighters.filter(f=>f.room===room && f.state==="stopwind" && !f.frozen);
+    const active=new Set(rev.map(f=>f.id));
+    for(const id of revPull.keys())if(!active.has(id))revPull.delete(id);
+    for(const f of rev){
+      // Same pull cycle used by the visible watch animation. Short mechanical ratchet, not a magic charge chime.
+      const k=Math.max(0,Math.min(1,(f.stopCharge||0)/FT.fighters.canary.stop.frames));
+      const cycle=Math.floor(f.sf*(1+k)/18);
+      if(revPull.get(f.id)!==cycle){revPull.set(f.id,cycle);sound("charge",()=>SFX.charge(),.25,{gap:.06});
+        tone("sawtooth",70+k*85,95+k*145,.075,.025);noise("bandpass",450+k*400,700+k*650,.055,.04,0,2);}
+    }
+    duck(stopped);
+    if(listener && listener.grounded && !listener.frozen && !listener.hitstop && (listener.state==="stand"||listener.state==="stopwind") && Math.abs(listener.vx)>1.5){
+      if(stepX!==null){const d=Math.abs(listener.x-stepX);stepDist+=d<30?d:0;}
+      if(stepDist>=56){stepDist%=56;sound("step",SFX.step,.095,{gap:.10,index:stepSide++%2});} stepX=listener.x;
+    } else {stepX=null;if(!listener?.hitstop)stepDist=0;}
+  }
+  function resetEffects(){if(!ac)return;for(const tag of [...tagged.keys()])cut(tag); listenerRoom=null;stepX=null;stepDist=0;stepSide=0;revPull.clear();duck(false);}
+  const legs = new Set(["shin","lowpoke","hopknee","sweep","roundhouse","slide","airknee","airup","stomp","airkick","divekick","airround","heeldrop","snapkick","driveknee","thrustkick","airsnap","scissorlift","axekick"]);
+  function materialKey(mat,kind){if(kind==="led"||mat==="glass")return "ledhit";if(["can","paint"].includes(kind)||mat==="can")return "can";if(["metal","brass"].includes(mat)||["trombone","locker","vending","cart","trashcan","toolbox","robot","stand"].includes(kind))return "metalcontact";return null;}
+  function hitKey(e){const lvl=Math.max(1,Math.min(3,e.lvl||1));if(e.move==="led"||e.move==="prop-led")return "ledhit";if(e.move?.startsWith("throw-"))return "ground";if(e.move?.startsWith("prop-"))return materialKey(null,e.move.slice(5))||"ground";return (legs.has(FT.fighters?.canary?.moves[e.move]?.anim)?"kick":"punch")+lvl;}
+  function swingKey(e){const l=Math.max(1,Math.min(3,e.lvl||1));return legs.has(FT.fighters?.canary?.moves[e.move]?.anim)&&l>1?"kickwhoosh":"swing"+l;}
   const SFX = {
     swing(l) { if (!ok("swing", 0.04)) return; noise("bandpass", 900 + l * 300, 3000 + l * 500, 0.06 + l * 0.03, 0.12 + l * 0.04, 0, 1.2); },
     hit(l, dmg) {
@@ -73,13 +139,14 @@
     brass() { if (!ok("brass", 0.06)) return; tone("triangle", 330, 300, 0.2, 0.3); tone("sine", 990, 900, 0.3, 0.08); },
     wire() { if (!ok("wire")) return; noise("bandpass", 2000, 5000, 0.15, 0.15, 0, 6); },
     latch() { if (!ok("latch")) return; tone("square", 1800, 1500, 0.04, 0.12); tone("sine", 900, 900, 0.1, 0.1, 0.02); },
+    charge() { if (!ok("charge", .2)) return; tone("sine",150,760,.34,.085); },
     stop() { if (!ok("stop", 0.1)) return; tone("sine", 70, 40, 0.9, 0.6); tone("sine", 1760, 1700, 1.2, 0.07, 0.05); noise("lowpass", 3000, 80, 0.6, 0.3); },
     resume() { if (!ok("resume", 0.1)) return; tone("sine", 40, 90, 0.35, 0.4); noise("lowpass", 120, 2500, 0.25, 0.2); },
     mini() { if (!ok("mini", 0.1)) return; noise("highpass", 6000, 6000, 0.03, 0.4); tone("sine", 2093, 2093, 0.25, 0.1); },
     pickup() { if (!ok("pickup", 0.1)) return; [523, 659, 784].forEach((f, i) => tone("triangle", f, f, 0.15, 0.2, i * 0.06)); },
     score(team) { if (!ok("score", 0.2)) return; const base = team ? 392 : 440; [0, 4, 7, 12, 7, 12].forEach((s, i) => tone("square", base * Math.pow(2, s / 12), base * Math.pow(2, s / 12), 0.16, 0.12, i * 0.09)); },
     drop() { if (!ok("drop", 0.1)) return; [659, 523, 392].forEach((f, i) => tone("triangle", f, f, 0.14, 0.15, i * 0.07)); },
-    ui() { if (!ok("ui", 0.03)) return; tone("sine", 880, 880, 0.05, 0.1); },
+    ui() { if (playSample("ui",.26)) return; if (!ok("ui", 0.03)) return; tone("sine", 880, 880, 0.05, 0.1); },
     deny() { if (!ok("deny", 0.12)) return; tone("square", 160, 140, 0.08, 0.06); },
     lift() { if (!ok("lift", 0.3)) return; tone("sawtooth", 60, 62, 1.2, 0.05, 0, sfxBus, 0.2); },
     ping() { if (!ok("ping", 0.2)) return; tone("sine", 1318, 1318, 0.12, 0.15); tone("sine", 1975, 1975, 0.15, 0.1, 0.08); },
@@ -89,31 +156,49 @@
   // --- event mapping (only events in the listener's room or loud global ones)
   function consume(events, room, localTeam) {
     if (!ac) return;
+    // Reset stale room audio before processing new-room events.
+    if (listenerRoom !== room) { cut("charge"); cut("stop"); cut("resume"); listenerRoom=room; stepX=null;stepDist=0;revPull.clear(); }
     for (const e of events) {
       const near = e.room === undefined || e.room === room;
       if (!near && !["score", "final", "pickup", "drop", "return"].includes(e.t)) continue;
       switch (e.t) {
-        case "swing": SFX.swing(e.lvl); break;
-        case "hit": e.move === "led" || e.lvl === 0 ? SFX.ledhit() : SFX.hit(e.lvl, e.dmg); break;
-        case "block": SFX.block(); break; case "parry": SFX.parry(); break; case "clash": SFX.clash(); break;
-        case "jump": case "jump2": SFX.jump(); break; case "land": SFX.land(); break; case "knockdown": SFX.land(); break;
-        case "dash": case "airdash": case "dodge": SFX.dash(); break;
-        case "door": case "arrive": if (e.t === "door") SFX.door(); break;
-        case "slam": SFX.slam(e.broken); break; case "shatter": SFX.glass(); break; case "crack": SFX.crack(); break;
-        case "break": e.mat === "glass" ? SFX.glass() : e.mat === "metal" ? SFX.metal(200) : SFX.wood(200); break;
-        case "impact": e.mat === "metal" || e.mat === "can" ? SFX.metal(e.power) : e.mat === "brass" ? SFX.brass() : SFX.wood(e.power); break;
-        case "wallbounce": case "thud": SFX.wood(180); break;
-        case "grab": case "pickupprop": case "lift": SFX.grab(); break;
-        case "throw": case "throwprop": case "toss": e.kind === "trombone" ? SFX.toss() : SFX.throw(); break;
-        case "ko": SFX.ko(); break;
-        case "counter": SFX.counter(); break; case "mini": SFX.mini(); break;
-        case "led": SFX.led(); break; case "slide": SFX.slide(); break;
-        case "lassocast": SFX.wire(); break; case "latch": case "snag": SFX.latch(); break;
-        case "stop": SFX.stop(); duck(true); break; case "resume": SFX.resume(); duck(false); break;
+        case "swing": sound(swingKey(e),()=>SFX.swing(e.lvl),e.lvl>=3?.28:e.lvl===2?.23:.18); break;
+        case "hit": {const key=hitKey(e);if(key==="ledhit")sound(key,SFX.ledhit,.19,{gap:.075});else sound(key,()=>SFX.hit(e.lvl,e.dmg),e.lvl>=3?.84:e.lvl===2?.68:.52,{gap:.022});break;}
+        case "block": sound("block",SFX.block,e.lvl===0?.23:.51); break;
+        case "parry": sound("parry",SFX.parry,.7); break;
+        case "clash": sound("clash",SFX.clash,.69); break;
+        case "jump": case "jump2": sound("jump",SFX.jump,e.t==="jump2"?.33:.22,{gap:.07}); break;
+        case "land": sound(e.power>10?"heavyland":"land",SFX.land,e.power>10?.42:.24); break;
+        case "knockdown": case "groundbounce": sound("ground",SFX.land,.6); break;
+        case "dash": case "airdash": case "dodge": sound(e.t,SFX.dash,.34); break;
+        case "door": sound("door",SFX.door,.35); break;
+        case "slam": sound("wall",()=>SFX.slam(e.broken),.75); if(e.broken) SFX.wood(180); break;
+        case "shatter": if(e.mat==="glass")sound("glass",SFX.glass,.65);else SFX.wood(240); break;
+        case "crack": SFX.crack(); break;
+        case "break": if(e.mat === "glass") sound("glass",SFX.glass,.55); else if(e.mat === "metal") sound("metal",()=>SFX.metal(200),.45); else SFX.wood(200); break;
+        case "impact": {const key=materialKey(e.mat,e.kind);if(key)sound(key,()=>SFX.metal(e.power||30),Math.min(.52,.12+(e.power||0)/500));else SFX.wood(e.power||30);break;}
+        case "wallbounce": case "thud": sound("wall",()=>SFX.wood(180),.6); break;
+        case "grab": sound("grab",SFX.grab,.38); break;
+        case "pickupprop": sound(materialKey(null,e.kind)||"cloth",SFX.grab,.22);break;
+        case "lift": if(e.id!==undefined)sound("cloth",SFX.grab,.27);else SFX.lift();break;
+        case "retrieve": case "recall": sound("metalcontact",SFX.brass,.25);break;
+        case "grabtry": sound("cloth",SFX.grab,.16);break;
+        case "throw": case "throwprop": case "toss": if(e.kind === "trombone") sound("toss",SFX.toss,.5); else sound("throw",SFX.throw,.48); break;
+        case "ko": sound("ko",SFX.ko,.72); break;
+        case "counter": if(!events.some(q=>(q.t==="mini"||q.t==="stop")&&q.id===e.id))sound("counter",SFX.counter,.36);break;
+        case "mini": case "stop": cut("charge");cut("resume");sound("stop",SFX.stop,.85,{tag:"stop",fixed:true,gap:0});duck(true);break;
+        case "led": sound("led",SFX.led,.42); break;
+        case "slide": sound("slide",SFX.slide,e.ext?.43:.29);if(e.ext&&e.contact)sound("metalcontact",SFX.brass,.38);break;
+        case "lassocast": sound("wire",SFX.wire,.45); break;
+        case "latch": case "snag": sound("latch",SFX.latch,.36); break;
+        case "stopwind": break; // pull cadence is driven by the real rev state in sync()
+        case "resume": cut("stop");sound("resume",SFX.resume,.78,{tag:"resume",fixed:true,gap:0});duck(false);break;
+        case "stopclash": sound("clash",SFX.clash,.45);break;
         case "pickup": SFX.pickup(); break; case "score": SFX.score(e.team); break; case "drop": SFX.drop(); break; case "return": SFX.pickup(); break;
-        case "deny": SFX.deny(); break; case "ping": if (e.team === localTeam) SFX.ping(); break;
+        case "deny": sound("deny",SFX.deny,.23); break; case "ping": if (e.team === localTeam) SFX.ping(); break;
         case "final": SFX.final(e.winner === localTeam); break;
-        case "strikeprop": SFX.wood(80); break;
+        case "escape": case "tech": sound("recover",SFX.dash,.48); break;
+        case "strikeprop": {const key=materialKey(null,e.kind);if(key)sound(key,()=>SFX.wood(80),.37);else SFX.wood(80);break;}
       }
     }
   }
@@ -148,13 +233,13 @@
     clearInterval(musTimer); if (m !== "off") musTimer = setInterval(schedule, 60);
   }
   function duck(on) {
-    if (!ac) return; const t = ac.currentTime;
+    if (!ac || ducked === on) return; ducked = on; const t = ac.currentTime;
     musFilter.frequency.cancelScheduledValues(t);
     musFilter.frequency.setTargetAtTime(on ? 260 : 16000, t, on ? 0.05 : 0.2);
   }
   FT.Audio = {
-    S, SFX, consume, music, duck, unlock,
-    set(k, v) { S[k] = v; apply(); save(); },
+    S, SFX, consume, music, duck, unlock, sync, resetEffects, loadSamples, hitKey, swingKey, materialKey,
+    set(k, v) { S[k] = v; if(k === "samples") { if(v) loadSamples(); else resetEffects(); } apply(); save(); },
     bump(v) { intensity = Math.min(1, intensity + v); }
   };
 })(globalThis);

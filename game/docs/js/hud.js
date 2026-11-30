@@ -82,10 +82,12 @@
     ctx.fillStyle = INK; ctx.font = F(800, 10); ctx.textAlign = "right"; ctx.fillText(Math.ceil(f.hp), x + 286, y + 33);
     // abilities: time stop + four specials
     const now = w.tick;
-    const myStop = w.stops.find(s => s.owner === f.id && s.kind === "full");
-    const stopK = myStop ? myStop.t / myStop.max : f.stopCharge && f.stopRecharge <= 0 ? 1 : 1 - f.stopRecharge / P.stop.recharge;
+    const myStop = w.stops.find(s => s.owner === f.id);
+    const charging = f.state === "stopwind";
+    const stopK = myStop ? myStop.t / myStop.max : f.stopCharge / P.stop.frames;
+    const secs = ((myStop ? myStop.t : f.stopCharge)/60).toFixed(1);
     const icons = [
-      ["E", "STOP", stopK, f.stopCharge && f.stopRecharge <= 0 || !!myStop, "#f4c430"],
+      ["E", (charging ? "REV " : f.state === "stopcast" ? "SET " : myStop ? "STOP " : f.stopCharge ? "BANK " : "HOLD ") + secs + "s", stopK, !!myStop || charging || f.state === "stopcast" || f.stopCharge >= P.stop.minCharge || f.stopCharge === 0, "#f4c430"],
       ["↓", "COUNTER", 1 - f.cdCounter / S.counter.cd, f.cdCounter <= 0, "#f4c430"],
       ["→", "LEDS", 1 - f.cdLed / S.led.cd, f.cdLed <= 0, "#ffb347"],
       ["•", "TROMBONE", f.tromb ? 0 : 1, !f.tromb, "#e8b54a"],

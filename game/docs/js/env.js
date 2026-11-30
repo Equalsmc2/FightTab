@@ -622,7 +622,7 @@
       case "robot": box("#2d3f66", -w / 2, -h / 2, w, h - 8); rect(ctx, -w / 2 + 6, -h / 2 + 6, 10, 8, "#f5c542"); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(-w / 2 + 10, h / 2 - 5, 6, 0, 7); ctx.arc(w / 2 - 10, h / 2 - 5, 6, 0, 7); ctx.fill(); rect(ctx, w / 2 - 8, -h / 2 - 10, 4, 10, "#7d8792"); break;
       case "stand": ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, -h / 2 + 12); ctx.lineTo(0, h / 2); ctx.moveTo(-10, h / 2); ctx.lineTo(10, h / 2); ctx.stroke(); box("#3b3f48", -13, -h / 2, 26, 14); rect(ctx, -10, -h / 2 + 3, 20, 7, "#f3eee1"); break;
       case "easel": ctx.strokeStyle = "#8a6a4a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-14, h / 2); ctx.lineTo(0, -h / 2); ctx.lineTo(14, h / 2); ctx.stroke(); box("#fbd9c4", -14, -h / 2 + 6, 28, 26); break;
-      case "trombone": FT.Char.drawTrombone(ctx, 4, -2, 0, p.ext, 1); break;
+      case "trombone": FT.Char.drawTrombone(ctx, p.ext ? -15 : 3, -5, 0, p.ext, 1); break;
       case "led": FT.Char.ledPiece(ctx, 0, 0, p.variant, 1.1, 0, 1); break;
       case "debris": rect(ctx, -w / 2, -h / 2, w, h, p.variant === "glass" ? "rgba(200,230,245,.9)" : p.variant === "metal" ? "#7d8792" : "#8a6a4a"); break;
     }

@@ -1,3 +1,15 @@
+# v1.0.2 — Underhand & Physical Slide
+
+- LED spread launches from lower release point with a steeper upward ballistic arc and corresponding underhand pose. Damage, piece count, cooldown and lifetime unchanged.
+- Neutral special toggles the deployed trombone slide regardless of grounded status or former 42-frame restriction; 18-frame stroke cooldown. It retains the expanded hitbox when resting. Active use refreshes the existing abandonment recall timer.
+- The slide extends along its current orientation. Contact with blocking geometry shifts the instrument away along its axis and imparts recoil, with collision checks; free extension does not grant velocity. Frozen strokes defer until thaw.
+- Rotated collision footprint and guest rendering updated; Firebase and GitHub configuration unchanged.
+- Tests: 36/36 passed. Browser feel, Windows and online play not independently verified.
+
+# v1.0.1 — Charged Time Stop
+
+Hold ability for 36 simulation frames (0.6 s); release early or take an interrupting hit to cancel without spending charge. Full time stop duration, recharge, manual release, and counter mini-stop unchanged. Frozen props accumulate directional velocity and spin from normal strikes; they do not move or break until time resumes. Extreme accumulated speed capped at 60 px/frame and spin at 2 rad/frame. Normal carry/throw and wire mechanics remain distinct. Updated CPU hold behavior, charge HUD, controls, animation timing, and multiplayer build identifier. 31/31 Node tests passed. No live deployment.
+
 # Development progress and where to resume
 
 Branch: `claude/epic-volta-io05gh` in `Equalsmc2/FightTab`. The new game lives in `game/`; the live site (`main`, `/docs`) and the repository root are untouched.
@@ -31,3 +43,54 @@ Branch: `claude/epic-volta-io05gh` in `Equalsmc2/FightTab`. The new game lives i
 - CPU: `docs/js/bot.js` (`chooseGoal`, `shouldFight`, `fight`).
 - Net: `docs/js/main.js` (protocol: `hostBroadcast`, `snapFor`, `applySnap`, `acceptInput`).
 - Run `node --test` and `node tests/match-run.cjs 6 3` after changes; `node tests/browser-screens.cjs` to refresh screenshots.
+
+## 1.0.4 — Varied LED arcs
+Six deterministic, individually varied underhand ballistic paths with separate horizontal and vertical launch velocities and small seed-based variation. Extended finite LED lifetime to 52–60 frames to allow the high arcs to descend. Damage, count, cooldown, friendly-fire rules and other specials unchanged. Updated asset cache keys and online build edition from 1.0.2 to 1.0.4 (the intervening 1.0.3 package had retained 1.0.2 metadata). Prior screenshots are historical references.
+
+## 1.0.5 — Canary Pixel Choreography
+Original YOMI-inspired character renderer, with slender silhouettes, small blonde twin-tail head, both uniforms, individually authored active strike poses, angular smears and explicit poses for all four specials and charged time stop. The existing styles are still selectable. The default migrates once when settings are saved. No gameplay code, hitboxes, attack timings, LED asset, LED flight, physics, or Firebase config changed. Old screenshots are historical; new ones are marked YOMI.
+
+
+## 1.0.6 — Compact Canary
+37/37 automated tests passed (mechanics, relay, setup). The 33-pose sprite sheet rendered in Chromium with inline source and no page errors. Direct file navigation was blocked in this environment; no full gameplay or live network retest was performed.
+
+
+## 1.0.7 — Smear Frames
+
+Added short, direction-specific filled limb smears for all normal attack animations and special release gestures. Kept compact anatomy and existing gameplay. Updated cache version.
+
+## 1.0.8 — Combat Choreography
+Reconstructed independently from v1.0.7 handoff; no separate Work Mode checkpoint was recovered. Six repeat-press routes, 13 new follow-up moves, per-player opt-out bit, host snapshot chain/confirm state, new pixel contact cels and smears, contact effect, explicit ability charge cancel on hit. Existing maps, special moves, original infrastructure and art styles retained. 49 Node tests passed; six browser-rendered simulation GIFs (50 samples each) with no page errors. Local game navigation blocked by environment; full gameplay, live/LAN multiplayer, Windows uploader, and comprehensive defensive/special animation overhaul remain unverified or incomplete.
+
+## 1.0.9 — Animation & Impact
+
+Continued v1.0.8. Implemented locomotion, landing, defensive, hit/recovery and special pose refinements; directional impact art; freeze-aware hair and pose time; charge / release presentation; visual frozen-prop impulse markers and snapshot fields. Added selected supplied sample bank with synthesized fallback, per-event volume, rate limiting, voice cap, master compressor, early stop cancellation and room-based music filtering. Existing gameplay unchanged except presentation events/metadata. 52 Node tests pass. Full real game scripts ran in Chromium via inline document after environment blocked navigation. All 54 sample files fetched via local test route and decoded; keyboard charge/resume, sample opt-out, two stacked frozen chair strikes and 8-fighter local rendering checked without page errors. Six simulated combo GIFs re-rendered. Not tested: full human playthrough, Windows, new snapshot fields across live LAN/internet clients, actual listening mix on user hardware. Commercial sample redistribution permissions unverified. Nothing deployed.
+
+## 1.0.11 — Watch Rev
+Implemented persistent stored-time charge, slower movement while revving, two-second counter with longer-charge substitution, watch animation and rev audio, CPU support, seconds HUD and updated controls. All 58 automated tests passed. Chromium inline-document fallback exercised actual keyboard charge, release, activation and cancellation; 54 audio assets decoded, stored prop impulse and eight-fighter rendering passed with no page errors. Live Firebase, LAN network and Windows execution not tested.
+
+### 1.0.13 — Side Profile
+Removed the far-eye hint and second brow in the default YOMI renderer; only the near eye is rendered. No changes to simulation, run cycle, audio, or infrastructure.
+
+- Compact articulated combat poses and smaller smears; one visible eye in the side-profile renderer. All attack boxes reviewed, fixed step/air motion added for selected follow-ups. All six combo routes tested both directions. No changes to watch resource, audio, environments or live services.
+
+## 1.0.14 — Counter Timing
+- Counter active on input frame (0–29); recovery 16 frames, cooldown 90 frames; usable directly from guard. Throws still beat it.
+- Manual E activation now has three simulation frames of interruptible startup, with a watch-snap pose. Interrupted activation preserves charge. Counter freeze remains instant.
+- Existing charge, duration, room cooldown and object physics unchanged.
+
+## v1.0.15 — Forward Gait
+Distance-driven forward locomotion, directional braking, mirrored rendering, and compact rig preserved.
+
+## v1.0.16 — Fabric, Hit Particles & Locked Watch
+
+- Both legs render behind a pelvis-aligned skirt with knee-responsive hem and pleats. Refined anticipation/recovery, idle, jumps, dashes and defensive poses; existing gait and attack data unchanged.
+- Confirmed hits emit short contact flashes, moving directional sparks and tumbling fragments. Reduced-effects setting lowers particle count; effect count and lifetime are bounded.
+- Hold E with an empty watch to rev; release to lock the bank (0.5 s minimum, 5 s maximum). The next press activates the entire bank after the existing three-frame startup, even if held or combined with down. No top-ups. Hits interrupt revving and lock valid charge; startup interruption retains it. Counter still uses a bank over 2 seconds and otherwise grants 2 seconds without consuming the bank. HUD displays BANK, REV, SET or STOP. Bot and controls updated.
+- 68/68 automated tests passed, including no-top-up behavior, counter thresholds, animation/skirt coverage and particle lifetime. Updated renderer pose sheet and combo GIFs included. Live multiplayer and Windows execution not retested.
+
+## v1.0.17 — Sound Direction & Animation Timing
+- Reaudited 61 supplied sound samples by original filename, source category, decoded waveform and duration; trimmed leading silence and excess tails, level-matched short sounds and preserved the time-stop/resume recordings. Source and measured processing details are in `docs/audio/sources.json`.
+- Punch/kick and swing routing follows the actual move; glass LEDs, metal instruments, cans, throws and doors use appropriate contact cues. Counter and manual freeze both use supplied time-stop and resume audio. Rev pulses follow the visible watch pull cadence; quiet local footsteps track traveled distance. Existing synthesized fallback and volume controls remain available.
+- Neutral arms hang closer to the torso. Normal attack windup/recovery and selected defensive/special recovery interpolation are snappier; contact frames, run gait, move data and collision rules are unchanged.
+- 70 automated tests passed. All 61 files decoded using Chromium WebAudio and representative real event calls started the expected sample buffers; six real-renderer combo previews (300 frames) completed without page errors. Browser normal page navigation was blocked, so the audio smoke test used in-memory asset transport. Human listening, full browser gameplay, live multiplayer and Windows publishing were not verified. No public deployment. Supplied commercial-game audio licensing has not been verified.

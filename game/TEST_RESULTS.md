@@ -1,3 +1,11 @@
+# v1.0.2 micro-patch validation
+
+`node --test tests/*.test.cjs tests/*.test.mjs`: 36/36 passed on Linux. Five new checks cover underhand LED rise/fall, repeated grounded slide toggling, floor propulsion, wall recoil/free-air momentum, and frozen stroke deferral. Existing art screenshots are historical. Browser/controller/Windows/live Firebase not retested. Rotated instrument collisions use a conservative axis-aligned bounding box, not full rigid-body contact geometry.
+
+# v1.0.1 micro-patch validation
+
+`node --test tests/*.test.cjs tests/*.test.mjs`: 31/31 passed on Linux. Includes the original 28 checks with updated hold inputs and three new charge/stacking checks. Browser, controller hardware, Windows and live Firebase were not retested. Existing screenshots and the historical report below are from the original build.
+
 # Test results
 
 Environment: Linux container, 4 vCPU Intel Xeon @ 2.10 GHz, Node.js 22.23.5, headless Chromium via Playwright (pre-installed). No GPU, no Windows machine, no real human players, no live Firebase access. Categories are kept separate below.
@@ -103,3 +111,54 @@ A per-tick trace (`hold 11923 / guest 11867`) shows the predicted local fighter 
 - Human playtests (none; balance and fun are unverified).
 - Windows execution of the BAT/PowerShell launchers and uploader.
 - Physical gamepads.
+
+## 1.0.4 regression
+`node --test tests/mechanics.test.cjs tests/relay.test.cjs tests/setup.test.mjs`: 37 passed, 0 failed. Added a simulation check for six upward launches, distinct measured apex heights and travel distances, descent, and both facing directions. Existing LED damage cap, friendly fire, expiry, charged stop, stacked knockback and trombone tests pass. No new browser, live Firebase or Windows runs.
+
+## 1.0.5 — Visual pass
+- Node test suite: 37 passed, 0 failed.
+- Chromium: rendered a sprite sheet from the actual new renderer, including every defined normal move and all specials; menu and practice mode rendered using the actual game scripts in an inline page (local file navigation blocked by the environment). No page errors during the checked scenarios.
+- Full manual playtesting, live Firebase and Windows uploader not tested.
+
+
+## 1.0.6 — Compact Canary
+37/37 automated tests passed (mechanics, relay, setup). The 33-pose sprite sheet rendered in Chromium with inline source and no page errors. Direct file navigation was blocked in this environment; no full gameplay or live network retest was performed.
+
+
+## 1.0.7 — Smear Frames
+
+39/39 Node tests passed (37 existing plus two frame-window tests). Chromium rendered the inline preview and 420 normal-attack pose samples across both directions and school palettes without page errors. Full browser gameplay and live multiplayer not retested. Local file navigation was blocked; preview used the actual renderer scripts in an inline page.
+
+## 1.0.8 — Combat Choreography
+49/49 Node tests: 39 baseline + 10 auto-combo tests. Six chains connect on stationary dummy in both directions; hold, whiff, manual branch, directional override, opt-out, and explicit charge tested. Chromium inline preview rendered six simulated routes with actual character renderer, 300 samples, no JS page errors. Full local page blocked by environment (ERR_BLOCKED_BY_ADMINISTRATOR); no actual full game or live network retest. New multiplayer protocol fields reviewed but not tested across clients. Balance is provisional.
+
+## 1.0.9 — Animation & Impact
+
+`node --test tests/*.test.cjs tests/*.test.mjs`: **52 passed, 0 failed**. Includes the 49 existing tests plus finite/distinct pose coverage, all normal move frame windows and all 54 sample assets/provenance. JS syntax checks pass. Chromium: actual game scripts loaded inline (normal navigation returned ERR_BLOCKED_BY_ADMINISTRATOR); fetched/decoded all 54 assets with intercepted local files. Scripted keyboard E hold triggered one full stop; E press manually released it; captured actual activation and resume sample playback. Verified opt-out did not start sampled audio. Two simulated strikes on a frozen chair left x=1740 unchanged and accumulated two impulses; displayed live markers. Eight fighters rendered during local 4v4 smoke. No page errors. All six routes re-rendered at 50 frames each and connected in deterministic simulation. Local server HTTP check returned `audio/mpeg` for MP3. Not a human playtest; LAN / Firebase / Windows and actual perceived mix quality not independently verified.
+
+## 1.0.11 verification
+`node --test tests/*.test.*`: 58 passed, 0 failed. Old charge tests updated for new controls; threshold cases 0/90/120/121/240 frames, cap, retained charge, movement and no passive recharge covered. Chromium: actual game scripts inline because navigation blocked, banked 101 frames using S+E, E activates, E cancels; all 54 supplied audio samples decode, two frozen chair strikes accumulate, eight fighters render, zero page errors. Live multiplayer and Windows not tested.
+
+## 1.0.13 — Side Profile & Compact Combat
+- `node --test tests/*.test.*`: 59 passed, 0 failed, including new per-frame limb-length bounds across attacks and locomotion/special poses. All six auto-combo routes pass both directions; manual launch/jump cancel remains tested.
+- `python tests/render-choreography.py`: pose sheet and all six simulated combo GIFs rendered in Chromium (300 sampled frames), zero page errors; observed full 4/3/3/3/3/3 hit chains. The pose sheet was visually inspected.
+- Shorter attack rectangles are a balance change; fixed forward motion added to launcher/rising palm, upward and forward motion to air snap kick, increased forward movement of aerial backfist. No tracking or forced target adjustment. Body collision and hurtboxes unchanged. Legacy sprite styles not reauthored. Windows/live multiplayer and human balance testing not performed.
+
+## 1.0.14 validation
+63/63 Node tests passed. Added same-frame counter, guard-to-counter and active window, exact three-frame activation, and interruption/charge retention tests. Existing timing tests adjusted for intentional startup. Browser/live multiplayer and Windows uploader execution not retested.
+
+## v1.0.15
+64/64 Node tests passed. New gait test checks foot travel, lift, ground height, loop closure and braking in both directions. Chromium rendered 28 two-fighter preview frames without errors. Live gameplay and Windows uploader not retested.
+
+## v1.0.16 — Fabric, Hit Particles & Locked Watch
+
+- Both legs render behind a pelvis-aligned skirt with knee-responsive hem and pleats. Refined anticipation/recovery, idle, jumps, dashes and defensive poses; existing gait and attack data unchanged.
+- Confirmed hits emit short contact flashes, moving directional sparks and tumbling fragments. Reduced-effects setting lowers particle count; effect count and lifetime are bounded.
+- Hold E with an empty watch to rev; release to lock the bank (0.5 s minimum, 5 s maximum). The next press activates the entire bank after the existing three-frame startup, even if held or combined with down. No top-ups. Hits interrupt revving and lock valid charge; startup interruption retains it. Counter still uses a bank over 2 seconds and otherwise grants 2 seconds without consuming the bank. HUD displays BANK, REV, SET or STOP. Bot and controls updated.
+- 68/68 automated tests passed, including no-top-up behavior, counter thresholds, animation/skirt coverage and particle lifetime. Updated renderer pose sheet and combo GIFs included. Live multiplayer and Windows execution not retested.
+
+## v1.0.17 — Sound Direction & Animation Timing
+- Reaudited 61 supplied sound samples by original filename, source category, decoded waveform and duration; trimmed leading silence and excess tails, level-matched short sounds and preserved the time-stop/resume recordings. Source and measured processing details are in `docs/audio/sources.json`.
+- Punch/kick and swing routing follows the actual move; glass LEDs, metal instruments, cans, throws and doors use appropriate contact cues. Counter and manual freeze both use supplied time-stop and resume audio. Rev pulses follow the visible watch pull cadence; quiet local footsteps track traveled distance. Existing synthesized fallback and volume controls remain available.
+- Neutral arms hang closer to the torso. Normal attack windup/recovery and selected defensive/special recovery interpolation are snappier; contact frames, run gait, move data and collision rules are unchanged.
+- 70 automated tests passed. All 61 files decoded using Chromium WebAudio and representative real event calls started the expected sample buffers; six real-renderer combo previews (300 frames) completed without page errors. Browser normal page navigation was blocked, so the audio smoke test used in-memory asset transport. Human listening, full browser gameplay, live multiplayer and Windows publishing were not verified. No public deployment. Supplied commercial-game audio licensing has not been verified.

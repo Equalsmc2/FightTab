@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#f3eee5"><canvas id="c" width="1120" height="980"></canvas>
+<script src="../../docs/js/util.js"></script><script src="../../docs/js/campus.js"></script><script src="../../docs/js/moves.js"></script><script src="../../docs/js/char.js"></script><script src="../../docs/js/char-yomi.js"></script>
+<script>
+const x=c.getContext('2d'),P=FT.fighters.canary,S=P.specials;
+const rows=[
+ ['Run cycle',[0,1,2,3].map((i)=>({state:'stand',sf:i*4,vx:5,anim:{dist:i*28}}))],
+ ['Jump & land',[{state:'squat',sf:4},{state:'air',sf:4,vy:-11,grounded:false},{state:'air',sf:18,vy:6,grounded:false},{state:'land',sf:0}]],
+ ['Guard & reaction',[{state:'guard',sf:6},{state:'gstun',sf:0},{state:'parried',sf:1},{state:'hit',sf:0}]],
+ ['Recovery',[{state:'tumble',sf:3,grounded:false},{state:'down',sf:3},{state:'getup',sf:7},{state:'getup',sf:15}]],
+ ['Counter & charge',[{state:'counter',sf:5},{state:'stopwind',sf:7},{state:'stopwind',sf:27},{state:'stopwind',sf:34}]],
+ ['Specials',[{state:'led',sf:S.led.s+2},{state:'toss',sf:S.trombone.s},{state:'lasso',sf:S.lasso.s},{state:'lasso',sf:15,grounded:false,lasso:{phase:'reel'}}]]
+];
+const fighter=(f)=>({x:0,y:0,face:1,grounded:true,vx:0,vy:0,sf:0,char:'canary',state:'stand',team:0,uniform:0,...f});
+x.fillStyle='#f3eee5';x.fillRect(0,0,c.width,c.height);x.fillStyle='#28374f';x.font='bold 28px sans-serif';x.fillText('CANARY  /  MOVEMENT & IMPACT',24,40);x.font='15px sans-serif';x.fillText('Original live pixel renderer • compact proportions • frame-tied poses',24,65);
+for(let i=0;i<rows.length;i++){const [label,frames]=rows[i],y=85+i*147;x.fillStyle=i%2?'#e8e1d5':'#ebe6df';x.fillRect(20,y,1080,139);x.fillStyle='#28374f';x.font='bold 15px sans-serif';x.fillText(label,32,y+22);for(let j=0;j<4;j++){const f=fighter({...frames[j],uniform:j%2}),cx=185+j*255,cy=y+117;x.save();x.translate(cx,cy);x.scale(1.13,1.13);FT.CharYomi.draw(x,f,{uniform:j%2,hasTromb:true,fx:true,t:0,anim:frames[j].anim||{}});x.restore();x.strokeStyle='#bfb6a6';x.beginPath();x.moveTo(cx-65,cy+1);x.lineTo(cx+65,cy+1);x.stroke();}}
+window.done=true;
+</script>

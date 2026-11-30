@@ -82,6 +82,7 @@
     }
     think(w, f) {
       if (!f || f.state === "dead" || f.frozen) { this.queue.length = 0; return 0; }
+      if (f.state === "stopwind") return f.stopCharge < 180 && (f.stopCharge < FT.fighters.canary.stop.minCharge || !w.fighters.some(o=>o.team!==f.team && o.room===f.room && Math.abs(o.x-f.x)<100 && Math.abs(o.y-f.y)<90)) ? B.ability : 0;
       // scripted inputs (combos) take priority while running
       if (this.queue.length) {
         const q = this.queue[0];
@@ -98,14 +99,15 @@
       }
       const goal = this.chooseGoal(w, f);
       const foe = this.closestFoe(w, f);
+      if(f.grounded && f.state==="stand" && f.stopCharge===0 && (!foe || foe.d>300) && !w.stops.some(s=>s.owner===f.id) && this.rng()<.025) return B.ability;
       // carrying: an opportunist uses the stop to slip away, or passes to a teammate ahead
-      if (goal.kind === "home" && foe && foe.d < 260 && f.stopCharge && f.stopRecharge <= 0 && f.grounded && !w.stops.some(s => s.owner === f.id)) return B.ability;
+      if (goal.kind === "home" && foe && foe.d < 260 && f.stopCharge >= FT.fighters.canary.stop.minCharge && f.grounded && !w.stops.some(s => s.owner === f.id)) return B.ability;
       if (goal.kind === "home" && foe && foe.d < 90) {
         const homeDir = Math.sign(C.stands[f.team].x - f.x);
         const mate = w.fighters.find(o => o.team === f.team && o !== f && o.state !== "dead" && o.room === f.room && (o.x - f.x) * homeDir > 60 && Math.abs(o.x - f.x) < 360 && Math.abs(o.y - f.y) < 80);
         if (mate && this.rng() < 0.2) { f.face = homeDir; return B.pass | (homeDir > 0 ? B.right : B.left); }
       }
-      const myStop = w.stops.find(s => s.owner === f.id && s.kind === "full");
+      const myStop = w.stops.find(s => s.owner === f.id);
       if (myStop && foe && goal.kind !== "home") return this.stopPlay(w, f, foe.o);
       if (foe && this.shouldFight(w, f, foe, goal)) { bits = this.fight(w, f, foe.o, foe.d); if (bits !== null) return bits; }
       return this.navigate(w, f, goal);
@@ -183,7 +185,7 @@
         }
       } else this.react = 0;
       // time stop: decisive moments only
-      if (f.stopCharge && f.stopRecharge <= 0 && f.grounded) {
+      if (f.stopCharge >= FT.fighters.canary.stop.minCharge && f.grounded) {
         const carrier = w.banners[f.team].carrier === o.id;
         if ((carrier && adx < 320) || (o.state === "attack" && adx < 120 && this.rng() < 0.03) || (f.hp < 35 && adx < 100 && this.rng() < 0.02)) return B.ability;
       }

@@ -1,3 +1,8 @@
 node_modules/
 *.zip
 test-output/
+# User-supplied commercial sound effects: kept in the private build ZIP only, not redistributed via git.
+docs/audio/*.mp3
+docs/audio/*.wav
+docs/audio/*.ogg
+screenshots/sound_preview.mp3

@@ -120,7 +120,8 @@
   }
   // Draw Canary in the chosen art style. Default "pixel16": chunky 16-bit pixel render of the rig.
   function drawFighter(ctx, f, opts, style) {
-    style = style ?? (FT.Game && FT.Game.settings && FT.Game.settings.style) ?? "pixel16";
+    style = style ?? (FT.Game && FT.Game.settings && FT.Game.settings.style) ?? "yomi";
+    if (style === "yomi" && FT.CharYomi) return FT.CharYomi.draw(ctx, f, opts);
     if (style === "cute" || style === "") return FT.Char.draw(ctx, f, opts);
     if (style === "min" && FT.CharMin) return FT.CharMin.drawOutlined(ctx, f, opts);
     if (style === "pixel" && FT.CharMin) return FT.CharMin.drawPixel(ctx, f, opts, 2);

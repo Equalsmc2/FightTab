@@ -57,8 +57,8 @@
     stopSnap: P(2, 0, -4, [-14, 30], [96, 30], [-14, 4], [14, -8], 4, { face: "focus", snap: 2 }),
     toss1: P(-18, 2, -10, [-20, 30], [-150, 40], [-20, 0], [30, -20], 4, { hold: "trombone" }),
     toss2: P(24, 2, 10, [-50, 20], [100, 0], [-34, 0], [40, -20], 8),
-    led1: P(-10, 2, -4, [10, 40], [-70, 110], [-20, 0], [26, -16], 4, { hold: "leds" }),
-    led2: P(20, 1, 6, [-40, 20], [92, 10], [-30, 0], [38, -18], 6),
+    led1: P(-10, 5, -4, [10, 40], [-42, 12], [-24, -8], [26, -24], 4, { hold: "leds" }),
+    led2: P(12, 0, -8, [-38, 20], [132, 12], [-30, 0], [38, -18], 6),
     lasso1: P(-6, 0, -16, [-20, 40], [150, 60], [-14, 4], [14, -8], 6),
     lasso2: P(-10, -2, -24, [-40, 30], [160, 0], [-10, -20], [30, -40], 10),
     reel: P(-30, 0, -20, [150, 0], [168, 0], [-30, -40], [10, -60], 14),
@@ -88,6 +88,19 @@
     airround: [P(-20, 0, -8, [-50, 40], [40, 60], [-20, -40], [-30, -80], 12), P(-34, 0, -12, [-100, 20], [-30, 40], [-20, -20], [100, 0], 18, { smear: "leg" }), P(-10, 0, -4, [-50, 40], [20, 60], [-20, -40], [30, -60], 10)],
     heeldrop: [P(-30, 0, -14, [-40, 30], [40, 60], [-20, -30], [170, 0], 16), P(26, 0, 14, [-100, 20], [-60, 30], [-30, -30], [30, 0], 16, { smear: "arc" }), P(4, 0, 4, [-60, 30], [20, 60], [-20, -40], [30, -40], 10)]
   };
+  ATK.cross=ATK.jab;
+  ATK.closeelbow=ATK.elbow;
+  ATK.snapkick=ATK.shin;
+  ATK.driveknee=ATK.hopknee;
+  ATK.risepalm=ATK.launcher;
+  ATK.pivothook=ATK.elbow;
+  ATK.thrustkick=ATK.roundhouse;
+  ATK.aircross=ATK.jab;
+  ATK.airsnap=ATK.airkick;
+  ATK.airelbow=ATK.elbow;
+  ATK.scissorlift=ATK.airup;
+  ATK.airbackfist=ATK.jab;
+  ATK.axekick=ATK.heeldrop;
   const blendP = (a, b, t) => {
     const r = {};
     for (const k of ["lean", "bob", "head", "flare"]) r[k] = lerp(a[k] || 0, b[k] || 0, t);
@@ -146,8 +159,9 @@
       case "carried": return POSES.fall;
       case "climb": return Math.floor((anim.climb || 0) / 14) % 2 ? POSES.climb1 : POSES.climb2;
       case "door": return POSES.door;
-      case "counter": return sf < 3 ? POSES.counterIn : POSES.counter;
-      case "stopwind": return sf < 7 ? POSES.stopwind : POSES.stopSnap;
+      case "counter": return POSES.counter;
+      case "stopcast": return sf < 1 ? POSES.stopwind : POSES.stopSnap;
+      case "stopwind": return sf < FT.fighters.canary.stop.wind - 3 ? POSES.stopwind : POSES.stopSnap;
       case "toss": return sf < 13 ? POSES.toss1 : POSES.toss2;
       case "led": return sf < 8 ? POSES.led1 : POSES.led2;
       case "lasso": {

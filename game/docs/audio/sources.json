@@ -1,0 +1,612 @@
+{
+  "swing1-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Atk_SwingA.wav",
+    "durationOriginal": 0.2664,
+    "peakOriginal": 0.2883,
+    "rmsOriginal": 0.0288,
+    "trimStart": 0.0,
+    "durationProcessed": 0.14,
+    "gain": 2.7494,
+    "peakProcessed": 0.7928
+  },
+  "swing1-2.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Atk_SwingB.wav",
+    "durationOriginal": 0.3871,
+    "peakOriginal": 0.5015,
+    "rmsOriginal": 0.0869,
+    "trimStart": 0.0,
+    "durationProcessed": 0.14,
+    "gain": 1.0447,
+    "peakProcessed": 0.5239
+  },
+  "swing2-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Atk_SwingC.wav",
+    "durationOriginal": 0.5376,
+    "peakOriginal": 0.5086,
+    "rmsOriginal": 0.0814,
+    "trimStart": 0.0,
+    "durationProcessed": 0.21,
+    "gain": 1.0595,
+    "peakProcessed": 0.5388
+  },
+  "swing2-2.mp3": {
+    "source": "SoundEffects/PC _ Computer - BlazBlue Centralfiction - Miscellaneous - Sounds/Sounds/004_swing_grap_1_1.wav",
+    "durationOriginal": 0.358,
+    "peakOriginal": 0.6032,
+    "rmsOriginal": 0.1407,
+    "trimStart": 0.0,
+    "durationProcessed": 0.21,
+    "gain": 0.6005,
+    "peakProcessed": 0.3622
+  },
+  "swing3-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Atk_LongSwingA.wav",
+    "durationOriginal": 0.2524,
+    "peakOriginal": 0.3455,
+    "rmsOriginal": 0.0704,
+    "trimStart": 0.0,
+    "durationProcessed": 0.2395,
+    "gain": 1.5787,
+    "peakProcessed": 0.5455
+  },
+  "swing3-2.mp3": {
+    "source": "SoundEffects/PC _ Computer - BlazBlue Centralfiction - Miscellaneous - Sounds/Sounds/005_swing_grap_2_1.wav",
+    "durationOriginal": 0.4876,
+    "peakOriginal": 0.7845,
+    "rmsOriginal": 0.2034,
+    "trimStart": 0.0,
+    "durationProcessed": 0.28,
+    "gain": 0.5293,
+    "peakProcessed": 0.4152
+  },
+  "punch1-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Hit_PunchA.wav",
+    "durationOriginal": 0.4163,
+    "peakOriginal": 1.0003,
+    "rmsOriginal": 0.2339,
+    "trimStart": 0.0,
+    "durationProcessed": 0.2,
+    "gain": 0.3588,
+    "peakProcessed": 0.3589
+  },
+  "punch1-2.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Hit_PunchB.wav",
+    "durationOriginal": 0.5644,
+    "peakOriginal": 1.035,
+    "rmsOriginal": 0.2829,
+    "trimStart": 0.0,
+    "durationProcessed": 0.2,
+    "gain": 0.3105,
+    "peakProcessed": 0.3213
+  },
+  "punch2-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Hit_PunchC.wav",
+    "durationOriginal": 0.8951,
+    "peakOriginal": 1.0229,
+    "rmsOriginal": 0.2551,
+    "trimStart": 0.0,
+    "durationProcessed": 0.28,
+    "gain": 0.3087,
+    "peakProcessed": 0.3158
+  },
+  "punch2-2.mp3": {
+    "source": "SoundEffects/PC _ Computer - BlazBlue Centralfiction - Miscellaneous - Sounds/Sounds/100_hit_grap_2.wav",
+    "durationOriginal": 0.7231,
+    "peakOriginal": 0.7029,
+    "rmsOriginal": 0.2168,
+    "trimStart": 0.0,
+    "durationProcessed": 0.28,
+    "gain": 0.5204,
+    "peakProcessed": 0.3658
+  },
+  "punch3-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Hit_PunchD.wav",
+    "durationOriginal": 0.989,
+    "peakOriginal": 1.0285,
+    "rmsOriginal": 0.2631,
+    "trimStart": 0.0,
+    "durationProcessed": 0.4,
+    "gain": 0.3114,
+    "peakProcessed": 0.3203
+  },
+  "punch3-2.mp3": {
+    "source": "SoundEffects/PC _ Computer - BlazBlue Centralfiction - Miscellaneous - Sounds/Sounds/100_hit_grap_3.wav",
+    "durationOriginal": 0.7995,
+    "peakOriginal": 0.7138,
+    "rmsOriginal": 0.2678,
+    "trimStart": 0.0,
+    "durationProcessed": 0.4,
+    "gain": 0.404,
+    "peakProcessed": 0.2883
+  },
+  "kick1-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Hit_KickA.wav",
+    "durationOriginal": 0.517,
+    "peakOriginal": 1.009,
+    "rmsOriginal": 0.3887,
+    "trimStart": 0.0,
+    "durationProcessed": 0.22,
+    "gain": 0.2254,
+    "peakProcessed": 0.2274
+  },
+  "kick1-2.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Hit_KickB.wav",
+    "durationOriginal": 0.5828,
+    "peakOriginal": 1.0154,
+    "rmsOriginal": 0.4063,
+    "trimStart": 0.0,
+    "durationProcessed": 0.22,
+    "gain": 0.2552,
+    "peakProcessed": 0.2591
+  },
+  "kick2-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Hit_KickC.wav",
+    "durationOriginal": 0.683,
+    "peakOriginal": 1.0015,
+    "rmsOriginal": 0.2975,
+    "trimStart": 0.0,
+    "durationProcessed": 0.3,
+    "gain": 0.3345,
+    "peakProcessed": 0.335
+  },
+  "kick3-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Hit_KickD.wav",
+    "durationOriginal": 0.8975,
+    "peakOriginal": 1.0377,
+    "rmsOriginal": 0.3376,
+    "trimStart": 0.0,
+    "durationProcessed": 0.4,
+    "gain": 0.2618,
+    "peakProcessed": 0.2717
+  },
+  "kick3-2.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Hit_KickC.wav",
+    "durationOriginal": 0.683,
+    "peakOriginal": 1.0015,
+    "rmsOriginal": 0.2975,
+    "trimStart": 0.0,
+    "durationProcessed": 0.4,
+    "gain": 0.3345,
+    "peakProcessed": 0.335
+  },
+  "block-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Hit_Guard.wav",
+    "durationOriginal": 0.3893,
+    "peakOriginal": 0.9842,
+    "rmsOriginal": 0.2476,
+    "trimStart": 0.0,
+    "durationProcessed": 0.2,
+    "gain": 0.3363,
+    "peakProcessed": 0.3309
+  },
+  "block-2.mp3": {
+    "source": "SoundEffects/PC _ Computer - UNDER NIGHT IN-BIRTH II Sys_Celes - Miscellaneous - Common Sounds/common sounds/battle/SE020_Guard1.wav",
+    "durationOriginal": 0.2023,
+    "peakOriginal": 0.8701,
+    "rmsOriginal": 0.3692,
+    "trimStart": 0.0,
+    "durationProcessed": 0.2,
+    "gain": 0.411,
+    "peakProcessed": 0.3576
+  },
+  "parry-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - UNDER NIGHT IN-BIRTH II Sys_Celes - Miscellaneous - Common Sounds/common sounds/battle/SE031_ShieldSuccess.wav",
+    "durationOriginal": 0.8857,
+    "peakOriginal": 0.9584,
+    "rmsOriginal": 0.2006,
+    "trimStart": 0.0,
+    "durationProcessed": 0.4,
+    "gain": 0.4246,
+    "peakProcessed": 0.407
+  },
+  "clash-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Hit_ClashA.wav",
+    "durationOriginal": 1.3993,
+    "peakOriginal": 0.7859,
+    "rmsOriginal": 0.0903,
+    "trimStart": 0.0,
+    "durationProcessed": 0.46,
+    "gain": 0.7702,
+    "peakProcessed": 0.6053
+  },
+  "clash-2.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Hit_ClashB.wav",
+    "durationOriginal": 1.3965,
+    "peakOriginal": 0.7473,
+    "rmsOriginal": 0.0878,
+    "trimStart": 0.0,
+    "durationProcessed": 0.46,
+    "gain": 0.8247,
+    "peakProcessed": 0.6163
+  },
+  "jump-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - BlazBlue Centralfiction - Miscellaneous - Sounds/Sounds/204_runjump_normal_0.wav",
+    "durationOriginal": 0.1688,
+    "peakOriginal": 0.9876,
+    "rmsOriginal": 0.0464,
+    "trimStart": 0.0,
+    "durationProcessed": 0.0748,
+    "gain": 0.9113,
+    "peakProcessed": 0.6877
+  },
+  "land-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Move_Landing.wav",
+    "durationOriginal": 0.1705,
+    "peakOriginal": 0.3837,
+    "rmsOriginal": 0.0271,
+    "trimStart": 0.0,
+    "durationProcessed": 0.1596,
+    "gain": 2.3453,
+    "peakProcessed": 0.9
+  },
+  "dash-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - UNDER NIGHT IN-BIRTH II Sys_Celes - Miscellaneous - Common Sounds/common sounds/battle/SE028_RunDash.wav",
+    "durationOriginal": 0.5867,
+    "peakOriginal": 0.4409,
+    "rmsOriginal": 0.0319,
+    "trimStart": 0.0,
+    "durationProcessed": 0.3,
+    "gain": 2.0114,
+    "peakProcessed": 0.8869
+  },
+  "airdash-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - BlazBlue Centralfiction - Miscellaneous - Sounds/Sounds/000_airdash_0.wav",
+    "durationOriginal": 0.7955,
+    "peakOriginal": 0.9648,
+    "rmsOriginal": 0.1786,
+    "trimStart": 0.002,
+    "durationProcessed": 0.35,
+    "gain": 0.4776,
+    "peakProcessed": 0.4608
+  },
+  "airdash-2.mp3": {
+    "source": "SoundEffects/PC _ Computer - BlazBlue Centralfiction - Miscellaneous - Sounds/Sounds/000_airdash_1.wav",
+    "durationOriginal": 1.125,
+    "peakOriginal": 0.9653,
+    "rmsOriginal": 0.2152,
+    "trimStart": 0.007,
+    "durationProcessed": 0.35,
+    "gain": 0.5,
+    "peakProcessed": 0.4826
+  },
+  "dodge-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Move_BackDash.wav",
+    "durationOriginal": 0.7408,
+    "peakOriginal": 0.2784,
+    "rmsOriginal": 0.0377,
+    "trimStart": 0.0,
+    "durationProcessed": 0.3,
+    "gain": 2.3134,
+    "peakProcessed": 0.6441
+  },
+  "wall-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Bound_Wall.wav",
+    "durationOriginal": 1.669,
+    "peakOriginal": 0.9893,
+    "rmsOriginal": 0.1229,
+    "trimStart": 0.0,
+    "durationProcessed": 0.48,
+    "gain": 0.6355,
+    "peakProcessed": 0.6286
+  },
+  "ground-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Bound_GroundA.wav",
+    "durationOriginal": 0.7313,
+    "peakOriginal": 0.61,
+    "rmsOriginal": 0.0953,
+    "trimStart": 0.0,
+    "durationProcessed": 0.4,
+    "gain": 0.9382,
+    "peakProcessed": 0.5724
+  },
+  "ground-2.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Bound_GroundB.wav",
+    "durationOriginal": 1.2394,
+    "peakOriginal": 0.6938,
+    "rmsOriginal": 0.0831,
+    "trimStart": 0.0,
+    "durationProcessed": 0.4,
+    "gain": 0.7376,
+    "peakProcessed": 0.5117
+  },
+  "heavyland-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - UNDER NIGHT IN-BIRTH II Sys_Celes - Miscellaneous - Common Sounds/common sounds/battle/SE072_LandingBig.wav",
+    "durationOriginal": 0.9439,
+    "peakOriginal": 0.7876,
+    "rmsOriginal": 0.1334,
+    "trimStart": 0.0,
+    "durationProcessed": 0.38,
+    "gain": 0.579,
+    "peakProcessed": 0.456
+  },
+  "glass-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - UNDER NIGHT IN-BIRTH II Sys_Celes - Miscellaneous - Common Sounds/common sounds/battle/SE_GlassBreak.wav",
+    "durationOriginal": 2.0008,
+    "peakOriginal": 0.9201,
+    "rmsOriginal": 0.1364,
+    "trimStart": 0.0,
+    "durationProcessed": 1.05,
+    "gain": 0.6127,
+    "peakProcessed": 0.5637
+  },
+  "metal-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Hit_MetalA.wav",
+    "durationOriginal": 0.578,
+    "peakOriginal": 0.9953,
+    "rmsOriginal": 0.1753,
+    "trimStart": 0.0,
+    "durationProcessed": 0.3243,
+    "gain": 0.4271,
+    "peakProcessed": 0.4251
+  },
+  "metal-2.mp3": {
+    "source": "SoundEffects/PC _ Computer - UNDER NIGHT IN-BIRTH II Sys_Celes - Miscellaneous - Common Sounds/common sounds/battle/SE060_BoundMetal.wav",
+    "durationOriginal": 0.7435,
+    "peakOriginal": 0.8585,
+    "rmsOriginal": 0.1765,
+    "trimStart": 0.0,
+    "durationProcessed": 0.37,
+    "gain": 0.5312,
+    "peakProcessed": 0.456
+  },
+  "grab-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - BlazBlue Centralfiction - Miscellaneous - Sounds/Sounds/107_throw_catch.wav",
+    "durationOriginal": 0.4121,
+    "peakOriginal": 1.0,
+    "rmsOriginal": 0.3425,
+    "trimStart": 0.0,
+    "durationProcessed": 0.2,
+    "gain": 0.3934,
+    "peakProcessed": 0.3934
+  },
+  "throw-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - BlazBlue Centralfiction - Miscellaneous - Sounds/Sounds/107_throw_comeout.wav",
+    "durationOriginal": 0.8502,
+    "peakOriginal": 0.9521,
+    "rmsOriginal": 0.2895,
+    "trimStart": 0.0,
+    "durationProcessed": 0.3,
+    "gain": 0.3869,
+    "peakProcessed": 0.3684
+  },
+  "ko-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Bound_GroundB.wav",
+    "durationOriginal": 1.2394,
+    "peakOriginal": 0.6938,
+    "rmsOriginal": 0.0831,
+    "trimStart": 0.0,
+    "durationProcessed": 0.55,
+    "gain": 0.7376,
+    "peakProcessed": 0.5117
+  },
+  "counter-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - UNDER NIGHT IN-BIRTH II Sys_Celes - Miscellaneous - Common Sounds/common sounds/battle/SE194_CounterBalanceA.wav",
+    "durationOriginal": 0.9968,
+    "peakOriginal": 0.7632,
+    "rmsOriginal": 0.1642,
+    "trimStart": 0.0,
+    "durationProcessed": 0.25,
+    "gain": 0.5047,
+    "peakProcessed": 0.3852
+  },
+  "mini-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/special/Cmn_ShieldAdvent.wav",
+    "durationOriginal": 1.185,
+    "peakOriginal": 0.4346,
+    "rmsOriginal": 0.0704,
+    "trimStart": 0.0,
+    "durationProcessed": 0.35,
+    "gain": 1.2253,
+    "peakProcessed": 0.5325
+  },
+  "recover-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - UNDER NIGHT IN-BIRTH II Sys_Celes - Miscellaneous - Common Sounds/common sounds/battle/SE018_Recover.wav",
+    "durationOriginal": 0.8269,
+    "peakOriginal": 0.5276,
+    "rmsOriginal": 0.0736,
+    "trimStart": 0.0,
+    "durationProcessed": 0.35,
+    "gain": 1.2154,
+    "peakProcessed": 0.6413
+  },
+  "led-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - UNDER NIGHT IN-BIRTH II Sys_Celes - Miscellaneous - Common Sounds/common sounds/battle/SE_SwingGlassMin.wav",
+    "durationOriginal": 1.28,
+    "peakOriginal": 0.326,
+    "rmsOriginal": 0.0308,
+    "trimStart": 0.0,
+    "durationProcessed": 0.29,
+    "gain": 1.8296,
+    "peakProcessed": 0.5964
+  },
+  "ledhit-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - UNDER NIGHT IN-BIRTH II Sys_Celes - Miscellaneous - Common Sounds/common sounds/battle/SE_SwingGlassMin.wav",
+    "durationOriginal": 1.28,
+    "peakOriginal": 0.326,
+    "rmsOriginal": 0.0308,
+    "trimStart": 0.0,
+    "durationProcessed": 0.1,
+    "gain": 1.8296,
+    "peakProcessed": 0.5964
+  },
+  "toss-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - BlazBlue Centralfiction - Miscellaneous - Sounds/Sounds/008_swing_pole_1.wav",
+    "durationOriginal": 0.2702,
+    "peakOriginal": 0.7561,
+    "rmsOriginal": 0.1494,
+    "trimStart": 0.012,
+    "durationProcessed": 0.1825,
+    "gain": 0.662,
+    "peakProcessed": 0.5006
+  },
+  "slide-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/special/Atk_MetalNoiseShort.wav",
+    "durationOriginal": 0.7474,
+    "peakOriginal": 0.6013,
+    "rmsOriginal": 0.077,
+    "trimStart": 0.0,
+    "durationProcessed": 0.23,
+    "gain": 1.2016,
+    "peakProcessed": 0.7225
+  },
+  "wire-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/special/Atk_StringShort.wav",
+    "durationOriginal": 0.3248,
+    "peakOriginal": 0.463,
+    "rmsOriginal": 0.0624,
+    "trimStart": 0.0,
+    "durationProcessed": 0.25,
+    "gain": 1.5973,
+    "peakProcessed": 0.7396
+  },
+  "latch-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Hit_MetalB.wav",
+    "durationOriginal": 0.6525,
+    "peakOriginal": 0.9745,
+    "rmsOriginal": 0.2053,
+    "trimStart": 0.0,
+    "durationProcessed": 0.16,
+    "gain": 0.4317,
+    "peakProcessed": 0.4207
+  },
+  "charge-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/special/Atk_MetalDocking.wav",
+    "durationOriginal": 1.1408,
+    "peakOriginal": 0.7182,
+    "rmsOriginal": 0.0782,
+    "trimStart": 0.0,
+    "durationProcessed": 0.12,
+    "gain": 0.8324,
+    "peakProcessed": 0.5979
+  },
+  "ui-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Menu_MoveCursor.wav",
+    "durationOriginal": 0.4987,
+    "peakOriginal": 0.4915,
+    "rmsOriginal": 0.0325,
+    "trimStart": 0.0,
+    "durationProcessed": 0.12,
+    "gain": 1.8058,
+    "peakProcessed": 0.8875
+  },
+  "deny-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Menu_Cancel.wav",
+    "durationOriginal": 0.7638,
+    "peakOriginal": 0.7252,
+    "rmsOriginal": 0.122,
+    "trimStart": 0.0,
+    "durationProcessed": 0.18,
+    "gain": 0.7429,
+    "peakProcessed": 0.5387
+  },
+  "step-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - UNDER NIGHT IN-BIRTH II Sys_Celes - Miscellaneous - Common Sounds/common sounds/battle/SE170_FootStep_ShoesA.wav",
+    "durationOriginal": 0.2191,
+    "peakOriginal": 0.719,
+    "rmsOriginal": 0.0487,
+    "trimStart": 0.0,
+    "durationProcessed": 0.1048,
+    "gain": 1.2517,
+    "peakProcessed": 0.5738
+  },
+  "step-2.mp3": {
+    "source": "SoundEffects/PC _ Computer - UNDER NIGHT IN-BIRTH II Sys_Celes - Miscellaneous - Common Sounds/common sounds/battle/SE171_FootStep_ShoesB.wav",
+    "durationOriginal": 0.24,
+    "peakOriginal": 0.8467,
+    "rmsOriginal": 0.062,
+    "trimStart": 0.0,
+    "durationProcessed": 0.1197,
+    "gain": 1.063,
+    "peakProcessed": 0.7853
+  },
+  "stop-1.mp3": {
+    "source": "time-stop-sound-effect-eyes-of-heaven_128k-mp3cut.mp3",
+    "durationOriginal": 3.1358,
+    "peakOriginal": 0.6061,
+    "rmsOriginal": 0.1919,
+    "trimStart": 0.037,
+    "durationProcessed": 2.7168,
+    "gain": 0.6597,
+    "peakProcessed": 0.3998
+  },
+  "resume-1.mp3": {
+    "source": "star-platinum-za-warudo-star-platinum-the-world-time-resume_Vr8OMdD.mp3",
+    "durationOriginal": 1.7774,
+    "peakOriginal": 1.3636,
+    "rmsOriginal": 0.2418,
+    "trimStart": 0.0968,
+    "durationProcessed": 1.3898,
+    "gain": 0.4548,
+    "peakProcessed": 0.6202
+  },
+  "door-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - UNDER NIGHT IN-BIRTH II Sys_Celes - Miscellaneous - Common Sounds/common sounds/battle/SE_OpenDoor.wav",
+    "durationOriginal": 0.9,
+    "peakOriginal": 0.7026,
+    "rmsOriginal": 0.1279,
+    "trimStart": 0.0,
+    "durationProcessed": 0.65,
+    "gain": 0.74,
+    "peakProcessed": 0.5199
+  },
+  "metalcontact-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/special/Cmn_MetalBoundA.wav",
+    "durationOriginal": 0.7913,
+    "peakOriginal": 0.5939,
+    "rmsOriginal": 0.0911,
+    "trimStart": 0.0,
+    "durationProcessed": 0.3,
+    "gain": 0.9139,
+    "peakProcessed": 0.5428
+  },
+  "can-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/special/Cmn_FalledCan.wav",
+    "durationOriginal": 0.5813,
+    "peakOriginal": 0.6648,
+    "rmsOriginal": 0.0817,
+    "trimStart": 0.0,
+    "durationProcessed": 0.38,
+    "gain": 0.8504,
+    "peakProcessed": 0.5653
+  },
+  "cloth-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - BlazBlue Centralfiction - Miscellaneous - Sounds/Sounds/019_cloth_a.wav",
+    "durationOriginal": 0.542,
+    "peakOriginal": 1.0,
+    "rmsOriginal": 0.0683,
+    "trimStart": 0.027,
+    "durationProcessed": 0.18,
+    "gain": 0.9,
+    "peakProcessed": 0.9
+  },
+  "cloth-2.mp3": {
+    "source": "SoundEffects/PC _ Computer - BlazBlue Centralfiction - Miscellaneous - Sounds/Sounds/019_cloth_b.wav",
+    "durationOriginal": 0.704,
+    "peakOriginal": 0.9084,
+    "rmsOriginal": 0.0793,
+    "trimStart": 0.032,
+    "durationProcessed": 0.18,
+    "gain": 1.2242,
+    "peakProcessed": 0.7012
+  },
+  "kickwhoosh-1.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Atk_LongSwingB.wav",
+    "durationOriginal": 0.5447,
+    "peakOriginal": 0.5023,
+    "rmsOriginal": 0.0834,
+    "trimStart": 0.0,
+    "durationProcessed": 0.29,
+    "gain": 1.0979,
+    "peakProcessed": 0.5515
+  },
+  "kickwhoosh-2.mp3": {
+    "source": "SoundEffects/PC _ Computer - Melty Blood_ Type Lumina - Miscellaneous - Sound Effects/Sound Effects/Atk_LongSwingC.wav",
+    "durationOriginal": 0.8929,
+    "peakOriginal": 0.3767,
+    "rmsOriginal": 0.066,
+    "trimStart": 0.002,
+    "durationProcessed": 0.29,
+    "gain": 1.2932,
+    "peakProcessed": 0.4872
+  }
+}

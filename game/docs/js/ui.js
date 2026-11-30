@@ -57,7 +57,7 @@
         <h2>Canary</h2>
         <p class="role">Opportunist · close to mid range</p>
         <ul class="kit">
-          <li><b>E</b> Time stop — the first hit she lands restarts time</li>
+          <li><b>Hold E</b> Rev watch · <b>Release</b> Bank · <b>E</b> Stop time</li>
           <li><b>O↓</b> Counter stance · <b>O→</b> LED scatter</li>
           <li><b>O</b> Trombone toss (again: slide) · <b>O↑</b> Wire lasso</li>
         </ul>
@@ -139,12 +139,14 @@
         <div class="opts col">
           <label>Music <input type="range" min="0" max="1" step="0.05" value="${a.music}" data-set="audio.music"></label>
           <label>Sound effects <input type="range" min="0" max="1" step="0.05" value="${a.sfx}" data-set="audio.sfx"></label>
+          <label class="chk"><input type="checkbox" data-set="audio.samples" ${a.samples !== false ? "checked" : ""}> Use supplied combat sounds</label>
           <label class="chk"><input type="checkbox" data-set="audio.mute" ${a.mute ? "checked" : ""}> Mute all audio</label>
           <label>Screen shake <input type="range" min="0" max="1" step="0.25" value="${s.shake}" data-set="shake"></label>
           <label class="chk"><input type="checkbox" data-set="flashes" ${s.flashes ? "checked" : ""}> Impact flashes</label>
           <label class="chk"><input type="checkbox" data-set="intense" ${s.intense ? "checked" : ""}> Intense effects (impact frames)</label>
           <label class="chk"><input type="checkbox" data-set="labels" ${s.labels ? "checked" : ""}> Name tags over fighters</label>
-          <label>Fighter art style <select data-set="style">${[["pixel16", "16-bit pixel"], ["cute", "Cute vector"], ["min", "Minimal"], ["pixel", "Minimal pixel"]].map(([v, l]) => `<option value="${v}" ${(s.style || "pixel16") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+          <label class="chk"><input type="checkbox" data-set="autoCombos" ${s.autoCombos !== false ? "checked" : ""}> Repeated-press auto-combos</label>
+          <label>Fighter art style <select data-set="style">${[["yomi", "YOMI-inspired pixel"], ["pixel16", "16-bit pixel"], ["cute", "Cute vector"], ["min", "Minimal"], ["pixel", "Minimal pixel"]].map(([v, l]) => `<option value="${v}" ${(s.style || "yomi") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         </div>
         <div class="row end"><button class="btn" data-act="back">Done</button></div>
       </div>`;
@@ -162,8 +164,8 @@
           <div><b>Light / Medium / Heavy</b> with no direction, forward, up or down — on the ground and in the air. Chain light → medium → heavy on hit. Up-heavy launches; jump-cancel it and follow up in the air. Down-heavy in the air is a heel drop that spikes.</div>
           <div><b>Shift</b> dashes on the ground, air-dashes in the air (attack out of it), and with guard held rolls or dodges. After three hits, Shift breaks away from a combo (10 s cooldown).</div>
           <div><b>U</b> guards; tapping it just before a hit parries. Crouch-guard lows, stand-guard overheads. <b>I</b> grabs (beats guard) — then a direction throws. Grab chairs, desks or a teammate to carry them.</div>
-          <div><b>O + down</b> counter stance: a hit during it is cancelled and time stops for a split second. <b>O + side</b> scatters broken LED bulbs. <b>O</b> tosses her trombone — press O again while it flies to shoot the slide. <b>O + up</b> casts the wire lasso at a fixture to reel toward it.</div>
-          <div><b>E</b> stops time in the room she is in. She moves freely; the first hit she lands (or presses E again) restarts it. Leaving the room ends it.</div>
+          <div><b>O + down</b> counter stance: a hit during it is cancelled and time stops for 2 s, or spends the banked or current rev if it exceeds 2 s. <b>O + side</b> scatters broken LED bulbs. <b>O</b> tosses her trombone — press O again to extend or retract the slide, even on the ground. <b>O + up</b> casts the wire lasso at a fixture to reel toward it.</div>
+          <div><b>Hold E</b> to rev the watch (up to 5 s). Move at reduced speed. <b>Release E</b> to lock in the charge (0.5 s minimum). Press E again to spend the entire bank after 3 startup frames. No topping up: once banked, the next E press activates. Getting hit interrupts revving and locks any valid charge. Striking frozen objects stacks knockback until time resumes. She moves freely; the first hit she lands (or presses E again) restarts it. Leaving the room ends it.</div>
           <div><b>F</b> uses a door. Hit someone hard into a closed door and they burst through to the next room. <b>G</b> works switches (the freight lift). <b>B</b> passes a carried banner. <b>Q</b> pings your spot; <b>M</b> opens the map.</div>
         </div>
         <div class="row end"><button class="btn ghost" data-act="resetKeys">Reset keys</button><button class="btn" data-act="back">Done</button></div>

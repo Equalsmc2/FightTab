@@ -5,7 +5,7 @@
   const ACTIONS = [
     ["left", "Move left"], ["right", "Move right"], ["up", "Up / aim / climb"], ["down", "Down / crouch / drop"],
     ["jump", "Jump"], ["dash", "Dash · air dash · dodge"], ["light", "Light attack"], ["medium", "Medium attack"], ["heavy", "Heavy attack"],
-    ["guard", "Guard · parry"], ["grab", "Grab · throw · pick up"], ["special", "Directional special"], ["ability", "Time stop"],
+    ["guard", "Guard · parry"], ["grab", "Grab · throw · pick up"], ["special", "Directional special"], ["ability", "Watch: hold to rev / release to bank / press to stop"],
     ["interact", "Use door"], ["env", "Switch / environment"], ["pass", "Pass banner"], ["ping", "Ping (team)"]
   ];
   const DEFAULTS = [

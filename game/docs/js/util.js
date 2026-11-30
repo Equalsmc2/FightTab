@@ -2,8 +2,8 @@
 (function (g) {
   "use strict";
   const FT = g.FT || (g.FT = {});
-  FT.edition = "fighttab-1.0.0-canary";
-  FT.version = "1.0.0";
+  FT.edition = "fighttab-1.0.17-canary";
+  FT.version = "1.0.17";
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const lerp = (a, b, t) => a + (b - a) * t;
   const sign = v => (v > 0 ? 1 : v < 0 ? -1 : 0);
@@ -30,5 +30,5 @@
     guard: 512, grab: 1024, special: 2048, ability: 4096, interact: 8192, env: 16384, pass: 32768, ping: 65536
   };
   const BUTTONS = Object.keys(B);
-  FT.util = { clamp, lerp, sign, approach, overlap, finite, rng, B, BUTTONS };
+  FT.util = { NO_AUTO: 131072, clamp, lerp, sign, approach, overlap, finite, rng, B, BUTTONS };
 })(globalThis);

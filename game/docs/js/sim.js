@@ -17,12 +17,18 @@
     toolbox: [30, 20, 5, "metal", 120, 1, 0, 0.15, 0.6], robot: [44, 34, 10, "metal", 150, 1, 0, 0.2, 0.3],
     stand: [26, 56, 2, "metal", 60, 1, 0, 0.2, 0.5], easel: [34, 64, 4, "wood", 50, 1, 0, 0.2, 0.5],
     paint: [14, 18, 1.2, "can", 8, 1, 0, 0.25, 0.4],
-    trombone: [70, 18, 5, "brass", 9999, 1, 0, 0.18, 1.1], led: [6, 6, 0.05, "glass", 9999, 0, 0, 0.35, 0.3],
+    trombone: [70, 26, 5, "brass", 9999, 1, 0, 0.18, 1.1], led: [6, 6, 0.05, "glass", 9999, 0, 0, 0.35, 0.3],
     debris: [10, 6, 0.4, "wood", 9999, 0, 0, 0.25, 0.6]
   };
   const STRENGTH = { glass: 60, wood: 150, plastic: 120, metal: 260, paper: 40, can: 30, brass: 9999, rubber: 9999, concrete: 9999 };
   // Breakable thresholds (impact = mass * speed). Below strength: no damage.
   const BREAK_STR = { window: 60, skylight: 170, floor: 140 };
+
+  // A conservative rotated footprint, shared by simulation and guest rendering.
+  function tromboneSize(ang, ext) {
+    const l = ext ? 106 : 70, h = 26, c = Math.abs(Math.cos(ang)), sn = Math.abs(Math.sin(ang));
+    return { w: l * c + h * sn, h: l * sn + h * c };
+  }
 
   class World {
     constructor(opt = {}) {
@@ -78,7 +84,7 @@
         hs: 0, hitstop: 0, inv: 0, armorT: 0, jumps: prof.airJumps, airDash: 1, lassoUsed: false, fastFall: false,
         combo: { hits: 0, used: {}, wb: false, gb: false, by: 0, grav: 1, dmg: 0 }, kd: false, trip: false, wbFlag: false, gbFlag: false, slamOk: false,
         escapeCd: 0, slamCd: 0, cdCounter: 0, cdLed: 0, tromb: 0, trombT: 0, trombExt: false,
-        stopCharge: 1, stopRecharge: 0, lasso: null, carry: null, heldBy: 0, holdT: 0, door: null, doorLock: 0, doorLockId: -1,
+        stopCharge: 0, stopRecharge: 0, lasso: null, carry: null, heldBy: 0, holdT: 0, door: null, doorLock: 0, doorLockId: -1,
         drop: null, dropT: 0, guardT: 0, parryCd: 0, respawn: 0, spawnInv: 0, ladder: -1, held: 0, prevHeld: 0, buf: {}, pdir: {},
         stairBias: 0, hitstunAttacker: 0, stats: { kos: 0, downs: 0, caps: 0, returns: 0, dmg: 0, steals: 0 }, banner: -1,
         lastHitBy: 0, frozen: false, label: o.label || "", school: o.team, uniform: o.uniform ?? o.team, color: o.color ?? o.seat
@@ -248,6 +254,7 @@
       b.vx = -b.vx * Math.max(0.15, b.rest); b.av = -b.av * 0.5;
     }
     pushProp(f, p, dx) {
+      if (p.frozen) return;
       if (FT.Fighter.inHitstun(f)) {
         const share = f.mass / (f.mass + p.mass) * 1.3;
         p.vx += f.vx * share; p.owner = f.lastHitBy || p.owner; p.team = this.teamOf(p.owner);
@@ -261,6 +268,7 @@
       p.vx = approach(p.vx, v, 0.35);
     }
     propBump(a, p) {
+      if (p.frozen) return;
       if (Math.abs(a.vx) > 2) { const share = a.mass / (a.mass + p.mass); p.vx += a.vx * share; a.vx *= -0.3; }
     }
     teamOf(id) { const f = id && this.fighter(id); return f ? f.team : -1; }
@@ -375,12 +383,8 @@
       this.stops.splice(i, 1);
       this.roomCool[s.room] = this.tick + FT.fighters.canary.stop.roomCooldown;
       const f = this.fighter(s.owner);
-      if (f && s.kind === "full") {
-        const prof = FT.fighters[f.char].stop;
-        const unused = s.t / s.max;
-        f.stopRecharge = Math.round(prof.recharge * (1 - (reason === "manual" ? prof.refund * unused : 0)));
-      }
-      this.ev("resume", { room: s.room, kind: s.kind, reason, id: s.owner });
+      // Watch charge is spent at activation; ending a stop never passively refills it.
+      this.ev("resume", { room: s.room, kind: s.kind, reason, id: s.owner, x:f?.x, y:f ? f.y-40 : undefined });
     }
     // Damaging offensive contact attributable to a stopper ends her stop (once).
     stopContact(attackerId) {
@@ -503,6 +507,7 @@
       for (const f of this.fighters) FT.Fighter.input(this, f, inputs ? inputs[f.seat] || 0 : 0);
       for (const f of this.fighters) FT.Fighter.update(this, f);
       FT.Fighter.resolveStops(this);
+      this.computeFrozen(); // a newly completed charge freezes props on the same tick
       // props
       for (const p of this.props) this.updateProp(p);
       this.props = this.props.filter(p => !p.dead);
@@ -524,16 +529,24 @@
     }
     updateProp(p) {
       if (p.frozen) return;
+      if (p.stopImpacts) {
+        const impacts = p.stopImpacts; delete p.stopImpacts;
+        this.ev("thawprop", {id:p.id, x:p.x, y:p.y-p.h/2, room:p.room, vx:p.vx, vy:p.vy, count:impacts.length});
+        for (const impact of impacts) { this.propImpact(p, impact, "strike"); if (p.dead) return; }
+      }
       if (p.personal > 0) p.personal--;
       if (p.carrier) {
+        if (p.kind === "trombone") p.slideRequest = 0;
         const c = this.fighter(p.carrier);
         if (!c || !c.carry || c.carry.id !== p.id) { p.carrier = 0; return; }
         p.x = c.x + c.face * 4; p.y = c.y - c.h - 2; p.vx = c.vx; p.vy = c.vy; p.room = c.room; p.grounded = false; p.ang = 0; p.av = 0;
+        if (p.kind === "trombone") Object.assign(p, tromboneSize(0, p.ext));
         return;
       }
       if (p.life) { p.life--; if (p.life <= 0) { p.dead = true; return; } }
       if (p.armed > 0) p.armed--;
-      if (p.kind === "trombone") this.trombone(p);
+      if (p.kind === "trombone") { this.trombone(p); if (p.dead) return; }
+      const oldAng = p.ang;
       const g = p.kind === "led" ? 0.42 : 0.6;
       if (!p.grounded) { p.vy = Math.min(p.vy + g, 16); p.ang += p.av; }
       else {
@@ -544,11 +557,16 @@
         p.ang += (q - p.ang) * 0.35; p.av = 0;
         if (Math.abs(p.ang - q) < 0.01) p.ang = q;
       }
-      // rotated bodies use a quarter-turn footprint when resting on their side
-      const quarter = Math.abs(Math.round(p.ang / (Math.PI / 2))) % 2 === 1;
-      const k = KINDS[p.kind]; let w = quarter ? k[1] : k[0], h = quarter ? k[0] : k[1];
-      if (p.kind === "trombone" && p.ext) w = quarter ? w : 104;
-      p.w = w; p.h = h;
+      // Trombone rotates with a continuous footprint; reject rotations that clip geometry.
+      if (p.kind === "trombone") {
+        const size = tromboneSize(p.ang, p.ext);
+        const y = p.grounded ? p.y : p.y + (size.h - p.h) / 2;
+        if (this.instrumentFits(p, p.x, y, size.w, size.h)) { p.y = y; p.w = size.w; p.h = size.h; }
+        else { p.ang = oldAng; p.av *= -0.35; }
+      } else {
+        const quarter = Math.abs(Math.round(p.ang / (Math.PI / 2))) % 2 === 1;
+        const k = KINDS[p.kind]; p.w = quarter ? k[1] : k[0]; p.h = quarter ? k[0] : k[1];
+      }
       if (p.grounded && Math.abs(p.vx) < 0.01 && p.rest0 > 30 && this.tick % 15) { p.vx = 0; }
       else this.moveBody(p);
       if (p.grounded && Math.abs(p.vx) < 0.01) p.rest0++; else p.rest0 = 0;
@@ -556,15 +574,62 @@
       if (p.y > 600) p.dead = true;
       if (p.grounded && Math.abs(p.vx) < 1.5 && p.kind !== "trombone") p.armed = 0;
     }
+    instrumentFits(p, x, y, width, height) {
+      const eps = 0.05;
+      if (this.blockers(p, x - width / 2 + eps, y - height + eps, x + width / 2 - eps, y - eps, []).length) return false;
+      // One-way surfaces only oppose extension/rotation from above, not from underneath.
+      for (const plat of this.plats()) {
+        if (x + width / 2 <= plat.x0 || x - width / 2 >= plat.x1) continue;
+        const sy = this.surfaceY(plat, clamp(x, plat.x0, plat.x1));
+        if (p.y <= sy + 1 && y > sy + eps && y - height < sy) return false;
+      }
+      return true;
+    }
+    strokeInstrument(p, f) {
+      const opening = !p.ext, size = tromboneSize(p.ang, opening);
+      const dx = Math.cos(p.ang), dy = Math.sin(p.ang), cy = p.y - p.h / 2;
+      // Extend only at the slide end. If the new tip meets geometry, move the body
+      // backward along the same axis; no arbitrary forward acceleration in free air.
+      const shift = opening ? 18 : -18;
+      let travel = 0, x, y, fit = false;
+      for (; travel <= (opening ? 36 : 0); travel++) {
+        x = p.x + dx * (shift - travel);
+        y = cy + dy * (shift - travel) + size.h / 2;
+        if (this.instrumentFits(p, x, y, size.w, size.h)) { fit = true; break; }
+      }
+      if (!fit) { this.ev("deny", { id: f.id, x: p.x, y: p.y - p.h / 2, room: p.room }); return; }
+      const wasGrounded = p.grounded, oldY = p.y;
+      Object.assign(p, { x, y, w: size.w, h: size.h, ext: opening, slideCd: 18, rest0: 0 });
+      f.trombT = 0; // active use keeps the instrument out; abandoned instruments still recall
+      if (Math.abs(y - oldY) > 0.5) { p.grounded = false; p.ground = null; }
+      if (opening) {
+        p.owner = f.id; p.team = f.team; p.armed = Math.max(p.armed, 30); p.hitT = {};
+        if (travel > 0) {
+          const kick = 5 + 5 * travel / 36;
+          p.vx = clamp(p.vx - dx * kick, -28, 28);
+          p.vy = clamp(p.vy - dy * kick, -28, 28);
+          if (p.vy < -0.1) { p.grounded = false; p.ground = null; }
+          else if (wasGrounded && Math.abs(y - oldY) <= 0.5) { p.grounded = true; p.vy = 0; }
+        }
+        const stop = this.stops.find(s => s.owner === f.id);
+        if (stop) p.token = stop.token;
+      }
+      this.ev("slide", { id: f.id, x: p.x, y: p.y - p.h / 2, room: p.room, ext: opening, contact: travel > 0 });
+    }
     trombone(p) {
-      const f = this.fighter(p.owner); if (!f) return;
+      const f = this.fighter(p.instrumentOwner || p.owner); if (!f) return;
+      if (p.slideCd > 0) p.slideCd--;
+      if (p.slideRequest) {
+        const requester = this.fighter(p.slideRequest); p.slideRequest = 0;
+        if (requester && requester.tromb === p.id && requester.state !== "ko" && requester.state !== "dead") this.strokeInstrument(p, requester);
+      }
       f.trombT++;
       const near = Math.abs(f.x - p.x) < 260 && f.room === p.room;
       const recall = FT.fighters.canary.specials.trombone.recall;
       if (!p.carrier && ((f.trombT > recall && !near) || f.trombT > recall * 2)) {
-        p.dead = true; f.tromb = 0; this.ev("recall", { x: p.x, y: p.y - 10, room: p.room, id: f.id });
+        p.dead = true; if (f.tromb === p.id) f.tromb = 0; this.ev("recall", { x: p.x, y: p.y - 10, room: p.room, id: f.id });
       }
-      if (p.grounded && Math.abs(p.vx) < 1) { p.armed = 0; p.ext = false; }
+      if (p.grounded && Math.abs(p.vx) < 1) p.armed = 0;
     }
     resolvePropHits() {
       const hits = [];
@@ -648,5 +713,5 @@
       this.ev("ping", { team: f.team, id: f.id, room: f.room });
     }
   }
-  FT.World = World; FT.KINDS = KINDS;
+  FT.World = World; FT.KINDS = KINDS; FT.tromboneSize = tromboneSize;
 })(globalThis);
