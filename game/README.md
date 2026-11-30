@@ -1,4 +1,4 @@
-# FightTab 1.1.0 — Campus Reforged
+# FightTab 1.2.0 — Character Reforged
 
 A supernatural school-rivalry fighting game for the browser. Two fictional American high schools —
 **Northfield Academy (Owls)** and **Suncrest High (Wildcats)** — share Maple Street in Maple Junction,
@@ -87,7 +87,7 @@ node tests/browser-lan.cjs 7         # 8 real Chromium clients over LAN (needs P
 node tests/browser-lan.cjs 5 120,30,5   # with 120 ms latency, 30 ms jitter, 5 % loss
 node tests/browser-perf.cjs          # frame time in Chromium, 4v4
 node tests/browser-screens.cjs       # regenerates screenshots/
-node --test tests/*.test.*           # full suite (81 tests in 1.1.0)
+node --test tests/*.test.*           # full suite (95 tests in 1.2.0)
 node tests/browser-tour.cjs screenshots/after          # all 17 areas at gameplay zoom
 node tests/browser-interactions.cjs screenshots/reforged  # doors, stairs, roof, window, props, freeze, split, 4v4
 node tests/perf-compare.cjs <baselineURL> <newURL> 3  # same-machine A/B frame cost
@@ -103,6 +103,7 @@ python3 tests/contact-sheet.py screenshots/after screenshots/after_contact.png 4
 | `docs/js/bot.js` | Independent CPU players (navigation, objectives, fighting) |
 | `docs/js/char.js` · `env.js` · `render.js` · `hud.js` | Character rig and poses, 1.0 vector environment art, renderer, HUD |
 | `docs/js/pixkit.js` · `pixcampus.js` | 1.1.0 pixel-art toolkit and every campus painter/sprite |
+| `docs/js/canary-art.js` · `char-reforged.js` · `canary-anim.js` · `carry.js` | 1.2.0 head pixels, rig and rasteriser, keyframes and timelines, carry profiles |
 | `docs/js/audio.js` | Synthesized sound effects and music |
 | `docs/js/net.js` · `relay.js` · `config.js` | Rooms (Firebase/WebRTC/relay/LAN), ported from v0.6.0 |
 | `docs/js/main.js` · `ui.js` · `input.js` | Game shell, online protocol, menus, input |
@@ -170,3 +171,17 @@ interaction captures in `screenshots/reforged`.
 Sound note: the supplied commercial sound samples in `docs/audio` are kept in the private build ZIP only.
 Their redistribution rights are not verified, so they are excluded from git, and the uploaders leave them
 out of a public upload unless you type `INCLUDE-AUDIO` (the game then uses its synthesized sounds).
+
+## 1.2.0 — Character Reforged
+Canary is redrawn and re-animated as hand-authored pixel art. A compact 3D-angle skeleton with fixed bone
+lengths is painted by an original integer rasteriser at the campus art scale, with hand-placed head sprites
+(one eye in profile, back and front views for spins and turns). Every move and state has authored
+keyframes; cels are held deliberately, smears last one tick, and contact shows exactly on each move's
+active frames. Characters now physically carry objects: each liftable kind has its own grip, stance and
+gait (ball cupped, toolbox by the handle, trash can hugged, desk lifted at the rim, ally piggyback), placed
+deterministically by the simulation, with IK hands on the real object. Gameplay data, hitboxes, watch and
+counter rules, sounds and map geometry are unchanged. The exterior fire escapes, ladders and doors that
+were hidden behind the school walls are fixed.
+
+Details: `CHARACTER_REFORGED.md`. Animation lab: serve the game and open `/lab.html`. Previews:
+`screenshots/gifs`, `screenshots/character`, `screenshots/beforeafter_contact.png`.

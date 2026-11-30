@@ -100,3 +100,11 @@ Distance-driven forward locomotion, directional braking, mirrored rendering, and
 - Outside the art modules: `render.js` (new pixel pipeline, old path kept), `index.html` (scripts, `v=1.1.0` cache keys), `util.js` (edition/version), `tools/upload.ps1` + new `UPLOAD_FIGHTTAB_1.1.0.bat` (1.1.0 message; supplied audio excluded from public upload unless `INCLUDE-AUDIO`). Combat, simulation, character, audio, net and input files untouched.
 - 81/81 tests; geometry and replay hashes identical to 1.0.17. Performance and captures in `TEST_RESULTS.md`; details and limitations in `CAMPUS_REFORGED.md`. Nothing deployed.
 - Next: hand-clustered pixel versions of hit sparks/smears/time-stop effects, richer N stairwell and Band upper walls, an in-menu switch for the vector fallback.
+
+## v1.2.0 — Character Reforged
+- Canary rebuilt as hand-authored pixel art: fixed-length 3D-angle skeleton (`char-reforged.js`), original integer rasteriser at the campus pixel scale, hand-placed head sprites (`canary-art.js`), and authored keyframes for all 34 moves and every state, with held cels, one-tick swept smears, and contact pinned to the real active frames (`canary-anim.js`). Old styles stay selectable; `reforged` is the default (migrated once).
+- Physical carrying (`carry.js`): per-kind grip profiles for all 15 liftable kinds plus a piggyback for allies. The simulation places carried props deterministically (they ease into the grip and swing across on turns), snapshots carry the offset, releases are cleared of walls, and IK arms land on the real grip points. Movement multipliers, masses, throw physics and controls are unchanged.
+- Exterior fire escapes, ladders and doors now draw in front of the facades (facades end at the real exterior walls).
+- Tools: `docs/lab.html` animation lab, `tools/canary-sheets.cjs` cel sheets, `tests/browser-gifs.cjs` and `make-gifs.py` previews, `tests/browser-carry.cjs` and `tests/browser-beforeafter.cjs` captures.
+- 95/95 tests (81 earlier and 14 new); details, limitations and the list of files changed are in `CHARACTER_REFORGED.md` and `TEST_RESULTS.md`. Nothing deployed.
+- Next: hand-clustered pixel versions of hit sparks, LED trails and time-stop overlays; per-object throw cels; a human play-feel pass.
