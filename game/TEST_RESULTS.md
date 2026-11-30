@@ -162,3 +162,25 @@ A per-tick trace (`hold 11923 / guest 11867`) shows the predicted local fighter 
 - Punch/kick and swing routing follows the actual move; glass LEDs, metal instruments, cans, throws and doors use appropriate contact cues. Counter and manual freeze both use supplied time-stop and resume audio. Rev pulses follow the visible watch pull cadence; quiet local footsteps track traveled distance. Existing synthesized fallback and volume controls remain available.
 - Neutral arms hang closer to the torso. Normal attack windup/recovery and selected defensive/special recovery interpolation are snappier; contact frames, run gait, move data and collision rules are unchanged.
 - 70 automated tests passed. All 61 files decoded using Chromium WebAudio and representative real event calls started the expected sample buffers; six real-renderer combo previews (300 frames) completed without page errors. Browser normal page navigation was blocked, so the audio smoke test used in-memory asset transport. Human listening, full browser gameplay, live multiplayer and Windows publishing were not verified. No public deployment. Supplied commercial-game audio licensing has not been verified.
+
+## 1.1.0 — Campus Reforged
+**Automated (Node):** `node --test tests/*.test.*` → 81/81 pass (70 from 1.0.17 + 11 new), also from a fresh extract of the ZIP.
+- `geometry-signature.test.cjs` (3): hashes of rooms, solids, platforms, doors, breakables, ladders, lift, switches, lasso anchors, props, prop kinds, nav graph, spawns, banner stands and campus dimensions match 1.0.17 exactly; an 8-CPU 2400-tick seeded replay hash is identical (simulation untouched).
+- `environment-art.test.cjs` (8): every room bake is world-aligned and exactly the room's size; facades and cut sections bake; painters use only flat colours (no gradients); every physical prop has an outlined pixel sprite; every door/breakable/ladder/lift/switch state draws; bakes are cached; particle cap (≤260) holds and particles neither move nor age inside a stopped room, then resume; real platform kinds are unchanged.
+
+**Browser (Chromium, real game page from `tools/serve.mjs`):**
+- `browser-tour.cjs`: all 17 areas captured before (1.0.17) and after, no page errors → `screenshots/before`, `screenshots/after`, contact sheets.
+- `browser-interactions.cjs`: door transition, stair climb, roof run/jump, window cracked/shatter/after, prop flight/impact, frozen debris + stored force, time resumes, local split screen, 4v4 combat — no page errors → `screenshots/reforged`, `screenshots/reforged_interactions_contact.png`.
+
+**Performance (same machine, same session, headless Chromium, software GPU, 4 vCPU):** `node tests/perf-compare.cjs <1.0.17 URL> <1.1.0 URL> 3`. Each configuration alternates baseline/new runs 3 times; each run = 600 rAF frames after a 1.2 s warm-up, seed 9; numbers are medians of per-run percentiles. Render = time inside `Renderer.frame` (all views).
+
+| Viewport | Mode | Render p50 / p95 (1.0.17) | Render p50 / p95 (1.1.0) | Frame p50 / p95 (1.0.17) | Frame p50 / p95 (1.1.0) |
+| --- | --- | --- | --- | --- | --- |
+| 1280×720 | 4v4 CPU, 8 fighters | 0.9 / 2.0 ms | 2.7 / 4.7 ms | 16.7 / 16.7 | 16.7 / 16.7 |
+| 1280×720 | 2P split | 0.8 / 1.8 ms | 2.8 / 4.0 ms | 16.7 / 16.8 | 16.7 / 16.7 |
+| 1920×1080 | 4v4 CPU | 1.0 / 1.9 ms | 2.9 / 4.3 ms | 16.7 / 16.7 | 16.7 / 16.8 |
+| 1920×1080 | 2P split | 0.9 / 2.2 ms | 3.1 / 4.5 ms | 16.7 / 16.7 | 16.7 / 33.3 |
+
+Render cost roughly triples (pixel pipeline + upscale) but stays far below the 16.7 ms budget; every configuration holds 60 fps at the median. The one 33.3 ms p95 (1080p split) was investigated: a dedicated profile of that case measured combined two-view render time ≤ 8.3 ms worst-case and 1 frame over 20 ms out of 600 per run, so the outlier is scheduler noise on the shared machine rather than render cost. Room/facade bakes (facades 50–90 ms each) are now pre-baked one per idle tick while the menu is up, so the first trip outdoors does not hitch. Real-GPU / Windows numbers not measured.
+
+**Not tested:** live Firebase/internet play, LAN with 1.1.0 clients, Windows launchers, the uploader (never executed; no PowerShell available), human play-feel review.

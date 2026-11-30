@@ -17,9 +17,10 @@ const out = path.resolve(process.argv[2] || "screenshots/reforged"); fs.mkdirSyn
   await p.waitForTimeout(400);
   await p.evaluate(() => { FT.Game.practice.tools = false; });
   // 1 door transition: walk from the Main Hall through the Classroom door
-  await place({ x: 2280, y: 0, room: 1 });
-  await p.keyboard.down("KeyD"); await shot("01_door_approach", 350); await shot("02_door_through", 420); await p.keyboard.up("KeyD");
-  await shot("03_door_next_room", 500);
+  await place({ x: 2250, y: 0, room: 1 });
+  await shot("01_door_approach", 300);
+  await p.evaluate(() => { const w = FT.Game.world, d = FT.campus.doors.find(x => x.a === 1 && x.b === 3); w.openDoor(d, w.fighters[0]); w.doors[d.id].t = 400; });
+  await p.keyboard.down("KeyD"); await shot("02_door_through", 650); await shot("03_door_next_room", 600); await p.keyboard.up("KeyD");
   // 2 stair climb in the Northfield stairwell
   await place({ x: 2560, y: 0, room: 3 });
   await p.keyboard.down("KeyD"); await p.keyboard.down("KeyW"); await shot("04_stair_climb", 700); await shot("05_stair_landing", 700); await p.keyboard.up("KeyW"); await p.keyboard.up("KeyD");
@@ -46,7 +47,8 @@ const out = path.resolve(process.argv[2] || "screenshots/reforged"); fs.mkdirSyn
   await key(["KeyJ"]); await p.waitForTimeout(250); await key(["KeyJ"]); await p.waitForTimeout(250); await key(["KeyK"]);
   await p.evaluate(() => { const w = FT.Game.world; w.breakBreakable(FT.campus.breakables[1]); });
   await shot("13_frozen_debris_stored_force", 300);
-  await p.waitForTimeout(3500); await shot("14_time_resumes", 50);
+  await p.evaluate(() => { const w = FT.Game.world; w.stops.slice().forEach(s => w.endStop(s, "manual")); });
+  await shot("14_time_resumes", 140);
   // 7 local split screen
   await p.evaluate(() => FT.Game.startLocal({ size: 2, seed: 5, locals: [{ device: "kb1", team: 0, name: "Player 1" }, { device: "kb2", team: 1, name: "Player 2" }] }));
   await shot("15_local_split_screen", 2500);

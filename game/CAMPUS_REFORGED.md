@@ -84,3 +84,4 @@ Not modified: `fighter.js`, `moves.js`, `sim.js`, `char-yomi.js`, `audio.js`, `s
 - No in-menu switch for the vector fallback; set `envStyle` from the console.
 - PowerShell is not available in the build environment, so the uploader change was reviewed but not executed (as instructed, it was never run).
 - Supplied commercial sound samples: included in the private ZIP only; not in git; redistribution rights unverified.
+- Performance: render cost per frame rose from ~1 ms to ~3 ms (see `TEST_RESULTS.md`); 60 fps held in all measured configurations in headless Chromium. Real-GPU and Windows numbers not measured.
