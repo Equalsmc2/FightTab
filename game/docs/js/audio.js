@@ -5,6 +5,8 @@
   let ac = null, master, sfxBus, musBus, musFilter, noiseBuf, started = false;
   const S = { music: 0.55, sfx: 0.8, mute: false, samples: true };
   try { Object.assign(S, JSON.parse(localStorage.getItem("fighttab.audio") || "{}")); } catch (_) {}
+  for(const k of ["music","sfx"]){const v=Number(S[k]);S[k]=Number.isFinite(v)?Math.max(0,Math.min(1,v)):(k==="sfx"?.8:.55);}
+  S.mute=S.mute===true;S.samples=S.samples!==false;
   const save = () => { try { localStorage.setItem("fighttab.audio", JSON.stringify(S)); } catch (_) {} };
   function init() {
     if (ac) return ac;
@@ -23,8 +25,12 @@
     return ac;
   }
   function apply() { if (!ac) return; master.gain.value = S.mute ? 0 : 1; sfxBus.gain.value = S.sfx; musBus.gain.value = S.music * 0.5; }
-  function unlock() { init(); if (ac && ac.state === "suspended") ac.resume().catch(()=>{}); started = true; if (S.samples) loadSamples(); }
-  ["pointerdown", "keydown", "touchstart"].forEach(e => g.addEventListener(e, unlock, { passive: true }));
+  function unlock() { init(); started = true; if (!ac) return Promise.resolve(false); if (S.samples) loadSamples();
+    if(ac.state!=="running")return ac.resume().then(()=>{apply();return ac.state==="running";}).catch(()=>false);
+    apply();return Promise.resolve(true);
+  }
+  ["pointerdown", "click", "keydown", "touchstart"].forEach(e => g.addEventListener(e, unlock, { passive: true, capture:true }));
+  g.document?.addEventListener("visibilitychange",()=>{if(!g.document.hidden&&started)unlock();});
 
   // --- primitives
   function env(gain, t, a, d, peak) { gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(peak, t + a); gain.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
@@ -155,7 +161,8 @@
   };
   // --- event mapping (only events in the listener's room or loud global ones)
   function consume(events, room, localTeam) {
-    if (!ac) return;
+    if (!ac || !started) return;
+    if(ac.state!=="running")unlock();
     // Reset stale room audio before processing new-room events.
     if (listenerRoom !== room) { cut("charge"); cut("stop"); cut("resume"); listenerRoom=room; stepX=null;stepDist=0;revPull.clear(); }
     for (const e of events) {
@@ -187,12 +194,19 @@
         case "ko": sound("ko",SFX.ko,.72); break;
         case "counter": if(!events.some(q=>(q.t==="mini"||q.t==="stop")&&q.id===e.id))sound("counter",SFX.counter,.36);break;
         case "mini": case "stop": cut("charge");cut("resume");sound("stop",SFX.stop,.85,{tag:"stop",fixed:true,gap:0});duck(true);break;
+        case "ledburst": sound("ledhit",SFX.ledhit,.23,{gap:.035}); noise("highpass",5200,1700,.07,.08); break;
         case "led": sound("led",SFX.led,.42); break;
         case "slide": sound("slide",SFX.slide,e.ext?.43:.29);if(e.ext&&e.contact)sound("metalcontact",SFX.brass,.38);break;
+        case "netcast": sound("cloth",SFX.grab,.45); break;
+        case "netdeploy": case "nettrap": case "netescape": case "rung": sound("cloth",SFX.grab,.30); break;
+        case "netstrike": sound("cloth",()=>SFX.wood(70),.45);break;
+        case "netbreak": noise("highpass",2600,650,.18,.28);SFX.wood(100);break;
+        case "counterstance": sound("cloth",SFX.grab,.22);break;
+        case "counterready": tone("triangle",650,480,.05,.12);break;
         case "lassocast": sound("wire",SFX.wire,.45); break;
         case "latch": case "snag": sound("latch",SFX.latch,.36); break;
         case "stopwind": break; // pull cadence is driven by the real rev state in sync()
-        case "resume": cut("stop");sound("resume",SFX.resume,.78,{tag:"resume",fixed:true,gap:0});duck(false);break;
+        case "resume": if(e.roomStillStopped)break; cut("stop");sound("resume",SFX.resume,.78,{tag:"resume",fixed:true,gap:0});duck(false);break;
         case "stopclash": sound("clash",SFX.clash,.45);break;
         case "pickup": SFX.pickup(); break; case "score": SFX.score(e.team); break; case "drop": SFX.drop(); break; case "return": SFX.pickup(); break;
         case "deny": sound("deny",SFX.deny,.23); break; case "ping": if (e.team === localTeam) SFX.ping(); break;
@@ -239,6 +253,8 @@
   }
   FT.Audio = {
     S, SFX, consume, music, duck, unlock, sync, resetEffects, loadSamples, hitKey, swingKey, materialKey,
+    async testSound(){if(await unlock()) {sound("punch2",()=>SFX.hit(2,6),.65);return true;}return false;},
+    status(){return {state:ac?.state||"unavailable",samples:buffers.size,expected:new Set(Object.values(FT.sampleBank||{}).flat()).size};},
     set(k, v) { S[k] = v; if(k === "samples") { if(v) loadSamples(); else resetEffects(); } apply(); save(); },
     bump(v) { intensity = Math.min(1, intensity + v); }
   };

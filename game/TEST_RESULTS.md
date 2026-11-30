@@ -1,3 +1,53 @@
+# v1.4.2 — Streamlined release
+
+Removed the dedicated movement laboratory, its UI, standalone HTML and build script. Normal Practice and the separate animation viewer remain. No movement or combat tuning changed from v1.4.1. Prior lab references below are historical. Internal movement benchmarks and engine tests remain available.
+
+---
+
+# v1.4.1 — Weighted Momentum
+
+Targeted movement retune of v1.4.0 based on player feedback that movement was too fast. New default: run 6.0, acceleration .40, braking .34, reversal .58, traction .10, air max 6.5, air acceleration .66, air braking .075, ground dash 10.0, air dash 11.0, dash retention .90. Jump heights and combat cancel rules unchanged. Prior Expressive Momentum is retained under `Expressive Momentum (1.4.0)` in the lab. Slide entry threshold is 64% of run speed (previously 68%) so early slide inputs still work with slower acceleration. Slide regression uses a longer traversal window to account for reduced speed.
+
+Independent engine benchmark: max run 7.35 -> 6.0, run-up 10 -> 15 frames, reversal 6 -> 11 frames, coast 33.90 -> 49.98 px, dash carry 86% -> 90%. 171/171 automated tests passed including the new weighted-momentum regression and existing five-hit aerial pursuit, time stop, object physics, traversal and snapshot tests. Standalone movement lab rebuilt from shipping engine. Chromium navigation was blocked by environment administrator policy; no new hands-on, live multiplayer or Windows verification. No deployment.
+
+---
+
+## Prior release history
+
+# FightTab 1.4.0 · Movement Reforged validation
+
+## Results
+
+| Check | Result |
+| --- | --- |
+| Deterministic simulation and regression suite | 170 passed, zero failed, zero skipped. The unmodified 1.3.3 baseline passed its 149 tests. |
+| Practice and actual keyboard control | Chromium completed all five pursuit hits, reached each preset's expected run speed, exported tuning to JSON, restored saved tuning, vaulted a desk and returned to a six-fighter match using the release physics. Passed on both the normal site entry and the standalone HTML. |
+| Remote guest's pursuit combo | Two Chromium clients connected through the local LAN relay. The guest used keyboard inputs. The host confirmed Lift Palm, air jab, knee, spin and meteor in order. The guest saw defender health decrease. |
+| Eight-client LAN match | One host and seven guests joined. Every guest moved through keyboard input and the host processed the attacks. No page errors. |
+| Personal time, presentation and props | Browser checks covered split-screen resume, frozen objects, delayed projectile contact, collisions from desk through two balls to a fighter, decoded audio and fallback when a sample was missing. |
+| Performance sample | Across 600 Chromium frames with eight fighters and 61 props, frame time was 16.7 ms median, 16.8 ms at p95 and 50 ms at p99. Simulation step p95 was 0.9 ms. This is a single headless Linux run. |
+
+The inherited 1.3.3 browser presentation check assumed an early minimum watch charge and failed on the original build. The updated check waits for sufficient simulated charge before triggering the watch. It then verifies activation, cancellation, frozen furniture, combat sound and 4v4 startup. The original simulation rules for charging the watch are retained.
+
+## Seeded School Rivalry matches
+
+Scores show the two schools in the same order on each build. Doors count transitions over the match. The eight-minute limit ended the 1.4.0 3v3 seed 1 match with a one-point lead and the 4v4 seed 2 match in a draw.
+
+| Teams | Seed | 1.3.3 score, time | 1.4.0 score, time | 1.4.0 rooms | 1.4.0 doors | 1.4.0 KOs |
+| --- | ---: | --- | --- | ---: | ---: | ---: |
+| 3v3 | 1 | 3–2, 4:29 | 0–1, 8:00 | 13 | 269 | 17 |
+| 3v3 | 2 | 1–3, 7:00 | 1–3, 4:15 | 15 | 226 | 7 |
+| 4v4 | 1 | 3–1, 6:21 | 2–3, 6:19 | 13 | 467 | 19 |
+| 4v4 | 2 | 2–1, 8:00 | 2–2, 8:00 | 13 | 408 | 30 |
+
+These seeds exercise traversal, scoring and match completion. They are a small sample for evaluating competitive balance. The lab lets a human compare maneuverability and combo timing on the same course. Outstanding hands-on checks include physical controllers, Windows launcher and uploader execution, separate devices and live Firebase/WebRTC rooms.
+
+## Reproducing the checks
+
+From the extracted game folder, run `node --test tests/*.test.cjs tests/*.test.mjs` and `node tests/movement-bench.cjs`. For keyboard checks with Python Playwright and Chromium installed, run `python tests/browser-movement.py` for the site and `python tests/browser-movement.py FightTab-Movement-Lab.html` for the standalone lab. Set `FT_CHROMIUM` to use a specific Chromium executable. The lab can be rebuilt with `python tools/build-movement-lab.py`.
+
+The complete movement measurements and default configuration are in [MOVEMENT_REFORGED.md](MOVEMENT_REFORGED.md). Earlier validation notes follow.
+
 # v1.0.2 micro-patch validation
 
 `node --test tests/*.test.cjs tests/*.test.mjs`: 36/36 passed on Linux. Five new checks cover underhand LED rise/fall, repeated grounded slide toggling, floor propulsion, wall recoil/free-air momentum, and frozen stroke deferral. Existing art screenshots are historical. Browser/controller/Windows/live Firebase not retested. Rotated instrument collisions use a conservative axis-aligned bounding box, not full rigid-body contact geometry.
@@ -184,3 +234,58 @@ A per-tick trace (`hold 11923 / guest 11867`) shows the predicted local fighter 
 Render cost roughly triples (pixel pipeline + upscale) but stays far below the 16.7 ms budget; every configuration holds 60 fps at the median. The one 33.3 ms p95 (1080p split) was investigated: a dedicated profile of that case measured combined two-view render time ≤ 8.3 ms worst-case and 1 frame over 20 ms out of 600 per run, so the outlier is scheduler noise on the shared machine rather than render cost. Room/facade bakes (facades 50–90 ms each) are now pre-baked one per idle tick while the menu is up, so the first trip outdoors does not hitch. Real-GPU / Windows numbers not measured.
 
 **Not tested:** live Firebase/internet play, LAN with 1.1.0 clients, Windows launchers, the uploader (never executed; no PowerShell available), human play-feel review.
+
+## v1.2.1 face-only regression
+`node --test tests/*.test.cjs tests/*.test.mjs`: 97 passed, 0 failed.
+Added grid dimension/pivot/palette and eye-count tests. Rendered 11 state cels with original renderer and compared source hashes to 1.2.0. Gameplay/animation/carry modules unchanged. Windows uploader and live multiplayer not run for this cosmetic update.
+
+## v1.2.2 — Anime Face
+97/97 existing automated tests passed. Rendered actual rasteriser state cels and compared front and side against 1.2.1. Windows and live multiplayer not tested. No deployment.
+
+## v1.2.4 — Exact E2
+Restored the selected E2 design from the original Soft Pastel lab: exact 15×14 grids, [8,13] neck pivot, palette, hair root/shape and front-view layering. 41 reference cels match the original preview byte-for-byte, including all 36 heavy-animation ticks. Added permanent cel-hash regression. Body skeleton, animation definitions, simulation, carrying, maps, networking and audio unchanged from 1.2.2. Supersedes the inaccurate 1.2.3 artwork. Windows and live online play not retested; no deployment.
+
+## v1.2.5 — Free Specials, Physical Flags & 360° Guard
+103/103 automated Node tests passed (including the existing 41-cel E2 pixel hash check, rear melee and projectile guards in both facings, repeated specials without cooldown, explicit flag pickup and release, and eight reversible ladder cels with fixed 3D bone lengths). Existing geometry signature still matches; replay is checked for repeatability rather than identical historical outcome because gameplay rules changed intentionally. Chromium in-memory lab smoke test rendered climbing and a held flag, with zero page errors. Full live match/browser navigation, live Firebase multiplayer, Windows launch and uploader were not tested. No deployment performed.
+
+## v1.2.6 — Living Hair
+- `node --test tests/*.test.cjs tests/*.test.mjs`: 109/109 passed (103 baseline + six hair tests). The original 41 static E2 reference cels retain their exact hashes; dynamic hair is intentionally different. Tests cover chain length, anchoring, independent state, acceleration/braking, freeze/duplicate layered draw, reset, high-refresh constant-motion results and actual renderer integration.
+- Chromium in-memory scripts: lab loaded; run, climb, banner and hair toggle exercised without page errors. Real `Renderer.frame` ran 90 frames with eight colocated fighters and all eight hair states present; synthetic movement and freeze, no errors (rough p95 12.9 ms in this software-rendered environment, not a full-match benchmark).
+- Full browser navigation, human play-feel, Windows uploader and live multiplayer not retested. No deployment. The game protocol remains unchanged.
+
+## v1.2.7 — Gym Net & Personal Time
+- Up special (W + O; A/D + W + O offsets placement) replaces wire lasso with a rectangular knotted gym rope net. One net per caster; 270 active simulation ticks including six unfolding ticks; recasting replaces the old net without a cooldown. Clear spans are selected within room bounds, nearby fixtures can receive visible support ropes, and smaller spans are tried in tight spaces. A clear span without a fixture is an emergency suspended net; placement can fail if no clear span exists.
+- Owner/team hold up or down in reach to attach; WASD traverses the net, jump detaches. Opponents touching the active net are immobilized in a tied-rope pose, eight fresh input presses escape; maximum 150 personal ticks, or escape on a hit, expiration or replacement. No repeat trap by the same net after escape. Flag/prop carriers drop on entanglement. Net is a simulation entity rather than a projectile, with team ownership and synchronized snapshots. Net lifetime pauses in another player's room stop unless the owner is active.
+- Watch rev requires 120 earned ticks (2 seconds); earlier release or interruption discards the charge. Five-second cap, bank locking and three-frame normal activation remain. Counter default is 60 ticks (1 second); a valid bank (at least 120 ticks) is consumed instead. Frozen players can spend a valid watch bank instantly with E. Multiple room-local stops now coexist and expire independently. First damaging hit, manual cancel, leaving the room or KO still ends only the owner's stop. Frozen players without an active stop see the last rendered viewport and HUD, including split-screen isolation.
+- Existing E2 face, reactive hair, object carrying, flag pickup, 360-degree guard, maps and regular attacks preserved. The internal casting state remains named lasso for legacy art compatibility; no wire is cast by the current move. Network edition changed, so all players must update.
+- 112 automated tests passed, including intentional new rules replacing old wire/charge/clash assertions and new net and overlapping-stop cases. Chromium full game page smoke (local HTML and scripts injected in-memory because ordinary navigation is blocked): net cast, enemy trapped, frozen canvas held pixel-identically across frames, E wakes into overlapping stop, no JS errors. Live internet/LAN multiplayer, Windows uploader and human play-feel not tested. No deployment.
+
+## v1.2.8 — Tactical Bots & Frozen Sight
+- Reworked CPU decisions: role-based flag recovery, escort, interception and raid, hit-confirmed attack cancels, range-aware move choice, difficulty-dependent threat response, counters, thrown prop avoidance, net use and escape, valid watch banking and escape from overlapping stops. Bots output standard input bits; simulation, move timing, carrying and art modules remain unchanged.
+- Frozen local viewport captures its first rendered stopped frame, including the room-local time-stop effect and static border/message. A valid watch bank prompts the player to use their watch. The captured HUD and camera are held without live updates until movement resumes. The live map is closed during frozen sight. Each viewport maintains its own latch.
+- 120/120 automated tests passed (8 new AI tests). Three normal-difficulty seeded 4v4 matches scored 11 captures versus 2 in v1.2.7, with all new matches producing captures. This is a small sample, not a guarantee of match quality. Chromium in-memory full-game smoke confirmed the stopped frame differs from the live image, the stopped canvas remains pixel-identical across subsequent frames, and E restores live sight and movement. No browser page errors. Live network, split-screen frozen sight, Windows execution and human play-feel not independently retested. No deployment. Network edition unchanged because gameplay rules and snapshot schema are unchanged.
+
+## v1.2.9 — Shared Time
+`node --test tests/*.test.cjs tests/*.test.mjs` — 128/128 passed. Added eight regressions covering both activation orders, eight simultaneous users with independent expiry, interrupted cast startup, real melee, block and prop contacts, frozen-target cancellation, final coherent freeze flags/resume events, and mini-counter overlap.
+`python tests/browser-shared-time.py` — Chromium loaded actual game modules and exercised local split screen with real keyboard inputs. First player stops time, second sees held view, second spends own bank and both viewports update and fighters walk, second timer expires and their view freezes again, final stop expires and both views resume; zero page errors. The expiry portion shortened timers for the browser test; full duration and independent expiry are checked in simulation. Live internet/LAN and Windows execution not tested.
+
+## v1.3.0 — Net, Counter & Audio
+- `node --test tests/*.test.cjs tests/*.test.mjs`: 131/131 passed, including revised counter startup/active/recovery boundaries and three new net cases (no aerial refill, real landing restoration, allied immunity, deduplicated enemy damage, destruction and occupant release, and frozen-net damage applied on thaw). Existing shared-time, carrying, objective, and character-art tests also passed.
+- `python tests/browser-audio.py`: 61/61 files decoded; representative combat/time-stop/resume events started the correct supplied audio; no page errors.
+- `python tests/browser-audio-fallback.py`: missing-all-assets scenario, browser gesture unlock succeeds, analyser observes nonzero output for synthesized combat/time effects; no page errors. This is a signal/routing test, not a human listening test.
+- `python tests/browser-shared-time.py`: both players walk during overlapping personal stops; independent expiry re-freezes only the expired player; final expiry restores both; no page errors.
+- Uploader opt-in uses explicit forced staging of selected audio files. Windows BAT execution and real GitHub publication were not tested; no deployment. Live network and human play-feel not tested. Commercial sample redistribution rights not verified.
+
+## v1.3.1 — Net Combos & LED Burst
+`node --test tests/*.test.cjs tests/*.test.mjs`: 138/138 passed (131 existing + 7 new). New coverage: actual heavy launch into net, high-speed movement substeps, exit/re-entry immunity, frozen and invulnerable trapping exclusions, seeded variation/replay/mirroring, single-use world contacts, per-target damage cap, friendly-fire exclusions, guard and frozen LED behavior. `python tests/browser-net-led-contact.py`: browser build rendered heavy-launch trap and LED contact particles without page errors (held input for 100 ms to ensure a simulation input tick). `python tests/browser-audio-fallback.py`: all 61 samples missing; new LED burst and other existing fallback effects produce nonzero waveform (LED burst peak 0.168 on this run). Browser HTML loaded with inline local scripts; no live online/Windows test or human listening assessment. No deployment.
+
+## v1.3.2 — Chain Reactions
+- `node --test tests/*.test.cjs tests/*.test.mjs`: 146/146 passed (138 prior + 8 new). New checks: mass-aware normal impulse and energy loss; desk→ball→ball→fighter chain and attacker credit; vertical collision and grounded support; frozen stored impulse and deferred damage; held/LED/debris exclusions; damage versus mass and speed; high-speed substep contact and friendly-fire protection; actual heavy attack into a desk/ball chain. Existing deterministic 8-CPU replay test, carry, LED and shared-time tests pass.
+- `python tests/browser-prop-chain.py`: actual game renderer and live simulation in Chromium (in-memory local HTML/scripts). Desk→ball→ball→opponent; two or more collision events, target HP 91, no page errors. Screenshot `screenshots/prop_chain_1.3.2.png`.
+- `node tests/match-run.cjs 1 4`: seeded full 4v4 CPU match completed 1–3 after 405 simulated seconds, 31 KOs, 15 rooms. Not a broad balance evaluation.
+- Limitations: axis-aligned collision bounds, approximate rotation, no solid collision for held props/flags or tiny debris/LED targets; initial damage curve and restitution need human playtesting. Live LAN/online, Windows BAT and human audio listening not independently tested. No deployment.
+
+## v1.3.3 — Time Resume
+- `node --test tests/*.test.cjs tests/*.test.mjs`: 149/149 passed. Three new tests cover exact reveal tick boundaries, stationary fighters and stored projectile velocity, no charge spending while held, other-room movement, full/mini overlap and hit cancellation. Eight existing tests updated to account for the new intentional delay before thaw; their original momentum/net/LED assertions still run.
+- `python tests/browser-time-resume.py`: actual Chromium local split-screen game with keyboard input, shortened final timer for deterministic test; both viewports captured the changed scene, the underlying canvases remained byte-identical during reveal, fighter/projectile positions held, stored projectile moved afterward, no page errors. Screenshot `screenshots/time-resume.png`.
+- `python tests/browser-shared-time.py`: passed simultaneous movement, independent expiry, final reveal and release. Guest snapshot wiring inspected, not live network tested; delayed snapshots may shorten the visible portion of the host-timed transition. Windows uploader not executed; no deployment.

@@ -52,7 +52,7 @@
           case "clash": this.ring(e.x, e.y, R, 40, "#ffe08a"); this.burst(e.x, e.y, R, 12, "#ffe08a", 5, "spark"); this.pop("CLASH", e.x, e.y - 30, R, "#ffe08a"); if(R===this.cam.room){this.shake(5);this.impact=2;} break;
           case "counter": this.pop("COUNTER", e.x, e.y - 40, R, "#f4c430"); this.stopFx.push({ kind: "mini", x: e.x, y: e.y, room: R, t: 0 }); break;
           case "stop": this.stopFx.push({ kind: "full", x: e.x, y: e.y, room: R, t: 0 }); break;
-          case "resume": if(e.kind==="full") this.stopFx.push({kind:"resume",room:R,x:e.x,y:e.y,t:0}); break;
+          case "resume": break; // Per-viewport reveal shutter is rendered by the game shell.
           case "stopclash": this.pop("NO STOP", e.x, e.y, R, "#ddd"); break;
           case "slam": this.burst(e.x, e.y, R, 14, "#e8c58a", 5, "wood"); this.ring(e.x, e.y, R, 44, "#fff"); this.pop(e.broken ? "BREAK!" : "SLAM!", e.x, e.y - 50, R, "#ffd27a"); if(R===this.cam.room){this.shake(8);this.impact=3;} break;
           case "shatter": this.burst(e.x, e.y, R, 18, "#d6eefc", 6, "glass"); if(R===this.cam.room)this.shake(4); break;
@@ -63,7 +63,7 @@
           case "groundbounce": this.dust(e.x, e.y, R, 8); if(R===this.cam.room)this.shake(4); break;
           case "knockdown": this.dust(e.x, e.y, R, 7); break;
           case "land": if ((e.power || 0) > 6) this.dust(e.x, e.y, R, 3); { const a = this.anims.get(e.id); if (a) a.sq = 1; } break;
-          case "jump": case "jump2": this.dust(e.x, e.y, R, 3); break;
+          case "wallkick": case "jump": case "jump2": this.dust(e.x, e.y, R, 3); break;
           case "throw": {const a=this.anims.get(e.id);if(a){a.throwPose=10;a.throwDir=e.dir;} break;}
           case "strikeprop": if(e.frozen)this.fx.push({x:e.x,y:e.y,room:R,kind:"impactCut",life:7,max:7,dir:e.dir||1,r:14+4*(e.lvl||1),col:"#e9d39b",live:true}); break;
           case "thawprop": if(Math.hypot(e.vx,e.vy)>2)this.fx.push({x:e.x,y:e.y,room:R,kind:"releaseTrace",life:12,max:12,vx:e.vx*.25,vy:e.vy*.25,dir:Math.atan2(e.vy,e.vx),r:Math.min(56,12+Math.hypot(e.vx,e.vy)),col:"#ffe3a4",live:true}); break;
@@ -72,8 +72,13 @@
           case "tech": this.ring(e.x, e.y - 30, R, 20, "#fff"); break;
           case "ko": this.burst(e.x, e.y, R, 16, "#ffffff", 6, "spark"); this.ring(e.x, e.y, R, 60, "#fff"); if(R===this.cam.room){this.shake(7);this.impact=Math.max(this.impact,3);} break;
           case "spawn": this.ring(e.x, e.y - 36, R, 36, "#ffffff"); break;
+          case "ledburst": {const color=({amber:"#ffbd59",white:"#f5f7ff",red:"#ff6868",green:"#91f0a9"})[e.variant]||"#ffbd59";
+            this.fx.push({x:e.x,y:e.y,room:R,kind:"hitCore",life:4,max:4,dir:1,r:8,col:color,live:true});
+            this.burst(e.x,e.y,R,this.settings.intense?9:5,color,3.5,"spark");this.burst(e.x,e.y,R,3,"#f5f0dc",2,"glass");break;}
           case "led": this.burst(e.x, e.y, R, 5, "#ffcf7a", 2.5, "spark"); break;
           case "slide": this.fx.push({x:e.x,y:e.y,room:R,kind:"contact",life:6,max:6,dir:1,r:10,col:"#ffd36b",live:true}); break;
+          case "netstrike": this.burst(e.x,e.y,R,5,"#c7a679",3,"wood"); break;
+          case "netbreak": this.burst(e.x,e.y,R,14,"#c7a679",4,"wood"); break;
           case "latch": this.ring(e.x, e.y, R, 12, "#f0b35a"); break;
           case "score": this.pop("CAPTURE!", e.x, e.y - 20, R, e.team ? "#ffb15c" : "#a9cdf5", 1.4); if(R===this.cam.room)this.shake(4); break;
           case "pickup": this.pop("BANNER", e.x, e.y - 20, R, "#ffffff", 0.8); break;
@@ -119,7 +124,11 @@
       if (focus) { fx = focus.rx ?? focus.x; fy = focus.ry ?? focus.y; room = focus.room >= 0 ? focus.room : cam.room; }
       const R = C.rooms[room] || C.rooms[0];
       const vw = this.vw, vh = this.vh;
-      const look = focus ? clamp((focus.vx || 0) * 10, -80, 80) + (focus.face || 0) * 30 : 0;
+      const desired=focus?clamp((focus.vx||0)*10,-90,90)+(focus.face||0)*12:0;
+      cam.look=cam.init?(cam.look||0)+(desired-(cam.look||0))*(1-Math.exp(-dt*9)):desired;
+      const look=cam.look, foe=focus?.state==="attack" && world.fighter(focus.confirmId);
+      if(foe && foe.room===room)fy+=clamp((foe.y-fy)*.32,-45,45);
+      fy+=clamp((focus?.vy||0)*2.8,-32,26);
       let tx = fx - vw / 2 + look, ty = fy - vh * 0.6;
       const pad = 40;
       if (R.x1 - R.x0 + pad * 2 <= vw) tx = (R.x0 + R.x1) / 2 - vw / 2; else tx = clamp(tx, R.x0 - pad, R.x1 + pad - vw);
@@ -128,7 +137,7 @@
       if (!cam.init) { cam.x = tx; cam.y = ty; cam.init = true; }
       const changed = room !== cam.room; cam.room = room;
       if (changed) cam.blend = 1;
-      const k = 1 - Math.exp(-dt * (cam.blend > 0 ? 16 : 9));
+      const k = 1 - Math.exp(-dt * (cam.blend > 0 ? 12 : 15));
       cam.blend = Math.max(0, (cam.blend || 0) - dt * 3);
       cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
       cam.shake *= Math.pow(0.0015, dt); if (cam.shake < 0.2) cam.shake = 0;
@@ -200,6 +209,7 @@
       };
       for (const p of world.props) if (visible(p.room, p.x, p.y) && p.x > view.x - 80 && p.x < view.x + view.w + 80) Env.prop(ctx, opt.interp ? Object.assign({}, p, opt.interp(p)) : p);
       for (const b of world.banners) if (b.state !== "carried" && visible(b.room, b.x, b.y)) Env.bannerFlag(ctx, b, this.t);
+      this.drawNets(ctx,world,visible);
       const fighters = world.fighters.filter(f => f.state !== "dead" && visible(f.room, f.x, f.y));
       for (const f of fighters) this.shadow(ctx, world, f);
       for (const f of fighters) this.fighter(ctx, world, f, dt, opt);
@@ -310,6 +320,7 @@
       // Carried props are drawn once, by their carrier, between the body and the gripping hand.
       for (const p of world.props) if (!(p.carrier && world.fighter(p.carrier)) && visible(p.room, p.x, p.y) && p.x > view.x - 80 && p.x < view.x + view.w + 80) this.drawPropPx(ctx, opt.interp ? Object.assign({}, p, opt.interp(p)) : p);
       this.withArt(ctx, pen => { for (const b of world.banners) if (b.state !== "carried" && visible(b.room, b.x, b.y)) PC.drawBannerFlag(pen, b, this.t, false); });
+      this.drawNets(ctx,world,visible);
       const fighters = world.fighters.filter(f => f.state !== "dead" && visible(f.room, f.x, f.y));
       this.withArt(ctx, pen => { for (const f of fighters) { const gy = f.grounded ? f.y : this.groundBelow(world, f.x, f.y), d = gy - f.y; if (d > 300) continue; const k = 1 - d / 300, x = Math.round(f.x / PX), y = Math.round(gy / PX) - 1, hw = Math.round(9 * (0.6 + 0.4 * k)); pen.r(x - hw, y, hw * 2, 1, `rgba(20,14,26,${0.34 * k})`); pen.r(x - hw + 2, y - 1, hw * 2 - 4, 1, `rgba(20,14,26,${0.2 * k})`); } });
       for (const f of fighters) if (!(f.state === "carried" && f.heldBy && fighters.some(c => c.id === f.heldBy && c.carry && c.carry.id === f.id) && (this.settings.style ?? "reforged") === "reforged")) this.fighter(ctx, world, f, dt, opt);
@@ -360,13 +371,13 @@
         // hair spring follows velocity
         a.hvx += ((-f.vx * 0.18) - a.hairX) * 0.3; a.hvx *= 0.7; a.hairX += a.hvx;
         a.hvy += ((f.grounded ? 0 : clamp(f.vy * 0.08, -1, 1)) - a.hairY) * 0.25; a.hvy *= 0.72; a.hairY += a.hvy;
-        a.vx = f.vx;
+        a.accel=f.vx-(a.vx??f.vx);a.vx=f.vx;
         // Presentation triggers for the stepped turn cel and the air-jump flip (frozen with the fighter).
         if (a.lastFace !== undefined && a.lastFace !== f.face && f.state === "stand" && f.grounded && Math.abs(f.vx) < 2) a.turnT = 5;
         a.lastFace = f.face; if (a.turnT > 0) a.turnT -= dt * 60;
         if (a.lastJumps !== undefined && f.jumps < a.lastJumps && !f.grounded) a.flipT = 14;
         a.lastJumps = f.jumps; if (a.flipT > 0) a.flipT -= dt * 60;
-        if (f.state === "climb" && Math.abs(f.vy) > 0.1) a.climb += 1;
+        if (f.state === "climb" && Math.abs(f.vy) > 0.1) a.climb += dt * 60;
         a.blinkT -= dt; if (a.blinkT < 0) { a.wink = Math.random() < 0.25 && f.state === "stand"; a.blink = a.wink ? 0.45 : 0.12; a.blinkT = 2.5 + Math.random() * 3; }
         if (a.blink > 0) a.blink -= dt;
         a.sq *= Math.pow(.8,dt*60); a.throwPose=Math.max(0,(a.throwPose||0)-dt*60); a.wallPose=Math.max(0,(a.wallPose||0)-dt*60);
@@ -376,19 +387,37 @@
       const flash = f.spawnInv > 0 && this.settings.flashes && Math.floor(poseTime * 12) % 2 === 0;
       const tromb = !f.tromb;
       const alpha = f.state === "ko" ? Math.max(0.2, 1 - f.sf / 60) : flash ? 0.55 : 1;
-      // carried banner on the back
+      // One real objective pole, layered between the body and near hand.
       const b = world.banners.find(b => b.state === "carried" && b.carrier === f.id);
-      if (b) { const fb = Object.assign({}, b, { x: f.x - f.face * 12, y: f.y - 10, face: f.face }); if (this.lr && ctx === this.lrx) this.withArt(ctx, pen => FT.PixCampus.drawBannerFlag(pen, fb, this.t, true)); else E().bannerFlag(ctx, fb, this.t); }
+      const drawFlag = (hand) => {
+        if (!b) return;
+        const fb = Object.assign({}, b, { x: b.cdx !== undefined ? f.x+b.cdx : b.x, y: b.cdy !== undefined ? f.y+b.cdy : b.y, face:f.face });
+        if(hand) { fb.x=hand[0]; fb.y=hand[1]+b.h/2; }
+        const time=b.frozen ? poseTime : this.t;
+        if (this.lr && ctx === this.lrx) this.withArt(ctx, pen => FT.PixCampus.drawBannerFlag(pen, fb, time, true)); else E().bannerFlag(ctx, fb, time);
+      };
       const drawFn = (c, ff, o) => FT.drawFighter(c, ff, o, this.settings.style);
-      const base = { t: poseTime, anim: a, seat: f.seat, uniform: f.uniform, alpha, hasTromb: tromb, squash: a.sq, blink: a.blink > 0, wink: a.wink, smearColor: f.team ? "#ffe2bf" : "#dceaff", world };
+      if (FT.HairPhysics && !a.hairState) a.hairState=FT.HairPhysics.create();
+      const base = { hairState:a.hairState, hairTime:opt.hairTime??this.t, hairDt:opt.hairTime===undefined?dt:undefined, hairFrozen:!!opt.hairFrozen, t: poseTime, anim: a, seat: f.seat, uniform: f.uniform, alpha, hasTromb: tromb, squash: a.sq, blink: a.blink > 0, wink: a.wink, smearColor: f.team ? "#ffe2bf" : "#dceaff", world };
       const reforged = (this.settings.style ?? "reforged") === "reforged" && FT.CharReforged;
       const held = f.carry && f.carry.type === "prop" ? world.prop(f.carry.id) : null;
       const rider = f.carry && f.carry.type === "fighter" ? world.fighter(f.carry.id) : null;
       const drawHeld = p => { const q = p.cdx !== undefined ? Object.assign({}, p, { x: f.x + p.cdx, y: f.y + p.cdy }) : p; if (this.lr && ctx === this.lrx) this.drawPropPx(ctx, q); else E().prop(ctx, q); };
       let info;
-      if (reforged && (held || rider)) {
+      if (reforged && b) {
+        // Match interpolated carrier position in the grip IK as well as the flag art.
+        const wb = Object.create(world); wb.banners = world.banners.map(q => q===b && b.cdx!==undefined ? Object.assign({},q,{x:f.x+b.cdx,y:f.y+b.cdy}) : q);
+        const bo = Object.assign({},base,{world:wb});
+        const other=["stopwind","stopcast","led","counter","lasso","guard","gstun"].includes(f.state);
+        if(other) drawFlag();
+        drawFn(ctx,f,Object.assign({},bo,{layer:"back"}));
+        if(!other) drawFlag();
+        info=drawFn(ctx,f,Object.assign({},bo,{layer:"front"}));
+      } else if (reforged && (held || rider)) {
         // Layers: body and far arm, then the one real object (or the ally), then the near arm gripping it.
-        const ro = rider && { t: poseTime, anim: this.anim(rider), seat: rider.seat, uniform: rider.uniform, world };
+        const ra=rider&&this.anim(rider);
+        if(ra&&FT.HairPhysics&&!ra.hairState)ra.hairState=FT.HairPhysics.create();
+        const ro = rider && { hairState:ra.hairState,hairTime:opt.hairTime??this.t,hairDt:opt.hairTime===undefined?dt:undefined,hairFrozen:!!opt.hairFrozen,t:poseTime,anim:ra,seat:rider.seat,uniform:rider.uniform,world };
         if (rider) drawFn(ctx, rider, Object.assign({}, ro, { layer: "back" }));
         const behind = held && FT.Carry && FT.Carry.profile(held).behind;
         if (behind) drawHeld(held);
@@ -399,15 +428,25 @@
       } else {
         info = drawFn(ctx, f, base);
         if (held) drawHeld(held);
+        if (b) drawFlag(info.hand);
       }
       a.hand = info.hand;
+      if(f.state==="netted"){
+        ctx.save(); const x=f.x,y=f.y-37;
+        for(let i=0;i<4;i++){
+          const yy=y-24+i*13;ctx.strokeStyle="#403027";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-19,yy+5);ctx.lineTo(x+19,yy-5);ctx.stroke();
+          ctx.strokeStyle="#c5a174";ctx.lineWidth=2.5;ctx.stroke();
+        }
+        ctx.fillStyle="#312720";ctx.fillRect(x-20,y-57,40,5);ctx.fillStyle="#f1cd85";ctx.fillRect(x-19,y-56,38*clamp((f.netMash||0)/8,0,1),3);
+        ctx.restore();
+      }
       if (f.state === "counter" && f.counterLive) {
         ctx.save(); ctx.strokeStyle = "rgba(244,196,48,.85)"; ctx.lineWidth = 2; ctx.setLineDash([3, 4]);
         ctx.beginPath(); ctx.ellipse(f.x, f.y - 38, 26, 42, 0, 0, 7); ctx.stroke(); ctx.restore();
       }
       if (f.state === "guard" || f.state === "gstun") {
         ctx.save(); ctx.strokeStyle = f.guardT <= 6 ? "rgba(124,242,255,.9)" : "rgba(160,210,255,.55)"; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.arc(f.x + f.face * 6, f.y - 36, 30, -1.2 * f.face + (f.face < 0 ? Math.PI : 0) - 0.3, 1.2 * f.face + (f.face < 0 ? Math.PI : 0) + 0.3); ctx.stroke(); ctx.restore();
+        ctx.beginPath(); ctx.ellipse(f.x, f.y - (f.crouch ? 26 : 36), 30, f.crouch ? 32 : 42, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
       }
       if (f.state === "stopcast") {
         ctx.save();ctx.strokeStyle="#e7d9a3";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(info.hand[0],info.hand[1],10-f.sf*2,0,Math.PI*2);ctx.stroke();ctx.restore();
@@ -416,6 +455,26 @@
         ctx.save(); const k=clamp((f.stopCharge||0)/FT.fighters.canary.stop.frames,0,1), x=info.hand[0],y=info.hand[1],n=8+14*(1-k);
         ctx.strokeStyle="#e7d9a3";ctx.lineWidth=1.6;for(const d of [-1,1]){ctx.beginPath();ctx.moveTo(x+d*n,y-5);ctx.lineTo(x+d*(n-4),y);ctx.lineTo(x+d*n,y+5);ctx.stroke();}
         ctx.fillStyle="#292b38";ctx.fillRect(f.x-17,f.y-94,34,4);ctx.fillStyle="#e6c86e";ctx.fillRect(f.x-16,f.y-93,32*k,2);ctx.restore();
+      }
+    }
+    drawNets(ctx,world,visible){
+      for(const n of world.nets||[]){
+        const cx=(n.x0+n.x1)/2,cy=(n.y0+n.y1)/2;if(!visible(n.room,cx,cy))continue;
+        const k=Math.min(1,(n.age+1)/6), x0=cx+(n.x0-cx)*k,x1=cx+(n.x1-cx)*k,y0=n.y1+(n.y0-n.y1)*k,y1=n.y1;
+        const cols=Math.max(2,Math.round((n.x1-n.x0)/18)),rows=Math.max(3,Math.round((n.y1-n.y0)/18));
+        const dx=(x1-x0)/cols,dy=(y1-y0)/rows;
+        ctx.save();
+        const rope=(a,b,c,d,w=4.5)=>{ctx.strokeStyle="#49382d";ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();ctx.strokeStyle="#c7a679";ctx.lineWidth=w-2;ctx.stroke();};
+        if(n.ax!==undefined){rope(x0,y0,n.ax,n.ay,5);rope(x1,y0,n.ax,n.ay,5);}
+        for(let i=0;i<=cols;i++)rope(x0+i*dx,y0,x0+i*dx,y1,i===0||i===cols?6:4.5);
+        for(let j=0;j<=rows;j++){
+          if(n.hp===1 && j===Math.floor(rows/2)){rope(x0,y0+j*dy,cx-7,y0+j*dy+4);rope(cx+7,y0+j*dy+4,x1,y0+j*dy);}
+          else rope(x0,y0+j*dy,x1,y0+j*dy,j===0||j===rows?6:4.5);
+        }
+        for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){const x=x0+i*dx,y=y0+j*dy;ctx.fillStyle="#58412f";ctx.fillRect(x-3,y-3,6,6);ctx.fillStyle="#e2c292";ctx.fillRect(x-1.5,y-2,3,3);}
+        // Canvas rope end wraps and metal eyelets; team fabric tags, not magic energy.
+        for(const x of [x0,x1]){ctx.fillStyle="#373842";ctx.fillRect(x-4,y0-5,8,8);ctx.fillStyle="#adb1ac";ctx.fillRect(x-2,y0-3,4,4);ctx.fillStyle=n.team?"#d98346":"#5278b0";ctx.fillRect(x-4,y0+8,8,12);}
+        ctx.restore();
       }
     }
     wire(ctx, f) {
@@ -519,7 +578,9 @@
     }
     drawStops(ctx, world, view, visRooms, visible, opt) {
       const fl = this.settings.flashes;
+      const painted=new Set();
       for (const s of world.stops) {
+        if(painted.has(s.room))continue;painted.add(s.room);
         const r = C.rooms[s.room]; if (!visRooms.includes(r)) continue;
         if (s.room !== this.cam.room && !(r.outdoor && C.rooms[this.cam.room].outdoor)) continue;
         const full = s.kind === "full";
@@ -543,7 +604,8 @@
         }
         ctx.restore();
         // the stopper keeps her colour; everything she holds lives in her time
-        const f = world.fighter(s.owner);
+        for(const active of world.stops.filter(t=>t.room===s.room)){
+        const f = world.fighter(active.owner);
         if (f && visible(f.room, f.x, f.y)) {
           this.fighter(ctx, world, f, 0, opt);
           if (f.lasso && f.lasso.phase !== "wind") this.wire(ctx, f);
@@ -553,19 +615,16 @@
         // remaining-time arc at the stopper (small, not a clock face)
         if (f) {
           ctx.save(); ctx.strokeStyle = "#f4c430"; ctx.lineWidth = 3; ctx.globalAlpha = 0.9;
-          ctx.beginPath(); ctx.arc(f.x, f.y - 104, 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (s.t / s.max)); ctx.stroke(); ctx.restore();
+          ctx.beginPath(); ctx.arc(f.x, f.y - 104, 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (active.t / active.max)); ctx.stroke(); ctx.restore();
+        }
         }
       }
-      // expanding wave at the moment time stops / resumes
+      // expanding wave at the moment time stops; resume is the per-viewport reveal.
       for (const w of this.stopFx) {
         w.t++;
         if (w.room !== this.cam.room) continue;
         const r = C.rooms[w.room];
-        if(w.kind==="resume"){
-          const k=w.t/18;if(k<1){ctx.save();ctx.globalAlpha=(1-k)*.55*(this.settings.intense?1:.35);ctx.strokeStyle="#e9d6ac";ctx.lineWidth=2;
-            const cx=Number.isFinite(w.x)?w.x:view.x+view.w/2,cy=Number.isFinite(w.y)?w.y:view.y+view.h/2;
-            const d=40+k*view.w;for(const dir of [-1,1]){ctx.beginPath();ctx.moveTo(cx+dir*d,cy-28);ctx.lineTo(cx+dir*d*1.08,cy);ctx.lineTo(cx+dir*d,cy+28);ctx.stroke();}ctx.restore();}
-        }else if (w.kind === "full" || w.kind === "mini") {
+        if (w.kind === "full" || w.kind === "mini") {
           const k = w.t / (w.kind === "full" ? 22 : 12);
           ctx.save(); ctx.globalAlpha = Math.max(0,1-k) * 0.65 * fl; ctx.strokeStyle = w.kind === "full" ? "#e9f0ff" : "#fff3dc"; ctx.lineWidth = 3 + (1 - k) * 6;
           ctx.beginPath(); ctx.arc(w.x, w.y, k * (w.kind === "full" ? 900 : 260), 0, 7); ctx.stroke(); ctx.restore();

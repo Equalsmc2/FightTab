@@ -12,6 +12,7 @@
 
   // stance: light | chest | side | long | bulky | cradle | heavy
   const PROFILES = {
+    banner:   { hold: [12, -39], grips: { n: [0, 0] }, stance: "light", note: "one hand around the upright flagpole" },
     ball:     { hold: [12, -38], grips: { n: [-1, 7] },              stance: "light", note: "relaxed one-hand cup at the waist, palm under the ball" },
     lacrosse: { hold: [12, -39], grips: { n: [-1, 6] },              stance: "light", note: "small ball cupped in one hand" },
     can:      { hold: [13, -38], grips: { n: [-3, 1] },              stance: "light", note: "one hand wrapped around the can, upright" },
@@ -50,6 +51,7 @@
   // Target offset of the prop's bottom-centre from the carrier's feet, and its held angle.
   function target(p, c) {
     const pr = profile(p), face = c.face || 1;
+    if (p.kind === "banner" && c.state === "climb") return { dx: 10.8 * face, dy: -36 + p.h / 2, ang: 0 };
     return { dx: pr.hold[0] * face, dy: pr.hold[1] + p.h / 2, ang: (pr.ang || 0) * face };
   }
   // Ticks the object takes to travel between its pick-up spot and the grip (heavier = slower).
@@ -82,6 +84,16 @@
   const toRig = (f, q) => [(q[0] - f.x) * (f.face || 1) / 1.5, -(q[1] - f.y) / 1.5];
   function applyPose(pose, f, w, cel) {
     const out = Object.assign({}, pose);
+    if (f.banner >= 0 && w.banners[f.banner]?.carrier === f.id) {
+      const b = w.banners[f.banner];
+      if (f.state === "climb" && out.climbGrip) { out.climbGrip = { hands: [24, out.climbGrip.hands[1]], feet: out.climbGrip.feet }; return out; }
+      const grip = gripWorld(b, "n", f.face || 1);
+      // Watch and hand-based special poses retain their near hand; hold the pole with the other.
+      const other = ["stopwind", "stopcast", "led", "counter", "lasso", "guard", "gstun"].includes(f.state);
+      out.yaw = 0; out.reach = { [other ? "fa" : "na"]: toRig(f, grip) };
+      return out;
+    }
+    if (!f.carry) return out;
     if (f.carry.type === "fighter") {
       const r = w.fighter(f.carry.id); if (!r) return out;
       const st = STANCE.cradle;

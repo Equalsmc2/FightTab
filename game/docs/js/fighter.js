@@ -6,7 +6,7 @@
   const BUF = 8;
   const NAMES = U.BUTTONS;
   const HIT_STATES = new Set(["hit", "tumble"]);
-  const prof = f => FT.fighters[f.char];
+  const prof = f => f.practiceProfile || FT.fighters[f.char];
 
   const has = (f, n) => f.buf[n] > 0;
   // direction held when a button was pressed (so buffered inputs keep their direction)
@@ -17,14 +17,24 @@
   const vert = f => (held(f, "down") ? 1 : 0) - (held(f, "up") ? 1 : 0);
   const inHitstun = f => HIT_STATES.has(f.state) || f.state === "grabbed";
   const alive = f => f.state !== "ko" && f.state !== "dead";
-  const height = f => (f.state === "down" ? 26 : f.crouch ? prof(f).crouchH : f.h);
+  const height = f => (["slide","landroll"].includes(f.state) ? 26 : f.state === "down" ? 26 : f.crouch ? prof(f).crouchH : f.h);
 
   function input(w, f, bits) {
     f.prevHeld = f.held; f.held = bits >>> 0;
     const press = f.held & ~f.prevHeld;
-    if (f.frozen) { f.buf = {}; return; }
+    if (f.frozen) {
+      f.buf = {};
+      if (w.roomResuming(f.room)) return;
+      // A frozen fighter can spend a fully banked watch on the input edge. An already
+      // requested cast interrupted only by another stop is also a valid activation.
+      if (((press & B.ability) || f.state === "stopcast") && alive(f) && f.stopCharge >= prof(f).stop.minCharge && !w.stops.some(t => t.owner === f.id)) {
+        const frames=f.stopCharge; f.stopCharge=0; f.stopReady=0; if(f.state==="stopwind"||f.state==="stopcast")stand(f);
+        w.beginStop(f,"full",frames); w.computeFrozen();
+      }
+      return;
+    }
     if (f.hitstop <= 0) for (const k in f.buf) if (f.buf[k] > 0) f.buf[k]--;
-    for (let i = 0; i < NAMES.length; i++) if (press & B[NAMES[i]]) { f.buf[NAMES[i]] = BUF; f.pdir[NAMES[i]] = f.held & 15; }
+    for (let i = 0; i < NAMES.length; i++) if (press & B[NAMES[i]]) { f.buf[NAMES[i]] = NAMES[i] === "jump" ? 6 : NAMES[i] === "dash" ? 4 : BUF; f.pdir[NAMES[i]] = f.held & 15; }
     f.prefV = held(f, "up") ? -1 : held(f, "down") ? 1 : 0;
     if (inHitstun(f)) f.prefV = 0;
   }
@@ -35,16 +45,20 @@
   // ---------------------------------------------------------------- update
   function update(w, f) {
     const P = prof(f);
+    if (f.frozen) return;
     if (f.state === "dead") {
       f.respawn--; if (f.respawn <= 0) respawn(w, f);
       return;
     }
-    if (f.frozen) return;
     if (f.hitstop > 0) { f.hitstop--; return; }
+    // Net use is a single airborne resource: only actual supported footing restores it.
+    const footing=f.grounded && f.state!=="climb" && (!f.ground?.mass || f.ground.grounded && !f.ground.armed);
+    if (footing && w.supports(f,2).length) { f.lassoUsed=false; f.coyote=7; }
+    else if(f.coyote>0) f.coyote--;
     f.sf++;
     if (f.inv > 0) f.inv--;
     if (f.spawnInv > 0) f.spawnInv--;
-    for (const k of ["escapeCd", "slamCd", "cdCounter", "cdLed", "doorLock", "dropT", "parryCd"]) if (f[k] > 0) f[k]--;
+    for (const k of ["techLock","wallLock","climbLock","netDetach", "escapeCd", "slamCd", "doorLock", "dropT", "parryCd"]) if (f[k] > 0) f[k]--;
 
     if (f.tromb && !w.prop(f.tromb)) { f.tromb = 0; }
     if (f.tromb) {
@@ -59,7 +73,8 @@
       case "stand": case "crouch": doStand(w, f, P); break;
       case "squat": doSquat(w, f, P); break;
       case "air": doAir(w, f, P); break;
-      case "land": if (f.sf >= f.lag) stand(f); else f.vx = approach(f.vx, 0, 0.9); if (f.sf >= 2 && f.lag <= 3) actGround(w, f, P); break;
+      case "slide": case "landroll": case "wallslide": case "ledge": case "mantle": case "vault": traverse(w,f,P); break;
+      case "land": if(!P.legacy && f.lag<=2){stand(f);doStand(w,f,P);break;} if (f.sf >= f.lag) stand(f); else f.vx = approach(f.vx, 0, 0.9); if (f.sf >= 2 && f.lag <= 3) actGround(w, f, P); break;
       case "dash": doDash(w, f, P); break;
       case "airdash": doAirDash(w, f, P); break;
       case "dodge": doDodge(w, f, P); break;
@@ -82,13 +97,16 @@
       case "counter": doCounter(w, f, P); break;
       case "led": doLed(w, f, P); break;
       case "toss": doToss(w, f, P); break;
-      case "lasso": doLasso(w, f, P); break;
+      case "lasso": doNetCast(w, f, P); break;
+      case "netted": doNetted(w, f, P); break;
       case "stopwind": doStopWind(w, f, P); break;
       case "stopcast": doStopCast(w, f, P); break;
       case "ko": f.vx *= 0.97; f.vy = Math.min(f.vy + P.gravity, P.fall); if (f.sf >= 54) { setState(f, "dead"); f.respawn = Math.max(10, w.opt.respawn - 54); } break;
     }
+    // Manual cancellation may begin the room reveal during this very update.
+    if(f.frozen && w.roomResuming(f.room))return;
     // physics
-    if (!["grabbed", "carried", "door", "climb", "dead"].includes(f.state)) {
+    if (!["grabbed", "carried", "door", "climb", "netted", "dead", "ledge"].includes(f.state)) {
       if (f.grounded && !["hit", "tumble", "ko"].includes(f.state)) f.vy = 0;
       w.moveBody(f);
       if (f.grounded && f.state === "air") { /* landed inside moveBody */ }
@@ -108,6 +126,10 @@
   function groundMove(w, f, P) {
     const h = horiz(f), sp = w.spillAt(f);
     const max = P.run * carryMul(f);
+    if (h && !f.crouch && !P.legacy) {
+      const rate=f.vx*h<0?P.reverse:Math.abs(f.vx)>max?P.traction:P.accel;
+      f.face=h; f.vx=approach(f.vx,h*max,rate*(sp?.25:1));return;
+    }
     if (h && !f.crouch) { f.face = h; f.vx = approach(f.vx, h * max, P.accel * (sp ? 0.25 : 1)); }
     else f.vx = approach(f.vx, 0, P.brake * (sp ? 0.08 : 1) * (f.crouch ? 1.3 : 1));
   }
@@ -116,6 +138,7 @@
     f.state = f.crouch ? "crouch" : "stand";
     if (!f.grounded) { setState(f, "air"); return; }
     if (actGround(w, f, P)) return;
+    if(!P.legacy && f.crouch && !f.carry && Math.abs(f.vx)>P.run*.64){setState(f,"slide");return;}
     groundMove(w, f, P);
   }
   function actGround(w, f, P) {
@@ -123,8 +146,8 @@
     const h = horiz(f);
     if (has(f, "jump")) {
       use(f, "jump");
-      if (held(f, "down") && f.ground && (f.ground.kind && f.ground.id)) { // drop through a one-way platform
-        f.drop = f.ground.id; f.dropT = 14; f.grounded = false; f.ground = null; f.vy = 2; setState(f, "air"); f.crouch = false; return true;
+      if (held(f, "down") && f.ground && (typeof f.ground.id==="string" && f.ground.kind)) { // drop through a one-way platform
+        f.coyote=0; f.drop = f.ground.id; f.dropT = 14; f.grounded = false; f.ground = null; f.vy = 2; setState(f, "air"); f.crouch = false; return true;
       }
       setState(f, "squat"); f.crouch = false; return true;
     }
@@ -137,22 +160,27 @@
     if (held(f, "guard") && !f.carry) { setState(f, "guard"); f.guardT = 0; return true; }
     if (has(f, "interact")) { use(f, "interact"); if (tryDoor(w, f)) return true; }
     if (has(f, "env")) { use(f, "env"); trySwitch(w, f); }
+    if (vert(f) && tryNet(w,f)) return true;
     if (held(f, "up") && tryLadder(w, f, -1)) return true;
     if (held(f, "down") && tryLadder(w, f, 1)) return true;
     return false;
   }
   // Inputs valid on the ground and in the air.
   function actCommon(w, f, P) {
-    if (has(f, "pass")) { use(f, "pass"); if (f.banner >= 0) w.passBanner(f, { x: horiz(f), y: vert(f) }); }
+    if (has(f, "pass")) { use(f, "pass"); if (f.banner >= 0) { throwBanner(w,f); return true; } }
     if (has(f, "ping")) { use(f, "ping"); w.ping(f, "here"); }
     if (has(f, "ability")) { use(f, "ability"); if (held(f, "ability") && tryAbility(w, f, P)) return true; }
     if (has(f, "special")) { f.spDir = dirOf(f, "special"); use(f, "special"); const r = trySpecial(w, f, P); f.spDir = undefined; if (r) return true; }
     if (has(f, "grab")) { use(f, "grab"); if (tryGrab(w, f, P)) return true; }
     for (const [btn, L] of [["heavy", "H"], ["medium", "M"], ["light", "L"]]) {
       if (has(f, btn)) {
+        if (f.banner >= 0) { use(f, btn); throwBanner(w,f); return true; }
         if (f.carry && f.carry.type === "fighter") { use(f, btn); return false; }
         if (f.carry && f.carry.type === "prop") { use(f, btn); throwProp(w, f); return true; }
-        const mv = pickMove(f, L); use(f, btn); startAttack(w, f, mv); f.chain = [f.move]; f.chainRB = false; return true;
+        let mv=pickMove(f,L);
+        const runIn=horiz(f) && horiz(f)*f.vx>=P.run*.65 && !vert(f);
+        if(L==="L" && f.grounded && !(f.held&U.NO_AUTO) && P.pursuitRoute && (mv==="8L" || runIn)) mv=P.pursuitRoute[0];
+        use(f,btn);startAttack(w,f,mv);f.chain=[f.move];f.chainRB=false; return true;
       }
     }
     return false;
@@ -167,14 +195,16 @@
     return "5" + L;
   }
   function doSquat(w, f, P) {
-    f.vx = approach(f.vx, 0, 0.4);
-    if (has(f, "dash")) { // instant air dash
+    if(P.legacy) f.vx = approach(f.vx, 0, 0.4);
+    if (has(f, "dash") && f.airDash>0 && !f.carry && f.banner<0) { // instant air dash
       use(f, "dash"); f.grounded = false; f.ground = null; f.vy = P.shortHop * 0.55; f.y -= 2; startAirDash(w, f, P, true); return;
     }
     if (f.sf >= P.jumpSquat) {
       const full = held(f, "jump");
       f.vy = full ? P.jump : P.shortHop; f.grounded = false; f.ground = null; f.y -= 1;
-      const h = horiz(f); if (h) { f.face = h; f.vx = approach(f.vx, h * P.airMax, 2.5); }
+      f.coyote=0; f.jumpCut=full && !P.legacy;
+      const h=horiz(f); if(h){f.face=h;if(P.legacy)f.vx=approach(f.vx,h*P.airMax,2.5);}
+      if(!P.legacy){f.vx+=f.surfaceVX||0;f.vy+=Math.min(4,f.surfaceVY||0);}
       setState(f, "air"); f.fastFall = false;
       w.ev("jump", { id: f.id, x: f.x, y: f.y, room: f.room, short: !full });
     }
@@ -182,32 +212,46 @@
   // ---------------------------------------------------------------- air
   function airDrift(f, P) {
     const h = horiz(f), m = carryMul(f);
-    if (h) f.vx = approach(f.vx, h * P.airMax * m, P.airAccel);
-    else f.vx = approach(f.vx, 0, 0.05);
+    if(!P.legacy && h && f.vx*h>P.airMax*m) f.vx=approach(f.vx,h*P.airMax*m,P.traction*.5);
+    else if (h) f.vx = approach(f.vx, h * P.airMax * m, P.airAccel);
+    else f.vx = approach(f.vx, 0, P.legacy?.05:P.airBrake);
   }
   function gravity(f, P) {
+    if(f.jumpCut && !held(f,"jump")){if(f.vy<0)f.vy=Math.max(f.vy*Math.abs(P.shortHop/P.jump),P.shortHop);f.jumpCut=false;}
+    if(f.vy>=0) f.jumpCut=false;
+    const pull=P.legacy?P.gravity:Math.abs(f.vy)<1.9?P.apex:f.vy<0?P.rise:P.gravity;
     if (f.fastFall && f.vy > -1) f.vy = P.fastFall;
-    else f.vy = Math.min(f.vy + P.gravity, P.fall);
+    else f.vy = Math.min(f.vy + pull, P.fall);
   }
   function doAir(w, f, P) {
     if (f.grounded) { stand(f); return; }
-    if (actAir(w, f, P)) return;
+    if (actAir(w,f,P)) return;
+    const side=horiz(f);
+    if (!P.legacy && side && held(f,"up") && !f.carry && !f.wallLock && f.vy>=-2) {
+      for (const p of w.staticPlats) {
+        if (p.y0===p.y1 && Math.abs((side>0?p.x0:p.x1)-f.x-side*f.w/2)<=5 && grabEdge(w,f,p,side)) return;
+      }
+    }
     airDrift(f, P); gravity(f, P);
   }
   function actAir(w, f, P) {
     if (actCommon(w, f, P)) return true;
-    if (has(f, "jump") && f.jumps > 0 && f.carry?.type !== "fighter") {
+    if(!P.legacy && has(f,"jump") && f.coyote>0){use(f,"jump");f.coyote=0;f.vy=P.jump;f.jumpCut=true;f.fastFall=false;w.ev("jump",{id:f.id,x:f.x,y:f.y,room:f.room});return true;}
+    if (has(f, "jump") && f.jumps > 0 && f.carry?.type !== "fighter" &&
+       (P.legacy || f.vy<3 || !w.supports(f,Math.min(18,f.vy+2)).some(s=>s.y>=f.y))) {
       use(f, "jump"); f.jumps--; f.vy = P.airJump; f.fastFall = false;
-      const h = horiz(f); f.vx = h ? h * 3.6 : f.vx * 0.6; if (h) f.face = h;
+      const h = horiz(f); f.jumpCut=false;f.vx=P.legacy?(h?h*3.6:f.vx*.6):h&&f.vx*h<0?h*2.8:f.vx; if (h) f.face = h;
       w.ev("jump2", { id: f.id, x: f.x, y: f.y, room: f.room }); return false;
     }
     if (has(f, "dash") && !f.carry) {
-      use(f, "dash");
-      if (held(f, "guard")) { setState(f, "adodge"); f.inv = 15; f.vx *= 0.5; f.vy *= 0.4; return true; }
+      if(f.airDash<=0 || f.banner>=0)return false;
+      use(f,"dash");
+      if (held(f, "guard")) { f.airDash--;setState(f, "adodge"); f.inv = 15; f.vx *= 0.5; f.vy *= 0.4; return true; }
       if (f.airDash > 0 && f.banner < 0) { startAirDash(w, f, P, false); return true; }
     }
-    if (held(f, "guard") && !f.carry) { setState(f, "guard"); f.guardT = 0; return true; }
+    if(held(f,"guard") && !f.carry && !(horiz(f) && f.vy>6 && w.supports(f,24).length)){setState(f,"guard");f.guardT=0;return true;}
     if (has(f, "down") && f.vy > -2 && !f.fastFall) { use(f, "down"); f.fastFall = true; }
+    if (vert(f) && tryNet(w,f)) return true;
     if (held(f, "up") && tryLadder(w, f, -1)) return true;
     return false;
   }
@@ -216,13 +260,16 @@
     if (!h && !v) h = f.face;
     if (instant && v > 0) v = 0;
     const len = Math.hypot(h, v) || 1;
-    f.adx = h / len; f.ady = v / len * 0.8; if (h) f.face = h;
-    f.airDash = 0; setState(f, "airdash"); f.fastFall = false;
+    f.adx = h / len; f.ady = v / len * 0.8; f.backDash=!!h && h!==f.face;
+    if(h && P.legacy) f.face=h;
+    f.coyote=0;f.jumpCut=false;f.airDash--;
+    if(!P.legacy){f.vx=f.adx*P.airDash.speed;f.vy=f.ady*P.airDash.speed;}
+    setState(f, "airdash"); f.fastFall = false;
     w.ev("airdash", { id: f.id, x: f.x, y: f.y, room: f.room, dir: f.face });
   }
   function doAirDash(w, f, P) {
     const A = P.airDash;
-    const k = f.sf < A.frames - 3 ? 1 : 0.6;
+    const k = !P.legacy || f.sf < A.frames - 3 ? 1 : .6;
     f.vx = f.adx * A.speed * k; f.vy = f.ady * A.speed * k;
     if (f.sf >= 4) {
       for (const [btn, L] of [["heavy", "H"], ["medium", "M"], ["light", "L"]]) if (has(f, btn)) {
@@ -230,12 +277,13 @@
       }
       if (has(f, "special")) { f.spDir = dirOf(f, "special"); use(f, "special"); const r = trySpecial(w, f, P); f.spDir = undefined; if (r) return; }
     }
-    if (f.sf >= A.frames) { f.vx *= 0.7; f.vy *= 0.4; setState(f, f.grounded ? "land" : "air"); f.lag = 3; }
+    if (f.sf >= A.frames) { f.vx*=P.legacy?.7:P.retention; f.vy*=P.legacy?.4:P.retention; setState(f, f.grounded ? "land" : "air"); f.lag = 3; }
     if (f.grounded && f.sf > 2) { f.lag = 3; setState(f, "land"); }
   }
   function doDash(w, f, P) {
     const D = P.dash;
-    f.vx = f.face * (D.speed - (D.speed - P.run) * (f.sf / D.frames)) * (w.spillAt(f) ? 1.1 : 1);
+    if(!P.legacy && held(f,"down") && f.grounded && !f.carry){f.crouch=true;setState(f,"slide");return;}
+    f.vx = f.face * (D.speed - (D.speed - (P.legacy?P.run:D.speed*P.retention)) * (f.sf / D.frames)) * (w.spillAt(f) ? 1.1 : 1);
     if (!f.grounded) { setState(f, "air"); return; }
     if (f.sf >= 3) {
       if (has(f, "jump")) { use(f, "jump"); setState(f, "squat"); return; }
@@ -260,15 +308,17 @@
       f.spDir=dirOf(f,"special"); use(f,"special"); const r=trySpecial(w,f,P); f.spDir=undefined; if(r)return;
     }
     if (!held(f, "guard")) { f.parryCd = 16; stand(f); return; }
+    if (f.banner >= 0 && has(f,"pass")) { use(f,"pass"); throwBanner(w,f); return; }
     if (has(f, "dash")) {
       use(f, "dash");
       if (f.grounded) { setState(f, "dodge"); f.roll = horiz(f); w.ev("dodge", { id: f.id, x: f.x, y: f.y, room: f.room }); }
-      else { setState(f, "adodge"); f.inv = 15; }
+      else if(f.airDash>0 && f.banner<0){f.airDash--;setState(f,"adodge");f.inv=15;}
       return;
     }
     if (f.grounded && has(f, "jump")) { use(f, "jump"); setState(f, "squat"); return; }
     if (has(f, "grab")) { use(f, "grab"); if (tryGrab(w, f, P)) return; }
     for (const [btn, L] of [["heavy", "H"], ["medium", "M"], ["light", "L"]]) if (has(f, btn)) {
+      if (f.banner >= 0) { use(f, btn); throwBanner(w,f); return; }
       const mv = pickMove(f, L); use(f, btn); startAttack(w, f, mv); f.chain = [f.move]; return;
     }
   }
@@ -276,7 +326,9 @@
   function startAttack(w, f, id) {
     const m = prof(f).moves[id]; if (!m) return;
     f.state = "attack"; f.move = id; f.sf = 0; f.hitIds = []; f.hitAny = false; f.blocked = false; f.atkSerial++;
-    f.crouch = !!m.crouch; f.fastFall = false;
+    f.crouch=!!m.crouch;f.fastFall=false;f.jumpCut=false;f.coyote=0;f.confirmId=0;
+    if(!f.grounded && m.stall) f.vy=Math.min(f.vy,m.stall);
+    if(!f.grounded && m.thrust) f.vx=clamp(f.vx+f.face*m.thrust,-14,14);
     if (f.spawnInv > 0) f.spawnInv = 0;
     w.ev("swing", { id: f.id, x: f.x, y: f.y, room: f.room, lvl: m.lvl, move: id });
   }
@@ -292,7 +344,20 @@
     else if (!m.dive || f.sf < m.s || f.sf >= m.s + m.a) { airDrift(f, P); gravity(f, P); }
     // cancels (hit-confirm; block allows chains but not jump/dash cancels)
     if (f.hitAny && f.sf >= m.s) {
-      const lvl = m.lvl;
+      const lvl=m.lvl, route=P.pursuitRoute, step=route?.indexOf(f.move)??-1;
+      if(step>=0 && step+1<route.length && !f.blocked && has(f,"light") && !(f.held&U.NO_AUTO) &&
+         !(dirOf(f,"light")&B.down) && !["heavy","medium","dash","jump"].some(b=>has(f,b)) &&
+         f.sf<=m.s+m.a+9 && f.chain.length===step+1){
+        const target=w.fighter(f.confirmId);
+        if(target && alive(target) && target.room===f.room && (!step || !f.grounded)){
+          const next=route[step+1],ticks=P.moves[next].s+1;use(f,"light");
+          // One physical impulse on confirmation; the opponent remains independently simulated.
+          f.vx=clamp(target.vx+(target.x-f.x-f.face*28)/ticks,-8,8);
+          f.vy=clamp(target.vy+(target.y-f.y)/ticks,-15,8);
+          if(!step){f.grounded=false;f.ground=null;w.ev("jump",{id:f.id,x:f.x,y:f.y,room:f.room});}
+          startAttack(w,f,next);f.chain.push(next);return;
+        }
+      }
       for (const [btn, L, l2] of [["heavy", "H", 3], ["medium", "M", 2], ["light", "L", 1]]) {
         if (!has(f, btn)) continue;
         const d = dirOf(f, btn);
@@ -313,12 +378,15 @@
         }
       }
       if (!f.blocked) {
+        if(!f.grounded && has(f,"down") && !["heavy","medium","light"].some(b=>has(f,b))){
+          use(f,"down");f.fastFall=true;f.vy=Math.max(1,f.vy);setState(f,"air");return;
+        }
         if (f.grounded && (lvl >= 2 || m.jumpCancel) && has(f, "jump")) {
           use(f, "jump"); f.vy = m.jumpCancel ? P.jump * 1.08 : P.jump; f.grounded = false; f.ground = null; f.jumps = P.airJumps; f.y -= 1;
-          const h = horiz(f); f.vx = h * 3.4; setState(f, "air"); w.ev("jump", { id: f.id, x: f.x, y: f.y, room: f.room }); return;
+          f.coyote=0;const h=horiz(f);if(h)f.vx=approach(f.vx,h*P.run,3.4); setState(f, "air"); w.ev("jump", { id: f.id, x: f.x, y: f.y, room: f.room }); return;
         }
-        if (!f.grounded && has(f, "dash") && f.airDash > 0) { use(f, "dash"); startAirDash(w, f, P, false); return; }
-        if (!f.grounded && has(f, "jump") && f.jumps > 0 && lvl >= 2) { use(f, "jump"); f.jumps--; f.vy = P.airJump; setState(f, "air"); w.ev("jump2", { id: f.id, x: f.x, y: f.y, room: f.room }); return; }
+        if (!f.grounded && !f.carry && f.banner<0 && P.dashCancel && has(f,"dash") && f.airDash>0) { use(f, "dash"); startAirDash(w, f, P, false); return; }
+        if (!f.grounded && has(f, "jump") && f.jumps > 0 && lvl >= P.airJumpCancelLevel) { use(f, "jump"); f.jumps--; f.vy = P.airJump; setState(f, "air"); w.ev("jump2", { id: f.id, x: f.x, y: f.y, room: f.room }); return; }
       }
       if (!f.blocked && has(f, "ability") && held(f, "ability")) { use(f, "ability"); if (tryAbility(w, f, P)) return; }
       if (has(f, "special")) { f.spDir = dirOf(f, "special"); use(f, "special"); const r = trySpecial(w, f, P); f.spDir = undefined; if (r) return; }
@@ -326,9 +394,12 @@
     if (f.sf >= total) { f.crouch = f.grounded && held(f, "down"); stand(f); }
   }
   function land(w, f, speed) {
-    f.jumps = prof(f).airJumps; f.airDash = 1; f.lassoUsed = false; f.fastFall = false;
+    const stable=!f.ground?.mass || f.ground.grounded && !f.ground.armed && !f.ground.carrier;
+    if(stable){f.jumps=prof(f).airJumps;f.airDash=prof(f).airDashes;f.lassoUsed=false;f.wallSpent=0;}
+    f.fastFall=false;f.jumpCut=false;f.landSpeed=speed;
     const P = prof(f);
     if (f.state === "hit" || f.state === "tumble") {
+      if(tech(w,f,0))return;
       if (f.gbFlag && speed > 6 && !f.combo.gb) {
         f.combo.gb = true; f.gbFlag = false; f.vy = -speed * 0.62; f.grounded = false; f.hs += 10;
         w.ev("groundbounce", { id: f.id, x: f.x, y: f.y, room: f.room }); return;
@@ -341,25 +412,109 @@
     }
     if (f.state === "attack") {
       const m = P.moves[f.move];
-      if (m.air) { f.lag = m.land || 6; setState(f, "land"); f.vx *= 0.5; w.ev("land", { id: f.id, x: f.x, y: f.y, room: f.room }); }
+      if (m.air) { f.lag = m.land || 6; setState(f, "land"); f.vx*=P.legacy?.5:P.retention; w.ev("land", { id: f.id, x: f.x, y: f.y, room: f.room }); }
       return;
     }
-    if (["air", "airdash", "adodge", "recover", "escape", "lasso"].includes(f.state)) {
-      if (f.state === "lasso" && f.lasso && f.lasso.phase === "reel") return;
+    if (["air","airdash","adodge","recover","escape","lasso","wallslide","vault","mantle"].includes(f.state)) {
+      if(f.state==="lasso")return;
+      if(f.state==="air" && speed>9 && has(f,"guard") && horiz(f)){use(f,"guard");f.face=horiz(f);f.vx=f.face*Math.max(5,Math.abs(f.vx));f.crouch=true;setState(f,"landroll");return;}
       f.lag = f.state === "adodge" ? 8 : 2; setState(f, "land");
       if (speed > 4) w.ev("land", { id: f.id, x: f.x, y: f.y, room: f.room, power: speed });
     }
     if (f.state === "ko") { f.vx *= 0.5; }
   }
+  function tech(w,f,side) {
+    if (!has(f,"guard") || !HIT_STATES.has(f.state) || f.techLock>0) return false;
+    use(f,"guard"); f.techLock=18; f.inv=9; f.hs=0; f.wbFlag=f.gbFlag=f.kd=f.trip=false;
+    f.combo.hits=0; f.combo.used={}; f.combo.grav=1;
+    if (side) { f.vx=-side*5.8; f.vy=-5; f.grounded=false; setState(f,"recover"); }
+    else { f.vx=horiz(f)*5.5; f.vy=0; f.face=horiz(f)||f.face; f.crouch=true; setState(f,"landroll"); }
+    w.ev("tech",{id:f.id,x:f.x,y:f.y,room:f.room}); return true;
+  }
+  function grabEdge(w,f,s,side) {
+    const top=s.y0, edge=side>0?s.x0:s.x1;
+    if (f.y-top<15 || f.y-top>f.h*.85 || f.vy < -2 || f.wallLock) return false;
+    if (w.blockers(f,edge+side*5-f.w/2,top-f.h,edge+side*5+f.w/2,top-1,[]).length) return false;
+    f.ledge={edge,top,side,prop:s.type==="prop"?s.ref.id:0};
+    f.wallSide=side; f.face=side; f.vx=f.vy=0; f.fastFall=false; f.coyote=0;
+    setState(f,"ledge"); return true;
+  }
+  function traversalContact(w,f,s,side,speed) {
+    const P=prof(f);
+    if (P.legacy || !side || f.carry || s.type==="door" || s.type==="break") return false;
+    if (f.grounded && ["stand","dash","squat"].includes(f.state) && s.type==="prop" &&
+        s.ref.grounded && !s.ref.armed && speed>2.4 && f.y-s.y0<=P.vaultHeight &&
+        (held(f,"up") || f.state==="squat")) {
+      if (w.blockers(f,f.x-f.w/2,s.y0-f.h-4,f.x+f.w/2,f.y-f.h,[]).length) return false;
+      f.grounded=false; f.ground=null; f.coyote=0; f.face=side; f.vaultTop=s.y0;
+      f.vx=side*Math.max(3,speed*.86); f.vy=-Math.sqrt(2*P.rise*(f.y-s.y0+12));
+      f.jumpCut=false; setState(f,"vault"); return true;
+    }
+    if (f.grounded || !["air","airdash","wallslide"].includes(f.state) || f.wallLock ||
+        horiz(f)!==side || (s.type==="prop" && (!s.ref.grounded || s.ref.armed))) return false;
+    if (held(f,"up") && grabEdge(w,f,s,side)) return true;
+    if (f.vy>=0) {
+      f.wallSide=side; f.vx=0; f.fastFall=false; f.vy=Math.min(f.vy,P.wallSpeed);
+      if (f.state!=="wallslide") setState(f,"wallslide");
+      return true;
+    }
+    return false;
+  }
+  function traverse(w,f,P) {
+    if (f.state==="slide" || f.state==="landroll") {
+      if (!f.grounded) { f.crouch=false; setState(f,"air"); return; }
+      const roll=f.state==="landroll";
+      const clear=!w.blockers({...f,state:"stand"},f.x-f.w/2,f.y-f.h+1,f.x+f.w/2,f.y-2,[]).length;
+      if (clear && has(f,"jump")) { use(f,"jump"); f.crouch=false; setState(f,"squat"); return; }
+      if (clear && ((!roll && !held(f,"down")) || f.sf>=(roll?12:28) || Math.abs(f.vx)<.65)) { stand(f); return; }
+      f.vx=approach(f.vx,clear?0:(horiz(f)||f.face)*2.5,roll?.18:.22); return;
+    }
+    if (f.state==="vault") {
+      f.vy+=P.rise;
+      if (f.y<f.vaultTop-2 || f.sf>14) setState(f,"air");
+      else if (f.sf>1) f.vx=f.face*Math.max(Math.abs(f.vx),4);
+      return;
+    }
+    if (f.state==="wallslide") {
+      const side=f.wallSide,x=f.x+side*(f.w/2+1);
+      if (has(f,"jump") && !f.wallSpent) {
+        use(f,"jump"); f.wallSpent=1; f.wallLock=12; f.face=-side; f.vx=-side*P.wallKick; f.vy=P.airJump;
+        f.jumpCut=false; setState(f,"air"); w.ev("wallkick",{id:f.id,x:f.x,y:f.y,room:f.room}); return;
+      }
+      if (horiz(f)!==side || !w.blockers(f,x-1,f.y-f.h+6,x+1,f.y-3,[]).length || actCommon(w,f,P)) {
+        if(f.state==="wallslide") setState(f,"air"); return;
+      }
+      f.vx=side*.2; f.vy=Math.min(f.vy+P.gravity,P.wallSpeed); return;
+    }
+    const edge=f.ledge, prop=edge?.prop?w.prop(edge.prop):null;
+    if (!edge || (edge.prop && (!prop || prop.carrier || !prop.grounded || prop.armed)) ||
+        held(f,"down") || horiz(f)===-edge.side) {
+      f.wallLock=9; f.ledge=null; setState(f,"air"); return;
+    }
+    if (prop) { edge.edge=prop.x-edge.side*prop.w/2; edge.top=prop.y-prop.h; }
+    if (f.state==="ledge") {
+      f.x=edge.edge-edge.side*f.w/2; f.vx=f.vy=0;
+      if (has(f,"jump")) { use(f,"jump"); f.vy=-8; f.wallLock=10; f.ledge=null; setState(f,"air"); return; }
+      if (held(f,"up") && f.sf>=3) setState(f,"mantle"); return;
+    }
+    if (f.sf>24) { f.wallLock=10; setState(f,"air"); return; }
+    if (f.y>edge.top-1) { f.vx=0; f.vy=-Math.min(5.5,f.y-edge.top+1); }
+    else { f.vx=edge.side*4; f.vy=0;
+      if ((f.x-edge.edge)*edge.side>=3) { f.vy=1.5; f.ledge=null; setState(f,"air"); }
+    }
+  }
+
   function wall(w, f, s, dx, speed) {
+    if(inHitstun(f) && tech(w,f,sign(dx)))return;
     if (inHitstun(f) && f.wbFlag && speed > 6 && !f.combo.wb) {
       f.combo.wb = true; f.wbFlag = false; f.vx = -sign(dx) * speed * 0.5; f.vy = Math.min(f.vy, -6); f.hs += 14;
       w.ev("wallbounce", { id: f.id, x: f.x + sign(dx) * f.w / 2, y: f.y - 40, room: f.room, power: speed });
       return;
     }
     if (inHitstun(f) && speed > 8) { f.vx = -sign(dx) * speed * 0.2; w.ev("thud", { x: f.x + sign(dx) * f.w / 2, y: f.y - 40, room: f.room, mat: s.ref?.mat || "brick" }); return; }
-    if (f.state === "lasso" && f.lasso && f.lasso.phase === "reel") f.lasso.stuck = (f.lasso.stuck || 0) + 1;
-    f.vx = 0;
+    
+    if(traversalContact(w,f,s,sign(dx),speed))return;
+    f.vx=0;
   }
   // ---------------------------------------------------------------- hitstun
   function doHit(w, f, P) {
@@ -379,7 +534,7 @@
       if (f.state === "tumble" && !f.grounded) {
         if (["jump", "dash", "light", "medium", "heavy", "special", "guard"].some(b => has(f, b))) {
           for (const b of ["jump", "dash", "light", "medium", "heavy", "special", "guard"]) use(f, b);
-          setState(f, "recover"); f.inv = 10; f.vy = Math.min(f.vy, -3); f.combo.hits = 0;
+          setState(f, "recover"); f.inv = 10; f.vx=horiz(f)?horiz(f)*5.8:f.vx*.7;f.vy=vert(f)>0?3:Math.min(f.vy,vert(f)<0?-6:-3); f.combo.hits = 0;
           w.ev("tech", { id: f.id, x: f.x, y: f.y, room: f.room });
         }
         return;
@@ -397,7 +552,16 @@
     }
   }
   // ---------------------------------------------------------------- grab / carry
+  function throwBanner(w,f) {
+    const x=horiz(f), y=vert(f);
+    if (!w.passBanner(f,{x,y})) return false;
+    if (x) f.face=x;
+    setState(f,"attack"); f.move=f.grounded?"5L":"jL"; f.sf=2; f.hitAny=false;
+    f.chain=["throwbanner",y<0?"up":y>0?"down":"forward"];
+    return true;
+  }
   function tryGrab(w, f, P) {
+    if (f.banner >= 0) { const b=w.banners[f.banner]; if (vert(f)>0 && !horiz(f)) w.dropBanner(b,f); else throwBanner(w,f); return true; }
     if (f.carry && f.carry.type === "prop") { throwProp(w, f); return true; }
     if (f.carry && f.carry.type === "fighter") { tossAlly(w, f); return true; }
     setState(f, "grab"); f.grabbed = false;
@@ -408,13 +572,14 @@
     if (f.grounded) f.vx = approach(f.vx, 0, 0.8); else { airDrift(f, P); gravity(f, P); }
     if (f.sf >= 4 && f.sf <= 7 && !f.grabbed) {
       const x0 = f.face > 0 ? f.x + 4 : f.x - 48, x1 = f.face > 0 ? f.x + 48 : f.x - 4, y0 = f.y - 74, y1 = f.y + 2;
+      if (w.grabBanner(f,{x0:x0-6,x1:x1+6,y0,y1})) { f.grabbed=true; stand(f); return; }
       let best = null, bd = 1e9;
       for (const o of w.fighters) {
         if (o === f || !alive(o) || o.heldBy || o.state === "door" || o.state === "climb") continue;
         if (o.x + o.w / 2 < x0 || o.x - o.w / 2 > x1 || o.y - height(o) > y1 || o.y < y0) continue;
         const foe = o.team !== f.team;
-        if (foe && (o.inv > 0 || o.spawnInv > 0 || inHitstun(o) || o.state === "down" || o.state === "getup" || !o.grounded && !f.grounded === false && !o.grounded)) continue;
-        if (foe && !o.grounded) continue;
+        if (foe && (o.inv > 0 || o.spawnInv > 0 || inHitstun(o) || o.state === "down" || o.state === "getup" )) continue;
+        if(foe && !o.grounded && f.grounded)continue;
         if (!foe && (inHitstun(o) && !o.frozen)) continue;
         const d = Math.abs(o.x - f.x) + (foe ? 0 : 20);
         if (d < bd) { bd = d; best = o; }
@@ -424,10 +589,11 @@
         if (best.team !== f.team) {
           // A throw is damaging offensive contact; the grab itself is not.
           setState(f, "hold"); f.holdT = 0; f.holdId = best.id;
-          best.heldBy = f.id; setState(best,"grabbed"); best.techT = best.frozen ? 0 : 8; best.carry && dropCarry(w, best);
+          best.heldBy = f.id; setState(best,"grabbed"); best.techT = best.frozen ? 0 : 8; if (best.carry || best.banner >= 0) dropCarry(w, best);
           best.lasso = null; best.door = null;
           w.ev("grab", { id: f.id, x: f.x + f.face * 24, y: f.y - 40, room: f.room });
         } else {
+          if (best.banner >= 0) dropCarry(w,best);
           f.carry = { type: "fighter", id: best.id }; best.heldBy = f.id; setState(best,"carried");
           best.lasso = null; best.door = null;
           w.ev("lift", { id: f.id, x: best.x, y: best.y - 40, room: f.room }); stand(f);
@@ -526,6 +692,7 @@
     w.ev("throwprop", { id: f.id, x: f.x, y: f.y - 50, room: f.room, kind: p.kind, mass: p.mass });
   }
   function dropCarry(w, f) {
+    if (f.banner >= 0) { const b=w.banners[f.banner]; if (b?.carrier===f.id) w.dropBanner(b,f); }
     if (!f.carry) return;
     if (f.carry.type === "prop") { const p = w.prop(f.carry.id); if (p) { p.carrier = 0; p.vx = f.vx * 0.5; p.vy = -2; p.grounded = false; if (FT.Carry) { FT.Carry.release(p); FT.Carry.clear(w, p, f.x); } } }
     else { const o = w.fighter(f.carry.id); if (o) { o.heldBy = 0; setState(o, "air"); o.grounded = false; } }
@@ -574,22 +741,25 @@
   }
   function tryLadder(w, f, dir) {
     if (f.carry && f.carry.type === "fighter") return false;
-    for (let i = 0; i < C.ladders.length; i++) {
-      const l = C.ladders[i];
+    if(f.climbLock>0)return false;
+    for(let i=0;i<w.climbs.length;i++){
+      const l=w.climbs[i];
       const cx = (l.x0 + l.x1) / 2;
       if (Math.abs(f.x - cx) > 20) continue;
       if (dir < 0 && f.y > l.y0 + 12 && f.y <= l.y1 + 4) { start(); return true; }
       if (dir > 0 && f.grounded && Math.abs(f.y - (l.y0 + 4)) < 14) { f.y = l.y0 + 14; start(); return true; }
-      function start() { setState(f, "climb"); f.ladder = i; f.x = cx; f.vx = 0; f.vy = 0; f.grounded = false; f.ground = null; f.lassoUsed = false; f.airDash = 1; f.jumps = prof(f).airJumps; }
+      function start() { setState(f, "climb"); f.ladder = i; f.x = cx; f.vx = 0; f.vy = 0; f.grounded = false; f.ground=null;f.coyote=0; }
     }
     return false;
   }
   function doClimb(w, f, P) {
-    const l = C.ladders[f.ladder];
+    if (f.netClimb) { doNetClimb(w,f,P); return; }
+    const l=w.climbs[f.ladder];
     if (!l) { stand(f); return; }
     const v = vert(f);
-    f.vy = v * 3.6; f.vx = 0;
-    if (has(f, "jump")) { use(f, "jump"); setState(f, "air"); f.vy = -7.5; f.vx = horiz(f) * 3.4; return; }
+    f.vy=v*P.climbSpeed*(l.kind==="rope"?.85:1); f.vx = 0;
+    if (has(f, "jump")) { use(f, "jump"); setState(f, "air"); f.climbLock=10;f.vy=-7.5;f.vx=horiz(f)*(l.kind==="rope"?6.2:3.4); return; }
+    if (f.banner >= 0 && (has(f,"pass") || has(f,"grab"))) { const drop=has(f,"grab") && v>0; use(f,"pass"); use(f,"grab"); if(drop) w.dropBanner(w.banners[f.banner],f); else w.passBanner(f,{x:horiz(f),y:v}); }
     if (actCommonAir(w, f, P)) { return; }
     const ny = f.y + f.vy;
     if (ny <= l.y0 + 4 && v < 0) {
@@ -597,16 +767,16 @@
       for (const dx of [0, f.face * 40, -f.face * 40, f.face * 64, -f.face * 64]) {
         const probe = { x: cx + dx, y: l.y0 + 4, w: f.w, h: f.h, prefV: 0 };
         const sup = w.supports(probe, 12);
-        if (sup.length) { f.x = cx + dx; f.y = sup[0].y; f.grounded = true; f.ground = sup[0].ref; setState(f, "stand"); w.ev("arrive", { id: f.id, x: f.x, y: f.y, room: f.room }); return; }
+        if (sup.length) { f.x = cx + dx; f.y = sup[0].y; f.grounded = true; f.ground=sup[0].ref;land(w,f,0);setState(f,"stand"); w.ev("arrive", { id: f.id, x: f.x, y: f.y, room: f.room }); return; }
       }
       f.y = l.y0 + 4; return;
     }
-    if (ny >= l.y1 && v > 0) { f.y = l.y1; f.grounded = true; setState(f, "stand"); w.follow(f); return; }
+    if (ny >= l.y1 && v > 0) { f.y = l.y1; f.grounded = true; setState(f,"stand");w.follow(f);if(f.grounded)land(w,f,0);return; }
     f.y = ny;
     if (f.sf % 12 === 0 && v) w.ev("rung", { id: f.id, x: f.x, y: f.y, room: f.room });
   }
   function actCommonAir(w, f, P) {
-    if (has(f, "special") && vert(f) < 0) { use(f, "special"); setState(f, "air"); return trySpecial(w, f, P); }
+    if (has(f, "special") && vert(f) < 0) { use(f, "special"); return trySpecial(w, f, P); }
     return false;
   }
   function trySwitch(w, f) {
@@ -625,26 +795,23 @@
     if (f.carry && f.carry.type === "fighter") return false;
     const myStop = w.stops.find(s => s.owner === f.id);
     if (v < 0) {
-      if (f.lassoUsed) { w.ev("deny", { id: f.id, x: f.x, y: f.y - 90, room: f.room }); return false; }
+      if (f.lassoUsed && !f.grounded) { w.ev("deny",{id:f.id,x:f.x,y:f.y-90,room:f.room}); return false; }
       f.lassoUsed = true;
-      // up = nearly straight up; up + side = 45 degrees
-      let ay = -1, ax = h ? h * 0.95 : f.face * 0.05;
-      if (h) f.face = h;
-      const len = Math.hypot(ax, ay); ax /= len; ay /= len;
-      setState(f, "lasso"); f.lasso = { phase: "wind", dx: ax, dy: ay, len: 0, tx: f.x, ty: f.y - 50, t: 0 };
-      w.ev("lassocast", { id: f.id, x: f.x, y: f.y - 50, room: f.room });
+      if (h) f.face=h;
+      f.netClimb=0;
+      setState(f,"lasso"); f.lasso=null; f.netAim=h;
+      w.ev("netcast", { id:f.id,x:f.x,y:f.y-50,room:f.room });
       return true;
     }
     if (v > 0) {
-      if (myStop || f.cdCounter > 0 || !f.grounded && false) { w.ev("deny", { id: f.id, x: f.x, y: f.y - 90, room: f.room }); return false; }
-      f.cdCounter = S.counter.cd; setState(f, "counter");
-      f.counterLive = true; f.crouch = false; f.fastFall = false;
+      if (myStop) { w.ev("deny", { id: f.id, x: f.x, y: f.y - 90, room: f.room }); return false; }
+      setState(f, "counter");
+      f.counterLive = false; f.crouch = false; f.fastFall = false;
       w.ev("counterstance", { id: f.id, x: f.x, y: f.y - 40, room: f.room });
       return true;
     }
     if (h) {
-      if (f.cdLed > 0) { w.ev("deny", { id: f.id, x: f.x, y: f.y - 90, room: f.room }); return false; }
-      f.face = h; f.cdLed = S.led.cd; setState(f, "led"); return true;
+      f.face = h; setState(f, "led"); return true;
     }
     // Neutral: toggle the loose instrument, in flight or at rest.
     if (f.tromb) {
@@ -662,17 +829,17 @@
     const S = P.specials.counter;
     specialPhysics(f, P, 0.5);
     f.counterLive = f.sf >= S.s && f.sf < S.s + S.w;
+    if (f.sf === S.s) w.ev("counterready",{id:f.id,x:f.x,y:f.y-40,room:f.room});
     if (f.sf >= S.s + S.w + S.r) { f.counterLive = false; stand(f); }
   }
   function counterTrigger(w, f, attacker) {
     const S = prof(f).specials.counter;
     f.counterLive = false; stand(f); f.inv = 3;
-    // Never stack two freezes in one room. A counter still negates its triggering hit.
-    if (!w.stops.some(s=>s.room===f.room) && (w.roomCool[f.room]||0)<=w.tick) {
-      const charged = f.stopCharge > S.mini;
-      const frames = charged ? f.stopCharge : S.mini;
-      if (charged) f.stopCharge = 0;
-      w.beginStop(f, charged ? "full" : "mini", frames);
+    if (!w.stops.some(s=>s.owner===f.id)) {
+      const charged=f.stopCharge>=prof(f).stop.minCharge;
+      const frames=charged?f.stopCharge:S.mini;
+      f.stopCharge=0;
+      w.beginStop(f,charged?"full":"mini",frames);
     }
     w.ev("counter", { id: f.id, x: f.x, y: f.y - 44, room: f.room, by: attacker ? attacker.id : 0 });
   }
@@ -681,18 +848,20 @@
     specialPhysics(f, P, 0.6);
     if (f.sf === S.s) {
       const volley = w.nextId++;
+      // Stratified random scatter: independent horizontal and vertical bands, shuffled
+      // per cast. Host RNG is seeded for deterministic multiplayer/replays, not fixed arcs.
+      const bands = Array.from({length:S.pieces},(_,i)=>i);
+      const shuffle = a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(w.rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+      const horizontal=shuffle(bands.slice()), vertical=shuffle(bands.slice());
+      const colors=["amber","white","red","green"];
       for (let i = 0; i < S.pieces; i++) {
-        const r1 = w.rng(), r2 = w.rng(), r3 = w.rng();
-        // One underhand fan, with distinct ballistic trajectories (positive y is down).
-        // Each slot has its own horizontal speed AND vertical launch speed.
-        const arcs = [[1.9, 9.6], [4.0, 8.2], [6.0, 6.8], [8.2, 7.6], [7.8, 5.0], [5.0, 3.9]];
-        const [horizontal, rise] = arcs[i % arcs.length];
-        const vx = horizontal + (r1 - 0.5) * 0.5;
-        const vy = -(rise + (r2 - 0.5) * 0.45);
-        const p = w.addProp("led", f.x + f.face * 16, f.y - 18 + (r3 - 0.5) * 8, {
-          owner: f.id, team: f.team, armed: 70, volley, life: S.life[0] + Math.floor(r3 * (S.life[1] - S.life[0])), variant: ["amber", "white", "red", "green"][i % 4]
+        const r1=w.rng(),r2=w.rng(),r3=w.rng();
+        const vx=1.8+(horizontal[i]+r1)*7.8/S.pieces;
+        const vy=-(3.8+(vertical[i]+r2)*7.8/S.pieces);
+        const p = w.addProp("led", f.x + f.face * (15+w.rng()*4), f.y - 18 + (r3 - 0.5) * 8, {
+          owner: f.id, team: f.team, armed: 70, volley, life: S.life[0] + Math.floor(w.rng() * (S.life[1] - S.life[0])), variant: colors[Math.floor(w.rng()*colors.length)]
         });
-        p.vx = f.face * vx + f.vx * 0.3; p.vy = vy; p.av = (r1 - 0.5) * 0.8;
+        p.vx = f.face * vx + f.vx * 0.3; p.vy = vy; p.av = (w.rng() - 0.5) * 0.8;
         markPersonal(w, f, p);
       }
       w.ev("led", { id: f.id, x: f.x + f.face * 16, y: f.y - 18, room: f.room, dir: f.face });
@@ -701,7 +870,7 @@
   }
   function requestSlide(w, f) {
     const t = w.prop(f.tromb);
-    if (!t || t.dead || t.carrier || t.slideCd > 0 || t.slideRequest) return false;
+    if (!t || t.dead || t.carrier || t.slideRequest) return false;
     // Queue on the physical body. A frozen instrument executes only after thaw.
     t.slideRequest = f.id;
     return true;
@@ -730,82 +899,115 @@
     }
     return false;
   }
-  function doLasso(w, f, P) {
-    const S = P.specials.lasso, L = f.lasso;
-    if (!L) { stand(f); return; }
-    const hx = f.x + f.face * 10, hy = f.y - 52;
-    if (L.phase === "wind") {
-      specialPhysics(f, P, 0.35);
-      if (f.sf >= S.s) { L.phase = "cast"; L.len = 0; }
-    } else if (L.phase === "cast") {
-      specialPhysics(f, P, 0.35);
-      const prev = L.len; L.len = Math.min(S.range, L.len + S.speed);
-      const px = hx + L.dx * prev, py = hy + L.dy * prev;
-      L.tx = hx + L.dx * L.len; L.ty = hy + L.dy * L.len;
-      // anchors near the wire tip latch first
-      let anchor = null, ad = 40;
-      for (const a of w.anchors) {
-        const d = distToSeg(a.x, a.y, px, py, L.tx, L.ty);
-        if (d < ad && !segBlocked(w, hx, hy, a.x, a.y)) { ad = d; anchor = a; }
-      }
-      if (anchor) {
-        L.phase = "reel"; L.ax = anchor.x; L.ay = anchor.y; L.t = 0; L.tx = anchor.x; L.ty = anchor.y;
-        f.grounded = false; f.ground = null; f.y -= 1;
-        w.ev("latch", { id: f.id, x: anchor.x, y: anchor.y, room: f.room }); return;
-      }
-      if (segBlocked(w, px, py, L.tx, L.ty)) { L.phase = "back"; L.t = 0; w.ev("wiremiss", { id: f.id, x: L.tx, y: L.ty, room: f.room }); return; }
-      // wire whip: snag an opponent or a light prop
-      for (const o of w.fighters) {
-        if (o.team === f.team || !alive(o) || o.inv > 0 || o.spawnInv > 0 || o.state === "down") continue;
-        if (Math.abs(o.x - L.tx) < o.w / 2 + 6 && L.ty > o.y - height(o) - 6 && L.ty < o.y + 6) {
-          const hb = { dmg: S.whip, hs: 16, bs: 8, kb: [-3.8, -2.5], guard: "mid", wire: true };
-          resolveOne(w, f, o, hb, 1, "lasso");
-          L.phase = "back"; L.t = 0; return;
+  // A net is an actual bounded climb surface, shared by all teammates.
+  const netOverlaps=(n,f)=>f.x+f.w/2>n.x0 && f.x-f.w/2<n.x1 && f.y>n.y0 && f.y-height(f)<n.y1;
+  function doNetCast(w,f,P) {
+    const S=P.specials.net;
+    specialPhysics(f,P,0.35);
+    if(f.sf===S.s) {
+      const r=C.rooms[f.room]; if(!r)return;
+      // Aim shifts the net sideways; find a clear rectangular span in this room.
+      // Prefer tall/wide spans, shorten beside solid walls, and keep a compact emergency option.
+      let chosen=null;
+      for(const [width,len] of [[108,198],[84,162],[60,114],[48,78]]) {
+        for(const shift of [f.netAim*44,0,-f.face*30,f.face*30]) {
+          const cx=clamp(f.x+shift,r.x0+width/2+3,r.x1-width/2-3);
+          const y1=clamp(f.y-12,r.y0+len+3,r.y1-3), y0=y1-len;
+          const n={x0:cx-width/2,x1:cx+width/2,y0,y1};
+          if(w.blockers(null,n.x0,n.y0,n.x1,n.y1,[]).some(b=>b.type!=="prop"))continue;
+          if(segBlocked(w,f.x,f.y-45,cx,y1-20))continue;
+          chosen=n; break;
         }
+        if(chosen)break;
       }
-      for (const p of w.props) {
-        if (!p.lift || p.carrier || p.kind === "led") continue;
-        if (Math.abs(p.x - L.tx) < p.w / 2 + 6 && L.ty > p.y - p.h - 6 && L.ty < p.y + 6) {
-          p.vx = -f.face * clamp(18 / Math.sqrt(p.mass), 3, 10); p.vy = -4; p.grounded = false; p.owner = f.id; p.team = f.team; p.armed = 30; p.hitT = {};
-          markPersonal(w, f, p);
-          w.ev("snag", { id: f.id, x: p.x, y: p.y - 10, room: f.room });
-          L.phase = "back"; L.t = 0; return;
-        }
-      }
-      if (L.len >= S.range) { L.phase = "back"; L.t = 0; w.ev("wiremiss", { id: f.id, x: L.tx, y: L.ty, room: f.room }); }
-    } else if (L.phase === "reel") {
-      L.t++;
-      const dx = L.ax - f.x, dy = L.ay - (f.y - 40), d = Math.hypot(dx, dy) || 1;
-      const sp = Math.min(S.reel, 4 + L.t * 1.6);
-      f.vx = dx / d * sp; f.vy = dy / d * sp;
-      L.tx = L.ax; L.ty = L.ay;
-      const release = has(f, "jump") || ["light", "medium", "heavy"].some(b => has(f, b));
-      if (d < 30 || L.t > S.maxReel || release || (L.stuck || 0) > 6 || (L.t % 4 === 0 && segBlocked(w, f.x, f.y - 50, L.ax, L.ay))) {
-        if (has(f, "jump")) { use(f, "jump"); f.vy = Math.min(f.vy * 0.8, -6.5); f.vx *= 0.9; }
-        else { f.vx *= 0.6; f.vy = Math.min(f.vy * 0.35, -3); }
-        f.lasso = null; setState(f, "air");
-        w.ev("unlatch", { id: f.id, x: f.x, y: f.y - 40, room: f.room });
-        if (!f.grounded) actAir(w, f, P);
-        return;
-      }
-    } else if (L.phase === "back") {
-      specialPhysics(f, P, 0.6);
-      L.t++; L.len = Math.max(0, L.len - S.speed * 1.4);
-      L.tx = hx + L.dx * L.len; L.ty = hy + L.dy * L.len;
-      if (L.t === 1 && !f.grounded && !L.recoil) { L.recoil = true; f.vy = Math.min(f.vy, -5.5); }
-      if (L.t >= S.r) { f.lasso = null; stand(f); }
+      if(chosen){
+        const cx=(chosen.x0+chosen.x1)/2;
+        const anchors=w.anchors.filter(a=>a.y<=chosen.y0 && chosen.y0-a.y<=80 && Math.abs(a.x-cx)<=60 && !segBlocked(w,cx,chosen.y0,a.x,a.y+3)).sort((a,b)=>Math.hypot(a.x-cx,a.y-chosen.y0)-Math.hypot(b.x-cx,b.y-chosen.y0));
+        if(anchors.length){chosen.ax=anchors[0].x;chosen.ay=anchors[0].y;}
+        w.nets=w.nets.filter(n=>n.owner!==f.id);
+        w.nets.push({...chosen,id:w.nextId++,owner:f.id,team:f.team,room:f.room,life:S.life,age:0,hp:S.hp,maxHp:S.hp,escaped:[]});
+        w.ev("netdeploy",{id:f.id,x:(chosen.x0+chosen.x1)/2,y:chosen.y0,room:f.room});
+      } else w.ev("deny",{id:f.id,x:f.x,y:f.y-50,room:f.room});
     }
+    if(f.sf>=S.s+S.r)stand(f);
   }
-  function distToSeg(px, py, x0, y0, x1, y1) {
-    const dx = x1 - x0, dy = y1 - y0, l2 = dx * dx + dy * dy || 1;
-    const t = clamp(((px - x0) * dx + (py - y0) * dy) / l2, 0, 1);
-    return Math.hypot(px - (x0 + dx * t), py - (y0 + dy * t));
+  function tryNet(w,f){
+    if(f.netDetach>0 || f.carry?.type==="fighter")return false;
+    const n=w.nets.find(n=>n.team===f.team && n.room===f.room && n.age>=6 && netOverlaps(n,f) && !segBlocked(w,f.x,f.y-40,clamp(f.x,n.x0+8,n.x1-8),clamp(f.y-40,n.y0+5,n.y1-5)));
+    if(!n)return false;
+    setState(f,"climb");f.netClimb=n.id;f.netTravel=0;f.ladder=-1;f.grounded=false;f.ground=null;f.vx=f.vy=0;f.fastFall=false;f.crouch=false;
+    return true; // Climbing a net restores neither net use nor aerial movement resources.
+  }
+  function doNetClimb(w,f,P){
+    const n=w.nets.find(n=>n.id===f.netClimb && n.room===f.room);
+    const leave=()=>{f.netClimb=0;f.netDetach=12;setState(f,"air");};
+    if(!n){leave();f.vx=f.vy=0;return;}
+    if(has(f,"jump")){use(f,"jump");leave();f.vy=-8;f.vx=horiz(f)*4;return;}
+    if(has(f,"special")){f.spDir=dirOf(f,"special");use(f,"special");if(trySpecial(w,f,P)){f.netClimb=0;f.spDir=undefined;return;}f.spDir=undefined;}
+    if(f.banner>=0&&(has(f,"pass")||has(f,"grab"))){const drop=has(f,"grab")&&vert(f)>0;use(f,"pass");use(f,"grab");if(drop)w.dropBanner(w.banners[f.banner],f);else w.passBanner(f,{x:horiz(f),y:vert(f)});}
+    let h=horiz(f),v=vert(f),speed=3.6/(Math.hypot(h,v)||1)*carryMul(f);
+    let nx=clamp(f.x+h*speed,n.x0+8,n.x1-8),ny=clamp(f.y+v*speed,n.y0+28,n.y1+38);
+    if(w.blockers(f,nx-f.w/2,ny-height(f),nx+f.w/2,ny-1,[]).length){nx=f.x;ny=f.y;}
+    f.vx=nx-f.x;f.vy=ny-f.y;f.netTravel=(f.netTravel||0)+(Math.abs(f.vy)>0?-f.vy:f.vx);f.x=nx;f.y=ny;
+    if(h)f.face=h;
+    if(f.sf%12===0&&(f.vx||f.vy))w.ev("rung",{id:f.id,x:f.x,y:f.y,room:f.room});
+    if(v>0&&f.y>=n.y1+37){leave();f.vy=2;}
+  }
+  function doNetted(w,f,P){
+    const n=w.nets.find(n=>n.id===f.netTrap);
+    const free=()=>{if(n&&!n.escaped.includes(f.id))n.escaped.push(f.id);f.netTrap=0;f.netMash=0;stand(f);};
+    if(!n||n.room!==f.room){free();return;}
+    f.vx=f.vy=0;
+    // Only fresh key presses count. A held input cannot escape automatically.
+    const mask=B.left|B.right|B.up|B.down|B.jump|B.light|B.medium|B.heavy|B.grab|B.special|B.dash;
+    let edges=(f.held&~f.prevHeld)&mask;while(edges){f.netMash++;edges&=edges-1;}
+    if(f.netMash>=P.specials.net.mash||f.sf>=P.specials.net.trapMax){free();w.ev("netescape",{id:f.id,x:f.x,y:f.y-40,room:f.room});}
+  }
+  function netFrozen(w,n){return w.roomResuming(n.room)||w.stops.some(s=>s.room===n.room)&&!w.stops.some(s=>s.room===n.room&&s.owner===n.owner);}
+  function damageNet(w,n,amount,x,y){
+    if(n.life<=0)return;
+    if(netFrozen(w,n)){n.pendingDamage=(n.pendingDamage||0)+amount;w.ev("netstrike",{id:n.id,x,y,room:n.room,frozen:true});return;}
+    n.hp=(n.hp??n.maxHp??2)-amount;
+    w.ev(n.hp<=0?"netbreak":"netstrike",{id:n.id,x,y,room:n.room});
+    if(n.hp<=0)n.life=0;
+  }
+  function trapInNet(w,n,f){
+    if(n.life<=0||n.age<6||netFrozen(w,n)||!alive(f)||f.frozen||f.team===n.team||f.room!==n.room||f.netTrap||f.heldBy||f.inv>0||f.spawnInv>0||n.escaped.includes(f.id)||!netOverlaps(n,f))return false;
+    if(["down","getup","ko","dead"].includes(f.state))return false;
+    if(segBlocked(w,f.x,f.y-height(f)/2,clamp(f.x,n.x0+2,n.x1-2),clamp(f.y-height(f)/2,n.y0+2,n.y1-2)))return false;
+    const launched=HIT_STATES.has(f.state);
+    if(f.carry||f.banner>=0)dropCarry(w,f);
+    if(f.state==="hold"){const victim=w.fighter(f.holdId);if(victim&&victim.heldBy===f.id){victim.heldBy=0;stand(victim);}f.holdId=0;}
+    f.netClimb=0;f.netTrap=n.id;f.netMash=0;f.vx=f.vy=0;f.counterLive=false;f.kd=f.trip=f.wbFlag=f.gbFlag=false;setState(f,"netted");
+    w.ev("nettrap",{id:f.id,x:f.x,y:f.y-40,room:f.room,launched});return true;
+  }
+  // Check actual collision-resolved movement substeps so a launched fighter cannot
+  // tunnel through a narrow net. Never catch via a line through a solid wall.
+  function catchLaunched(w,f){return HIT_STATES.has(f.state)&&w.nets.some(n=>trapInNet(w,n,f));}
+  function updateNets(w){
+    for(const n of w.nets){
+      const owner=w.fighter(n.owner);if(!owner||!alive(owner)){n.life=0;continue;}
+      if(n.life<=0||netFrozen(w,n))continue;
+      if(n.pendingDamage){const damage=n.pendingDamage;delete n.pendingDamage;damageNet(w,n,damage,(n.x0+n.x1)/2,(n.y0+n.y1)/2);if(n.life<=0)continue;}
+      n.age++;n.life--;if(n.age<6||n.life<=0)continue;
+      // A fighter can be caught again only after actually leaving the net.
+      n.escaped=n.escaped.filter(id=>{const f=w.fighter(id);return f&&f.room===n.room&&netOverlaps(n,f);});
+      for(const f of w.fighters) trapInNet(w,n,f);
+
+    }
+    w.nets=w.nets.filter(n=>n.life>0);
+    for(const f of w.fighters){
+      if(!f.frozen && f.netClimb && !w.nets.some(n=>n.id===f.netClimb)){f.netClimb=0;f.netDetach=12;if(f.state==="climb"){f.vx=f.vy=0;setState(f,"air");}}
+      if(!f.frozen && f.netTrap && !w.nets.some(n=>n.id===f.netTrap)){f.netTrap=f.netMash=0;if(f.state==="netted"){f.vx=f.vy=0;stand(f);}}
+      if(f.netTrap&&f.state!=="netted"){const n=w.nets.find(n=>n.id===f.netTrap);if(n&&!n.escaped.includes(f.id))n.escaped.push(f.id);f.netTrap=0;}
+      if(f.netClimb&&f.state!=="climb")f.netClimb=0;
+    }
   }
   // ---------------------------------------------------------------- time stop
   function tryAbility(w, f, P) {
     const mine = w.stops.find(s => s.owner === f.id);
     if (mine) {
-      if (w.tick - mine.start >= P.stop.minCancel) w.endStop(mine, "manual");
+      if (w.tick - mine.start >= P.stop.minCancel) {w.endStop(mine, "manual");if(w.roomResuming(f.room))return true;}
       return false;
     }
     if (f.stopCharge < P.stop.minCharge) {
@@ -842,13 +1044,10 @@
   }
   // Same-tick activations resolve together. A denied attempt does not consume stored charge.
   function resolveStops(w) {
-    const ready=w.fighters.filter(f=>f.stopReady);
-    const byRoom=new Map();
-    for(const f of ready){const frames=f.stopReady;f.stopReady=0;if(!alive(f))continue;if(!byRoom.has(f.room))byRoom.set(f.room,[]);byRoom.get(f.room).push({f,frames});}
-    for(const [room,list] of byRoom){
-      const blocked=w.stops.some(s=>s.room===room)||(w.roomCool[room]||0)>w.tick;
-      if(list.length>1||blocked){if(!blocked)w.roomCool[room]=w.tick+prof(list[0].f).stop.roomCooldown;w.ev("stopclash",{room,x:list[0].f.x,y:list[0].f.y-60,ids:list.map(x=>x.f.id),blocked});continue;}
-      const {f,frames}=list[0];f.stopCharge=0;w.beginStop(f,"full",frames);
+    for(const f of w.fighters.filter(f=>f.stopReady)){
+      const frames=f.stopReady; f.stopReady=0;
+      if(w.roomResuming(f.room)||!alive(f)||frames<prof(f).stop.minCharge||w.stops.some(s=>s.owner===f.id))continue;
+      f.stopCharge=0;w.beginStop(f,"full",frames);
     }
   }
   // ---------------------------------------------------------------- hits
@@ -861,7 +1060,7 @@
     return { x0, x1, y0: f.y + hb.y0, y1: f.y + hb.y1 };
   }
   function activeBoxes(f) {
-    if (f.state !== "attack" || f.frozen || f.hitstop > 0) return [];
+    if (f.state !== "attack" || f.frozen || f.hitstop > 0 || f.chain?.includes("throwbanner")) return [];
     const m = prof(f).moves[f.move]; if (!m) return [];
     return m.hit.filter(h => f.sf >= h.f0 && f.sf <= h.f1).map(h => ({ hb: h, r: hitRect(f, h), lvl: m.lvl }));
   }
@@ -884,10 +1083,18 @@
     for (const a of F) {
       for (const { hb, r, lvl } of boxes.get(a)) {
         for (const d of F) {
-          if (d === a || !alive(d) || a.hitIds.includes(d.id)) continue;
+          if (d === a || w.roomResuming(d.room) || !alive(d) || a.hitIds.includes(d.id)) continue;
           if (d.team === a.team && !w.opt.friendlyFire) continue;
           if (d.inv > 0 || d.spawnInv > 0 || d.state === "door" && d.sf >= 7 || d.state === "down" || d.heldBy === a.id) continue;
           if (U.overlap(r, hurt(d))) cand.push({ a, d, hb, lvl });
+        }
+        // Enemy rope net takes one damage per attack instance, not per active frame.
+        for(const n of w.nets){
+          if(n.team===a.team||n.room!==a.room||n.life<=0||n.age<6||a.hitIds.includes("n"+n.id)||!U.overlap(r,n))continue;
+          const x=clamp(a.x,n.x0+2,n.x1-2),y=clamp(a.y-height(a)/2,n.y0+2,n.y1-2);
+          if(segBlocked(w,a.x,a.y-height(a)/2,x,y))continue;
+          a.hitIds.push("n"+n.id);damageNet(w,n,lvl>=3?2:1,x,y);
+          if(!a.hitAny)a.hitstop=Math.max(a.hitstop,3);
         }
         // props and breakables struck by attacks
         for (const p of w.props) {
@@ -934,8 +1141,8 @@
   function guards(d, a, hb) {
     if (d.state !== "guard" && d.state !== "gstun") return false;
     if (d.frozen && d.state !== "guard") return false;
-    const facing = sign(a.x - d.x) === d.face || Math.abs(a.x - d.x) < 4;
-    if (!facing) return false;
+    // Guard covers every horizontal approach, including cross-ups and projectiles.
+    // Height rules and throw vulnerability are unchanged.
     const type = hb.guard || "mid";
     if (!d.grounded) return type !== "low";
     if (type === "low" && !d.crouch) return false;
@@ -943,6 +1150,7 @@
     return true;
   }
   function resolveOne(w, a, d, hb, lvl, moveId) {
+    if (w.roomResuming(d.room) || w.roomResuming(a.room)) return;
     if (a.hitIds.includes(d.id) && moveId !== "throw") return;
     a.hitIds.push(d.id);
     // Canary's counter stance consumes the attack instance without damage (throws excluded).
@@ -953,7 +1161,7 @@
     }
     if (guards(d, a, hb)) {
       const parry = d.state === "guard" && d.guardT <= 6 && d.parryCd <= 0 && !d.frozen;
-      w.stopContact(a.id);
+      w.stopContact(a.id, d.id);
       if (parry) {
         setState(a, "parried"); a.hs = 22; a.hitstop = 10; d.hitstop = 8; d.guardT = 99;
         w.ev("parry", { id: d.id, x: (a.x + d.x) / 2, y: d.y - 46, room: d.room });
@@ -964,7 +1172,7 @@
       w.ev("block", { id: d.id, x: (a.x + d.x) / 2, y: d.y - 46, room: d.room, lvl });
       return;
     }
-    a.hitAny = true;
+    a.hitAny=true;a.confirmId=d.id;
     applyHit(w, a, d, hb, lvl, moveId);
   }
   function applyHit(w, a, d, hb, lvl, moveId) {
@@ -987,12 +1195,12 @@
       const steer = clamp(diff, -0.17, 0.17) * Math.abs(Math.sin(diff));
       kx = Math.cos(ang + steer) * mag; ky = Math.sin(ang + steer) * mag;
     }
-    if (d.carry) dropCarry(w, d);
+    if (d.carry || d.banner >= 0) dropCarry(w, d);
     if (d.state === "lasso") d.lasso = null;
     if (d.state === "door") { d.door = null; }
     if (d.state === "climb") d.ladder = -1;
     if (d.heldBy && d.state === "carried") { const c2 = w.fighter(d.heldBy); if (c2) c2.carry = null; d.heldBy = 0; }
-    d.vx = kx; d.vy = ky;
+    d.jumpCut=false;d.coyote=0;d.vx = kx; d.vy = ky;
     if (ky < -1.5 || !d.grounded) { d.grounded = false; d.ground = null; d.y -= 1; }
     const big = Math.hypot(kx, ky) > 9.5 || hb.launch || hb.meteor;
     setState(d,big ? "tumble" : "hit"); d.hs = hs; d.crouch = false;
@@ -1004,11 +1212,18 @@
     a.hitstop = Math.max(a.hitstop, stop); d.hitstop = stop;
     a.stats.dmg += dmg;
     w.ev("hit", { id: d.id, by: a.id, x: (a.x + d.x) / 2 + a.face * 8, y: d.y - 44, room: d.room, lvl, dmg, dir: a.face, move: moveId, combo: c.hits });
-    // the first damaging contact by a stopper ends her stop
-    w.stopContact(a.id);
+    // Contact with a frozen target ends the attacker's stop; active users can trade blows.
+    w.stopContact(a.id, d.id);
     if (d.hp <= 0) ko(w, d, a);
   }
+  function impactDamage(mass,speed){return clamp(Math.round(.45*Math.sqrt(Math.max(0,mass))*Math.max(0,speed)),1,32);}
   function propHit(w, p, d, speed) {
+    if(p.dead||w.roomResuming(d.room)||d.inv>0||d.spawnInv>0||!alive(d))return;
+    if(p.kind==="led"){
+      // The first valid contact consumes the projectile, even on guard/counter or cap.
+      if(d.inv>0||d.spawnInv>0||!alive(d))return;
+      w.explodeLed(p,"fighter");
+    }
     p.hitT[d.id] = w.tick;
     const owner = w.fighter(p.owner);
     if (d.state === "counter" && d.counterLive && owner && owner.team !== d.team) {
@@ -1027,18 +1242,19 @@
         if (guards(d, owner || d, hb)) { w.ev("block", { id: d.id, x: p.x, y: p.y, room: d.room, lvl: 0 }); return; }
         d.hp = Math.max(0, d.hp - 2); if (owner) owner.stats.dmg += 2;
         w.ev("hit", { id: d.id, by: p.owner, x: p.x, y: p.y, room: d.room, lvl: 0, dmg: 2, dir: sign(p.vx), move: "led" });
-        if (owner) w.stopContact(owner.id);
+        if (owner) w.stopContact(owner.id, d.id);
         if (d.hp <= 0) ko(w, d, owner);
         return;
       }
-    } else if (p.kind === "trombone") {
-      const ext = p.ext;
-      hb = { dmg: ext ? 11 : 9, hs: ext ? 24 : 20, bs: 12, kb: [ext ? 9 : 6.5, ext ? -5 : -4], guard: "mid", slam: ext };
-      lvl = 2; p.vx *= -0.3; p.vy = -3; p.armed = 0;
     } else {
-      const dmg = clamp(Math.round(p.mass * speed * 0.085), 2, 16);
-      hb = { dmg, hs: 10 + dmg, bs: 8, kb: [clamp(Math.abs(p.vx) * Math.min(1, p.mass / 6), 2, 10), -3 - dmg * 0.2], guard: "mid", slam: p.mass > 10 };
-      lvl = dmg >= 10 ? 3 : 2; p.vx *= -0.25; p.armed = 0;
+      // Compressed kinetic-energy curve: sqrt(2E) = speed * sqrt(mass).
+      // Increasing either mass or speed increases damage until the safety cap.
+      const dmg = impactDamage(p.mass,speed);
+      const momentum = p.mass * speed;
+      const kb = clamp(speed * p.mass / (p.mass + 4), 1.5, 14);
+      hb = { dmg, hs: 8 + dmg, bs: 6 + Math.min(8,Math.floor(dmg/3)), kb: [kb, -1.5 - dmg * 0.19], guard: "mid", slam: momentum>85 };
+      lvl = dmg >= 14 ? 3 : dmg >= 5 ? 2 : 1;
+      p.vx *= -0.25; p.vy = -Math.min(5,1+kb*.3); p.grounded=false;p.ground=null;p.armed = 0;
     }
     // Objects prepared during one stop share a single damaging contact.
     if (p.token) for (const q of w.props) if (q.token === p.token && q !== p) q.armed = 0;
@@ -1048,11 +1264,11 @@
     if (guards(d, fakeA, hb)) {
       setState(d, "gstun"); d.hs = hb.bs; d.vx = fakeA.face * 2; d.hitstop = 4;
       w.ev("block", { id: d.id, x: p.x, y: p.y - p.h / 2, room: d.room, lvl });
-      if (owner) w.stopContact(owner.id);
+      if (owner) w.stopContact(owner.id, d.id);
       return;
     }
     applyHit(w, fakeA, d, hb, lvl, "prop-" + p.kind);
-    if (owner) { owner.stats.dmg += 0; w.stopContact(owner.id); }
+    if (owner) { owner.stats.dmg += 0; w.stopContact(owner.id, d.id); }
   }
   function ko(w, d, a) {
     if (d.state === "ko" || d.state === "dead") return;
@@ -1069,10 +1285,11 @@
   }
   function respawn(w, f) {
     respawnAt(w, f);
-    f.hp = prof(f).hp; f.stopCharge=0; f.stopReady=0; f.spawnInv = 90; f.inv = 0;
+    f.hp = prof(f).hp; f.netTrap=0; f.netClimb=0; f.netMash=0; f.stopCharge=0; f.stopReady=0; f.spawnInv = 90; f.inv = 0;
     w.ev("spawn", { id: f.id, x: f.x, y: f.y, room: f.room });
   }
   function respawnAt(w, f) {
+    if (f.banner >= 0) dropCarry(w,f);
     const pts = C.spawns[f.team];
     let best = pts[f.seat % pts.length], bd = -1;
     for (const p of pts) {
@@ -1082,10 +1299,10 @@
       const score = Math.min(d, 600) - crowd * 50;
       if (score > bd) { bd = score; best = p; }
     }
-    Object.assign(f, { x: best.x, y: best.y, vx: 0, vy: 0, grounded: true, ground: null, state: "stand", sf: 0, hs: 0, hitstop: 0,
+    Object.assign(f, { x: best.x, y: best.y, vx: 0, vy: 0, grounded: true, ground: null, state: "stand", sf: 0, hs:0,hitstop:0,coyote:0,wallSpent:0,wallLock:0,ledge:null,jumpCut:false,surfaceVX:0,surfaceVY:0,
       combo: { hits: 0, used: {}, wb: false, gb: false, grav: 1, dmg: 0 }, carry: null, heldBy: 0, lasso: null, door: null, banner: -1,
       face: f.team ? -1 : 1, jumps: prof(f).airJumps, airDash: 1, lassoUsed: false, crouch: false, buf: {} });
     f.room = w.roomAt(f.x, f.y - 30);
   }
-  FT.Fighter = { input, update, land, wall, resolveHits, resolveStops, propHit, inHitstun, height, dropCarry, ko, respawn, hitRect, activeBoxes, alive, stand, startAttack, applyHit };
+  FT.Fighter = { input, update, land, wall, resolveHits, resolveStops, updateNets, catchLaunched, propHit, impactDamage, inHitstun, height, dropCarry, ko, respawn, hitRect, activeBoxes, alive, stand, startAttack, applyHit };
 })(globalThis);

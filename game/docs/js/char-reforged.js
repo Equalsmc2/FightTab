@@ -105,7 +105,23 @@
       return { r, e, h, a: ab[0], b: ab[1] };
     };
     const neck = [sh[0] + up[0] * BONE.neck, sh[1] + up[1] * BONE.neck, 0];
-    return { hip, sh, neck, up, fwd, cy, sy, nl: L(1, p.nl), fl: L(-1, p.fl), na: A(1, p.na), fa: A(-1, p.fa) };
+    const result = { hip, sh, neck, up, fwd, cy, sy, nl: L(1, p.nl), fl: L(-1, p.fl), na: A(1, p.na), fa: A(-1, p.fa) };
+    if (p.climbGrip) {
+      // Solve the limb in the ladder plane (vertical and lateral), preserving both bone lengths.
+      function ladderLimb(root, y, z, a, b, side) {
+        let dy=y-root[1], dz=z-root[2], raw=Math.hypot(dy,dz)||1;
+        const d=Math.max(Math.abs(a-b)+0.001, Math.min(a+b-0.001,raw));
+        const uy=dy/raw, uz=dz/raw, along=(a*a+d*d-b*b)/(2*d), bend=Math.sqrt(Math.max(0,a*a-along*along));
+        return {mid:[root[0],root[1]+uy*along-uz*bend*side,root[2]+uz*along+uy*bend*side],tip:[root[0],root[1]+uy*d,root[2]+uz*d]};
+      }
+      for (const [i,side,leg,arm] of [[0,1,result.nl,result.na],[1,-1,result.fl,result.fa]]) {
+        const h=ladderLimb(arm.r,p.climbGrip.hands[i],side*7.2,BONE.upper,BONE.fore,side);
+        arm.e=h.mid;arm.h=h.tip;
+        const k=ladderLimb(leg.r,p.climbGrip.feet[i],side*3.5,BONE.thigh,BONE.shin,-side);
+        leg.k=k.mid;leg.f=k.tip;leg.a=0;leg.b=0;
+      }
+    }
+    return result;
   }
   // Two-bone IK with the fixed arm lengths: elbows bend down/back like a real arm. If a target is
   // out of reach the arm points straight at it (never stretches); tests keep every grip in reach.
@@ -139,9 +155,7 @@
     return lo.slice(0, -1).concat(hi.slice(0, -1));
   }
 
-  // ------------------------------------------------------------------ painting
-  function paint(ras, pose, U, opt) {
-    const A = FT.CanaryArt, B = A.BODY, ink = c32(B.ink);
+  function preparePose(pose) {
     if (pose.ground !== false && !pose.flat) {
       // Plant the lowest foot (or a kneeling knee) on the floor line, so poses never sink or hover.
       const s0 = skeleton(pose);
@@ -155,6 +169,59 @@
       pose = Object.assign({}, pose, { y: pose.y + (1 - low) });
     }
     if (pose.reach) pose = solveReach(pose);
+    return pose;
+  }
+  function headLayout(pose,s,P) {
+    const A=FT.CanaryArt;
+    // head placement (needed early for tails)
+    const yawDeg = ((pose.yaw || 0) % 360 + 360) % 360;
+    const sideOn = Math.abs(s.cy) > 0.36;
+    let headKind = sideOn ? (pose.face || "side") : (s.sy > 0 ? "front" : "back");
+    const grid = A.HEADS[headKind] || A.HEADS.side, pivot = A.NECK[headKind] || [9, 15];
+    const flipHead = sideOn ? s.cy < 0 : false;
+    const rot = Math.abs(pose.lean || 0) > 50 ? ((Math.round((pose.lean || 0) / 90) % 4) + 4) % 4 : 0;
+    const neckP = P(s.neck);
+    const hx = Math.round(neckP[0] + (pose.hd ? pose.hd[0] * (flipHead ? -1 : 1) : 0)), hy = Math.round(neckP[1] + 1 + (pose.hd ? pose.hd[1] : 0));
+    // tail roots: high at the back of the head, either side of the crown
+    const backX = flipHead ? 1 : -1;
+    const rotV = v => { let [x, y] = v; for (let k = 0; k < rot; k++) { const t = x; x = -y; y = t; } return [x, y]; };
+    const rootOff = rotV([backX * 5.6, -7]);
+    const tailRoot = side => { const z = side * 6.6, zx = -z * s.sy; return [hx + (sideOn ? rootOff[0] : zx), hy + (sideOn ? rootOff[1] : -9) + (sideOn && side < 0 ? -1 : 0)]; };
+
+    return {sideOn, headKind, grid, pivot, flipHead, rot, hx, hy, rotV, tailRoot};
+  }
+  const TAIL_RAD = [1.4, 2.1, 2.5, 2.8, 2.5, 1.9, 1.2, 0.4];
+  function tailRest(root, side, s, layout, pose, physical=false) {
+    const t=physical?[0,0]:(pose.tail||[0,0]), sway=t[0], lift=t[1], swing=physical?0:(pose.tailSwing||0);
+    const dirx=layout.sideOn?(s.cy>=0?-1:1):-side*Math.sign(s.sy||1);
+    const o1=layout.rotV([dirx*(3.5-sway*2)+side*0.6,7-lift*3]), o2=layout.rotV([dirx*(3.5-sway*6+swing*8)+side*1.2,18-lift*7-Math.abs(swing)*4]);
+    const c1=[root[0]+o1[0],root[1]+o1[1]], tip=[root[0]+o2[0],root[1]+o2[1]], pts=[];
+    for(let i=0;i<TAIL_RAD.length;i++){const u=i/(TAIL_RAD.length-1);pts.push([(1-u)*(1-u)*root[0]+2*u*(1-u)*c1[0]+u*u*tip[0],(1-u)*(1-u)*root[1]+2*u*(1-u)*c1[1]+u*u*tip[1]]);}
+    return {pts,dirx};
+  }
+  // Convert the existing head sockets to world art pixels, solve once, then project back.
+  function hairFor(f,pose,o) {
+    const HP=FT.HairPhysics, state=o.hairState;
+    if(!HP||!state||o.hairPhysics===false)return null;
+    const profile=HP.PROFILES[f.char||"canary"]; if(!profile)return null;
+    const p=preparePose(pose), s=skeleton(p), layout=headLayout(p,s,projector(s,p));
+    const face=f.face||1, bx=f.x/PX, by=f.y/PX;
+    const toWorld=q=>[bx+(q[0]-OX)*face,by+q[1]-OY];
+    const specs=profile.locks.map((config,i)=>{const side=i===0?-1:1;return {id:config.id,config,rest:tailRest(layout.tailRoot(side),side,s,layout,p,true).pts.map(toWorld)};});
+    HP.update(state,specs,o.hairTime??o.t??0,o.hairDt,!!(f.frozen||f.hitstop>0||o.hairFrozen),String(f.char||"canary"));
+    const result={};
+    for(let i=0;i<specs.length;i++){
+      const side=i===0?-1:1,root=layout.tailRoot(side),pts=HP.points(state,specs[i].id);if(!pts)continue;
+      const anchor=pts[0];
+      result[side]=pts.map(q=>[root[0]+Math.round((q[0]-anchor[0])*face*2)/2,root[1]+Math.round((q[1]-anchor[1])*2)/2]);
+    }
+    return result;
+  }
+
+  // ------------------------------------------------------------------ painting
+  function paint(ras, pose, U, opt) {
+    const A = FT.CanaryArt, B = A.BODY, ink = c32(B.ink);
+    pose = preparePose(pose);
     const s = skeleton(pose), P = projector(s, pose);
     const front = s.cy >= 0;                       // which body side faces the viewer
     const near = front ? { l: s.nl, a: s.na } : { l: s.fl, a: s.fa };
@@ -209,13 +276,8 @@
     }
     // --- hair tails: capsule chains with a light strand and a shaded underside.
     function tailPaint(root, isFar, side) {
-      const t = pose.tail || [0, 0], sway = t[0], lift = t[1];
-      const swing = (pose.tailSwing || 0);
-      const dirx = sideOn ? (s.cy >= 0 ? -1 : 1) : -side * Math.sign(s.sy || 1);
-      const o1 = rotV([dirx * (3.5 - sway * 2) + side * 0.6, 7 - lift * 3]), o2 = rotV([dirx * (3.5 - sway * 6 + swing * 8) + side * 1.2, 17 - lift * 7 - Math.abs(swing) * 4]);
-      const c1 = [root[0] + o1[0], root[1] + o1[1]], tip = [root[0] + o2[0], root[1] + o2[1]];
-      const pts = [], rad = [1.2, 2.0, 2.5, 2.6, 2.3, 1.8, 1.1, 0.5];
-      for (let i = 0; i < rad.length; i++) { const u = i / (rad.length - 1); pts.push([(1 - u) * (1 - u) * root[0] + 2 * u * (1 - u) * c1[0] + u * u * tip[0], (1 - u) * (1 - u) * root[1] + 2 * u * (1 - u) * c1[1] + u * u * tip[1]]); }
+      const rest=tailRest(root,side,s,{sideOn,rotV},pose), dirx=rest.dirx;
+      const pts=(opt.hair && opt.hair[side])||rest.pts, rad=TAIL_RAD;
       for (let i = 1; i < pts.length; i++) ras.cap(pts[i - 1], pts[i], rad[i] + 1, ink);
       const fill = c32(isFar ? B.hairD : B.hair), light = c32(B.hairL), shade = c32(B.hairD);
       for (let i = 1; i < pts.length; i++) ras.cap(pts[i - 1], pts[i], rad[i], fill);
@@ -231,27 +293,14 @@
       ras.px(r0[0] - 1.5, r0[1] - 1, isFar ? bowD : bow); ras.px(r0[0] + 1.5, r0[1] + 1, isFar ? bowD : bow); ras.px(r0[0] - 1.5, r0[1], bowD); ras.px(r0[0], r0[1], bowD);
     }
 
-    // head placement (needed early for tails)
-    const yawDeg = ((pose.yaw || 0) % 360 + 360) % 360;
-    const sideOn = Math.abs(s.cy) > 0.36;
-    let headKind = sideOn ? (pose.face || "side") : (s.sy > 0 ? "front" : "back");
-    const grid = A.HEADS[headKind] || A.HEADS.side, pivot = A.NECK[headKind] || [9, 15];
-    const flipHead = sideOn ? s.cy < 0 : false;
-    const rot = Math.abs(pose.lean || 0) > 50 ? ((Math.round((pose.lean || 0) / 90) % 4) + 4) % 4 : 0;
-    const neckP = P(s.neck);
-    const hx = Math.round(neckP[0] + (pose.hd ? pose.hd[0] * (flipHead ? -1 : 1) : 0)), hy = Math.round(neckP[1] + 1 + (pose.hd ? pose.hd[1] : 0));
-    // tail roots: high at the back of the head, either side of the crown
-    const backX = flipHead ? 1 : -1;
-    const rotV = v => { let [x, y] = v; for (let k = 0; k < rot; k++) { const t = x; x = -y; y = t; } return [x, y]; };
-    const rootOff = rotV([backX * 6, -8]);
-    const tailRoot = side => { const z = side * 6.5, zx = -z * s.sy; return [hx + (sideOn ? rootOff[0] : zx), hy + (sideOn ? rootOff[1] : -8) + (side < 0 ? -1 : 0)]; };
+    const {sideOn, headKind, grid, pivot, flipHead, rot, hx, hy, rotV, tailRoot} = headLayout(pose,s,P);
 
     const headColors = {}; for (const k in A.COLORS) headColors[k] = c32(A.COLORS[k]);
 
     const sm = pose.smear;
     const smNear = sm && ((sm[0][0] === "n") === front);
     if (back) {
-      tailPaint(tailRoot(-1), true, -1);
+      tailPaint(tailRoot(-1), sideOn || s.sy < 0, -1); if (!sideOn && s.sy > 0) tailPaint(tailRoot(1), false, 1);
       if (sm && !smNear) smearPaint(sm[0], sm[1]);
       out.joints.farFoot = legPaint(far.l, true).foot;
       if (!opt.skipFarArm) out.hands.far = armPaint(far.a, true);
@@ -295,7 +344,12 @@
       const fr = P([wc[0] + s.fwd[0] * 2.4, wc[1] - 1.2, 1.5]); ras.px(fr[0], fr[1], c32(U.pleat)); ras.px(fr[0], fr[1] + 1, c32(U.pleat));
       // --- head (hand-drawn sprite), then the near tail on top
       ras.sprite(grid, headColors, hx, hy, flipHead, rot, pivot);
-      tailPaint(tailRoot(1), false, 1);
+      if (sideOn || s.sy < 0) tailPaint(tailRoot(1), false, 1);
+      if (opt.hair && sideOn) {
+        // A swinging near lock may pass in front of the crown, but not obscure the readable face.
+        const faceColors={}; for(const k of "SsEeQr mBDP".replace(/ /g,"")) faceColors[k]=headColors[k];
+        ras.sprite(grid,faceColors,hx,hy,flipHead,rot,pivot);
+      }
       // seat marker on the near sleeve (keeps player identification)
       out.head = [hx, hy - 8];
     }
@@ -316,11 +370,12 @@
   }
 
   // ------------------------------------------------------------------ cel cache + blit
-  const cels = new Map();
+  const cels = new Map(), hairCels = new Map();
   let scratch = null;
   function celFor(pose, U, opt) {
-    const key = JSON.stringify([pose, U.top, opt.layer || "", opt.seatCol || "", opt.skipNearArm ? 1 : 0]);
-    let c = cels.get(key);
+    const cache=opt.hair?hairCels:cels;
+    const key = JSON.stringify([pose, U.top, opt.layer || "", opt.seatCol || "", opt.skipNearArm ? 1 : 0,opt.skipFarArm?1:0,opt.hair||null]);
+    let c = cache.get(key);
     if (c) return c;
     if (!scratch) scratch = new Ras(W, H);
     scratch.clear();
@@ -332,8 +387,8 @@
       new Uint32Array(img.data.buffer).set(scratch.u); cx.putImageData(img, 0, 0);
     }
     c = { cv, out: r.out, u: g.document ? null : scratch.u.slice() };
-    if (cels.size > 600) cels.clear();
-    cels.set(key, c);
+    if (cache.size >= (opt.hair?96:600)) cache.delete(cache.keys().next().value);
+    cache.set(key, c);
     return c;
   }
   // Cel pixels -> world coordinates for a fighter at (fx, fy) facing `face`.
@@ -347,7 +402,8 @@
     const pose = o.reforgedPose || A.pose(f, o);
     const U = FT.CanaryArt.UNIFORMS[o.uniform ?? f.uniform ?? f.team ?? 0] || FT.CanaryArt.UNIFORMS[0];
     const seatCol = o.seat !== undefined && FT.Char ? FT.Char.SEAT_COLORS[o.seat % 8] : "";
-    const cel = celFor(pose, U, { layer: o.layer, seatCol, skipNearArm: o.skipNearArm });
+    const hair=o.hairOverride!==undefined?o.hairOverride:hairFor(f,pose,o);
+    const cel = celFor(pose, U, { layer: o.layer, seatCol, skipNearArm: o.skipNearArm, hair });
     const bx = Math.round(f.x / PX), by = Math.round(f.y / PX), face = f.face || 1;
     if (cel.cv && ctx) {
       ctx.save(); if (o.alpha !== undefined) ctx.globalAlpha *= o.alpha; ctx.imageSmoothingEnabled = false;
@@ -359,5 +415,5 @@
     const hand = w(cel.out.hands.near || [OX, OY - 30]);
     return { hand, farHand: w(cel.out.hands.far || [OX, OY - 30]), head: w(cel.out.head || [OX, OY - 40]), pose };
   }
-  FT.CharReforged = { draw, paint, skeleton, ikArm, solveReach, Ras, BONE, W, H, OX, OY, PX, celFor, c32, clearCache: () => cels.clear() };
+  FT.CharReforged = { draw, paint, skeleton, ikArm, solveReach, Ras, BONE, W, H, OX, OY, PX, celFor, c32, hairFor, headLayout, preparePose, clearCache: () => { cels.clear(); hairCels.clear(); } };
 })(globalThis);

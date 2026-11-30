@@ -78,16 +78,51 @@
     moves: canaryMoves, autoRoutes,
     specials: {
       // Down: counter stance. Window frames [s, s+w).
-      counter: { s: 0, w: 30, r: 16, cd: 90, mini: 120 },
+      counter: { s: 10, w: 12, r: 24, mini: 60 },
       // Side: LED scatter. Pieces spawn at frame s.
-      led: { s: 9, r: 18, cd: 66, pieces: 6, dmg: 2, perTarget: 3, stunPieces: 2, life: [52, 60] },
+      led: { s: 9, r: 18, pieces: 6, dmg: 2, perTarget: 3, stunPieces: 2, life: [52, 60] },
       // Neutral: trombone toss with second-press slide extension.
       trombone: { s: 14, r: 16, vx: 6.4, vy: -5.8, dmg: 9, slideDmg: 11, recall: 360 },
-      // Up: wire lasso.
+      // Up: gym climbing net (legacy lasso pose timing retained for selectable art styles).
+      net: { s: 6, r: 12, life: 270, mash: 8, trapMax: 150, hp: 2 },
       lasso: { s: 6, range: 250, speed: 24, reel: 12.5, maxReel: 44, whip: 3, r: 14 }
     },
-    stop: { startup: 3, wind: 36, frames: 300, minCharge: 30, revRate: 1, revMove: 0.45, recharge: 0, minCancel: 15, refund: 0, personal: 6, roomCooldown: 45 }
+    stop: { startup: 3, wind: 36, frames: 300, minCharge: 120, revRate: 1, revMove: 0.45, recharge: 0, minCancel: 15, refund: 0, personal: 6 }
   };
+
+  const original = {run:6.3,accel:1,brake:1.2,airMax:5.2,airAccel:.46,gravity:.68,fall:10.5,
+    fastFall:15,jump:-13.4,shortHop:-9.2,airJump:-12,jumpSquat:3,dash:{frames:14,speed:9.6},
+    airDash:{frames:13,speed:9.2},legacy:true};
+  const expressive = {...original,legacy:false,run:7.35,accel:.76,brake:.72,reverse:1.45,
+    traction:.14,airMax:7.35,airAccel:.82,airBrake:.095,rise:.60,apex:.40,gravity:.79,
+    fall:13.4,fastFall:17,jump:-13.8,shortHop:-8.7,airJump:-11.4,jumpSquat:2,
+    dash:{frames:12,speed:12.4},airDash:{frames:11,speed:12.6},retention:.86,climbSpeed:3.9,
+    wallSpeed:2.5,wallKick:8.4,vaultHeight:60,airJumps:1,airDashes:1,airJumpCancelLevel:2,dashCancel:true};
+  // Lower cruising speed, longer acceleration and braking; keep intentional aerial redirects.
+  const weighted={...expressive,run:6.0,accel:.40,brake:.34,reverse:.58,traction:.10,
+    airMax:6.5,airAccel:.66,airBrake:.075,dash:{frames:12,speed:10.0},
+    airDash:{frames:11,speed:11.0},retention:.90};
+  FT.movementPresets={
+    "Original FightTab":{...expressive,...original},
+    "Refined":{...expressive,run:6.8,accel:.92,brake:1.08,airAccel:.66,retention:.76},
+    "Momentum-heavy":{...expressive,run:8.2,accel:.62,brake:.42,traction:.07,airBrake:.045,retention:.94},
+    "Snappy arcade":{...expressive,run:7.5,accel:1.85,brake:2.4,reverse:3,airAccel:1.4,jumpSquat:1,retention:.68},
+    "Expressive Momentum (1.4.0)":expressive,
+    "Expressive Momentum":weighted
+  };
+  Object.assign(profile,weighted);
+  profile.pursuitRoute=[];
+  function pursuit(id,base,name,anim,start,range,kb,dmg) {
+    profile.pursuitRoute.push(id);
+    canaryMoves[id]={...canaryMoves[base],autoOnly:true,name,anim,s:start,a:4,r:14,motion:undefined,airLift:undefined,
+      hit:[hb(start,start+3,...range,{dmg,hs:24,bs:11,kb,launch:id==="liftPalm",meteor:id==="flightMeteor"})]};
+  }
+  pursuit("liftPalm","8L","Lift Palm","risepalm",5,[-6,-85,48,-27],[1.65,-12],4);
+  pursuit("flightJab","jL","Pursuit Jab","aircross",4,[-2,-65,52,-21],[1.55,-6.5],3);
+  pursuit("flightKnee","jM","Rising Knee","airknee",5,[-3,-69,47,-18],[1.8,-7.5],4);
+  pursuit("flightSpin","jH","Spinning Kick","airround",6,[-6,-73,58,-16],[2.4,-3],5);
+  pursuit("flightMeteor","j2H","Meteor Kick","axekick",7,[-2,-55,49,12],[4,14],7);
+  canaryMoves.jM.stall=2; canaryMoves.jH.thrust=2.8;
   FT.fighters = { canary: profile };
   FT.moveIds = Object.keys(canaryMoves);
 })(globalThis);

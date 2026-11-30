@@ -50,7 +50,7 @@ try {
                 throw 'The repository project marker differs. No upload was made.'
             }
         } else { Native $git @('symbolic-ref','HEAD','refs/heads/main') }
-        $paths = @('docs','tools','tests','.fighttab-project','README.md','DESIGN_DECISIONS.md','FEATURE_PARITY.md','TEST_RESULTS.md','DEVELOPMENT_PROGRESS.md','PLAY_FIGHTTAB.bat','PLAY_LAN.bat','SETUP_ENTER_ONLINE.bat','UPLOAD_FIGHTTAB.bat')
+        $paths = @('docs','tools','tests','.fighttab-project','README.md','DESIGN_DECISIONS.md','FEATURE_PARITY.md','MOVEMENT_REFORGED.md','TEST_RESULTS.md','DEVELOPMENT_PROGRESS.md','PLAY_FIGHTTAB.bat','PLAY_LAN.bat','SETUP_ENTER_ONLINE.bat','UPLOAD_FIGHTTAB.bat')
         foreach ($p in $paths) {
             $src = Join-Path $projectRoot $p
             if (-not (Test-Path -LiteralPath $src)) { throw "Extract the complete ZIP before uploading. Missing $p." }
@@ -70,10 +70,13 @@ try {
             if ($keep -cne 'INCLUDE-AUDIO') { $samples | Remove-Item -Force; Write-Host 'Sound samples left out of the upload.' }
         }
         Native $git (@('add','-A','--') + $paths)
+        if ($keep -ceq 'INCLUDE-AUDIO' -and $samples.Count -gt 0) {
+            foreach ($sample in $samples) { Native $git @('add','-f','--',('docs/audio/' + $sample.Name)) }
+        }
         & $git diff --cached --quiet
         if ($LASTEXITCODE -eq 1) {
             $email = "$($who.id)+$($who.login)@users.noreply.github.com"
-            Native $git @('-c',"user.name=$($who.login)",'-c',"user.email=$email",'commit','-m','Update FightTab (1.2.0 Character Reforged)')
+            Native $git @('-c',"user.name=$($who.login)",'-c',"user.email=$email",'commit','-m','Update FightTab (1.4.1 Weighted Momentum)')
             Native $git @('-c','credential.https://github.com.helper=','-c','credential.https://github.com.helper=!gh auth git-credential','push','origin','HEAD:main')
         } elseif ($LASTEXITCODE -eq 0) { Write-Host 'GitHub already has these files.' }
         else { throw 'Could not compare the staged files.' }

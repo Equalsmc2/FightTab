@@ -24,6 +24,9 @@
   // Breakable thresholds (impact = mass * speed). Below strength: no damage.
   const BREAK_STR = { window: 60, skylight: 170, floor: 140 };
 
+  // Small LED projectiles and loose debris keep their own lightweight contact rules.
+  const physicalProp = p => p && Object.prototype.hasOwnProperty.call(KINDS,p.kind) && p.kind !== "led" && p.kind !== "debris";
+  const propCollider = p => physicalProp(p) && !p.dead && !p.carrier;
   // A conservative rotated footprint, shared by simulation and guest rendering.
   function tromboneSize(ang, ext) {
     const l = ext ? 106 : 70, h = 26, c = Math.abs(Math.cos(ang)), sn = Math.abs(Math.sin(ang));
@@ -36,15 +39,17 @@
         bannerReturn: 24 * 60, practice: false, friendlyFire: false }, opt);
       this.rng = U.rng(this.opt.seed);
       this.tick = 0; this.nextId = 1;
-      this.fighters = []; this.props = []; this.spills = []; this.stops = []; this.roomCool = {};
+      this.fighters = []; this.props = []; this.spills = []; this.stops = []; this.resumeRooms = {}; this.nets=[];
       this.events = []; this.pings = [];
       this.doors = C.doors.map(d => ({ id: d.id, state: "closed", t: 0, hp: 3, cd: 0, dir: 0 }));
       this.breaks = C.breakables.map(b => ({ id: b.id, hp: b.hp, broken: false }));
       this.lifts = C.lifts.map(l => ({ id: l.id, y: l.yBot, target: l.yBot, v: 0 }));
-      this.banners = C.stands.map((s, t) => ({ team: t, state: "stand", x: s.x, y: -2, vx: 0, vy: 0, carrier: 0, timer: 0, lock: 0, lockTeam: -1, room: this.roomAt(s.x, -30), grounded: true }));
+      this.banners = C.stands.map((s, t) => ({ kind: "banner", w: 16, h: 72, mass: 3, ang: 0, team: t, state: "stand", x: s.x, y: -2, vx: 0, vy: 0, carrier: 0, timer: 0, lock: 0, lockTeam: -1, room: this.roomAt(s.x, -30), grounded: true }));
       this.match = { score: [0, 0], time: this.opt.timeLimit, over: false, winner: -1, reason: "", caps: [] };
       this.staticPlats = C.plats.map((p, i) => Object.assign({ id: "p" + i }, p));
-      this.anchors = this.buildAnchors();
+      this.anchors=this.buildAnchors();
+      this.climbs=C.ladders.concat(C.anchors.filter(a=>a.kind==="rope").map(a=>({
+        x0:a.x-6,x1:a.x+6,y0:a.y-365,y1:0,kind:"rope"})));
       this.grid = this.buildGrid();
       if (!this.opt.noProps) for (const p of C.props) this.addProp(p.kind, p.x, p.y, { variant: p.variant });
     }
@@ -83,7 +88,7 @@
         room: this.roomAt(sp.x, -40), hp: prof.hp, state: "stand", sf: 0, move: "", hitIds: [], hitAny: false, chain: [], atkSerial: 0,
         hs: 0, hitstop: 0, inv: 0, armorT: 0, jumps: prof.airJumps, airDash: 1, lassoUsed: false, fastFall: false,
         combo: { hits: 0, used: {}, wb: false, gb: false, by: 0, grav: 1, dmg: 0 }, kd: false, trip: false, wbFlag: false, gbFlag: false, slamOk: false,
-        escapeCd: 0, slamCd: 0, cdCounter: 0, cdLed: 0, tromb: 0, trombT: 0, trombExt: false,
+        escapeCd: 0, slamCd: 0, tromb: 0, trombT: 0, trombExt: false,
         stopCharge: 0, stopRecharge: 0, lasso: null, carry: null, heldBy: 0, holdT: 0, door: null, doorLock: 0, doorLockId: -1,
         drop: null, dropT: 0, guardT: 0, parryCd: 0, respawn: 0, spawnInv: 0, ladder: -1, held: 0, prevHeld: 0, buf: {}, pdir: {},
         stairBias: 0, hitstunAttacker: 0, stats: { kos: 0, downs: 0, caps: 0, returns: 0, dmg: 0, steals: 0 }, banner: -1,
@@ -127,9 +132,11 @@
         if (!this.breaks[k.id].broken && k.x0 < x1 && k.x1 > x0 && k.y0 < y1 && k.y1 > y0) out.push({ x0: k.x0, y0: k.y0, x1: k.x1, y1: k.y1, type: "break", ref: k });
       }
       for (const p of this.props) {
-        if (!p.block || p === b || p.carrier) continue;
+        if (p === b || p.dead || p.carrier || (!p.block && !(physicalProp(b) && propCollider(p)))) continue;
+        const low=b?.state==="slide" || b?.state==="landroll";
+        const bottom=low && p.kind==="desk" && p.grounded && !p.armed?p.y-p.h+9:p.y;
         const px0 = p.x - p.w / 2, px1 = p.x + p.w / 2, py0 = p.y - p.h;
-        if (px0 < x1 && px1 > x0 && py0 < y1 && p.y > y0) out.push({ x0: px0, y0: py0, x1: px1, y1: p.y, type: "prop", ref: p });
+        if (px0 < x1 && px1 > x0 && py0 < y1 && bottom > y0) out.push({ x0: px0, y0: py0, x1: px1,y1:bottom,type: "prop", ref: p });
       }
       return out;
     }
@@ -152,7 +159,13 @@
       const n = Math.max(1, Math.ceil(Math.max(Math.abs(b.vx), Math.abs(b.vy)) / SUB));
       for (let i = 0; i < n; i++) {
         this.stepX(b, b.vx / n);
+        if(b.dead || (b.frozen&&this.roomResuming(b.room)) || (b.seat!==undefined && FT.Fighter.catchLaunched(this,b)))break;
+        if(b.kind==="led"&&this.ledContact(b))break;
+        if(physicalProp(b)&&this.propContact(b))break;
         this.stepY(b, b.vy / n);
+        if(b.dead || (b.frozen&&this.roomResuming(b.room)) || (b.seat!==undefined && FT.Fighter.catchLaunched(this,b)))break;
+        if(b.kind==="led"&&this.ledContact(b))break;
+        if(physicalProp(b)&&this.propContact(b))break;
       }
       if (!Number.isFinite(b.x) || !Number.isFinite(b.y)) { b.x = C.rooms[Math.max(0, b.room)].x0 + 100; b.y = C.rooms[Math.max(0, b.room)].y1 - 2; b.vx = b.vy = 0; }
     }
@@ -160,22 +173,31 @@
       if (!dx) { if (b.grounded) this.follow(b); return; }
       let nx = b.x + dx;
       const isF = !!b.seat || b.seat === 0;
-      const box = this.blockers(b, nx - b.w / 2, b.y - b.h + 2, nx + b.w / 2, b.y - 2, this._bx || (this._bx = []));
+      const bodyH=isF?FT.Fighter.height(b):b.h;
+      const box = this.blockers(b, nx - b.w / 2, b.y - bodyH + 2, nx + b.w / 2, b.y - 2, this._bx || (this._bx = []));
       let hit = null;
+      // Resolve the nearest solid first. A prop cannot transfer force through a wall.
+      if (physicalProp(b)) box.sort((a,c)=>dx>0?a.x0-c.x0:c.x1-a.x1);
       for (const s of box) {
+        if (physicalProp(b)) {
+          if (s.x0 >= nx+b.w/2 || s.x1 <= nx-b.w/2) continue;
+          // Allow pre-existing overlaps (e.g. dropped or rotated props) to separate.
+          if(s.type==="prop" && (s.ref.x-b.x)*dx<0) continue;
+        }
         if (s.type === "door" && this.trySlam(b, s.ref, dx)) continue;
         if (s.type === "break" && this.impactBreakable(s.ref, b, Math.abs(b.vx))) continue;
-        if (b.grounded && s.y0 >= b.y - 14 && s.y0 < b.y && s.type !== "door") {
+        if (!physicalProp(b) && b.grounded && s.y0 >= b.y - 14 && s.y0 < b.y && s.type !== "door") {
           // small step up (kerbs, fallen debris)
           const head = this.blockers(b, nx - b.w / 2, s.y0 - b.h, nx + b.w / 2, s.y0 - 1, this._hd || (this._hd = []));
           if (!head.length) { b.y = s.y0; continue; }
         }
         if (s.type === "prop") {
-          if (isF) this.pushProp(b, s.ref, dx);
-          else this.propBump(b, s.ref);
+          if(isF){if(FT.Fighter.inHitstun(b) || (!(b.held&U.B.up) && b.state!=="squat"))this.pushProp(b,s.ref,dx);}
+          else if (!physicalProp(b)) this.propBump(b, s.ref);
         }
         if (dx > 0) nx = Math.min(nx, s.x0 - b.w / 2); else nx = Math.max(nx, s.x1 + b.w / 2);
         hit = s;
+        if(physicalProp(b))break;
       }
       // never move backwards through a wall due to clamping
       if (dx > 0 && nx < b.x) nx = b.x; if (dx < 0 && nx > b.x) nx = b.x;
@@ -216,7 +238,11 @@
           if (s.type === "break" && this.impactBreakable(s.ref, b, Math.abs(b.vy))) continue;
           if (s.y1 > ceil) { ceil = s.y1; hit = s; }
         }
-        if (hit) { b.y = ceil + b.h; b.vy = b.seat === undefined ? Math.abs(b.vy) * b.rest : 0.5; }
+        if(hit && b.seat!==undefined && b.state==="air"){
+          const edge=b.x<(hit.x0+hit.x1)/2?hit.x0-hw:hit.x1+hw;
+          if(Math.abs(edge-b.x)<=4 && !this.blockers(b,edge-hw,ny-b.h,edge+hw,ny-1,[]).length){b.x=edge;b.y=ny;return;}
+        }
+        if (hit) { b.y = ceil + b.h; if(b.kind==="led")this.explodeLed(b,"ceiling"); else if(physicalProp(b)&&hit.type==="prop")this.collideProps(b,hit.ref,"vy",-1); else b.vy = b.seat === undefined ? Math.abs(b.vy) * b.rest : 0.5; }
         else b.y = ny;
       }
     }
@@ -240,7 +266,16 @@
       b.grounded = true; b.ground = ref;
       if (b.seat !== undefined) { FT.Fighter.land(this, b, speed); return; }
       // props
-      if (b.kind === "led") { if (speed > 2.5 && !b.bounced) { b.vy = -speed * 0.35; b.grounded = false; b.bounced = true; } else { b.vy = 0; b.vx *= 0.4; } return; }
+      if (b.kind === "led") { this.explodeLed(b,"floor"); return; }
+      if (physicalProp(b) && kind === "prop") {
+        this.collideProps(b,ref,"vy",1);
+        // A resting stack follows its support, but an impact that moves the lower
+        // object must not turn the upper object into a permanently grounded body.
+        if (b.vy < -0.35 || (!ref.frozen && !ref.grounded && ref.vy>0.35) || b.dead || ref.dead) {
+          b.grounded=false;b.ground=null;
+        } else { b.vy=0; }
+        return;
+      }
       this.propImpact(b, b.mass * speed, "floor");
       if (speed > 3 && b.rest > 0.1) { b.vy = -speed * b.rest; b.grounded = false; b.av *= 0.6; }
       else { b.vy = 0; b.av *= 0.3; }
@@ -249,7 +284,8 @@
     onWall(b, s, dx) {
       const speed = Math.abs(b.vx);
       if (b.seat !== undefined) { FT.Fighter.wall(this, b, s, dx, speed); return; }
-      if (s.type === "prop") { b.vx = -b.vx * 0.3; return; }
+      if(b.kind==="led"){this.explodeLed(b,s.type==="prop"?"prop":"wall");return;}
+      if (s.type === "prop") { if(physicalProp(b))this.collideProps(b,s.ref,"vx",sign(dx));else b.vx = -b.vx * 0.3; return; }
       this.propImpact(b, b.mass * speed, "wall");
       b.vx = -b.vx * Math.max(0.15, b.rest); b.av = -b.av * 0.5;
     }
@@ -258,7 +294,7 @@
       if (FT.Fighter.inHitstun(f)) {
         const share = f.mass / (f.mass + p.mass) * 1.3;
         p.vx += f.vx * share; p.owner = f.lastHitBy || p.owner; p.team = this.teamOf(p.owner);
-        if (p.lift) p.armed = Math.max(p.armed, 20);
+        p.armed = Math.max(p.armed, 35); p.hitT = {};
         f.vx *= -0.2; this.ev("bump", { x: p.x, y: p.y - p.h / 2, room: p.room, mass: p.mass });
         return;
       }
@@ -270,6 +306,43 @@
     propBump(a, p) {
       if (p.frozen) return;
       if (Math.abs(a.vx) > 2) { const share = a.mass / (a.mass + p.mass); p.vx += a.vx * share; a.vx *= -0.3; }
+    }
+    // Normal-axis impulse: J = (1+e)*closing/(1/mA+1/mB).
+    // Frozen props are immobile obstacles now, and retain their finite-mass share
+    // for thaw. No stored velocity is treated as actual movement while frozen.
+    collideProps(a,b,axis,dir) {
+      if(!propCollider(a)||!propCollider(b)||a.frozen||!dir)return 0;
+      const supported=axis==="vy"&&dir>0&&b.grounded;
+      const va=a[axis],vb=(b.frozen||supported)?0:b[axis];
+      const closing=(va-vb)*dir;if(closing<=0.001)return 0;
+      const e=closing<1.25?0:Math.min(.75,(a.rest+b.rest)/2);
+      const j=(1+e)*closing/(1/a.mass+1/b.mass);
+      const dvB=j/b.mass*dir;
+      a[axis]=(b.frozen||supported)?-va*e:va-j/a.mass*dir;
+      if(!supported||b.frozen)b[axis]+=dvB;
+      // Preserve the natural cap for stored impulses and prevent extreme cascades.
+      for(const p of [a,b]){const v=Math.hypot(p.vx,p.vy);if(v>60){p.vx*=60/v;p.vy*=60/v;}}
+      if(axis==="vy"&&!b.frozen&&(b.vy<-.35||!b.grounded)){b.grounded=false;b.ground=null;}
+      if(Math.abs(dvB)>.2)b.rest0=0;
+      // Carry attack attribution down the chain, not just along the first throw.
+      // A target moving into the impact can also pass its own attack back.
+      const aa=a.armed>0,bb=b.armed>0;
+      const ea=.5*a.mass*Math.max(0,va*dir)**2,eb=.5*b.mass*Math.max(0,-vb*dir)**2;
+      const pass=(from,to)=>{to.owner=from.owner;to.team=from.team;to.token=from.token||0;to.armed=Math.max(to.armed,60);to.hitT={};};
+      if(closing>2.2){
+        if(aa&&(!bb||ea>=eb)&&Math.abs(dvB)>.35)pass(a,b);
+        else if(bb&&(!aa||eb>ea)&&j/a.mass>.35)pass(b,a);
+        else if(!aa&&!bb&&closing>=5){for(const p of [a,b])if(Math.hypot(p.vx,p.vy)>2.2){p.owner=0;p.team=-1;p.token=0;p.armed=35;p.hitT={};}}
+      }
+      // Material damage follows transmitted impulse. Use half impulse per body,
+      // so a glancing/light contact doesn't destroy heavy furniture arbitrarily.
+      if(closing>2.2){
+        const power=j*.5;
+        this.propImpact(a,power,"prop");
+        if(b.frozen)(b.stopImpacts||=[]).push(power);else this.propImpact(b,power,"prop");
+        if(j>6)this.ev("impact",{x:(a.x+b.x)/2,y:(a.y-a.h/2+b.y-b.h/2)/2,room:a.room,mat:b.mat,kind:b.kind,power:j,chain:true});
+      }
+      return j;
     }
     teamOf(id) { const f = id && this.fighter(id); return f ? f.team : -1; }
     // ---------- props ----------
@@ -355,22 +428,15 @@
       return this.props.some(p => p.block && !p.carrier && p.x + p.w / 2 > x0 && p.x - p.w / 2 < x1 && p.y > d.y0 + 20 && p.y - p.h < d.y1 - 10);
     }
     // ---------- time domains ----------
+    roomResuming(room) { return (this.resumeRooms[room] || 0) > 0; }
+    roomPaused(room) { return this.roomResuming(room) || this.stops.some(s=>s.room===room && s.t>0); }
     computeFrozen() {
-      const stopRooms = new Map();
-      for (const s of this.stops) stopRooms.set(s.room, s);
-      for (const f of this.fighters) {
-        const s = stopRooms.get(f.room);
-        f.frozen = !!s && s.owner !== f.id && !(f.heldBy && f.heldBy === s.owner);
-        if (f.frozen && f.heldBy) { /* carried by the stopper: moves with her, timers frozen */ }
-      }
-      for (const p of this.props) {
-        const s = stopRooms.get(p.room);
-        p.frozen = !!s && !(p.carrier && p.carrier === s.owner) && !(p.personal > 0);
-      }
-      for (const b of this.banners) {
-        const s = stopRooms.get(b.room);
-        b.frozen = !!s && !(b.state === "carried" && b.carrier === s.owner);
-      }
+      const live=this.stops.filter(s=>s.t>0);
+      const stopped=new Set(live.map(s=>s.room));
+      const active=new Set(live.map(s=>s.owner));
+      for(const f of this.fighters)f.frozen=this.roomResuming(f.room)||stopped.has(f.room)&&!active.has(f.id)&&!(f.heldBy&&active.has(f.heldBy));
+      for(const p of this.props)p.frozen=this.roomResuming(p.room)||stopped.has(p.room)&&!(p.carrier&&active.has(p.carrier))&&!(p.personal>0);
+      for(const b of this.banners)b.frozen=this.roomResuming(b.room)||stopped.has(b.room)&&!(b.state==="carried"&&active.has(b.carrier));
     }
     beginStop(f, kind, frames) {
       const s = { owner: f.id, room: f.room, t: frames, max: frames, kind, token: this.nextId++, start: this.tick, team: f.team };
@@ -381,13 +447,19 @@
     endStop(s, reason) {
       const i = this.stops.indexOf(s); if (i < 0) return;
       this.stops.splice(i, 1);
-      this.roomCool[s.room] = this.tick + FT.fighters.canary.stop.roomCooldown;
       const f = this.fighter(s.owner);
+      const roomStillStopped = this.stops.some(t=>t.room===s.room && t.t>0);
+      if (!roomStillStopped && !this.roomResuming(s.room)) {
+        this.resumeRooms[s.room] = FT.RESUME_FRAMES;
+        this.computeFrozen();
+      }
       // Watch charge is spent at activation; ending a stop never passively refills it.
-      this.ev("resume", { room: s.room, kind: s.kind, reason, id: s.owner, x:f?.x, y:f ? f.y-40 : undefined });
+      this.ev("resume", { room: s.room, kind: s.kind, reason, id: s.owner, roomStillStopped, x:f?.x, y:f ? f.y-40 : undefined });
     }
-    // Damaging offensive contact attributable to a stopper ends her stop (once).
-    stopContact(attackerId) {
+    // A clash between active personal-time users is ordinary combat. Only contact
+    // against a fighter without a running personal timer ends the attacker's stop.
+    stopContact(attackerId, defenderId) {
+      if (this.stops.some(s=>s.owner===defenderId && s.t>0)) return;
       for (const s of this.stops.slice()) if (s.owner === attackerId) this.endStop(s, "hit");
     }
     updateStops() {
@@ -400,54 +472,28 @@
       }
     }
     // ---------- banners and match ----------
-    bannerBox(b) { return { x0: b.x - 14, x1: b.x + 14, y0: b.y - 64, y1: b.y }; }
+    bannerBox(b) { return { x0: b.x - 14, x1: b.x + 14, y0: b.y - b.h, y1: b.y }; }
     updateBanners() {
       if (this.opt.mode !== "rivalry") return;
-      const touches = [];
       for (const b of this.banners) {
         if (b.frozen) continue;
         if (b.state === "carried") {
           const c = this.fighter(b.carrier);
           if (!c || c.state === "ko" || c.state === "dead") { this.dropBanner(b, c); continue; }
-          b.x = c.x - c.face * 10; b.y = c.y - 4; b.room = c.room;
+          FT.Carry.simStep(this, b, c); b.room = this.roomAt(c.x, c.y - c.h / 2); if (b.room < 0) b.room = c.room; b.face = c.face;
           continue;
         }
         if (b.state === "thrown" || b.state === "dropped") {
           if (b.lock > 0) b.lock--;
           if (b.noCatchT > 0) b.noCatchT--;
           b.vy = Math.min(b.vy + 0.55, 12);
-          const body = { x: b.x, y: b.y, vx: b.vx, vy: b.vy, w: 16, h: 60, mass: 3, rest: 0.1, grounded: b.grounded, ground: b.ground, kind: "banner", room: b.room };
+          const body = { x: b.x, y: b.y, vx: b.vx, vy: b.vy, w: b.w, h: b.h, mass: b.mass, rest: 0.1, grounded: b.grounded, ground: b.ground, kind: "banner", room: b.room };
           if (!b.grounded || Math.abs(b.vx) > 0.01) { this.moveBodyBanner(body); }
           else this.follow(body);
           Object.assign(b, { x: body.x, y: body.y, vx: body.vx * (body.grounded ? 0.8 : 1), vy: body.vy, grounded: body.grounded, ground: body.ground });
           b.room = this.roomAt(b.x, b.y - 30) < 0 ? b.room : this.roomAt(b.x, b.y - 30);
           if (b.grounded && b.state === "thrown") b.state = "dropped";
-          if (b.state === "dropped") { b.timer--; if (b.timer <= 0 || b.y > 300) { this.returnBanner(b, null); continue; } }
-        }
-        const box = this.bannerBox(b);
-        for (const f of this.fighters) {
-          if (f.state === "ko" || f.state === "dead" || f.frozen || FT.Fighter.inHitstun(f) || f.state === "grabbed" || f.state === "down") continue;
-          if (f.room !== b.room && Math.abs(f.x - b.x) > 40) continue;
-          if (f.x + f.w / 2 < box.x0 || f.x - f.w / 2 > box.x1 || f.y - f.h > box.y1 || f.y < box.y0) continue;
-          if (b.lock > 0 && f.team === b.lockTeam) continue;
-          if (b.noCatchT > 0 && b.noCatch === f.id) continue;
-          touches.push({ b, f, d: Math.abs(f.x - b.x) });
-        }
-      }
-      // Resolve touches atomically: returns beat pickups on a dropped banner; ties go to the nearest, then the lowest seat.
-      const byBanner = new Map();
-      for (const t of touches) { if (!byBanner.has(t.b)) byBanner.set(t.b, []); byBanner.get(t.b).push(t); }
-      for (const [b, list] of byBanner) {
-        const own = list.filter(t => t.f.team === b.team), foe = list.filter(t => t.f.team !== b.team);
-        const best = l => l.sort((p, q) => p.d - q.d || p.f.seat - q.f.seat)[0];
-        if (b.state !== "stand" && own.length) { this.returnBanner(b, best(own).f); continue; }
-        if (foe.length && b.state !== "carried") {
-          const f = best(foe);
-          if (f.f.banner >= 0) continue;
-          b.state = "carried"; b.carrier = f.f.id; f.f.banner = b.team; b.timer = 0;
-          if (f.f.carry && f.f.carry.type === "prop") FT.Fighter.dropCarry(this, f.f);
-          f.f.stats.steals++;
-          this.ev("pickup", { x: b.x, y: b.y - 40, room: b.room, team: b.team, id: f.f.id });
+          if (b.state === "dropped" || b.state === "thrown") { b.timer--; if (b.timer <= 0 || b.y > 300) { this.returnBanner(b, null); continue; } }
         }
       }
       // Captures (simultaneous captures in one tick are applied together).
@@ -462,23 +508,41 @@
         for (const { b, c } of caps) {
           this.match.score[c.team]++; c.stats.caps++; c.banner = -1;
           this.match.caps.push({ tick: this.tick, team: c.team, id: c.id });
-          b.state = "stand"; b.carrier = 0; const s = C.stands[b.team]; b.x = s.x; b.y = -2; b.room = this.roomAt(s.x, -30);
+          FT.Carry.release(b); b.state = "stand"; b.carrier = 0; b.vx = b.vy = 0; b.grounded = true; b.lock = b.noCatchT = 0; const s = C.stands[b.team]; b.x = s.x; b.y = -2; b.room = this.roomAt(s.x, -30);
           this.ev("score", { team: c.team, id: c.id, x: c.x, y: c.y - 60, room: c.room, score: this.match.score.slice() });
         }
         const lim = this.opt.captureLimit, sc = this.match.score;
         if (sc[0] >= lim || sc[1] >= lim) this.finish(sc[0] === sc[1] ? -1 : sc[0] > sc[1] ? 0 : 1, "captures");
       }
     }
+    // Objective objects use the same grab reach and carrying offsets as other props.
+    canGrabBanner(f, b, box) {
+      if (this.opt.mode !== "rivalry" || f.carry || f.banner >= 0 || f.heldBy || f.frozen || b.frozen || b.carrier || b.state === "carried") return false;
+      if (b.team === f.team && b.state === "stand") return false;
+      if ((b.lock > 0 && b.lockTeam === f.team) || (b.noCatchT > 0 && b.noCatch === f.id)) return false;
+      if (b.room !== f.room) return false;
+      const q = this.bannerBox(b);
+      return q.x1 >= box.x0 && q.x0 <= box.x1 && q.y1 >= box.y0 && q.y0 <= box.y1;
+    }
+    grabBanner(f, box) {
+      const b = this.banners.filter(b => this.canGrabBanner(f,b,box)).sort((a,b) => Math.abs(a.x-f.x)-Math.abs(b.x-f.x) || a.team-b.team)[0];
+      if (!b) return false;
+      if (b.team === f.team) { this.returnBanner(b,f); return true; }
+      b.state = "carried"; b.carrier = f.id; b.timer = 0; b.vx = b.vy = 0; b.grounded = false; b.ground = null; b.face = f.face;
+      FT.Carry.release(b); f.banner = b.team; f.stats.steals++;
+      this.ev("pickup", { x:b.x, y:b.y-40, room:b.room, team:b.team, id:f.id }); return true;
+    }
     moveBodyBanner(body) { body.seat = undefined; this.moveBody(body); }
     dropBanner(b, c) {
       b.state = "dropped"; b.carrier = 0; b.timer = this.opt.bannerReturn; b.grounded = false; b.ground = null;
-      if (c) { b.x = c.x; b.y = c.y - 4; b.vx = c.vx * 0.5; b.vy = -4; b.room = c.room; c.banner = -1; }
+      if (c) { b.vx = c.vx * 0.5; b.vy = -4; b.room = c.room; c.banner = -1; FT.Carry.clear(this, b, c.x); }
+      FT.Carry.release(b);
       b.lock = 20; b.lockTeam = c ? c.team : -1;
       this.ev("drop", { x: b.x, y: b.y - 40, room: b.room, team: b.team });
     }
     returnBanner(b, by) {
       if (by) { by.stats.returns++; }
-      b.state = "stand"; b.carrier = 0; b.vx = b.vy = 0; b.lock = 0; const s = C.stands[b.team]; b.x = s.x; b.y = -2; b.room = this.roomAt(s.x, -30); b.grounded = true;
+      FT.Carry.release(b); b.state = "stand"; b.carrier = 0; b.vx = b.vy = 0; b.lock = b.noCatchT = 0; const s = C.stands[b.team]; b.x = s.x; b.y = -2; b.room = this.roomAt(s.x, -30); b.grounded = true;
       this.ev("return", { team: b.team, id: by ? by.id : 0, x: s.x, y: -60, room: b.room });
     }
     passBanner(f, dir) {
@@ -486,7 +550,7 @@
       b.state = "thrown"; b.carrier = 0; f.banner = -1; b.grounded = false; b.ground = null;
       const up = dir.y < 0, down = dir.y > 0;
       b.vx = (dir.x || f.face) * (up ? 4 : 9) + f.vx * 0.4; b.vy = up ? -11 : down ? 2 : -6;
-      b.x = f.x + f.face * 10; b.y = f.y - 20; b.lock = 16; b.lockTeam = -2; b.thrower = f.id; b.timer = this.opt.bannerReturn;
+      FT.Carry.release(b); FT.Carry.clear(this,b,f.x); b.room = f.room; b.lock = 16; b.lockTeam = -2; b.thrower = f.id; b.timer = this.opt.bannerReturn;
       // thrower cannot immediately re-catch; everyone else can
       b.lockTeam = f.team; b.lock = 0; b.noCatch = f.id; b.noCatchT = 18;
       this.ev("pass", { x: f.x, y: f.y - 40, room: f.room, team: b.team, id: f.id });
@@ -502,14 +566,28 @@
       if (this.match.over && this.opt.mode === "rivalry") { this.events.length = 0; this.tick++; this.postOver = (this.postOver || 0) + 1; return; }
       this.events.length = 0;
       this.tick++;
+      for (const room of Object.keys(this.resumeRooms)) if (--this.resumeRooms[room] <= 0) delete this.resumeRooms[room];
       this.computeFrozen();
       // fighters: input + state machine
       for (const f of this.fighters) FT.Fighter.input(this, f, inputs ? inputs[f.seat] || 0 : 0);
-      for (const f of this.fighters) FT.Fighter.update(this, f);
+      for(const f of this.fighters){if(!f.ground?.mass)f.surfaceVX=f.surfaceVY=0;FT.Fighter.update(this,f);}
       FT.Fighter.resolveStops(this);
       this.computeFrozen(); // a newly completed charge freezes props on the same tick
       // props
-      for (const p of this.props) this.updateProp(p);
+      for (const p of this.props) {
+        const x=p.x,y=p.y;this.updateProp(p);
+        if(!p.block)continue;
+        for(const f of this.fighters){
+          if(f.ground!==p || !f.grounded || f.frozen || f.hitstop>0)continue;
+          if(p.dead || p.carrier || p.armed){f.grounded=false;f.ground=null;continue;}
+          f.surfaceVX=p.x-x;f.surfaceVY=p.y-y;
+          if(f.surfaceVX || f.surfaceVY){
+            const nx=f.x+f.surfaceVX,ny=f.y+f.surfaceVY;
+            if(!this.blockers(f,nx-f.w/2,ny-FT.Fighter.height(f),nx+f.w/2,ny-1,[]).length){f.x=nx;f.y=ny;}
+            else{f.grounded=false;f.ground=null;}
+          }
+        }
+      }
       this.props = this.props.filter(p => !p.dead);
       // combat resolution (simultaneous)
       FT.Fighter.resolveHits(this);
@@ -519,8 +597,12 @@
       // world machinery
       this.updateDoors(); this.updateLifts(); this.updateSpills();
       this.updateBanners();
-      this.updateStops();
+      FT.Fighter.updateNets(this);
       for (const f of this.fighters) { const r = this.roomAt(f.x, f.y - f.h / 2); if (r >= 0) f.room = r; }
+      this.updateStops();
+      // Publish the final set of personal time domains, including counters, expirations,
+      // room exits and contacts, instead of sending a stale frozen bit to remote views.
+      this.computeFrozen();
       if (this.opt.mode === "rivalry" && !this.match.over) {
         this.match.time--;
         if (this.match.time <= 0) { const sc = this.match.score; this.finish(sc[0] === sc[1] ? -1 : sc[0] > sc[1] ? 0 : 1, "time"); }
@@ -550,6 +632,11 @@
       if (p.life) { p.life--; if (p.life <= 0) { p.dead = true; return; } }
       if (p.armed > 0) p.armed--;
       if (p.kind === "trombone") { this.trombone(p); if (p.dead) return; }
+      // A sleeping prop on another prop wakes when its support moves away or breaks.
+      if(p.grounded&&physicalProp(p)&&p.ground?.kind&&physicalProp(p.ground)){
+        const q=p.ground;
+        if(!propCollider(q)||Math.abs(p.x-q.x)>=(p.w+q.w)/2-1||Math.abs(p.y-(q.y-q.h))>1.5){p.grounded=false;p.ground=null;p.rest0=0;}
+      }
       const oldAng = p.ang;
       const g = p.kind === "led" ? 0.42 : 0.6;
       if (!p.grounded) { p.vy = Math.min(p.vy + g, 16); p.ang += p.av; }
@@ -571,6 +658,7 @@
         const quarter = Math.abs(Math.round(p.ang / (Math.PI / 2))) % 2 === 1;
         const k = KINDS[p.kind]; p.w = quarter ? k[1] : k[0]; p.h = quarter ? k[0] : k[1];
       }
+      if(physicalProp(p)&&!p.grounded&&!p.armed&&p.vy>7){p.armed=35;p.owner=0;p.team=-1;p.token=0;p.hitT={};}
       if (p.grounded && Math.abs(p.vx) < 0.01 && p.rest0 > 30 && this.tick % 15) { p.vx = 0; }
       else this.moveBody(p);
       if (p.grounded && Math.abs(p.vx) < 0.01) p.rest0++; else p.rest0 = 0;
@@ -603,7 +691,7 @@
       }
       if (!fit) { this.ev("deny", { id: f.id, x: p.x, y: p.y - p.h / 2, room: p.room }); return; }
       const wasGrounded = p.grounded, oldY = p.y;
-      Object.assign(p, { x, y, w: size.w, h: size.h, ext: opening, slideCd: 18, rest0: 0 });
+      Object.assign(p, { x, y, w: size.w, h: size.h, ext: opening, rest0: 0 });
       f.trombT = 0; // active use keeps the instrument out; abandoned instruments still recall
       if (Math.abs(y - oldY) > 0.5) { p.grounded = false; p.ground = null; }
       if (opening) {
@@ -622,7 +710,6 @@
     }
     trombone(p) {
       const f = this.fighter(p.instrumentOwner || p.owner); if (!f) return;
-      if (p.slideCd > 0) p.slideCd--;
       if (p.slideRequest) {
         const requester = this.fighter(p.slideRequest); p.slideRequest = 0;
         if (requester && requester.tromb === p.id && requester.state !== "ko" && requester.state !== "dead") this.strokeInstrument(p, requester);
@@ -635,24 +722,48 @@
       }
       if (p.grounded && Math.abs(p.vx) < 1) p.armed = 0;
     }
-    resolvePropHits() {
-      const hits = [];
-      for (const p of this.props) {
-        if (p.frozen || p.carrier) continue;
-        const speed = Math.hypot(p.vx, p.vy);
-        const live = p.armed > 0 && (speed > 2.2 || p.kind === "led");
-        if (!live) continue;
-        for (const f of this.fighters) {
-          if (f.state === "ko" || f.state === "dead" || f.id === p.owner && p.kind !== "debris") continue;
-          if (p.team >= 0 && f.team === p.team && !this.opt.friendlyFire) continue;
-          if (p.hitT[f.id] && this.tick - p.hitT[f.id] < 40) continue;
-          if (f.room !== p.room && Math.abs(f.x - p.x) > 60) continue;
-          if (f.x + f.w / 2 < p.x - p.w / 2 || f.x - f.w / 2 > p.x + p.w / 2) continue;
-          if (f.y - FT.Fighter.height(f) > p.y || f.y < p.y - p.h) continue;
-          hits.push({ p, f, speed });
+    explodeLed(p,contact) {
+      if(p.dead)return false;
+      p.dead=true; // retain incoming velocity until hit resolution has read it
+      const room=this.roomAt(p.x,p.y-p.h/2);
+      this.ev("ledburst",{id:p.id,x:p.x,y:p.y-p.h/2,room:room>=0?room:p.room,variant:p.variant,contact});
+      return true;
+    }
+    ledContact(p) {
+      if(p.dead||p.frozen)return !!p.dead;
+      const box={x0:p.x-p.w/2,x1:p.x+p.w/2,y0:p.y-p.h,y1:p.y};
+      const room=this.roomAt(p.x,p.y-p.h/2);
+      // Check physical contacts along the actual substeps, not a full-frame ray
+      // through walls. Allies remain transparent when friendly fire is disabled.
+      if(p.armed>0)for(const f of this.fighters){
+        if(f.id===p.owner||!FT.Fighter.alive(f)||f.inv>0||f.spawnInv>0||f.room!==room||(f.team===p.team&&!this.opt.friendlyFire))continue;
+        if(U.overlap(box,{x0:f.x-f.w/2,x1:f.x+f.w/2,y0:f.y-FT.Fighter.height(f),y1:f.y})){
+          FT.Fighter.propHit(this,p,f,Math.hypot(p.vx,p.vy));return !!p.dead;
         }
       }
-      for (const h of hits) FT.Fighter.propHit(this, h.p, h.f, h.speed);
+      for(const q of this.props){
+        if(q===p||q.dead||q.kind==="led"||q.kind==="debris"||q.carrier===p.owner)continue;
+        if(U.overlap(box,{x0:q.x-q.w/2,x1:q.x+q.w/2,y0:q.y-q.h,y1:q.y}))return this.explodeLed(p,"prop");
+      }
+      return false;
+    }
+    propContact(p) {
+      if(p.dead||p.frozen||p.carrier||p.kind==="led"||!(p.armed>0))return false;
+      const speed=Math.hypot(p.vx,p.vy);if(speed<=2.2)return false;
+      const room=this.roomAt(p.x,p.y-p.h/2);
+      for(const f of this.fighters){
+        if(this.roomResuming(f.room)||!FT.Fighter.alive(f)||f.inv>0||f.spawnInv>0||(f.id===p.owner&&p.kind!=="debris"))continue;
+        if(p.team>=0&&f.team===p.team&&!this.opt.friendlyFire)continue;
+        if(p.hitT[f.id]!==undefined&&this.tick-p.hitT[f.id]<40)continue;
+        if(f.room!==(room>=0?room:p.room)&&Math.abs(f.x-p.x)>60)continue;
+        if(f.x+f.w/2<p.x-p.w/2||f.x-f.w/2>p.x+p.w/2||f.y-FT.Fighter.height(f)>p.y||f.y<p.y-p.h)continue;
+        FT.Fighter.propHit(this,p,f,speed);return true;
+      }
+      return false;
+    }
+    resolvePropHits() {
+      for(const p of this.props)this.propContact(p);
+      this.props=this.props.filter(p=>!p.dead);
     }
     separate() {
       const F = this.fighters;
@@ -660,7 +771,7 @@
         const a = F[i], b = F[j];
         if (a.team === b.team || !a.grounded || !b.grounded || a.frozen || b.frozen) continue;
         if (a.state === "ko" || b.state === "ko" || a.state === "dead" || b.state === "dead" || a.inv > 0 || b.inv > 0) continue;
-        if (a.heldBy || b.heldBy || a.state === "door" || b.state === "door") continue;
+        if (a.heldBy || b.heldBy || a.state === "netted" || b.state === "netted" || a.state === "door" || b.state === "door") continue;
         const dx = b.x - a.x, ov = (a.w + b.w) / 2 - Math.abs(dx);
         if (ov > 0 && Math.abs(a.y - b.y) < 30) {
           const push = Math.min(ov / 2, 2.2) * (dx === 0 ? (a.id < b.id ? 1 : -1) : sign(dx));
@@ -672,6 +783,7 @@
     updateDoors() {
       for (const d of C.doors) {
         const st = this.doors[d.id];
+        if (this.roomResuming(d.a) || this.roomResuming(d.b)) continue;
         if (st.cd > 0) st.cd--;
         if (st.state === "open" || st.state === "swing") {
           const frozen = this.stops.some(s => s.room === d.a || s.room === d.b);
@@ -688,7 +800,7 @@
       C.lifts.forEach((l, i) => {
         const st = this.lifts[i];
         const room = st.y < l.yTop + 60 ? l.rooms[1] : l.rooms[0];
-        if (this.stops.some(s => s.room === room)) return;
+        if (this.roomPaused(room)) return;
         if (st.y === st.target) { st.v = 0; return; }
         const dy = clamp(st.target - st.y, -2.6, 2.6);
         // carry riders
@@ -706,7 +818,7 @@
       this.ev("lift", { x: sw.x, y: sw.y - 60, room: sw.room });
     }
     updateSpills() {
-      for (const s of this.spills) if (!this.stops.some(t => t.room === s.room)) s.life--;
+      for (const s of this.spills) if (!this.roomPaused(s.room)) s.life--;
       this.spills = this.spills.filter(s => s.life > 0);
     }
     ping(f, kind) {

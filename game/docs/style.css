@@ -105,3 +105,4 @@ table.stats { width: 100%; border-collapse: collapse; font-size: 13px; }
   .foot { position: static; margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+

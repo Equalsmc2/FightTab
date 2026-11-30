@@ -1,3 +1,19 @@
+# v1.4.2 — Streamlined release
+
+Removed the dedicated movement laboratory, its UI, standalone HTML and build script. Normal Practice and the separate animation viewer remain. No movement or combat tuning changed from v1.4.1. Prior lab references below are historical. Internal movement benchmarks and engine tests remain available.
+
+---
+
+# v1.4.1 — Weighted Momentum
+
+Targeted movement retune of v1.4.0 based on player feedback that movement was too fast. New default: run 6.0, acceleration .40, braking .34, reversal .58, traction .10, air max 6.5, air acceleration .66, air braking .075, ground dash 10.0, air dash 11.0, dash retention .90. Jump heights and combat cancel rules unchanged. Prior Expressive Momentum is retained under `Expressive Momentum (1.4.0)` in the lab. Slide entry threshold is 64% of run speed (previously 68%) so early slide inputs still work with slower acceleration. Slide regression uses a longer traversal window to account for reduced speed.
+
+Independent engine benchmark: max run 7.35 -> 6.0, run-up 10 -> 15 frames, reversal 6 -> 11 frames, coast 33.90 -> 49.98 px, dash carry 86% -> 90%. 171/171 automated tests passed including the new weighted-momentum regression and existing five-hit aerial pursuit, time stop, object physics, traversal and snapshot tests. Standalone movement lab rebuilt from shipping engine. Chromium navigation was blocked by environment administrator policy; no new hands-on, live multiplayer or Windows verification. No deployment.
+
+---
+
+## Prior release history
+
 # v1.0.2 — Underhand & Physical Slide
 
 - LED spread launches from lower release point with a steeper upward ballistic arc and corresponding underhand pose. Damage, piece count, cooldown and lifetime unchanged.
@@ -108,3 +124,65 @@ Distance-driven forward locomotion, directional braking, mirrored rendering, and
 - Tools: `docs/lab.html` animation lab, `tools/canary-sheets.cjs` cel sheets, `tests/browser-gifs.cjs` and `make-gifs.py` previews, `tests/browser-carry.cjs` and `tests/browser-beforeafter.cjs` captures.
 - 95/95 tests (81 earlier and 14 new); details, limitations and the list of files changed are in `CHARACTER_REFORGED.md` and `TEST_RESULTS.md`. Nothing deployed.
 - Next: hand-clustered pixel versions of hit sparks, LED trails and time-stop overlays; per-object throw cels; a human play-feel pass.
+
+# v1.2.1 — Canary Face
+- Re-authored seven head pixel grids, keeping their dimensions, neck pivots and expression IDs.
+- Original renderer, animation library, move frame data, object carrying, maps, audio and networking are byte-identical to v1.2.0. Only canary-art.js and the util.js display version changed among JS modules.
+- Updated game/lab script cache keys and the standalone uploader. Protocol edition deliberately unchanged (cosmetic-only release).
+- 97/97 Node tests passed, including two new art-grid checks. Rendered idle, run, guard, turn, flip and reaction cels from the real rasterizer and compared against 1.2.0. No new live multiplayer or Windows execution testing.
+
+# v1.2.2 — Anime Face
+Face-only refinement of the user-approved v1.2.1 front view, extending the same eye treatment to side, focus, and smirk. Hurt/KO expressions remain distinct. Back view, head pivot, body and every animation remain unchanged.
+
+## v1.2.4 — Exact E2
+Restored the selected E2 design from the original Soft Pastel lab: exact 15×14 grids, [8,13] neck pivot, palette, hair root/shape and front-view layering. 41 reference cels match the original preview byte-for-byte, including all 36 heavy-animation ticks. Added permanent cel-hash regression. Body skeleton, animation definitions, simulation, carrying, maps, networking and audio unchanged from 1.2.2. Supersedes the inaccurate 1.2.3 artwork. Windows and live online play not retested; no deployment.
+
+## v1.2.5 — Free Specials, Physical Flags & 360° Guard
+- Removed LED Scatter, counter, trombone slide and post-resume room timer gates. Normal startup/recovery, watch charge/bank, one active room stop, instrument state, and one lasso per airborne sequence remain. The HUD shows special commands and actual physical state, with only the watch using a charge meter.
+- In rivalry, I (grab) picks up an enemy flag in reach, or returns a dropped friendly flag. No proximity auto-pickup. I, B or attack throws a held enemy flag; down+I drops it. The same objective object eases into a one-handed pole grip, uses physical gravity/collisions on release, drops on hit/KO and retains scoring/return rules. Flag holding still reduces run speed as before; ordinary prop damage is not assigned to flag throws. CPU pickup uses grab input. Network edition bumped because simulation and snapshot schema changed.
+- U guards strikes and projectiles from either side without requiring a facing change. Full surrounding guard indicator. Low/high and throw rules, parry timing and combo escape are preserved.
+- Eight distance-driven ladder cels with alternating hands and feet, fixed-length limb IK, correct reverse playback when descending, and a held pose when stationary. Lab includes up/down and flag previews. Existing ladder movement physics unchanged. E2 artwork and all 41 approved non-climbing reference cels exactly preserved.
+
+## v1.2.6 — Living Hair
+- Added a shared fixed-step Verlet hair solver with per-lock rest shapes, constraint lengths, gravity, damping and shape stiffness. Canary's two eight-point chains use her existing E2 sockets, tapered pixel art, ribbon palette and front-view depth order; no head-art, body-keyframe, gameplay or carry changes.
+- Presentation state is per fighter and per viewport, reused for layered carrying draws; freeze/hitstop/pause suspend the solver, and visibility gaps/teleports reinitialize it. No new network state. Separate bounded dynamic cel cache; static E2 regression renders unchanged. Animation lab supports toggling physics and rebuilding chain history during scrubs.
+- Future character standard: configurable secondary-motion chains for all movable hairstyles; fixed scalp pixels remain authored. See HAIR_PHYSICS.md. No wall/prop hair collision or legacy-style conversion.
+- 109/109 automated tests passed; Chromium in-memory lab and eight-fighter renderer smoke test passed. No live multiplayer/Windows test or deployment.
+
+## v1.2.7 — Gym Net & Personal Time
+- Up special (W + O; A/D + W + O offsets placement) replaces wire lasso with a rectangular knotted gym rope net. One net per caster; 270 active simulation ticks including six unfolding ticks; recasting replaces the old net without a cooldown. Clear spans are selected within room bounds, nearby fixtures can receive visible support ropes, and smaller spans are tried in tight spaces. A clear span without a fixture is an emergency suspended net; placement can fail if no clear span exists.
+- Owner/team hold up or down in reach to attach; WASD traverses the net, jump detaches. Opponents touching the active net are immobilized in a tied-rope pose, eight fresh input presses escape; maximum 150 personal ticks, or escape on a hit, expiration or replacement. No repeat trap by the same net after escape. Flag/prop carriers drop on entanglement. Net is a simulation entity rather than a projectile, with team ownership and synchronized snapshots. Net lifetime pauses in another player's room stop unless the owner is active.
+- Watch rev requires 120 earned ticks (2 seconds); earlier release or interruption discards the charge. Five-second cap, bank locking and three-frame normal activation remain. Counter default is 60 ticks (1 second); a valid bank (at least 120 ticks) is consumed instead. Frozen players can spend a valid watch bank instantly with E. Multiple room-local stops now coexist and expire independently. First damaging hit, manual cancel, leaving the room or KO still ends only the owner's stop. Frozen players without an active stop see the last rendered viewport and HUD, including split-screen isolation.
+- Existing E2 face, reactive hair, object carrying, flag pickup, 360-degree guard, maps and regular attacks preserved. The internal casting state remains named lasso for legacy art compatibility; no wire is cast by the current move. Network edition changed, so all players must update.
+- 112 automated tests passed, including intentional new rules replacing old wire/charge/clash assertions and new net and overlapping-stop cases. Chromium full game page smoke (local HTML and scripts injected in-memory because ordinary navigation is blocked): net cast, enemy trapped, frozen canvas held pixel-identically across frames, E wakes into overlapping stop, no JS errors. Live internet/LAN multiplayer, Windows uploader and human play-feel not tested. No deployment.
+
+## v1.2.8 — Tactical Bots & Frozen Sight
+- Reworked CPU decisions: role-based flag recovery, escort, interception and raid, hit-confirmed attack cancels, range-aware move choice, difficulty-dependent threat response, counters, thrown prop avoidance, net use and escape, valid watch banking and escape from overlapping stops. Bots output standard input bits; simulation, move timing, carrying and art modules remain unchanged.
+- Frozen local viewport captures its first rendered stopped frame, including the room-local time-stop effect and static border/message. A valid watch bank prompts the player to use their watch. The captured HUD and camera are held without live updates until movement resumes. The live map is closed during frozen sight. Each viewport maintains its own latch.
+- 120/120 automated tests passed (8 new AI tests). Three normal-difficulty seeded 4v4 matches scored 11 captures versus 2 in v1.2.7, with all new matches producing captures. This is a small sample, not a guarantee of match quality. Chromium in-memory full-game smoke confirmed the stopped frame differs from the live image, the stopped canvas remains pixel-identical across subsequent frames, and E restores live sight and movement. No browser page errors. Live network, split-screen frozen sight, Windows execution and human play-feel not independently retested. No deployment. Network edition unchanged because gameplay rules and snapshot schema are unchanged.
+
+## v1.2.9 — Shared Time
+- Fixed inherited first-contact cancellation for combat between two active time-stop users, including melee, guard contact, throws and projectile/LED damage. Preserved cancellation against frozen targets.
+- Staggered cast startup can finish inside another player's stop. Recompute final frozen flags before snapshots after expirations, counters, contact and room exits. Suppress premature resume sound/flash when another timer is still active. Existing watch charge, 1-second counter floor, hair and character art unchanged.
+- 128/128 Node tests; eight new shared-time regressions. Chromium split-screen keyboard and frozen-viewport test passed. Live network and Windows uploader not run. No deployment.
+
+## v1.3.0 — Net, Counter & Audio
+- Added a landing-gated net resource using the existing replicated aerial-use bit. Net climbing cannot restore jump/dash or net cast resources. Enemy melee destroys the net after 2 durability points (light/medium = 1, heavy = 2), with per-attack deduplication, team checks, wall checks, occupant release and deferred damage during frozen time. Net health replicated for the damaged-rope visual. Updated CPU net and counter decisions.
+- Counter changed from instant/30 active/16 recovery to 10 startup/12 active/24 recovery; original total duration stays 46 ticks. Added counter anticipation pose, ready sound and controls help. No timed cooldown.
+- Audio engine now retries interrupted audio unlock, normalizes malformed volume settings, adds sound-test control and additional net/counter sounds. Fixed opt-in staging of gitignored original audio in both upload scripts; redistribution rights remain unverified. No public deployment.
+- 131/131 automated tests passed. Browser audio tests confirmed all 61 supplied samples decode, event routing starts sample buffers, and fallback produces nonzero audio when all 61 files return 404. Chromium shared-time split-screen regression passed. Windows execution, live online multiplayer and subjective balance/listening not tested.
+
+## v1.3.1 — Net Combos & LED Burst
+- Removed hit/tumble exclusion from net trapping; added checks at collision-resolved movement substeps. Escape/release protection applies while overlapping the same net, then clears on exit. Trapping cancels current knockback. Frozen nets/targets and invulnerability retain their existing restrictions.
+- LED scatter now independently randomizes horizontal/vertical speed bands, spawn offsets, spin, colors and lifetime per volley using world RNG. Contact consumes each piece exactly once; floor, ceiling, wall, prop and eligible fighter contacts generate `ledburst`. Damage remains direct contact only (2 per piece, 3 damaging pieces per target per volley); no explosion splash or extra knockback. Existing sampled audio is retained and a small synthesized burst accompanies the impact.
+- No changes to character art, body animations, carry, map geometry, counter timing or time-stop rules. Multiplayer edition/cache keys updated. 138/138 automated tests; Chromium browser smoke and missing-samples audio waveform check passed. Windows and live online play not run; no deployment.
+
+## v1.3.2 — Chain Reactions
+- Expanded ordinary prop collision from blocking furniture only to loose props, resolving nearest horizontal contacts and vertical impacts in movement substeps. Mass and material restitution determine normal impulses; transfer attack ownership/team/token down chains. Frozen targets retain their positions and store collision impulses and material damage until thaw. Resting stacks respect ground constraints; held props and tiny projectile/debris targets are excluded from solid-prop collisions. Objective banner behavior is unchanged.
+- Ordinary impact damage (including trombone) uses a compressed kinetic-energy curve, 1–32 base damage, and momentum-scaled knockback. Existing guard/counter/combo scaling, LED damage cap, team protection and time-stop cancellation rules retained. Fast prop-fighter contacts checked along movement substeps, with invulnerability filtering. Existing material impact sounds/particles reused. No new assets.
+- Bumped network edition and cache keys; standalone uploader retains audio opt-in handling. See TEST_RESULTS.md. No deployment.
+
+## v1.3.3 — Time Resume
+- Authoritative, room-local 24-tick reveal after the final full or mini stop ends, including manual cancellation, hit cancellation, expiry or exit. Input, entity motion, hit resolution, nets, banners and room machinery are held during the reveal. Stored impulses retain their original release rules and do not advance until the hold ends. Global clock and other rooms continue.
+- Each affected viewport discards the old stopped frame and captures the updated scene and HUD once, with camera repositioned and no shake. Cool tint and warm shutter brackets fade over the fixed base image; TIME RESUMING label remains legible. Existing resume sound plays at the final stop's end. Guest snapshots carry the countdown and authoritative positions; network edition/cache keys bumped.
+- 149/149 Node tests, including three added reveal-specific cases. Updated eight prior thaw tests to account for the intentional 24-tick hold. Chromium split-screen resume and shared-time regression passed. Live network latency, Windows execution and subjective timing not tested. No deployment.

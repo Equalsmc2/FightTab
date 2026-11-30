@@ -153,3 +153,12 @@ test("carry placement is deterministic: two identical runs give identical object
   const run = () => { const w = world(), f = w.fighters[0]; place(w, f, 1600); w.fighters[1].x = 2200; const p = pickUp(w, f, "robot"); stepN(w, 50, (k, i) => k === 0 ? { right: i % 20 < 12, left: i % 20 >= 14, jump: i === 30 } : {}); return [p.x, p.y, p.ang, p.cdx, p.cdy].join(","); };
   assert.equal(run(), run());
 });
+
+test('climbing has eight distinct stepped cels, fixed 3D bone lengths, and reversible distance timing',()=>{
+ const l=FT.campus.ladders[0],f=fighter({state:'climb',ladder:0,x:(l.x0+l.x1)/2,grounded:false});
+ const seq=Array.from({length:8},(_,i)=>A.celFor({...f,y:l.y1-i*3-0.01},{}).pose);
+ assert.equal(new Set(seq).size,8);
+ const d=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+ for(const p of seq){const s=R.skeleton(p);for(const k of ['nl','fl']){assert.ok(Math.abs(d(s[k].r,s[k].k)-R.BONE.thigh)<1e-6);assert.ok(Math.abs(d(s[k].k,s[k].f)-R.BONE.shin)<1e-6)}for(const k of ['na','fa']){assert.ok(Math.abs(d(s[k].r,s[k].e)-R.BONE.upper)<1e-6);assert.ok(Math.abs(d(s[k].e,s[k].h)-R.BONE.fore)<1e-6)}}
+ for(let i=7;i>=0;i--)assert.equal(A.celFor({...f,y:l.y1-i*3-0.01,vy:3.6},{}).pose,seq[i]);
+});

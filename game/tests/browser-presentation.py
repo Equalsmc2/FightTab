@@ -29,8 +29,8 @@ with sync_playwright() as pw:
  page.wait_for_timeout(250); page.screenshot(path=str(shots/'26_impact_practice.png'))
  # Run actual key input and observe the ability. Practice dummy is placed at range to avoid unintended collision.
  page.evaluate('''()=>{const w=FT.Game.world,a=w.fighters[0],d=w.fighters[1];a.x=FT.campus.rooms[1].x0+350;a.y=0;a.room=1;a.face=1;d.x=a.x+180;d.y=0;d.room=1;d.face=-1;FT.Game.practiceCmd('dummy','stand');}''')
- page.keyboard.down('KeyE');page.wait_for_timeout(1700);page.keyboard.up('KeyE');page.wait_for_timeout(140)
- bank=page.evaluate('FT.Game.world.fighters[0].stopCharge');print('banked frames',bank,flush=True);assert bank>=30;assert page.evaluate('FT.Game.world.stops.length')==0
+ page.keyboard.down('KeyE');page.wait_for_function('FT.Game.local().stopCharge >= 150');page.keyboard.up('KeyE');page.wait_for_timeout(140)
+ bank=page.evaluate('FT.Game.world.fighters[0].stopCharge');print('banked frames',bank,flush=True);assert bank>=150;assert page.evaluate('FT.Game.world.stops.length')==0
  page.keyboard.press('KeyE');page.wait_for_timeout(120);assert page.evaluate('FT.Game.world.stops.length')==1;assert page.evaluate('FT.Game.world.fighters[0].stopCharge')==0
  print('time stop active',page.evaluate('FT.Game.world.stops.length'),flush=True);page.screenshot(path=str(shots/'27_time_stop_presentation.png'))
  page.wait_for_timeout(230);page.keyboard.press('KeyE');page.wait_for_timeout(150);print('after cancel',page.evaluate('FT.Game.world.stops.length'),flush=True);assert page.evaluate('FT.Game.world.stops.length')==0

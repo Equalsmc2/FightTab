@@ -145,14 +145,14 @@ test("counter: valid window negates the hit and starts a short room-local mini s
   const { w, fs: [c, a] } = setup(2);
   place(w, c, hall(), 0, 1); place(w, a, hall() + 42, 0, -1);
   w.step({ 0: B.down | B.special });
-  run(w, 2); w.step({ 1: B.medium }); run(w, 10);
+  run(w, 5); w.step({ 1: B.medium }); run(w, 10);
   assert.equal(c.hp, 100, "hit negated");
   const s = w.stops.find(s => s.kind === "mini");
-  assert.ok(s, "mini stop running"); assert.equal(s.max,120); assert.ok(s.t <= 120 && s.t > 100);
+  assert.ok(s, "mini stop running"); assert.equal(s.max,60); assert.ok(s.t <= 60 && s.t > 40);
   assert.ok(a.frozen, "attacker frozen");
   const ax = a.x; run(w, 5, { 0: B.left }); assert.equal(a.x, ax, "attacker does not move during mini stop");
   run(w, 120); assert.equal(w.stops.length, 0, "mini stop ends by itself");
-  assert.ok(c.cdCounter >= 0, "counter cooldown remains valid");
+  assert.equal(c.cdCounter, undefined, "no counter timer exists");
   // whiff
   const t = setup(1); place(t.w, t.fs[0], hall());
   t.w.step({ 0: B.down | B.special }); run(t.w, 20);
@@ -189,18 +189,12 @@ test("trombone: short heavy toss, second press extends the slide, retrieval and 
   assert.equal(c.tromb, 0, "retrieved");
 });
 
-test("wire lasso: latches to a fixture and reels; once per airtime; misses recoil", () => {
-  const { w, fs: [c] } = setup(1);
-  const r = C.rooms[1];
-  place(w, c, r.x0 + 200, 0, 1); // under hall lights at hall0+200, y -470
-  w.step({ 0: B.jump }); run(w, 6, { 0: B.jump });
-  w.step({ 0: B.up | B.special }); let latched = false, minY = 0;
-  for (let i = 0; i < 60; i++) { w.step({}); if (c.lasso && c.lasso.phase === "reel") latched = true; minY = Math.min(minY, c.y); }
-  assert.ok(latched, "latched");
-  assert.ok(minY < -350, "reeled upward " + minY.toFixed(0));
-  assert.ok(c.lassoUsed);
-  run(w, 40); w.step({ 0: B.up | B.special }); run(w, 2);
-  if (!c.grounded) assert.notEqual(c.state, "lasso", "no second cast in the same airtime");
+test("gym net deploys, allows allied 2D climbing, traps foes, and can be replaced without cooldown",()=>{
+ const {w,fs:[c,a,e]}=setup(3,{teams:[0,0,1]});place(w,c,hall());place(w,a,hall()+250);place(w,e,hall()+350);
+ w.step({0:B.up|B.special});run(w,20);assert.equal(w.nets.length,1);const n=w.nets[0];assert.ok(n.x1-n.x0>=48&&n.y1-n.y0>=78);assert.equal(n.owner,c.id);assert.equal(c.lasso,null);
+ place(w,a,(n.x0+n.x1)/2,0);run(w,2,{1:B.up});assert.equal(a.state,"climb");let x=a.x,y=a.y;run(w,5,{1:B.up|B.right});assert.ok(a.y<y&&a.x>x);w.step({1:B.jump});assert.equal(a.state,"air");
+ place(w,e,(n.x0+n.x1)/2,0);w.step({});assert.equal(e.state,"netted");let ex=e.x,ey=e.y;run(w,10,{2:B.right});assert.equal(e.state,"netted");assert.equal(e.x,ex);assert.equal(e.y,ey);assert.equal(e.netMash,1);for(let i=0;i<7;i++){w.step({});w.step({2:B.light});}assert.notEqual(e.state,"netted");assert.ok(n.escaped.includes(e.id));
+ place(w,c,hall()+130);w.step({0:B.up|B.special});run(w,20);assert.equal(w.nets.length,1);assert.notEqual(w.nets[0].id,n.id);
 });
 
 test("time stop: room-local freeze, first damaging hit resumes exactly once, global clock runs", () => {
@@ -221,7 +215,7 @@ test("time stop: room-local freeze, first damaging hit resumes exactly once, glo
   assert.equal(c.stopCharge,0);
 });
 
-test("time stop: manual end, leaving the room, expiry, simultaneous users clash", () => {
+test("time stop: manual end, leaving the room, expiry, simultaneous users coexist", () => {
   const { w, fs: [c] } = setup(1);
   place(w, c, hall());
   c.stopCharge=150; w.step({0:B.ability}); run(w, 30); w.step({ 0: B.ability }); run(w, 1);
@@ -231,7 +225,7 @@ test("time stop: manual end, leaving the room, expiry, simultaneous users clash"
   const two = setup(2, { teams: [0, 1] });
   place(two.w, two.fs[0], hall()); place(two.w, two.fs[1], hall() + 300, 0, -1);
   two.fs.forEach(f=>f.stopCharge=150); two.w.step({0:B.ability,1:B.ability}); run(two.w, 12);
-  assert.equal(two.w.stops.length, 0, "simultaneous activation clashes instead of picking a winner");
+  assert.equal(two.w.stops.length, 2); assert.ok(two.fs.every(f=>!f.frozen));
 });
 
 test("time stop: thrown object freezes after a few personal frames and resumes with its momentum", () => {
@@ -246,29 +240,29 @@ test("time stop: thrown object freezes after a few personal frames and resumes w
   const x1 = ch.x; run(w, 10);
   assert.equal(ch.x, x1, "frozen after its personal frames");
   const v = ch.vx; assert.ok(Math.abs(v) > 3, "keeps velocity while frozen");
-  w.step({ 0: B.ability }); run(w, 3);
+  w.step({ 0: B.ability }); run(w, FT.RESUME_FRAMES-1); assert.equal(ch.x,x1); run(w, 3);
   assert.ok(Math.abs(ch.x - x1) > 5, "resumes");
 });
 
 test("single E rev banks once; next held E spends exact bank, never tops up",()=>{
  const {w,fs:[c,d]}=setup(2);place(w,c,hall());place(w,d,hall()+500);
- const x=c.x;run(w,61,{0:B.ability|B.right});assert.equal(c.state,"stopwind");assert.equal(c.stopCharge,60);assert.ok(c.x>x+30);assert.ok(c.vx>0&&c.vx<FT.fighters.canary.run*.5);
- w.step({});assert.equal(c.state,"stand");assert.equal(c.stopCharge,60);run(w,120);assert.equal(c.stopCharge,60);assert.equal(w.stops.length,0);
- w.step({0:B.down|B.ability});assert.equal(c.state,"stopcast");run(w,2,{0:B.ability});assert.equal(c.stopCharge,60);assert.equal(w.stops.length,0);run(w,1,{0:B.ability});assert.equal(w.stops[0].max,60);assert.equal(c.stopCharge,0);run(w,120,{0:B.ability});assert.equal(c.stopCharge,0);assert.equal(w.stops.length,0);
+ const x=c.x;run(w,121,{0:B.ability|B.right});assert.equal(c.state,"stopwind");assert.equal(c.stopCharge,120);assert.ok(c.x>x+30);assert.ok(c.vx>0&&c.vx<FT.fighters.canary.run*.5);
+ w.step({});assert.equal(c.state,"stand");assert.equal(c.stopCharge,120);run(w,120);assert.equal(c.stopCharge,120);assert.equal(w.stops.length,0);
+ w.step({0:B.down|B.ability});assert.equal(c.state,"stopcast");run(w,2,{0:B.ability});assert.equal(c.stopCharge,120);assert.equal(w.stops.length,0);run(w,1,{0:B.ability});assert.equal(w.stops[0].max,120);assert.equal(c.stopCharge,0);run(w,150,{0:B.ability});assert.equal(c.stopCharge,0);assert.equal(w.stops.length,0);
 });
 test("rev caps at five seconds; no passive recharge, short taps fizzle",()=>{
  const {w,fs:[c]}=setup(1);place(w,c,hall());run(w,420,{0:B.ability});assert.equal(c.stopCharge,300);assert.equal(w.stops.length,0);w.step({});run(w,50);assert.equal(c.stopCharge,300);assert.equal(w.stops.length,0);w.step({0:B.ability});run(w,3);assert.equal(w.stops[0].max,300);run(w,310);assert.equal(w.stops.length,0);run(w,800);assert.equal(c.stopCharge,0);run(w,10,{0:B.ability});run(w,8);assert.equal(c.stopCharge,0);
 });
 test("interrupted rev locks earned charge, held E cannot restart",()=>{
- const {w,fs:[c,a]}=setup(2);place(w,c,hall());place(w,a,hall()+35,0,-1);run(w,90,{0:B.ability});run(w,10,{0:B.ability,1:B.light});assert.ok(c.hp<100);assert.notEqual(c.state,'stopwind');const bank=c.stopCharge;assert.ok(bank>=89);run(w,60,{0:B.ability});assert.notEqual(c.state,'stopwind');assert.equal(c.stopCharge,bank);w.step({});w.step({0:B.ability});run(w,3);assert.equal(w.stops[0].max,bank);
+ const {w,fs:[c,a]}=setup(2);place(w,c,hall());place(w,a,hall()+35,0,-1);run(w,140,{0:B.ability});run(w,10,{0:B.ability,1:B.light});assert.ok(c.hp<100);assert.notEqual(c.state,'stopwind');const bank=c.stopCharge;assert.ok(bank>=120);run(w,60,{0:B.ability});assert.notEqual(c.state,'stopwind');assert.equal(c.stopCharge,bank);w.step({});w.step({0:B.ability});run(w,3);assert.equal(w.stops[0].max,bank);
 });
 test("counter during rev locks the charge even on whiff",()=>{
  const {w,fs:[c]}=setup(1);place(w,c,hall());run(w,151,{0:B.ability});w.step({0:B.ability|B.down|B.special});assert.equal(c.state,'counter');run(w,50);assert.equal(c.stopCharge,150);assert.equal(w.stops.length,0);w.step({0:B.ability});assert.equal(c.state,'stopcast');run(w,3);assert.equal(w.stops[0].max,150);
 });
-for(const charge of [0,90,120,121,240]) test(`counter with ${charge} stored frames: two-second floor, spend only above threshold`,()=>{
+for(const charge of [0,90,120,121,240]) test(`counter with ${charge} stored frames: one-second default, spend valid bank`,()=>{
  const {w,fs:[c,a]}=setup(2);place(w,c,hall());place(w,a,hall()+42,0,-1);c.stopCharge=charge;
- w.step({0:B.down|B.special});run(w,2);w.step({1:B.medium});run(w,10);
- assert.equal(c.hp,100);assert.equal(w.stops.length,1);assert.equal(w.stops[0].max,Math.max(120,charge));assert.equal(c.stopCharge,charge>120?0:charge);assert.equal(w.stops[0].kind,charge>120?"full":"mini");
+ w.step({0:B.down|B.special});run(w,5);w.step({1:B.medium});run(w,10);
+ assert.equal(c.hp,100);assert.equal(w.stops.length,1);assert.equal(w.stops[0].max,charge>=120?charge:60);assert.equal(c.stopCharge,0);assert.equal(w.stops[0].kind,charge>=120?"full":"mini");
 });
 
 test("frozen prop strikes add knockback and spin without moving until resume", () => {
@@ -286,7 +280,7 @@ test("frozen prop strikes add knockback and spin without moving until resume", (
   assert.ok(Math.abs(p.av - av1 * 2) < 0.001);
   assert.equal(p.x, x); assert.equal(p.y, y); assert.equal(p.ang, angle);
   assert.equal(p.personal, 0); assert.equal(w.stops.length, 1);
-  w.step({}); w.step({ 0: B.ability }); run(w, 3);
+  w.step({}); w.step({ 0: B.ability }); run(w, FT.RESUME_FRAMES-1); assert.equal(p.x,x); run(w, 3);
   assert.equal(w.stops.length, 0); assert.ok(p.x > x + v1 * 2); assert.ok(p.y < y);
 });
 
@@ -338,7 +332,7 @@ test("banners: steal, capture with own banner missing, KO drops, own team return
   const st = C.stands;
   // a (Northfield) steals Suncrest banner; b (Suncrest) holds Northfield banner simultaneously
   place(w, a, st[1].x, 0, -1); place(w, b, st[0].x, 0, 1);
-  run(w, 3);
+  run(w, 8, i=>i===0?{0:B.grab,1:B.grab}:{});
   assert.equal(w.banners[1].carrier, a.id); assert.equal(w.banners[0].carrier, b.id);
   place(w, a, st[0].x, 0, 1); run(w, 2);
   assert.equal(w.match.score[0], 1, "captured while own banner is stolen");
@@ -352,7 +346,7 @@ test("banners: steal, capture with own banner missing, KO drops, own team return
 test("simultaneous captures in one tick are both counted", () => {
   const { w, fs: [a, b] } = setup(2);
   const st = C.stands;
-  place(w, a, st[1].x, 0, -1); place(w, b, st[0].x, 0, 1); run(w, 2);
+  place(w, a, st[1].x, 0, -1); place(w, b, st[0].x, 0, 1); run(w, 8, i=>i===0?{0:B.grab,1:B.grab}:{});
   place(w, a, st[0].x, 0); place(w, b, st[1].x, 0); w.step({});
   assert.deepEqual(w.match.score, [1, 1]);
 });
@@ -423,7 +417,7 @@ test("1.0.2 trombone: wall-facing extension recoils, free-air extension adds no 
 test("1.0.2 trombone: frozen stroke waits for thaw and does not end time stop",()=>{
   const {w,fs:[c]}=setup(1);place(w,c,hall());const p=looseInstrument(w,c,hall()+220,0,Math.PI/2,true);
   const s=w.beginStop(c,'full',100);w.step({0:B.special});assert.equal(p.ext,false);assert.equal(p.y,0);assert.equal(w.stops.length,1);assert.equal(p.slideRequest,c.id);
-  w.endStop(s,'manual');w.step({});assert.ok(p.ext && p.vy<0);assert.equal(p.slideRequest,0);
+  w.endStop(s,'manual');run(w,FT.RESUME_FRAMES-1);assert.equal(p.ext,false);w.step({});assert.ok(p.ext && p.vy<0);assert.equal(p.slideRequest,0);
 });
 
 test('1.0.4 LED fan: six distinct arcs rise and fall, mirrored in both directions', () => {
@@ -444,16 +438,16 @@ test('1.0.4 LED fan: six distinct arcs rise and fall, mirrored in both direction
   }
 });
 
-test('1.0.14 counter is live on the input frame, including a same-frame incoming strike',()=>{
+test('counter is vulnerable on the input frame against a same-frame incoming strike',()=>{
   const {w,fs:[c,a]}=setup(2);place(w,c,hall(),0,1);place(w,a,hall()+35,0,-1);
   const m=FT.fighters.canary.moves['5L'];w.step({1:B.light});run(w,m.s-1);
   assert.equal(a.sf,m.s-1);w.step({0:B.down|B.special});
-  assert.equal(c.hp,100);assert.equal(w.stops[0]?.max,120);assert.equal(w.events.filter(e=>e.t==='counter').length,1);
+  assert.ok(c.hp<100);assert.equal(w.stops.length,0);assert.equal(w.events.filter(e=>e.t==='counter').length,0);
 });
-test('1.0.14 counter can start directly from guard and stays active for 30 frames',()=>{
+test('counter starts directly from guard but has 10 vulnerable, 12 active, and 24 recovery frames',()=>{
   const {w,fs:[c]}=setup(1);place(w,c,hall());w.step({0:B.guard});assert.equal(c.state,'guard');
-  w.step({0:B.guard|B.down|B.special});assert.equal(c.state,'counter');assert.equal(c.counterLive,true);assert.equal(c.cdCounter,90);
-  run(w,29);assert.equal(c.counterLive,true);run(w,1);assert.equal(c.counterLive,false);run(w,16);assert.equal(c.state,'stand');
+  w.step({0:B.guard|B.down|B.special});assert.equal(c.state,'counter');assert.equal(c.counterLive,false);assert.equal(c.cdCounter,undefined);
+  run(w,9);assert.equal(c.counterLive,false);run(w,1);assert.equal(c.counterLive,true);run(w,11);assert.equal(c.counterLive,true);run(w,1);assert.equal(c.counterLive,false);run(w,24);assert.equal(c.state,'stand');
 });
 test('1.0.14 manual watch activation has exactly three startup frames, spends only at activation',()=>{
   const {w,fs:[c,d]}=setup(2);place(w,c,hall());place(w,d,hall()+250);c.stopCharge=180;
@@ -466,3 +460,34 @@ test('1.0.14 strike during manual startup interrupts it and preserves watch char
   const m=FT.fighters.canary.moves['5L'];w.step({1:B.light});run(w,m.s-2);w.step({0:B.ability});
   assert.equal(c.state,'stopcast');run(w,1);assert.ok(c.hp<100);run(w,40);assert.equal(c.stopCharge,180);assert.equal(w.stops.length,0);
 });
+
+test('360 guard blocks attacks from behind on either side without turning',()=>{
+  for(const facing of [-1,1]) {
+    const {w,fs:[a,d]}=setup(2);
+    place(w,d,hall(),0,facing);place(w,a,hall()-40*facing,0,facing);
+    run(w,10,{1:B.guard});w.step({0:B.light,1:B.guard});run(w,8,{1:B.guard});
+    assert.equal(d.hp,100);assert.equal(a.blocked,true);assert.equal(d.face,facing);
+  }
+});
+test('rear projectiles block and push away from the actual contact side',()=>{
+  for(const facing of [-1,1]){
+    const {w,fs:[a,d]}=setup(2);place(w,d,hall(),0,facing);place(w,a,hall()-100*facing,0,facing);
+    run(w,10,{1:B.guard});const p=w.addProp('ball',d.x-12*facing,d.y-25,{owner:a.id,team:a.team,armed:40});p.vx=9*facing;
+    FT.Fighter.propHit(w,p,d,9);assert.equal(d.hp,100);assert.equal(d.state,'gstun');assert.equal(Math.sign(d.vx),facing);
+  }
+});
+test('LED and counter can be repeated immediately after their normal recovery',()=>{
+  for(const dir of [B.right,B.down]){
+    const {w,fs:[f]}=setup(1);place(w,f,hall());w.step({0:dir|B.special});const state=dir===B.right?'led':'counter';assert.equal(f.state,state);
+    for(let i=0;i<150&&f.state===state;i++)w.step({});assert.equal(f.state,'stand');w.step({0:dir|B.special});assert.equal(f.state,state);
+  }
+});
+test('banner requires a grab, follows carry offsets, and throws from its held position',()=>{
+  const {w,fs:[f]}=setup(1,{mode:'rivalry'}),b=w.banners[1];place(w,f,b.x-22,0,1);run(w,12);assert.equal(b.state,'stand');
+  w.step({0:B.grab});run(w,16);assert.equal(b.carrier,f.id);assert.equal(f.banner,1);assert.ok(Number.isFinite(b.cdx));assert.ok(Number.isFinite(b.cdy));
+  w.step({0:B.right|B.grab});assert.equal(b.state,'thrown');assert.equal(f.banner,-1);assert.ok(b.vx>0);assert.ok(b.y<0);
+});
+
+test("rev under 120 ticks is discarded, exactly 120 banks",()=>{const {w,fs:[f]}=setup(1);place(w,f,hall());run(w,120,{0:B.ability});assert.equal(f.stopCharge,119);w.step({});assert.equal(f.stopCharge,0);run(w,121,{0:B.ability});w.step({});assert.equal(f.stopCharge,120);});
+test("frozen fighters spend a valid bank instantly; independent stops expire independently",()=>{const {w,fs:[a,b,c]}=setup(3);place(w,a,hall());place(w,b,hall()+150);place(w,c,hall()+300);b.stopCharge=120;w.beginStop(a,"full",180);w.step({});assert.ok(b.frozen&&c.frozen);let x=b.x;w.step({1:B.ability|B.right});assert.equal(b.stopCharge,0);assert.equal(w.stops.length,2);assert.ok(!b.frozen&&!a.frozen&&c.frozen);run(w,10,{1:B.right});assert.ok(b.x>x);run(w,120);w.step({});assert.ok(b.frozen&&c.frozen);assert.equal(w.stops.length,1);run(w,70);w.step({});assert.ok(!b.frozen&&!c.frozen);});
+test("net freezes with ordinary room time, expires, and releases an occupant",()=>{const {w,fs:[a,b]}=setup(2);place(w,a,hall());place(w,b,hall()+250);w.step({0:B.up|B.special});run(w,20);const n=w.nets[0];const l=n.life;w.beginStop(b,"full",30);run(w,10);assert.equal(n.life,l);run(w,30+FT.RESUME_FRAMES);place(w,b,(n.x0+n.x1)/2);w.step({});assert.equal(b.state,"netted");n.life=1;w.step({});w.step({});assert.notEqual(b.state,"netted");assert.equal(w.nets.length,0);});

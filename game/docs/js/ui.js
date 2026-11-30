@@ -59,7 +59,7 @@
         <ul class="kit">
           <li><b>Hold E</b> Rev watch · <b>Release</b> Bank · <b>E</b> Stop time</li>
           <li><b>O↓</b> Counter stance · <b>O→</b> LED scatter</li>
-          <li><b>O</b> Trombone toss (again: slide) · <b>O↑</b> Wire lasso</li>
+          <li><b>O</b> Trombone toss (again: slide) · <b>O↑</b> Climbing net (once per airtime; enemies can break it)</li>
         </ul>
         <p class="note">Robotics club. Trombone for credit. Represents either school.</p>
       </aside>
@@ -141,11 +141,12 @@
           <label>Sound effects <input type="range" min="0" max="1" step="0.05" value="${a.sfx}" data-set="audio.sfx"></label>
           <label class="chk"><input type="checkbox" data-set="audio.samples" ${a.samples !== false ? "checked" : ""}> Use supplied combat sounds</label>
           <label class="chk"><input type="checkbox" data-set="audio.mute" ${a.mute ? "checked" : ""}> Mute all audio</label>
+          <button class="btn" data-act="testAudio">Test sound effects</button>
           <label>Screen shake <input type="range" min="0" max="1" step="0.25" value="${s.shake}" data-set="shake"></label>
           <label class="chk"><input type="checkbox" data-set="flashes" ${s.flashes ? "checked" : ""}> Impact flashes</label>
           <label class="chk"><input type="checkbox" data-set="intense" ${s.intense ? "checked" : ""}> Intense effects (impact frames)</label>
           <label class="chk"><input type="checkbox" data-set="labels" ${s.labels ? "checked" : ""}> Name tags over fighters</label>
-          <label class="chk"><input type="checkbox" data-set="autoCombos" ${s.autoCombos !== false ? "checked" : ""}> Repeated-press auto-combos</label>
+          <label class="chk"><input type="checkbox" data-set="autoCombos" ${s.autoCombos !== false ? "checked" : ""}> Ground and aerial auto-combo assistance</label>
           <label>Fighter art style <select data-set="style">${[["reforged", "Canary Reforged pixel (default)"], ["yomi", "YOMI-inspired pixel (1.0)"], ["pixel16", "16-bit pixel"], ["cute", "Cute vector"], ["min", "Minimal"], ["pixel", "Minimal pixel"]].map(([v, l]) => `<option value="${v}" ${(s.style || "reforged") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         </div>
         <div class="row end"><button class="btn" data-act="back">Done</button></div>
@@ -163,10 +164,10 @@
         <div class="movelist">
           <div><b>Light / Medium / Heavy</b> with no direction, forward, up or down — on the ground and in the air. Chain light → medium → heavy on hit. Up-heavy launches; jump-cancel it and follow up in the air. Down-heavy in the air is a heel drop that spikes.</div>
           <div><b>Shift</b> dashes on the ground, air-dashes in the air (attack out of it), and with guard held rolls or dodges. After three hits, Shift breaks away from a combo (10 s cooldown).</div>
-          <div><b>U</b> guards; tapping it just before a hit parries. Crouch-guard lows, stand-guard overheads. <b>I</b> grabs (beats guard) — then a direction throws. Grab chairs, desks or a teammate to carry them.</div>
-          <div><b>O + down</b> counter stance: a hit during it is cancelled and time stops for 2 s, or spends the banked or current rev if it exceeds 2 s. <b>O + side</b> scatters broken LED bulbs. <b>O</b> tosses her trombone — press O again to extend or retract the slide, even on the ground. <b>O + up</b> casts the wire lasso at a fixture to reel toward it.</div>
-          <div><b>Hold E</b> to rev the watch (up to 5 s). Move at reduced speed. <b>Release E</b> to lock in the charge (0.5 s minimum). Press E again to spend the entire bank after 3 startup frames. No topping up: once banked, the next E press activates. Getting hit interrupts revving and locks any valid charge. Striking frozen objects stacks knockback until time resumes. She moves freely; the first hit she lands (or presses E again) restarts it. Leaving the room ends it.</div>
-          <div><b>F</b> uses a door. Hit someone hard into a closed door and they burst through to the next room. <b>G</b> works switches (the freight lift). <b>B</b> passes a carried banner. <b>Q</b> pings your spot; <b>M</b> opens the map.</div>
+          <div><b>U</b> guards in all directions; tapping it just before a hit parries. Crouch-guard lows, stand-guard overheads. <b>I</b> grabs (beats guard) — then a direction throws. Grab chairs, desks or a teammate to carry them.</div>
+          <div><b>O + down</b> counter stance: vulnerable windup, then a short active window; a hit during the window is cancelled and time stops for 1 s, or spends a valid bank of 2 s or more. <b>O + side</b> scatters broken LED bulbs. <b>O</b> tosses her trombone — press O again to extend or retract the slide, even on the ground. <b>O + up</b> unfolds a gym climbing net. Allies hold up/down to grab it, move in all directions and jump off. Enemies are tangled and must mash fresh inputs to escape. One net per player, 4.5 s lifetime.</div>
+          <div><b>Hold E</b> to rev the watch (up to 5 s). Move at reduced speed. <b>Release E</b> to lock in the charge (2 s minimum; shorter revs are lost). Press E again to spend the entire bank after 3 startup frames. No topping up: once banked, the next E press activates. Getting hit interrupts revving and locks any valid charge. Striking frozen objects stacks knockback until time resumes. A frozen player sees the first stopped frame and can press E to spend a valid bank. Everyone with a running personal timer can move and fight each other without ending their stops. Contact with a frozen target or pressing E ends only your own stop. When your timer runs out, you freeze again if another stop remains. Leaving the room ends your stop.</div>
+          <div><b>F</b> uses a door. Hit someone hard into a closed door and they burst through to the next room. <b>G</b> works switches (the freight lift). <b>I</b> grabs an enemy banner or returns a dropped friendly banner. While carrying, <b>I</b>, an attack or <b>B</b> throws it; <b>↓ + I</b> drops it. <b>Q</b> pings your spot; <b>M</b> opens the map.</div>
         </div>
         <div class="row end"><button class="btn ghost" data-act="resetKeys">Reset keys</button><button class="btn" data-act="back">Done</button></div>
       </div>`;
@@ -194,7 +195,7 @@
         <h3>Practice tools <small>Tab closes</small></h3>
         <label>Dummy <select data-set="p.dummy">${["stand", "crouch", "guard", "lowguard", "jump", "tech", "cpu"].map(d => `<option ${P.dummy === d ? "selected" : ""}>${d}</option>`).join("")}</select></label>
         <div class="row"><button class="btn sm" data-act="p.hitboxes">${P.hitboxes ? "Hide" : "Show"} hitboxes</button><button class="btn sm" data-act="p.reset">Reset</button></div>
-        <div class="row"><button class="btn sm" data-act="p.infinite">${P.infinite ? "Normal" : "Instant"} cooldowns</button><button class="btn sm" data-act="p.restore">Restore room</button></div>
+        <div class="row"><button class="btn sm" data-act="p.infinite">${P.infinite ? "Normal" : "Instant"} watch charge</button><button class="btn sm" data-act="p.restore">Restore room</button></div>
         <label>Spawn <span class="row">${["chair", "desk", "ball", "cart", "can", "trashcan"].map(k => `<button class="btn xs" data-act="p.prop" data-v="${k}">${k}</button>`).join("")}</span></label>
         <label>Go to <select data-set="p.room">${C.rooms.map(r => `<option value="${r.id}">${r.name}</option>`).join("")}</select></label>
       </div>`;
@@ -266,6 +267,7 @@
       case "quit": stack = []; G.toMenu(); break;
       case "rematch": if (G.net) G.hostRematch(); else G.startLocal({ size: G.cfg.size, school: G.settings.school, diff: G.cfg.diff, locals: G.cfg.seats.filter(s => s.ctrl !== "cpu").map(s => ({ device: s.ctrl, team: s.team, name: s.name })) }); break;
       case "rebind": el.textContent = "press a key…"; FT.Input.rebind(+el.dataset.p, el.dataset.a, () => UI.show("controls")); break;
+      case "testAudio": {const ok=await FT.Audio.testSound();const s=FT.Audio.status();el.textContent=ok?(FT.Audio.S.mute||FT.Audio.S.sfx===0?"Audio muted / volume zero":`Sound test • ${s.samples}/${s.expected} samples loaded`):"Audio blocked — click again";break;}
       case "resetKeys": FT.Input.reset(); UI.show("controls"); break;
       case "tools": G.practice.tools = true; UI.show("tools"); break;
       default:

@@ -62,7 +62,7 @@
   }
   function bar(ctx, x, y, w, h, k, col, back = "rgba(0,0,0,.35)") { ctx.fillStyle = back; rr(ctx, x, y, w, h, h / 2); ctx.fill(); if (k > 0) { ctx.fillStyle = col; rr(ctx, x, y, Math.max(h, w * k), h, h / 2); ctx.fill(); } }
   function playerCard(ctx, x, y, w, f, opt) {
-    const P = FT.fighters[f.char], S = P.specials;
+    const P = FT.fighters[f.char];
     const team = f.team;
     ctx.save();
     ctx.fillStyle = "rgba(246,241,231,.94)"; rr(ctx, x, y, 300, 90, 12); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
@@ -81,26 +81,26 @@
     bar(ctx, x + 72, y + 40, 216, 13, hk, hk > 0.35 ? (team ? ORANGE : "#4f7fd0") : "#d9534f", "rgba(29,26,34,.18)");
     ctx.fillStyle = INK; ctx.font = F(800, 10); ctx.textAlign = "right"; ctx.fillText(Math.ceil(f.hp), x + 286, y + 33);
     // abilities: time stop + four specials
-    const now = w.tick;
     const myStop = w.stops.find(s => s.owner === f.id);
     const charging = f.state === "stopwind";
     const stopK = myStop ? myStop.t / myStop.max : f.stopCharge / P.stop.frames;
     const secs = ((myStop ? myStop.t : f.stopCharge)/60).toFixed(1);
     const icons = [
       ["E", (charging ? "REV " : f.state === "stopcast" ? "SET " : myStop ? "STOP " : f.stopCharge ? "BANK " : "HOLD ") + secs + "s", stopK, !!myStop || charging || f.state === "stopcast" || f.stopCharge >= P.stop.minCharge || f.stopCharge === 0, "#f4c430"],
-      ["↓", "COUNTER", 1 - f.cdCounter / S.counter.cd, f.cdCounter <= 0, "#f4c430"],
-      ["→", "LEDS", 1 - f.cdLed / S.led.cd, f.cdLed <= 0, "#ffb347"],
-      ["•", "TROMBONE", f.tromb ? 0 : 1, !f.tromb, "#e8b54a"],
-      ["↑", "WIRE", f.lassoUsed ? 0 : 1, !f.lassoUsed, "#c98b3a"]
+      ["↓", "COUNTER", null, !myStop, "#f4c430"],
+      ["→", "LEDS", null, true, "#ffb347"],
+      ["•", f.tromb ? "SLIDE" : "TOSS", null, true, "#e8b54a"],
+      ["↑", "NET", null, true, "#c98b3a"]
     ];
     icons.forEach(([k, label, kk, ready, col], i) => {
       const ix = x + 72 + i * 44, iy = y + 60;
       ctx.fillStyle = ready ? INK : "rgba(29,26,34,.35)"; rr(ctx, ix, iy, 40, 24, 6); ctx.fill();
-      ctx.fillStyle = col; ctx.globalAlpha = ready ? 1 : 0.8; rr(ctx, ix, iy + 24 - 4, 40 * Math.max(0, Math.min(1, kk)), 4, 2); ctx.fill(); ctx.globalAlpha = 1;
+      if (kk !== null && kk > 0) { ctx.fillStyle = col; ctx.globalAlpha = ready ? 1 : 0.8; rr(ctx, ix, iy + 20, 40 * Math.max(0, Math.min(1, kk)), 4, 2); ctx.fill(); ctx.globalAlpha = 1; }
       ctx.fillStyle = ready ? "#fff" : "rgba(255,255,255,.6)"; ctx.font = F(900, 8); ctx.textAlign = "center"; ctx.fillText(label, ix + 20, iy + 9);
       ctx.font = F(900, 9); ctx.fillStyle = ready ? col : "rgba(255,255,255,.5)"; ctx.fillText(k === "E" ? (opt.abilityKey || "E") : "O" + (k === "•" ? "" : k), ix + 20, iy + 17.5);
     });
-    if (f.banner >= 0) { ctx.fillStyle = f.banner ? ORANGE : NAVY; rr(ctx, x + 200, y + 6, 92, 18, 6); ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = F(900, 10); ctx.textAlign = "center"; ctx.fillText("CARRYING · B PASS", x + 246, y + 15.5); }
+    if(f.state==="netted"){ctx.fillStyle=INK;ctx.font=F(900,12);ctx.textAlign="center";ctx.fillText("MASH TO ESCAPE  "+(f.netMash||0)+"/8",x+180,y+100);}
+    if (f.banner >= 0) { ctx.fillStyle = f.banner ? ORANGE : NAVY; rr(ctx, x + 200, y + 6, 92, 18, 6); ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = F(900, 10); ctx.textAlign = "center"; ctx.fillText("FLAG · I/B THROW", x + 246, y + 15.5); }
     ctx.restore();
   }
   function team(ctx, x, y, w, me) {

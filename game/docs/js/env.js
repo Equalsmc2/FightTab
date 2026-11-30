@@ -554,8 +554,8 @@
       }
       case "pipe": rect(ctx, x - 70, y - 4, 140, 9, "#8f9aa8"); ink(ctx, x - 70, y - 4, 140, 9, 1.5); rect(ctx, x - 4, y - 40, 8, 36, "#7d8792"); break;
       case "rope": {
-        ctx.strokeStyle = "#c8a46a"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, y - 440); ctx.lineTo(x, y + 160); ctx.stroke();
-        ctx.strokeStyle = "#8a6a4a"; ctx.lineWidth = 1; for (let k = y - 430; k < y + 160; k += 9) { ctx.beginPath(); ctx.moveTo(x - 2.5, k); ctx.lineTo(x + 2.5, k + 5); ctx.stroke(); }
+        ctx.strokeStyle = "#c8a46a"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, y - 440); ctx.lineTo(x,-26); ctx.stroke();
+        ctx.strokeStyle = "#8a6a4a"; ctx.lineWidth = 1; for (let k = y - 430; k < -26; k += 9) { ctx.beginPath(); ctx.moveTo(x - 2.5, k); ctx.lineTo(x + 2.5, k + 5); ctx.stroke(); }
         ctx.fillStyle = "#c8a46a"; ctx.beginPath(); ctx.arc(x, y + 162, 6, 0, 7); ctx.fill();
         break;
       }
@@ -647,7 +647,7 @@
     ctx.save();
     ctx.strokeStyle = INK; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 70); ctx.stroke();
     ctx.strokeStyle = "#d9d2c3"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 70); ctx.stroke();
-    const dir = b.state === "carried" ? -(b.face || 1) : 1, wave = t * 6;
+    const dir = b.state === "carried" ? (b.face || 1) : 1, wave = t * 6;
     ctx.fillStyle = P.crest; ctx.beginPath(); ctx.moveTo(x, y - 68);
     for (let i = 0; i <= 6; i++) ctx.lineTo(x + dir * i * 6, y - 68 + Math.sin(wave + i * 0.8) * 2.5);
     for (let i = 6; i >= 0; i--) ctx.lineTo(x + dir * i * 6, y - 40 + Math.sin(wave + i * 0.8) * 2.5 + (i === 6 ? -6 : 0));

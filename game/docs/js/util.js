@@ -2,8 +2,9 @@
 (function (g) {
   "use strict";
   const FT = g.FT || (g.FT = {});
-  FT.edition = "fighttab-1.2.0-character";
-  FT.version = "1.2.0";
+  FT.edition = "fighttab-1.4.2-weighted-momentum";
+  FT.version = "1.4.2";
+  FT.RESUME_FRAMES = 24; // 400 ms of room-local, authoritative reveal at 60 Hz.
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const lerp = (a, b, t) => a + (b - a) * t;
   const sign = v => (v > 0 ? 1 : v < 0 ? -1 : 0);

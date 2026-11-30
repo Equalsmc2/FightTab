@@ -184,7 +184,7 @@
       case "chandelier": pen.v(x, y - 34, 34, P.gold[1]); pen.h(x - 16, y + 6, 33, P.gold[2]); for (const d of [-16, -8, 0, 8, 16]) { pen.v(x + d, y + 2, 4, P.gold[2]); pen.r(x + d - 1, y + 7, 3, 3, "#fff0c4"); } break;
       case "projector": pen.v(x, y - 22, 22, P.steel[1]); pen.r(x - 10, y + 2, 20, 8, P.steel[5]); pen.h(x - 10, y + 2, 20, P.steel[6]); pen.r(x + 5, y + 4, 4, 4, P.ink); break;
       case "pipe": pen.r(x - 50, y - 2, 100, 5, P.steel[3]); pen.h(x - 50, y - 2, 100, P.steel[5]); pen.h(x - 50, y + 3, 100, P.steel[1]); pen.r(x - 2, y - 26, 5, 24, P.steel[2]); for (const d of [-40, 40]) pen.r(x + d, y - 3, 3, 7, P.steel[1]); break;
-      case "rope": { for (let j = -290; j < 108; j++) pen.r(x - 1, y + j, 3, 1, j % 4 < 2 ? "#c9a15c" : "#a88143"); pen.r(x - 2, y + 108, 5, 4, "#a88143"); break; }
+      case "rope": { const end=X(-26)-y; for (let j=-290;j<end;j++) pen.r(x - 1, y + j, 3, 1, j % 4 < 2 ? "#c9a15c" : "#a88143"); pen.r(x - 2, y+end,5,4, "#a88143"); break; }
       case "crane": pen.v(x, y - 6, 18, P.steel[1]); pen.r(x - 2, y + 12, 6, 2, P.steel[3]); pen.r(x + 2, y + 14, 2, 5, P.steel[3]); pen.r(x - 1, y + 18, 3, 2, P.steel[3]); break;
       case "rail": pen.r(x - 1, y - 2, 3, 26, P.steel[2]); break;
       case "hoop": break; // the real hoop sprite is part of the gym art
@@ -763,7 +763,7 @@
     pen.r(x0 + 4, y - 2, x1 - x0 - 8, 2, col); pen.r(x0 + 10, y - 3, x1 - x0 - 24, 1, col); pen.h(x0 + 12, y - 3, 6, "rgba(255,255,255,0.6)");
   }
   function drawBannerFlag(pen, b, t, carried) {
-    const x = X(b.x), y = X(b.y), ramp = b.team ? P.orange : P.navy, dir = carried ? -(b.face || 1) : 1;
+    const x = X(b.x), y = X(b.y), ramp = b.team ? P.orange : P.navy, dir = carried ? (b.face || 1) : 1;
     pen.r(x - 1, y - 48, 3, 48, P.ink); pen.v(x, y - 48, 47, "#e9e3d6"); pen.r(x - 1, y - 50, 3, 3, P.gold[4]);
     for (let i = 0; i < 20; i++) { const wave = Math.round(Math.sin(t * 6 + i * 0.5) * 1.5); pen.v(x + dir * (i + 1), y - 46 + wave, 18 - (i > 16 ? (i - 16) * 2 : 0), i % 7 === 0 ? ramp[2] : ramp[3]); pen.p(x + dir * (i + 1), y - 46 + wave, ramp[5]); }
     pen.text(b.team ? "S" : "N", x + dir * 8 - 1, y - 40, b.team ? P.gold[5] : P.navy[7]);
