@@ -606,7 +606,7 @@
   const facades = new Map();
   function bakeFacade(school) {
     if (facades.has(school)) return facades.get(school);
-    const x0w = school ? C.TOTAL - 5120 : 0, x1w = school ? C.TOTAL : 5120;
+    const x0w = school ? C.TOTAL - 4400 : 0, x1w = school ? C.TOTAL : 4400;
     const L = X(x0w), R = X(x1w), T = X(C.ROOF_Y), F = 0, W = R - L;
     const cv = K.canvas(W, F - T), pen = new Pen(cv.getContext("2d"), L, T);
     if (school === N) {

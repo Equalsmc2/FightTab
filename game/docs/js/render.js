@@ -3,7 +3,10 @@
   "use strict";
   const FT = g.FT, C = FT.campus, E = () => FT.Env, { clamp, lerp } = FT.util;
   const VIEW_H = 540;
-  const BUILD = [{ school: 0, x0: 0, x1: 5120 }, { school: 1, x0: C.TOTAL - 5120, x1: C.TOTAL }];
+  // Facades end at each school's real exterior wall, so fire escapes, exterior doors and ladders stay in front of them.
+  const FACADE_W = 4400;
+  const BUILD = [{ school: 0, x0: 0, x1: FACADE_W }, { school: 1, x0: C.TOTAL - FACADE_W, x1: C.TOTAL }];
+  const outsideDoor = d => C.rooms[d.a]?.outdoor || C.rooms[d.b]?.outdoor;
 
   class Renderer {
     constructor(canvas, settings) {
@@ -177,7 +180,7 @@
       C.breakables.forEach(k => { if (k.x1 > view.x && k.x0 < view.x + view.w && !(hidden(k.x0, k.y0, k.x1, k.y1) && k.kind !== "window")) Env.breakable(ctx, k, world.breaks[k.id], view); });
       C.doors.forEach(d => {
         if (d.x1 < view.x - 60 || d.x0 > view.x + view.w + 60) return;
-        if (hidden(d.x0, d.y0, d.x1, d.y1)) return;
+        if (hidden(d.x0, d.y0, d.x1, d.y1) && !outsideDoor(d)) return;
         Env.door(ctx, d, world.doors[d.id], Env.PAL[d.school || 0]);
         const ra = C.rooms[d.a], rb = C.rooms[d.b];
         if (cur === d.a || (outdoorCur && rb.outdoor && !ra.outdoor && false)) Env.doorLabel(ctx, d, "a");
@@ -287,7 +290,7 @@
         C.lifts.forEach((l, i) => { if (l.x1 > view.x && l.x0 < view.x + view.w && !hidden(l.x0, world.lifts[i].y - 1, l.x1, world.lifts[i].y)) PC.drawLift(pen, l, world.lifts[i].y); });
         C.breakables.forEach(k => { if (k.x1 > view.x && k.x0 < view.x + view.w && !(hidden(k.x0, k.y0, k.x1, k.y1) && k.kind !== "window")) PC.drawBreakable(pen, k, world.breaks[k.id]); });
         C.doors.forEach(d => {
-          if (d.x1 < view.x - 60 || d.x0 > view.x + view.w + 60 || hidden(d.x0, d.y0, d.x1, d.y1)) return;
+          if (d.x1 < view.x - 60 || d.x0 > view.x + view.w + 60 || (hidden(d.x0, d.y0, d.x1, d.y1) && !outsideDoor(d))) return;
           PC.drawDoor(pen, d, world.doors[d.id]);
           if (cur === d.a) PC.drawDoorSign(pen, d, "a"); if (cur === d.b) PC.drawDoorSign(pen, d, "b");
         });

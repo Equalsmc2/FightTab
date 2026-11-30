@@ -36,7 +36,7 @@ test("every one of the 17 areas bakes a world-aligned pixel layer of exactly the
   }
 });
 test("both school facades and all cut sections bake without error", () => {
-  for (const s of [0, 1]) { const F = PC.bakeFacade(s); assert.ok(F.cv.width > 3000 && F.cv.height > 600); }
+  for (const s of [0, 1]) { const F = PC.bakeFacade(s); assert.ok(Math.abs(F.cv.width - 4400 / K.PX) <= 1, "facade ends at the exterior wall"); assert.ok(F.cv.height > 600); }
   C.solids.forEach((s, i) => { const a = PC.solidArt(i); if (a) { assert.equal(a.ox, Math.round(s.x0 / K.PX)); assert.equal(a.oy, Math.round(s.y0 / K.PX)); } });
 });
 test("pixel painters write whole pixels with flat colours (no gradients)", () => {
