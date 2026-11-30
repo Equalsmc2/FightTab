@@ -133,6 +133,10 @@
     }
     // ---------------------------------------------------------------- frame
     frame(world, focus, dt, opt = {}) {
+      if (FT.PixCampus && this.settings.envStyle !== "vector") return this.framePixel(world, focus, dt, opt);
+      return this.frameVector(world, focus, dt, opt);
+    }
+    frameVector(world, focus, dt, opt = {}) {
       this.t += dt; E().setTime(this.t);
       const ctx = this.ctx, cam = this.cam;
       this.updateCamera(world, focus, dt);
@@ -229,6 +233,108 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       this.view = view;
     }
+    // ---------------------------------------------------------------- Campus Reforged pixel pipeline
+    // The world is drawn into a low-resolution framebuffer (1 art px = 1.5 world units, Canary's grid),
+    // with the camera snapped to whole art pixels, then scaled up with nearest-neighbour sampling
+    // (sharp-bilinear when the screen is not an integer multiple). Labels/pops stay crisp on top.
+    lowres(w, h) {
+      if (!this.lr || this.lr.width !== w || this.lr.height !== h) { this.lr = document.createElement("canvas"); this.lr.width = w; this.lr.height = h; this.lrx = this.lr.getContext("2d"); }
+      this.lrx.imageSmoothingEnabled = false; return this.lrx;
+    }
+    drawPropPx(ctx, p) {
+      const spr = FT.PixCampus.propSprite(p);
+      if (!spr) { E().prop(ctx, p); return; }
+      const PX = 1.5, w = (spr.w + spr.pad * 2) * PX, h = (spr.h + spr.pad * 2) * PX;
+      ctx.save(); ctx.imageSmoothingEnabled = false;
+      ctx.translate(Math.round(p.x / PX) * PX, Math.round((p.y - p.h / 2) / PX) * PX);
+      const q = Math.round((p.ang || 0) / (Math.PI / 2)) * (Math.PI / 2);
+      ctx.rotate(Math.abs((p.ang || 0) - q) < 0.03 ? q : p.ang);
+      ctx.drawImage(spr.cv, -w / 2, -h / 2, w, h); ctx.restore();
+    }
+    withArt(ctx, fn) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); fn(new FT.PixKit.Pen(ctx, this.vxp, this.vyp)); ctx.restore(); }
+    framePixel(world, focus, dt, opt = {}) {
+      this.t += dt; E().setTime(this.t);
+      const main = this.ctx, cam = this.cam, PC = FT.PixCampus, PX = 1.5;
+      this.updateCamera(world, focus, dt);
+      const vp = this.vpRect(), art = this.scale * PX;
+      const Wl = Math.ceil(vp.w / art), Hl = Math.ceil(vp.h / art);
+      const vxp = Math.round((cam.x + cam.sx) / PX), vyp = Math.round((cam.y + cam.sy) / PX);
+      this.vxp = vxp; this.vyp = vyp;
+      const view = { x: vxp * PX, y: vyp * PX, w: Wl * PX, h: Hl * PX };
+      const ctx = this.lowres(Wl, Hl);
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+      const cur = cam.room, curR = C.rooms[cur];
+      const visRooms = C.rooms.filter(r => r.x1 > view.x && r.x0 < view.x + view.w && r.y1 > view.y && r.y0 < view.y + view.h);
+      const outdoorCur = curR.outdoor;
+      // 1. parallax backdrop (sky, clouds, town) — visible outdoors and through every real window
+      PC.drawBackdrop(ctx, vxp, vyp, Wl, Hl, this.t);
+      // 2. room layers (cached, world aligned)
+      for (const r of visRooms) {
+        if (outdoorCur && !r.outdoor) continue;
+        const L = PC.bakeRoom(r.id); ctx.drawImage(L.cv, L.ox - vxp, L.oy - vyp);
+      }
+      if (outdoorCur) for (const b of BUILD) if (b.x1 > view.x && b.x0 < view.x + view.w && view.y + view.h > C.ROOF_Y) { const F = PC.bakeFacade(b.school); ctx.drawImage(F.cv, F.ox - vxp, F.oy - vyp); }
+      const hidden = (x0, y0, x1, y1) => outdoorCur && BUILD.some(b => x0 >= b.x0 - 1 && x1 <= b.x1 + 1 && y0 >= C.ROOF_Y + 1 && y1 <= 1);
+      // 3. cut sections (walls, slabs) and ground
+      C.solids.forEach((s, i) => {
+        if (s.x1 < view.x - 30 || s.x0 > view.x + view.w + 30 || s.y1 < view.y - 30 || s.y0 > view.y + view.h + 30) return;
+        if (hidden(s.x0, s.y0, s.x1, s.y1)) return;
+        if (s.kind === "ground") { const y = Math.round(s.y0 / PX) - vyp; ctx.fillStyle = "#2c2522"; ctx.fillRect(0, y, Wl, Hl); ctx.fillStyle = "#3e3430"; ctx.fillRect(0, y, Wl, 2); ctx.fillStyle = "#4d423c"; for (let x = -(vxp % 9 + 9) % 9; x < Wl; x += 9) ctx.fillRect(x, y + 4 + (x & 1), 3, 1); return; }
+        const a = PC.solidArt(i); if (a) ctx.drawImage(a.cv, a.ox - vxp, a.oy - vyp);
+      });
+      // 4. dynamic gameplay objects: lift, glass/floor breakables, doors, ladders, switches, spills
+      this.withArt(ctx, pen => {
+        C.lifts.forEach((l, i) => { if (l.x1 > view.x && l.x0 < view.x + view.w && !hidden(l.x0, world.lifts[i].y - 1, l.x1, world.lifts[i].y)) PC.drawLift(pen, l, world.lifts[i].y); });
+        C.breakables.forEach(k => { if (k.x1 > view.x && k.x0 < view.x + view.w && !(hidden(k.x0, k.y0, k.x1, k.y1) && k.kind !== "window")) PC.drawBreakable(pen, k, world.breaks[k.id]); });
+        C.doors.forEach(d => {
+          if (d.x1 < view.x - 60 || d.x0 > view.x + view.w + 60 || hidden(d.x0, d.y0, d.x1, d.y1)) return;
+          PC.drawDoor(pen, d, world.doors[d.id]);
+          if (cur === d.a) PC.drawDoorSign(pen, d, "a"); if (cur === d.b) PC.drawDoorSign(pen, d, "b");
+        });
+        for (const l of C.ladders) if (l.x1 > view.x && l.x0 < view.x + view.w) PC.drawLadder(pen, l);
+        for (const sw of C.switches) if (sw.x > view.x && sw.x < view.x + view.w && !hidden(sw.x, sw.y - 80, sw.x + 1, sw.y)) PC.drawSwitch(pen, sw, world.lifts[sw.lift].y !== world.lifts[sw.lift].target);
+        for (const s of world.spills) if (!hidden(s.x0, s.y - 5, s.x1, s.y)) PC.drawSpill(pen, s);
+      });
+      // 5. entities in world space (1/1.5 transform maps world units onto art pixels)
+      ctx.setTransform(1 / PX, 0, 0, 1 / PX, -vxp, -vyp);
+      const visible = (room, x, y) => {
+        if (room === cur) return true;
+        const r = C.rooms[room]; if (!r) return false;
+        if (outdoorCur && r.outdoor) return true;
+        return x > curR.x0 - 50 && x < curR.x1 + 50 && y > curR.y0 - 40 && y < curR.y1 + 40;
+      };
+      for (const p of world.props) if (visible(p.room, p.x, p.y) && p.x > view.x - 80 && p.x < view.x + view.w + 80) this.drawPropPx(ctx, opt.interp ? Object.assign({}, p, opt.interp(p)) : p);
+      this.withArt(ctx, pen => { for (const b of world.banners) if (b.state !== "carried" && visible(b.room, b.x, b.y)) PC.drawBannerFlag(pen, b, this.t, false); });
+      const fighters = world.fighters.filter(f => f.state !== "dead" && visible(f.room, f.x, f.y));
+      this.withArt(ctx, pen => { for (const f of fighters) { const gy = f.grounded ? f.y : this.groundBelow(world, f.x, f.y), d = gy - f.y; if (d > 300) continue; const k = 1 - d / 300, x = Math.round(f.x / PX), y = Math.round(gy / PX) - 1, hw = Math.round(9 * (0.6 + 0.4 * k)); pen.r(x - hw, y, hw * 2, 1, `rgba(20,14,26,${0.34 * k})`); pen.r(x - hw + 2, y - 1, hw * 2 - 4, 1, `rgba(20,14,26,${0.2 * k})`); } });
+      for (const f of fighters) this.fighter(ctx, world, f, dt, opt);
+      for (const f of fighters) if (f.lasso && f.lasso.phase !== "wind") this.wire(ctx, f);
+      this.drawFx(ctx, world, dt, visible);
+      if (!outdoorCur) { ctx.fillStyle = "rgba(18,15,24,.88)"; for (const r of visRooms) if (r.id !== cur) ctx.fillRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0); }
+      this.drawStops(ctx, world, view, visRooms, visible, opt);
+      this.drawStoredForce(ctx, world, visible);
+      // 6. upscale to the screen
+      main.setTransform(1, 0, 0, 1, 0, 0);
+      main.save(); main.beginPath(); main.rect(vp.x, vp.y, vp.w, vp.h); main.clip();
+      if (Math.abs(art - Math.round(art)) < 0.01) { main.imageSmoothingEnabled = false; main.drawImage(this.lr, vp.x, vp.y, Wl * art, Hl * art); }
+      else {
+        const n = Math.max(1, Math.ceil(art));
+        if (!this.mid || this.mid.width !== Wl * n || this.mid.height !== Hl * n) { this.mid = document.createElement("canvas"); this.mid.width = Wl * n; this.mid.height = Hl * n; this.midx = this.mid.getContext("2d"); }
+        this.midx.imageSmoothingEnabled = false; this.midx.drawImage(this.lr, 0, 0, Wl * n, Hl * n);
+        main.imageSmoothingEnabled = true; main.imageSmoothingQuality = "high"; main.drawImage(this.mid, vp.x, vp.y, Wl * art, Hl * art);
+      }
+      // 7. crisp overlay: name tags, pings, pops, debug boxes
+      main.setTransform(this.scale, 0, 0, this.scale, vp.x - view.x * this.scale, vp.y - view.y * this.scale);
+      if (this.settings.hitboxes) this.debugBoxes(main, world);
+      const tags = fighters.filter(f => f.state !== "ko").sort((a, b) => a.x - b.x), placed = [];
+      for (const f of tags) { let lift = 0; for (const q of placed) if (Math.abs(q.x - f.x) < 62 && Math.abs(q.y - (f.y - lift)) < 15) lift += 16; f.tagLift = lift; placed.push({ x: f.x, y: f.y - lift }); }
+      for (const f of fighters) this.label(main, f, opt);
+      this.drawPings(main, world, opt.team, view);
+      this.drawPops(main, visible);
+      if (this.impact > 0) { main.setTransform(1, 0, 0, 1, 0, 0); main.fillStyle = `rgba(255,248,230,${0.036 * this.impact * (this.settings.flashes && this.settings.intense ? 1 : 0)})`; main.fillRect(vp.x, vp.y, vp.w, vp.h); this.impact--; }
+      main.restore(); main.setTransform(1, 0, 0, 1, 0, 0);
+      this.view = view;
+    }
     groundBelow(world, x, y) {
       let best = y + 400;
       for (const s of C.solids) if (x > s.x0 && x < s.x1 && s.y0 >= y - 1 && s.y0 < best) best = s.y0;
@@ -262,12 +368,12 @@
       const alpha = f.state === "ko" ? Math.max(0.2, 1 - f.sf / 60) : flash ? 0.55 : 1;
       // carried banner on the back
       const b = world.banners.find(b => b.state === "carried" && b.carrier === f.id);
-      if (b) { const fb = Object.assign({}, b, { x: f.x - f.face * 12, y: f.y - 10, face: f.face }); E().bannerFlag(ctx, fb, this.t); }
+      if (b) { const fb = Object.assign({}, b, { x: f.x - f.face * 12, y: f.y - 10, face: f.face }); if (this.lr && ctx === this.lrx) this.withArt(ctx, pen => FT.PixCampus.drawBannerFlag(pen, fb, this.t, true)); else E().bannerFlag(ctx, fb, this.t); }
       const drawFn = (c, ff, o) => FT.drawFighter(c, ff, o, this.settings.style);
       const info = drawFn(ctx, f, { t: poseTime, anim: a, seat: f.seat, uniform: f.uniform, alpha, hasTromb: tromb, squash: a.sq, blink: a.blink > 0, wink: a.wink, smearColor: f.team ? "#ffe2bf" : "#dceaff" });
       a.hand = info.hand;
       // held prop
-      if (f.carry && f.carry.type === "prop") { const p = world.prop(f.carry.id); if (p) E().prop(ctx, p); }
+      if (f.carry && f.carry.type === "prop") { const p = world.prop(f.carry.id); if (p) { if (this.lr && ctx === this.lrx) this.drawPropPx(ctx, p); else E().prop(ctx, p); } }
       if (f.state === "counter" && f.counterLive) {
         ctx.save(); ctx.strokeStyle = "rgba(244,196,48,.85)"; ctx.lineWidth = 2; ctx.setLineDash([3, 4]);
         ctx.beginPath(); ctx.ellipse(f.x, f.y - 38, 26, 42, 0, 0, 7); ctx.stroke(); ctx.restore();
@@ -355,8 +461,9 @@
         } else if (p.kind === "contact") { ctx.translate(p.x,p.y); ctx.scale(p.dir,1); ctx.fillStyle=p.col; ctx.beginPath(); ctx.moveTo(-p.r*.3,0); ctx.lineTo(p.r*(1.3-k*.4),-p.r*.24); ctx.lineTo(p.r*.55,0); ctx.lineTo(p.r*(1.3-k*.4),p.r*.24); ctx.closePath(); ctx.fill(); } else if (p.kind === "streak") { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.4 * k; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.dir * p.len * (1.4 - k), p.y); ctx.stroke(); }
         else if (p.kind === "ring") { ctx.strokeStyle = p.col; ctx.lineWidth = 2.5 * k; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.3 - k * 0.6), 0, 7); ctx.stroke(); }
         else if (p.kind === "spark") { ctx.strokeStyle = p.col; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 2.5, p.y - p.vy * 2.5); ctx.stroke(); }
-        else if (p.kind === "dust") { ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.4 - k * 0.6), 0, 7); ctx.fill(); }
-        else { ctx.translate(p.x, p.y); ctx.rotate(p.rot += fr ? 0 : 0.2); ctx.fillStyle = p.col; ctx.fillRect(-3, -1.5, 6, 3); }
+        else if (p.kind === "dust") { const s = Math.max(1.5, Math.round(p.r * (1.4 - k * 0.6) / 1.5) * 1.5); ctx.fillStyle = p.col; ctx.fillRect(Math.round(p.x / 1.5) * 1.5 - s, Math.round(p.y / 1.5) * 1.5 - s / 2, s * 2, s); ctx.fillRect(Math.round(p.x / 1.5) * 1.5 - s / 2, Math.round(p.y / 1.5) * 1.5 - s, s, s * 2); }
+        else { // material debris chips: whole art pixels, tumbling between two orientations
+          if (!fr) p.rot += 0.2; const x = Math.round(p.x / 1.5) * 1.5, y = Math.round(p.y / 1.5) * 1.5, flip = Math.floor(p.rot * 2) % 2; ctx.fillStyle = p.col; ctx.fillRect(x - 1.5, y - 1.5, flip ? 4.5 : 3, flip ? 1.5 : 3); if (p.kind === "glass") { ctx.fillStyle = "#ffffff"; ctx.fillRect(x - 1.5, y - 1.5, 1.5, 1.5); } }
         ctx.restore();
       }
       this.fx = this.fx.filter(p => p.life > 0).slice(-260);
@@ -415,7 +522,7 @@
           if (f.lasso && f.lasso.phase !== "wind") this.wire(ctx, f);
           if (f.carry && f.carry.type === "fighter") { const o = world.fighter(f.carry.id); if (o) this.fighter(ctx, world, o, 0, opt); }
         }
-        for (const p of world.props) if (p.personal > 0 && p.room === s.room) E().prop(ctx, p);
+        for (const p of world.props) if (p.personal > 0 && p.room === s.room) { if (this.lr && ctx === this.lrx) this.drawPropPx(ctx, p); else E().prop(ctx, p); }
         // remaining-time arc at the stopper (small, not a clock face)
         if (f) {
           ctx.save(); ctx.strokeStyle = "#f4c430"; ctx.lineWidth = 3; ctx.globalAlpha = 0.9;
