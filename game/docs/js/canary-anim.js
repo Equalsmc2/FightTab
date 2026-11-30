@@ -514,8 +514,9 @@
     const mo = AC().motion(f, a), dist = a.dist ?? (f.sf || 0) * mo.speed;
     const carryGait = FT.Carry && o.world && (f.carry || f.banner >= 0) ? FT.Carry.gaitFor(f, o.world) : "run";
     const travel = mo.dir, faceRev = travel && travel !== (f.face || 1);
+    if (a.pivotT > 0 && mo.speed < 2.4 && !f.carry && f.banner < 0) return { pose: a.pivotT > 3 ? M.pivot : M.pivot2, name: "pivot" };
+    if (a.landPower > 4 && a.landT < (a.landPower > 10 ? 5 : 3) && !f.carry && f.banner < 0) return {pose:a.landPower>10?M.landHard:M.landSoft,name:a.landPower>10?"hard landing":"soft landing"};
     if (mo.speed <= 0.6) {
-      if (a.pivotT > 0) return { pose: a.pivotT > 3 ? M.pivot : M.pivot2, name: "pivot" };
       if (a.recoverT > 0) return { pose: M.slideRecover, name: "recover to stand" };
       return null;
     }
@@ -542,6 +543,7 @@
   }
   function airCel(f, o, a) {
     if (a.dismountT > 0) return { pose: M.climbPush, name: "jump off climb" };
+    if (a.vaultExitT > 0) return { pose: M.vaultRelease, name: "vault release" };
     if (a.recoveredT > 0) return { pose: M.airReady, name: "air recovery" };
     if (a.escapeT > 0) return { pose: M.netBurst, name: "net escape" };
     if (f.wallLock > 7 && f.wallSpent) return { pose: M.wallKick, name: "wall kick push" };
@@ -552,7 +554,7 @@
     if (h && Math.abs(vx) > 2 && h !== Math.sign(vx) && v > -6) return { pose: M.airBrake, name: "air brake" };
     const kind = a.jumpKind || "stand";
     if (v < -6) {
-      if (f.jumpCut && kind === "stand") return { pose: M.hop, name: "short hop" };
+      if (a.shortHop && kind === "stand") return { pose: M.hop, name: "short hop" };
       return { pose: kind === "dash" ? M.riseDash : kind === "run" ? M.riseRun : P.rise, name: kind + " jump rise" };
     }
     if (v < 2.5) return { pose: kind === "run" || kind === "dash" ? M.apexRun : P.apex, name: "apex" };
@@ -648,7 +650,7 @@
         return { pose: [M.tangle1, M.tangle2, M.tangle3][Math.floor((a.stateT || sf) / rate) % 3], name: "tangled struggle" };
       }
       case "hit": {
-        if (!f.grounded && a.wallPose <= 0) {
+        if (!f.grounded && (a.wallPose || 0) <= 0) {
           if ((f.vy || 0) > 7) return { pose: M.spiked, name: "spiked" };
           if ((f.vy || 0) < -7) return { pose: M.launched, name: "launched" };
         }

@@ -1,3 +1,9 @@
+# 1.5.1 — Pickup & Motion Fix
+
+- F picks up the nearest reachable loose prop or banner (both sides); otherwise opens doors. I still grabs fighters/props and throws held objects. No new movement balance changes.
+- Fixed inverted short-hop classification, visible pivot/landing transitions, missing launch/spike selection on uninitialized wall-pose timer, and vault-release visibility.
+- New animation sequences only use the Canary Reforged pixel style; existing legacy styles remain selectable.
+
 # v1.5.0 — Motion Reforged
 
 - Animation overhaul for the weighted-momentum movement. Includes a reusable `anim-core.js` (registry, motion context, held-cel and attack timelines, distance-driven gaits with planted feet, geometry contact finders) and 96 new authored Canary poses: start, jog and run bands, coast, brake, skid and pivot; jump types, double jump, fast fall, eight-way air dash, air brake and landings; contact-aware wall slide and kick, ledge, mantle and vault; floor slide, rolls and techs; rope and net climbing; net throw and entanglement; five dedicated aerial-pursuit timelines with launched and spiked reactions; mass-specific object throws; counter phases. The renderer gains leg IK, planted-foot pinning, a presentation-only facing override, climb lateral grips and net bundle and rope art. Footsteps follow the drawn foot contacts.

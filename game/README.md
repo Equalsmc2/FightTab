@@ -1,4 +1,4 @@
-# FightTab 1.5.0 — Motion Reforged
+# FightTab 1.5.1 — Pickup & Motion Fix
 
 The default movement now has lower top speed, more gradual acceleration and braking, and stronger dash momentum retention. The dedicated movement laboratory has been removed from the release; ordinary Practice remains available.
 
@@ -48,7 +48,7 @@ and Canvas drawing, WebAudio synthesis). No generated images. Version 1.0.9 adds
 | Grab · throw · pick up objects or a teammate | I | Num5 or [ | RB |
 | Directional special | O | Num6 or ] | RT |
 | Watch (hold to rev, release to bank, press to stop) | E | Num7 or \ | Right stick (hold click or tilt) |
-| Use door | F | Num8 or Enter | D-pad ↑ |
+| Pick up nearby object / banner, otherwise use door | F | Num8 or Enter | D-pad ↑ |
 | Switch (freight lift) | G | Num9 or - | D-pad ↓ |
 | Pass banner · Ping team | B · Q | Num+ · Num- | D-pad ← · → |
 | Map · Pause/menu · Practice tools | M · Esc · Tab | | Back · Start |

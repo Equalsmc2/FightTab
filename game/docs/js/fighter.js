@@ -158,7 +158,6 @@
       return true;
     }
     if (held(f, "guard") && !f.carry) { setState(f, "guard"); f.guardT = 0; return true; }
-    if (has(f, "interact")) { use(f, "interact"); if (tryDoor(w, f)) return true; }
     if (has(f, "env")) { use(f, "env"); trySwitch(w, f); }
     if (vert(f) && tryNet(w,f)) return true;
     if (held(f, "up") && tryLadder(w, f, -1)) return true;
@@ -167,6 +166,7 @@
   }
   // Inputs valid on the ground and in the air.
   function actCommon(w, f, P) {
+    if (has(f, "interact")) { use(f, "interact"); if (tryPickup(w,f)) return true; if (f.grounded && tryDoor(w,f)) return true; }
     if (has(f, "pass")) { use(f, "pass"); if (f.banner >= 0) { throwBanner(w,f); return true; } }
     if (has(f, "ping")) { use(f, "ping"); w.ping(f, "here"); }
     if (has(f, "ability")) { use(f, "ability"); if (held(f, "ability") && tryAbility(w, f, P)) return true; }
@@ -608,15 +608,35 @@
           const d = Math.abs(p.x - f.x); if (d < bd) { bd = d; bp = p; }
         }
         if (bp) {
-          f.grabbed = true; f.carry = { type: "prop", id: bp.id, mass: bp.mass };
-          bp.carrier = f.id; bp.armed = 0; bp.vx = bp.vy = 0; bp.av = 0; bp.ang = 0; bp.grounded = false; bp.personal = 0;
-          if (bp.kind === "trombone" && (bp.instrumentOwner || bp.owner) === f.id) { bp.dead = true; f.carry = null; f.tromb = 0; w.ev("retrieve", { id: f.id, x: f.x, y: f.y - 40, room: f.room }); }
-          else w.ev("pickupprop", { id: f.id, x: bp.x, y: bp.y, room: f.room, kind: bp.kind });
+          f.grabbed = true; pickupProp(w,f,bp);
           stand(f); return;
         }
       }
     }
     if (f.sf >= 26) stand(f);
+  }
+  // F is an environmental interaction, not a fighter grab. Prefer a reachable loose item,
+  // otherwise keep the normal door behavior. I retains its original combat grab route.
+  function pickupProp(w,f,p) {
+    f.carry = { type: "prop", id: p.id, mass: p.mass };
+    p.carrier = f.id; p.armed = 0; p.vx = p.vy = 0; p.av = 0; p.ang = 0; p.grounded = false; p.personal = 0;
+    if (p.kind === "trombone" && (p.instrumentOwner || p.owner) === f.id) { p.dead = true; f.carry = null; f.tromb = 0; w.ev("retrieve", { id: f.id, x: f.x, y: f.y - 40, room: f.room }); }
+    else w.ev("pickupprop", { id: f.id, x: p.x, y: p.y, room: f.room, kind: p.kind });
+  }
+  function tryPickup(w,f) {
+    if (f.carry || f.banner >= 0 || f.heldBy) return false;
+    const box={x0:f.x-54,x1:f.x+54,y0:f.y-74,y1:f.y+2};
+    const reachable=p=>p.room===f.room && p.x+p.w/2>=box.x0 && p.x-p.w/2<=box.x1 && p.y-p.h<=box.y1 && p.y>=box.y0 && !segBlocked(w,f.x,f.y-36,clamp(f.x,p.x-p.w/2,p.x+p.w/2),clamp(f.y-36,p.y-p.h+1,p.y-1));
+    const options=[];
+    for(const b of w.banners) if(w.canGrabBanner(f,b,box)&&reachable(b)) options.push({p:b,banner:true});
+    for(const p of w.props) if(p.lift&&!p.carrier&&!p.dead&&p.kind!=="led"&&p.kind!=="debris"&&reachable(p)) options.push({p,banner:false});
+    options.sort((a,b)=>Math.hypot(a.p.x-f.x,a.p.y-f.y)-Math.hypot(b.p.x-f.x,b.p.y-f.y));
+    const best=options[0]; if(!best)return false;
+    // Keep the usual directional carry orientation and exact object identity.
+    if(Math.abs(best.p.x-f.x)>1) f.face=sign(best.p.x-f.x);
+    if(best.banner) { const p=best.p; if(!w.grabBanner(f,{x0:p.x,x1:p.x,y0:p.y-p.h/2,y1:p.y-p.h/2}))return false; }
+    else pickupProp(w,f,best.p);
+    stand(f);return true;
   }
   function doHold(w, f, P) {
     const o = w.fighter(f.holdId);

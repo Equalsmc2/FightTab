@@ -57,9 +57,16 @@
       a.airT = 0; a.takeoffVx = f.vx || 0;
       a.jumpKind = a.prevState === "dash" || speed > run * 1.12 ? "dash" : speed > run * 0.5 ? "run" : "stand";
       if (f.state === "vault") a.jumpKind = "vault";
+      a.shortHop = a.prevState === "squat" && !f.jumpCut;
+      a.jumpWasCuttable = !!f.jumpCut;
     }
-    if (!grounded) a.airT = (a.airT || 0) + t;
-    if (!a.wasGrounded && grounded) { a.landT = 0; a.landPower = f.landSpeed || Math.abs(f.vy || 0); }
+    if (!grounded) {
+      a.airT = (a.airT || 0) + t;
+      if(a.jumpWasCuttable && !f.jumpCut && f.state === "air" && a.stateT > 0 && f.vy < 0 && !(a.lastJumps !== undefined && f.jumps < a.lastJumps)) a.shortHop = true;
+      if(f.state !== "air" && f.state !== "squat") a.shortHop = false;
+      a.jumpWasCuttable = !!f.jumpCut;
+    }
+    if (!a.wasGrounded && grounded) { a.landT = 0; a.landPower = a.wasGrounded === false ? (f.landSpeed || Math.abs(f.vy || 0)) : 0; }
     if (grounded) a.landT = (a.landT || 0) + t;
     a.wasGrounded = grounded;
     // transition timers (recoveries out of traversal, mounts, escapes)
@@ -68,10 +75,11 @@
       if (a.prevState === "mantle" && f.state === "stand") a.recoverT = 7;
       if (f.state === "climb") a.mountT = 7;
       if (a.prevState === "climb" && f.state === "air") a.dismountT = 9;
+      if (a.prevState === "vault" && f.state === "air") a.vaultExitT = 5;
       if (a.prevState === "netted") a.escapeT = 10;
       if (a.prevState === "recover" || (a.prevState === "hit" && f.state === "air")) a.recoveredT = 8;
     }
-    for (const k of ["recoverT", "mountT", "dismountT", "escapeT", "recoveredT"]) if (a[k] > 0) a[k] -= t;
+    for (const k of ["recoverT", "mountT", "dismountT", "escapeT", "recoveredT", "vaultExitT"]) if (a[k] > 0) a[k] -= t;
     a.ffT = f.fastFall ? (a.ffT || 0) + t : 0;
     // Footsteps on the drawn foot contacts: the stance switches every half cycle of the character's gait.
     const d = def(f), L = grounded && d && d.stepLength ? d.stepLength(f, a) : 0;
