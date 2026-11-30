@@ -1,4 +1,4 @@
-# FightTab 1.4.2 — Weighted Momentum
+# FightTab 1.5.0 — Motion Reforged
 
 The default movement now has lower top speed, more gradual acceleration and braking, and stronger dash momentum retention. The dedicated movement laboratory has been removed from the release; ordinary Practice remains available.
 
@@ -244,3 +244,14 @@ Loose physical props now collide horizontally and vertically, transfer impulses 
 
 ## v1.3.3 — Time Resume
 After the final personal time stop in a room ends, the affected room enters a 24-tick (400 ms at 60 Hz) reveal. Both sides see the updated scene, held still while a fading cool tint, shutter brackets and TIME RESUMING label indicate the transition. Fighters, props (including stored impulses), banners, nets and room machinery wait; the existing resume audio plays at the reveal. The global clock and other rooms continue. Personal stop overlaps retain independent timers; there is no reveal while another personal stop is active. The host publishes the room reveal countdown with snapshots and guests snap to the authoritative final positions before capturing the still. Update all clients together.
+
+## 1.5.0 — Motion Reforged
+Animation overhaul for weighted momentum. Run start-up, speed-banded running with planted feet, coasting,
+braking, emergency skids and pivot reversals. Distinct standing, short-hop, running and dash jumps, a
+kick-off double jump, a committed fast fall and eight-way air dashes. Contact-aware wall slides, wall
+kicks, ledge hangs, mantles and vaults, a feet-first floor slide and landing rolls. Rope and net climbing,
+a new gym-net throw and entanglement struggle. A dedicated five-hit aerial pursuit with launched and
+spiked reactions, and mass-specific object throws. Footsteps follow the drawn feet. Gameplay is
+byte-for-byte unchanged (simulation fingerprint test), and the E2 face and approved cels are untouched.
+A reusable animation core (`docs/js/anim-core.js`) is documented for future characters. Details:
+`MOTION_REFORGED.md`. Previews: `screenshots/motion`.

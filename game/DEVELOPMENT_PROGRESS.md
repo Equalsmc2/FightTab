@@ -1,3 +1,11 @@
+# v1.5.0 — Motion Reforged
+
+- Animation overhaul for the weighted-momentum movement. Includes a reusable `anim-core.js` (registry, motion context, held-cel and attack timelines, distance-driven gaits with planted feet, geometry contact finders) and 96 new authored Canary poses: start, jog and run bands, coast, brake, skid and pivot; jump types, double jump, fast fall, eight-way air dash, air brake and landings; contact-aware wall slide and kick, ledge, mantle and vault; floor slide, rolls and techs; rope and net climbing; net throw and entanglement; five dedicated aerial-pursuit timelines with launched and spiked reactions; mass-specific object throws; counter phases. The renderer gains leg IK, planted-foot pinning, a presentation-only facing override, climb lateral grips and net bundle and rope art. Footsteps follow the drawn foot contacts.
+- Gameplay unchanged and proven: a new simulation fingerprint test reproduces v1.4.2 exactly under identical scripted inputs. The E2 face, the 41 approved cels, the bone lengths, hair physics, moves, physics, maps, bots and networking are unchanged; the network edition is unchanged (compatible with 1.4.2).
+- 187/187 automated tests (171 earlier, the fingerprint test and 15 animation tests). Real-game Chromium previews of 21 sequences, before/after comparisons against 1.4.2, cel sheets. See `MOTION_REFORGED.md` and `TEST_RESULTS.md`. Nothing deployed.
+
+---
+
 # v1.4.2 — Streamlined release
 
 Removed the dedicated movement laboratory, its UI, standalone HTML and build script. Normal Practice and the separate animation viewer remain. No movement or combat tuning changed from v1.4.1. Prior lab references below are historical. Internal movement benchmarks and engine tests remain available.

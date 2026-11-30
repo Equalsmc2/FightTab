@@ -375,7 +375,7 @@
   const strideFor = (name, cyc) => STRIDE[name] || (STRIDE[name] = strideOf(cyc));
   // Cycle lengths (world units per two steps). A fully planted foot would need 81 (run), which reads
   // as frantic at this rig's scale, so the cycle is a little longer and the stance foot is pinned in
-  // proportion: no snap at cel changes, and stance slip falls from 100% (1.4.2) to about a fifth.
+  // proportion: no snap at cel changes, and stance slip falls from 100% (1.4.2) to under half (measured ~45%).
   const CYCLE_LEN = { run: 100, jog: 76, shuffle: 62, rev: 58 };
   function gaitCel(name, cyc, dist) {
     const L = CYCLE_LEN[name] || strideFor(name, cyc), c = AC().cycle(dist, L, 8);
