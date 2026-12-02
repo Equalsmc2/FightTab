@@ -1,0 +1,384 @@
+{
+ "base": "FightTab 1.13.1 Cleanup-Lite (tools/art/canary-e/refined-assets.json)",
+ "method": "Original art built from hand-placed geometry (clumps, ellipses, polygons) and hand-painted pixel overlays. No image generation, and no tracing, recolouring or filtering of the E conversion art.",
+ "replacements": [
+  {
+   "new": "sprites/<uniform>/parts/sleeve.png",
+   "source": "source/canary_parts.json#sleeve",
+   "replaces": "refined-assets.json parts.sleeve",
+   "size": [
+    11,
+    15
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/parts/fore.png",
+   "source": "source/canary_parts.json#fore",
+   "replaces": "refined-assets.json parts.fore",
+   "size": [
+    11,
+    13
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/parts/fist.png",
+   "source": "source/canary_parts.json#fist",
+   "replaces": "refined-assets.json parts.fist",
+   "size": [
+    8,
+    8
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/parts/palm.png",
+   "source": "source/canary_parts.json#palm",
+   "replaces": "canary-art.js parts.palm (built-in constant)",
+   "size": [
+    8,
+    7
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/parts/thigh.png",
+   "source": "source/canary_parts.json#thigh",
+   "replaces": "refined-assets.json parts.thigh",
+   "size": [
+    11,
+    20
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/parts/shin.png",
+   "source": "source/canary_parts.json#shin",
+   "replaces": "refined-assets.json parts.shin",
+   "size": [
+    13,
+    20
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/parts/highTop.png",
+   "source": "source/canary_parts.json#highTop",
+   "replaces": "refined-assets.json parts.highTop",
+   "size": [
+    15,
+    10
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/parts/ribbon.png",
+   "source": "source/canary_parts.json#ribbon",
+   "replaces": "refined-assets.json parts.ribbon",
+   "size": [
+    10,
+    9
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/parts/lock.png",
+   "source": "source/canary_parts.json#lock",
+   "replaces": "refined-assets.json parts.lock",
+   "size": [
+    18,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/parts/frontSkirt.png",
+   "source": "source/canary_parts.json#frontSkirt",
+   "replaces": "refined-assets.json parts.frontSkirt",
+   "size": [
+    25,
+    15
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/parts/skirt.png",
+   "source": "source/canary_parts.json#skirt",
+   "replaces": "refined-assets.json parts.skirt",
+   "size": [
+    25,
+    15
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/parts/quarterSkirt.png",
+   "source": "source/canary_parts.json#quarterSkirt",
+   "replaces": "refined-assets.json parts.quarterSkirt",
+   "size": [
+    21,
+    15
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/parts/profileSkirt.png",
+   "source": "source/canary_parts.json#profileSkirt",
+   "replaces": "refined-assets.json parts.profileSkirt",
+   "size": [
+    18,
+    15
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/parts/rearSkirt.png",
+   "source": "source/canary_parts.json#rearSkirt",
+   "replaces": "refined-assets.json parts.rearSkirt",
+   "size": [
+    23,
+    15
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/parts/varsity.png",
+   "source": "source/canary_parts.json#varsity",
+   "replaces": "refined-assets.json parts.varsity",
+   "size": [
+    22,
+    21
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/parts/quarterJacket.png",
+   "source": "source/canary_parts.json#quarterJacket",
+   "replaces": "refined-assets.json parts.quarterJacket",
+   "size": [
+    20,
+    21
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/parts/profileJacket.png",
+   "source": "source/canary_parts.json#profileJacket",
+   "replaces": "refined-assets.json parts.profileJacket",
+   "size": [
+    16,
+    21
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/parts/backJacket.png",
+   "source": "source/canary_parts.json#backJacket",
+   "replaces": "refined-assets.json parts.backJacket",
+   "size": [
+    22,
+    21
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_front_side.png",
+   "source": "source/canary_heads.json#front.side",
+   "replaces": "refined-assets.json plates.front.side",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_front_focus.png",
+   "source": "source/canary_heads.json#front.focus",
+   "replaces": "refined-assets.json plates.front.focus",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_front_blink.png",
+   "source": "source/canary_heads.json#front.blink",
+   "replaces": "refined-assets.json plates.front.blink",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_front_hurt.png",
+   "source": "source/canary_heads.json#front.hurt",
+   "replaces": "refined-assets.json plates.front.hurt",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_front_smirk.png",
+   "source": "source/canary_heads.json#front.smirk",
+   "replaces": "refined-assets.json plates.front.smirk",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_front_ko.png",
+   "source": "source/canary_heads.json#front.ko",
+   "replaces": "refined-assets.json plates.front.ko",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_quarter_side.png",
+   "source": "source/canary_heads.json#quarter.side",
+   "replaces": "refined-assets.json plates.quarter.side",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_quarter_focus.png",
+   "source": "source/canary_heads.json#quarter.focus",
+   "replaces": "refined-assets.json plates.quarter.focus",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_quarter_blink.png",
+   "source": "source/canary_heads.json#quarter.blink",
+   "replaces": "refined-assets.json plates.quarter.blink",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_quarter_hurt.png",
+   "source": "source/canary_heads.json#quarter.hurt",
+   "replaces": "refined-assets.json plates.quarter.hurt",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_quarter_smirk.png",
+   "source": "source/canary_heads.json#quarter.smirk",
+   "replaces": "refined-assets.json plates.quarter.smirk",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_quarter_ko.png",
+   "source": "source/canary_heads.json#quarter.ko",
+   "replaces": "refined-assets.json plates.quarter.ko",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_profile_side.png",
+   "source": "source/canary_heads.json#profile.side",
+   "replaces": "refined-assets.json plates.profile.side",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_profile_focus.png",
+   "source": "source/canary_heads.json#profile.focus",
+   "replaces": "refined-assets.json plates.profile.focus",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_profile_blink.png",
+   "source": "source/canary_heads.json#profile.blink",
+   "replaces": "refined-assets.json plates.profile.blink",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_profile_hurt.png",
+   "source": "source/canary_heads.json#profile.hurt",
+   "replaces": "refined-assets.json plates.profile.hurt",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_profile_smirk.png",
+   "source": "source/canary_heads.json#profile.smirk",
+   "replaces": "refined-assets.json plates.profile.smirk",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_profile_ko.png",
+   "source": "source/canary_heads.json#profile.ko",
+   "replaces": "refined-assets.json plates.profile.ko",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_rear_side.png",
+   "source": "source/canary_heads.json#rear.side",
+   "replaces": "refined-assets.json plates.rear.side",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_rear_focus.png",
+   "source": "source/canary_heads.json#rear.focus",
+   "replaces": "refined-assets.json plates.rear.focus",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_rear_blink.png",
+   "source": "source/canary_heads.json#rear.blink",
+   "replaces": "refined-assets.json plates.rear.blink",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_rear_hurt.png",
+   "source": "source/canary_heads.json#rear.hurt",
+   "replaces": "refined-assets.json plates.rear.hurt",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_rear_smirk.png",
+   "source": "source/canary_heads.json#rear.smirk",
+   "replaces": "refined-assets.json plates.rear.smirk",
+   "size": [
+    40,
+    36
+   ]
+  },
+  {
+   "new": "sprites/<uniform>/heads/head_rear_ko.png",
+   "source": "source/canary_heads.json#rear.ko",
+   "replaces": "refined-assets.json plates.rear.ko",
+   "size": [
+    40,
+    36
+   ]
+  }
+ ]
+}

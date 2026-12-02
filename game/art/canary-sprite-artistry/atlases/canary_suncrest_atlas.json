@@ -1,0 +1,342 @@
+{
+ "image": "canary_suncrest_atlas.png",
+ "artPixel": 0.75,
+ "sprites": {
+  "sleeve": {
+   "x": 0,
+   "y": 0,
+   "w": 11,
+   "h": 15,
+   "group": "parts",
+   "inkSet": "base"
+  },
+  "fore": {
+   "x": 13,
+   "y": 0,
+   "w": 11,
+   "h": 13,
+   "group": "parts",
+   "inkSet": "base"
+  },
+  "fist": {
+   "x": 26,
+   "y": 0,
+   "w": 8,
+   "h": 8,
+   "group": "parts",
+   "inkSet": "base"
+  },
+  "palm": {
+   "x": 36,
+   "y": 0,
+   "w": 8,
+   "h": 7,
+   "group": "parts",
+   "inkSet": "base"
+  },
+  "thigh": {
+   "x": 46,
+   "y": 0,
+   "w": 11,
+   "h": 20,
+   "group": "parts",
+   "inkSet": "base"
+  },
+  "shin": {
+   "x": 59,
+   "y": 0,
+   "w": 13,
+   "h": 20,
+   "group": "parts",
+   "inkSet": "base"
+  },
+  "highTop": {
+   "x": 74,
+   "y": 0,
+   "w": 15,
+   "h": 10,
+   "group": "parts",
+   "inkSet": "base"
+  },
+  "ribbon": {
+   "x": 91,
+   "y": 0,
+   "w": 10,
+   "h": 9,
+   "group": "parts",
+   "inkSet": "ribbon"
+  },
+  "lock": {
+   "x": 103,
+   "y": 0,
+   "w": 18,
+   "h": 36,
+   "group": "parts",
+   "inkSet": "head"
+  },
+  "frontSkirt": {
+   "x": 123,
+   "y": 0,
+   "w": 25,
+   "h": 15,
+   "group": "parts",
+   "inkSet": "skirt"
+  },
+  "skirt": {
+   "x": 150,
+   "y": 0,
+   "w": 25,
+   "h": 15,
+   "group": "parts",
+   "inkSet": "skirt"
+  },
+  "quarterSkirt": {
+   "x": 177,
+   "y": 0,
+   "w": 21,
+   "h": 15,
+   "group": "parts",
+   "inkSet": "skirt"
+  },
+  "profileSkirt": {
+   "x": 200,
+   "y": 0,
+   "w": 18,
+   "h": 15,
+   "group": "parts",
+   "inkSet": "skirt"
+  },
+  "rearSkirt": {
+   "x": 220,
+   "y": 0,
+   "w": 23,
+   "h": 15,
+   "group": "parts",
+   "inkSet": "skirt"
+  },
+  "varsity": {
+   "x": 0,
+   "y": 38,
+   "w": 22,
+   "h": 21,
+   "group": "parts",
+   "inkSet": "base"
+  },
+  "quarterJacket": {
+   "x": 24,
+   "y": 38,
+   "w": 20,
+   "h": 21,
+   "group": "parts",
+   "inkSet": "base"
+  },
+  "profileJacket": {
+   "x": 46,
+   "y": 38,
+   "w": 16,
+   "h": 21,
+   "group": "parts",
+   "inkSet": "base"
+  },
+  "backJacket": {
+   "x": 64,
+   "y": 38,
+   "w": 22,
+   "h": 21,
+   "group": "parts",
+   "inkSet": "base"
+  },
+  "head_front_side": {
+   "x": 88,
+   "y": 38,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_front_focus": {
+   "x": 130,
+   "y": 38,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_front_blink": {
+   "x": 172,
+   "y": 38,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_front_hurt": {
+   "x": 214,
+   "y": 38,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_front_smirk": {
+   "x": 0,
+   "y": 76,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_front_ko": {
+   "x": 42,
+   "y": 76,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_quarter_side": {
+   "x": 84,
+   "y": 76,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_quarter_focus": {
+   "x": 126,
+   "y": 76,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_quarter_blink": {
+   "x": 168,
+   "y": 76,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_quarter_hurt": {
+   "x": 210,
+   "y": 76,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_quarter_smirk": {
+   "x": 0,
+   "y": 114,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_quarter_ko": {
+   "x": 42,
+   "y": 114,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_profile_side": {
+   "x": 84,
+   "y": 114,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_profile_focus": {
+   "x": 126,
+   "y": 114,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_profile_blink": {
+   "x": 168,
+   "y": 114,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_profile_hurt": {
+   "x": 210,
+   "y": 114,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_profile_smirk": {
+   "x": 0,
+   "y": 152,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_profile_ko": {
+   "x": 42,
+   "y": 152,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_rear_side": {
+   "x": 84,
+   "y": 152,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_rear_focus": {
+   "x": 126,
+   "y": 152,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_rear_blink": {
+   "x": 168,
+   "y": 152,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_rear_hurt": {
+   "x": 210,
+   "y": 152,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_rear_smirk": {
+   "x": 0,
+   "y": 190,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  },
+  "head_rear_ko": {
+   "x": 42,
+   "y": 190,
+   "w": 40,
+   "h": 36,
+   "group": "heads",
+   "inkSet": "head"
+  }
+ }
+}

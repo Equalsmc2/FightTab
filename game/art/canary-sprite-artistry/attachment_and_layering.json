@@ -1,0 +1,233 @@
+{
+ "artPixel": 0.75,
+ "plateSize": [
+  40,
+  36
+ ],
+ "notes": "Mapping: fabric(rows, first, last) maps grid row `first` onto the start joint and row `last` onto the end joint, centred on column width/2. Rows outside [first,last] overhang the joints.",
+ "parts": {
+  "varsity": {
+   "view": "front",
+   "map": "fabric",
+   "start": "shoulder",
+   "end": "hip",
+   "first": 1,
+   "last": 19,
+   "widthScale": 1.18,
+   "inkSet": "base",
+   "layer": "jacket (above skirt)"
+  },
+  "quarterJacket": {
+   "view": "three-quarter",
+   "map": "fabric",
+   "start": "shoulder",
+   "end": "hip",
+   "first": 1,
+   "last": 19,
+   "widthScale": 1.08,
+   "inkSet": "base",
+   "layer": "jacket"
+  },
+  "profileJacket": {
+   "view": "profile",
+   "map": "fabric",
+   "start": "shoulder",
+   "end": "hip",
+   "first": 1,
+   "last": 19,
+   "widthScale": 1.02,
+   "inkSet": "base",
+   "layer": "jacket"
+  },
+  "backJacket": {
+   "view": "rear",
+   "map": "fabric",
+   "start": "shoulder",
+   "end": "hip",
+   "first": 1,
+   "last": 19,
+   "widthScale": 1.18,
+   "inkSet": "base",
+   "layer": "jacket"
+  },
+  "sleeve": {
+   "map": "fabric",
+   "start": "shoulder",
+   "end": "elbow",
+   "first": 3,
+   "last": 12,
+   "widthScale": 1.03,
+   "inkSet": "base (near) / turn (far)",
+   "layer": "arm, under forearm"
+  },
+  "fore": {
+   "map": "fabric",
+   "start": "elbow",
+   "end": "hand",
+   "first": 1,
+   "last": 12,
+   "widthScale": 1.0,
+   "inkSet": "base / turn",
+   "layer": "over sleeve"
+  },
+  "fist": {
+   "map": "sprite",
+   "pivot": [
+    4,
+    3
+   ],
+   "inkSet": "base / turn",
+   "layer": "over forearm; weapon attachment point unchanged (hand joint)"
+  },
+  "palm": {
+   "map": "sprite",
+   "pivot": [
+    4,
+    3
+   ],
+   "inkSet": "base / turn",
+   "when": "climbGrip | reach | bundle"
+  },
+  "thigh": {
+   "map": "fabric",
+   "start": "hip",
+   "end": "knee",
+   "first": 2,
+   "last": 17,
+   "widthScale": 1.1,
+   "inkSet": "base / turn",
+   "layer": "under skirt"
+  },
+  "shin": {
+   "map": "fabric",
+   "start": "knee",
+   "end": "ankle",
+   "first": 2,
+   "last": 18,
+   "widthScale": 1.0,
+   "inkSet": "base / turn",
+   "layer": "over thigh"
+  },
+  "highTop": {
+   "map": "fabric via bootColumns (columns become rows)",
+   "start": "ankle",
+   "end": "toe",
+   "first": 5,
+   "last": 13,
+   "widthScale": 0.93,
+   "inkSet": "base / turn"
+  },
+  "frontSkirt": {
+   "view": "front",
+   "map": "paintContactSkirt (texture stretched per row inside the cloth/leg-contact envelope; edges inked k by the renderer)",
+   "inkSet": "skirt"
+  },
+  "quarterSkirt": {
+   "view": "three-quarter",
+   "map": "paintContactSkirt",
+   "inkSet": "skirt"
+  },
+  "profileSkirt": {
+   "view": "profile",
+   "map": "paintContactSkirt",
+   "inkSet": "skirt"
+  },
+  "rearSkirt": {
+   "view": "rear",
+   "map": "paintContactSkirt",
+   "inkSet": "skirt"
+  },
+  "skirt": {
+   "view": "fallback",
+   "map": "paintContactSkirt",
+   "inkSet": "skirt"
+  },
+  "ribbon": {
+   "map": "sprite at each tail root, after the head",
+   "pivot": [
+    5,
+    4
+   ],
+   "inkSet": "ribbon"
+  },
+  "lock": {
+   "map": "reference only: the in-game twin tails are drawn by paintNativeLock along the hair-solver chain",
+   "inkSet": "head"
+  }
+ },
+ "plates": {
+  "front": {
+   "neckColumns": [
+    13,
+    18
+   ],
+   "neckRows": [
+    28,
+    31
+   ],
+   "expressions": [
+    "side",
+    "focus",
+    "blink",
+    "hurt",
+    "smirk",
+    "ko"
+   ]
+  },
+  "quarter": {
+   "neckColumns": [
+    13,
+    18
+   ],
+   "neckRows": [
+    28,
+    31
+   ],
+   "expressions": [
+    "side",
+    "focus",
+    "blink",
+    "hurt",
+    "smirk",
+    "ko"
+   ]
+  },
+  "profile": {
+   "neckColumns": [
+    13,
+    18
+   ],
+   "neckRows": [
+    28,
+    31
+   ],
+   "expressions": [
+    "side",
+    "focus",
+    "blink",
+    "hurt",
+    "smirk",
+    "ko"
+   ]
+  },
+  "rear": {
+   "neckColumns": [
+    13,
+    18
+   ],
+   "neckRows": [
+    28,
+    31
+   ],
+   "expressions": [
+    "side",
+    "focus",
+    "blink",
+    "hurt",
+    "smirk",
+    "ko"
+   ]
+  }
+ },
+ "headPlacement": "Per-pose head sockets are unchanged. The plates keep the E neck position, so there is no global head shift."
+}
