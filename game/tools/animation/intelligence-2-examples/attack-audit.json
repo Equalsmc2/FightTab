@@ -1,0 +1,2459 @@
+[
+  {
+    "move": "5L",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 4
+    },
+    "issues": [
+      {
+        "source": "raster",
+        "uniform": 0,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 0,
+        "joint": "na",
+        "value": 0.202,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      },
+      {
+        "source": "raster",
+        "uniform": 0,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 2,
+        "joint": "na",
+        "value": 0.199,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      },
+      {
+        "source": "raster",
+        "uniform": 1,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 0,
+        "joint": "na",
+        "value": 0.202,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      },
+      {
+        "source": "raster",
+        "uniform": 1,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 2,
+        "joint": "na",
+        "value": 0.199,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      }
+    ],
+    "timing": {
+      "bodyShift": {
+        "peak": 2.008,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 3.165,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 11.117,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 1.049,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 13.99,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 0,
+        "peakTick": null,
+        "onset": null
+      }
+    },
+    "unchanged": [
+      3,
+      3
+    ]
+  },
+  {
+    "move": "6L",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 0.935,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 0.252,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 3.706,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 7.508,
+        "peakTick": 5,
+        "onset": 2
+      },
+      "tip": {
+        "peak": 7.031,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 4.004,
+        "peakTick": 2,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      20,
+      20
+    ]
+  },
+  {
+    "move": "8L",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 1
+    },
+    "issues": [
+      {
+        "code": "motion-reversal",
+        "tick": 14,
+        "joint": "na",
+        "value": 4.613,
+        "limit": 3,
+        "severity": "review",
+        "detail": "May be intended for spins, multi-hit attacks or recovery.",
+        "source": "motion"
+      }
+    ],
+    "timing": {
+      "bodyShift": {
+        "peak": 2.525,
+        "peakTick": 3,
+        "onset": 2
+      },
+      "shoulder": {
+        "peak": 4.12,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 9.018,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 1.618,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 9.492,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 2.865,
+        "peakTick": 1,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      19,
+      19
+    ]
+  },
+  {
+    "move": "2L",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 1
+    },
+    "issues": [
+      {
+        "code": "support-slip",
+        "tick": 12,
+        "joint": "nl",
+        "value": 4.046,
+        "limit": 4,
+        "severity": "review",
+        "detail": "Root path is authored/preview data; no live floor friction inference.",
+        "source": "motion"
+      }
+    ],
+    "timing": {
+      "bodyShift": {
+        "peak": 1.519,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 0.18,
+        "peakTick": 1,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 4.755,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 8.284,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 7.496,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 2.865,
+        "peakTick": 1,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      17,
+      17
+    ]
+  },
+  {
+    "move": "5M",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 1.768,
+        "peakTick": 5,
+        "onset": 2
+      },
+      "shoulder": {
+        "peak": 2.717,
+        "peakTick": 6,
+        "onset": 2
+      },
+      "proximal": {
+        "peak": 5.654,
+        "peakTick": 5,
+        "onset": 2
+      },
+      "distal": {
+        "peak": 4.786,
+        "peakTick": 5,
+        "onset": 2
+      },
+      "tip": {
+        "peak": 3.893,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 8.214,
+        "peakTick": 6,
+        "onset": 2
+      }
+    },
+    "unchanged": [
+      26,
+      26
+    ]
+  },
+  {
+    "move": "6M",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 0.884,
+        "peakTick": 11,
+        "onset": 2
+      },
+      "shoulder": {
+        "peak": 0.251,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 1.287,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 1.381,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 1.61,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 4.005,
+        "peakTick": 4,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      34,
+      34
+    ]
+  },
+  {
+    "move": "8M",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 1
+    },
+    "issues": [
+      {
+        "code": "motion-reversal",
+        "tick": 20,
+        "joint": "na",
+        "value": 4.313,
+        "limit": 3,
+        "severity": "review",
+        "detail": "May be intended for spins, multi-hit attacks or recovery.",
+        "source": "motion"
+      }
+    ],
+    "timing": {
+      "bodyShift": {
+        "peak": 2.28,
+        "peakTick": 5,
+        "onset": 2
+      },
+      "shoulder": {
+        "peak": 3.641,
+        "peakTick": 5,
+        "onset": 3
+      },
+      "proximal": {
+        "peak": 8.362,
+        "peakTick": 5,
+        "onset": 2
+      },
+      "distal": {
+        "peak": 6.532,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 8.932,
+        "peakTick": 5,
+        "onset": 2
+      },
+      "yaw": {
+        "peak": 4.297,
+        "peakTick": 2,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      28,
+      28
+    ]
+  },
+  {
+    "move": "2M",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 1.255,
+        "peakTick": 6,
+        "onset": 3
+      },
+      "shoulder": {
+        "peak": 0.517,
+        "peakTick": 6,
+        "onset": 2
+      },
+      "proximal": {
+        "peak": 3.376,
+        "peakTick": 8,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 4.72,
+        "peakTick": 8,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 4.55,
+        "peakTick": 6,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 8.213,
+        "peakTick": 6,
+        "onset": 2
+      }
+    },
+    "unchanged": [
+      29,
+      29
+    ]
+  },
+  {
+    "move": "5H",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 7
+    },
+    "issues": [
+      {
+        "code": "motion-reversal",
+        "tick": 29,
+        "joint": "nl",
+        "value": 5.759,
+        "limit": 3,
+        "severity": "review",
+        "detail": "May be intended for spins, multi-hit attacks or recovery.",
+        "source": "motion"
+      },
+      {
+        "source": "raster",
+        "uniform": 0,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 4,
+        "joint": "nl",
+        "value": 0.212,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      },
+      {
+        "source": "raster",
+        "uniform": 0,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 5,
+        "joint": "nl",
+        "value": 0.103,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      },
+      {
+        "source": "raster",
+        "uniform": 0,
+        "viewYaw": 0,
+        "code": "visibility-step",
+        "tick": 5,
+        "joint": null,
+        "value": 0.551,
+        "limit": 0.4,
+        "detail": "Aggregate visible fraction changed abruptly. Inspect depth transition; not a per-limb occlusion proof.",
+        "severity": "review"
+      },
+      {
+        "source": "raster",
+        "uniform": 1,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 4,
+        "joint": "nl",
+        "value": 0.212,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      },
+      {
+        "source": "raster",
+        "uniform": 1,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 5,
+        "joint": "nl",
+        "value": 0.103,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      },
+      {
+        "source": "raster",
+        "uniform": 1,
+        "viewYaw": 0,
+        "code": "visibility-step",
+        "tick": 5,
+        "joint": null,
+        "value": 0.551,
+        "limit": 0.4,
+        "detail": "Aggregate visible fraction changed abruptly. Inspect depth transition; not a per-limb occlusion proof.",
+        "severity": "review"
+      }
+    ],
+    "timing": {
+      "bodyShift": {
+        "peak": 1.931,
+        "peakTick": 11,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 1.969,
+        "peakTick": 6,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 6.57,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 6.73,
+        "peakTick": 8,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 10.698,
+        "peakTick": 7,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 31.75,
+        "peakTick": 6,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      24,
+      24
+    ]
+  },
+  {
+    "move": "6H",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 0.881,
+        "peakTick": 10,
+        "onset": 3
+      },
+      "shoulder": {
+        "peak": 1.767,
+        "peakTick": 11,
+        "onset": 5
+      },
+      "proximal": {
+        "peak": 2.933,
+        "peakTick": 11,
+        "onset": 3
+      },
+      "distal": {
+        "peak": 2.691,
+        "peakTick": 11,
+        "onset": 2
+      },
+      "tip": {
+        "peak": 2.115,
+        "peakTick": 7,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 8.997,
+        "peakTick": 7,
+        "onset": 4
+      }
+    },
+    "unchanged": [
+      42,
+      42
+    ]
+  },
+  {
+    "move": "8H",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 1
+    },
+    "issues": [
+      {
+        "code": "motion-reversal",
+        "tick": 26,
+        "joint": "na",
+        "value": 3.743,
+        "limit": 3,
+        "severity": "review",
+        "detail": "May be intended for spins, multi-hit attacks or recovery.",
+        "source": "motion"
+      }
+    ],
+    "timing": {
+      "bodyShift": {
+        "peak": 1.095,
+        "peakTick": 6,
+        "onset": 2
+      },
+      "shoulder": {
+        "peak": 1.825,
+        "peakTick": 7,
+        "onset": 2
+      },
+      "proximal": {
+        "peak": 6.782,
+        "peakTick": 9,
+        "onset": 2
+      },
+      "distal": {
+        "peak": 3.593,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 8.81,
+        "peakTick": 9,
+        "onset": 2
+      },
+      "yaw": {
+        "peak": 4.342,
+        "peakTick": 3,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      37,
+      37
+    ]
+  },
+  {
+    "move": "2H",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 3
+    },
+    "issues": [
+      {
+        "code": "support-slip",
+        "tick": 4,
+        "joint": "fl",
+        "value": 4.128,
+        "limit": 4,
+        "severity": "review",
+        "detail": "Root path is authored/preview data; no live floor friction inference.",
+        "source": "motion"
+      },
+      {
+        "code": "support-slip",
+        "tick": 5,
+        "joint": "fl",
+        "value": 4.478,
+        "limit": 4,
+        "severity": "review",
+        "detail": "Root path is authored/preview data; no live floor friction inference.",
+        "source": "motion"
+      },
+      {
+        "code": "support-slip",
+        "tick": 6,
+        "joint": "fl",
+        "value": 4.325,
+        "limit": 4,
+        "severity": "review",
+        "detail": "Root path is authored/preview data; no live floor friction inference.",
+        "source": "motion"
+      }
+    ],
+    "timing": {
+      "bodyShift": {
+        "peak": 1.447,
+        "peakTick": 7,
+        "onset": 2
+      },
+      "shoulder": {
+        "peak": 0.212,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 6.174,
+        "peakTick": 7,
+        "onset": 7
+      },
+      "distal": {
+        "peak": 4.957,
+        "peakTick": 9,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 6.848,
+        "peakTick": 7,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 3.368,
+        "peakTick": 3,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      38,
+      38
+    ]
+  },
+  {
+    "move": "jL",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 1.308,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 0,
+        "peakTick": null,
+        "onset": null
+      },
+      "proximal": {
+        "peak": 3.028,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 3.028,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 3.027,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 0,
+        "peakTick": null,
+        "onset": null
+      }
+    },
+    "unchanged": [
+      18,
+      18
+    ]
+  },
+  {
+    "move": "j8L",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 3.565,
+        "peakTick": 3,
+        "onset": 2
+      },
+      "shoulder": {
+        "peak": 0.18,
+        "peakTick": 1,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 4.383,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 11.815,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 13.958,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 2.865,
+        "peakTick": 1,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      19,
+      19
+    ]
+  },
+  {
+    "move": "j2L",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 2
+    },
+    "issues": [
+      {
+        "code": "motion-reversal",
+        "tick": 17,
+        "joint": "nl",
+        "value": 5.413,
+        "limit": 3,
+        "severity": "review",
+        "detail": "May be intended for spins, multi-hit attacks or recovery.",
+        "source": "motion"
+      },
+      {
+        "source": "choreography",
+        "code": "distal-peak-before-proximal",
+        "tick": 6,
+        "joint": "nl",
+        "severity": "review",
+        "value": null,
+        "limit": null,
+        "detail": "Distal relative motion peaks before proximal motion during startup. Inspect intended chamber and release; not always incorrect."
+      }
+    ],
+    "timing": {
+      "bodyShift": {
+        "peak": 0.869,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 0,
+        "peakTick": null,
+        "onset": null
+      },
+      "proximal": {
+        "peak": 6.314,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 2.315,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 5.425,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 0,
+        "peakTick": null,
+        "onset": null
+      }
+    },
+    "unchanged": [
+      20,
+      20
+    ]
+  },
+  {
+    "move": "jM",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 1.553,
+        "peakTick": 5,
+        "onset": 2
+      },
+      "shoulder": {
+        "peak": 0.27,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 1.962,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 6.275,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 6.592,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 4.297,
+        "peakTick": 2,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      24,
+      24
+    ]
+  },
+  {
+    "move": "j8M",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 3.131,
+        "peakTick": 5,
+        "onset": 2
+      },
+      "shoulder": {
+        "peak": 0.27,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 4.959,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 11.449,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 15.789,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 4.297,
+        "peakTick": 2,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      27,
+      27
+    ]
+  },
+  {
+    "move": "j2M",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 1
+    },
+    "issues": [
+      {
+        "source": "choreography",
+        "code": "distal-peak-before-proximal",
+        "tick": 8,
+        "joint": "nl",
+        "severity": "review",
+        "value": null,
+        "limit": null,
+        "detail": "Distal relative motion peaks before proximal motion during startup. Inspect intended chamber and release; not always incorrect."
+      }
+    ],
+    "timing": {
+      "bodyShift": {
+        "peak": 1.227,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 0.266,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 4.449,
+        "peakTick": 5,
+        "onset": 2
+      },
+      "distal": {
+        "peak": 2.288,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 3.772,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 4.241,
+        "peakTick": 2,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      32,
+      32
+    ]
+  },
+  {
+    "move": "jH",
+    "counts": {
+      "error": 0,
+      "warning": 1,
+      "review": 3
+    },
+    "issues": [
+      {
+        "code": "acceleration-spike",
+        "tick": 30,
+        "joint": "nl.mid",
+        "value": 25.698,
+        "limit": 24,
+        "severity": "warning",
+        "detail": "",
+        "source": "motion"
+      },
+      {
+        "code": "motion-reversal",
+        "tick": 30,
+        "joint": "nl",
+        "value": 15.287,
+        "limit": 3,
+        "severity": "review",
+        "detail": "May be intended for spins, multi-hit attacks or recovery.",
+        "source": "motion"
+      },
+      {
+        "code": "depth-crossing",
+        "tick": 29,
+        "joint": "nl",
+        "value": 21.974,
+        "limit": 12,
+        "severity": "review",
+        "detail": "Check foreground occlusion; not proof of incorrect paint order.",
+        "source": "motion"
+      },
+      {
+        "source": "choreography",
+        "code": "body-turn-peak-after-strike",
+        "tick": 10,
+        "joint": "nl",
+        "severity": "review",
+        "value": null,
+        "limit": null,
+        "detail": "Body yaw peaks after the tip speed. Check if the rotation leads the kick."
+      }
+    ],
+    "timing": {
+      "bodyShift": {
+        "peak": 2.396,
+        "peakTick": 9,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 1.679,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 6.068,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 7.464,
+        "peakTick": 7,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 9.338,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 26.969,
+        "peakTick": 5,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      23,
+      23
+    ]
+  },
+  {
+    "move": "j8H",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 4.694,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 0,
+        "peakTick": null,
+        "onset": null
+      },
+      "proximal": {
+        "peak": 4.456,
+        "peakTick": 7,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 11.344,
+        "peakTick": 7,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 15.048,
+        "peakTick": 7,
+        "onset": 2
+      },
+      "yaw": {
+        "peak": 0,
+        "peakTick": null,
+        "onset": null
+      }
+    },
+    "unchanged": [
+      33,
+      33
+    ]
+  },
+  {
+    "move": "j2H",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 1
+    },
+    "issues": [
+      {
+        "source": "choreography",
+        "code": "distal-peak-before-proximal",
+        "tick": 13,
+        "joint": "nl",
+        "severity": "review",
+        "value": null,
+        "limit": null,
+        "detail": "Distal relative motion peaks before proximal motion during startup. Inspect intended chamber and release; not always incorrect."
+      }
+    ],
+    "timing": {
+      "bodyShift": {
+        "peak": 1.552,
+        "peakTick": 9,
+        "onset": 2
+      },
+      "shoulder": {
+        "peak": 0,
+        "peakTick": null,
+        "onset": null
+      },
+      "proximal": {
+        "peak": 4.82,
+        "peakTick": 10,
+        "onset": 2
+      },
+      "distal": {
+        "peak": 8.318,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 9.384,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 0,
+        "peakTick": null,
+        "onset": null
+      }
+    },
+    "unchanged": [
+      38,
+      38
+    ]
+  },
+  {
+    "move": "acL2",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 1.96,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 4.204,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 12.581,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 2.751,
+        "peakTick": 2,
+        "onset": 2
+      },
+      "tip": {
+        "peak": 16.758,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 11.107,
+        "peakTick": 2,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      3,
+      3
+    ]
+  },
+  {
+    "move": "acL3",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 2.291,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 2.889,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 8.889,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 7.242,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 5.877,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 12.363,
+        "peakTick": 3,
+        "onset": 2
+      }
+    },
+    "unchanged": [
+      18,
+      18
+    ]
+  },
+  {
+    "move": "acL4",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 0.897,
+        "peakTick": 4,
+        "onset": 2
+      },
+      "shoulder": {
+        "peak": 0.252,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 6.603,
+        "peakTick": 2,
+        "onset": 2
+      },
+      "distal": {
+        "peak": 8.471,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 7.609,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 4.004,
+        "peakTick": 2,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      26,
+      26
+    ]
+  },
+  {
+    "move": "acM2",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 1.156,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 0.252,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 4.8,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 1.465,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 4.602,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 4.004,
+        "peakTick": 2,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      22,
+      22
+    ]
+  },
+  {
+    "move": "acM3",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 1
+    },
+    "issues": [
+      {
+        "code": "motion-reversal",
+        "tick": 22,
+        "joint": "na",
+        "value": 4.429,
+        "limit": 3,
+        "severity": "review",
+        "detail": "May be intended for spins, multi-hit attacks or recovery.",
+        "source": "motion"
+      }
+    ],
+    "timing": {
+      "bodyShift": {
+        "peak": 2.477,
+        "peakTick": 5,
+        "onset": 2
+      },
+      "shoulder": {
+        "peak": 3.981,
+        "peakTick": 5,
+        "onset": 2
+      },
+      "proximal": {
+        "peak": 8.465,
+        "peakTick": 5,
+        "onset": 2
+      },
+      "distal": {
+        "peak": 4.738,
+        "peakTick": 5,
+        "onset": 2
+      },
+      "tip": {
+        "peak": 13.479,
+        "peakTick": 5,
+        "onset": 2
+      },
+      "yaw": {
+        "peak": 4.297,
+        "peakTick": 2,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      33,
+      33
+    ]
+  },
+  {
+    "move": "acH2",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 4
+    },
+    "issues": [
+      {
+        "source": "raster",
+        "uniform": 0,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 2,
+        "joint": "na",
+        "value": 0.214,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      },
+      {
+        "source": "raster",
+        "uniform": 0,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 3,
+        "joint": "na",
+        "value": 0.124,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      },
+      {
+        "source": "raster",
+        "uniform": 1,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 2,
+        "joint": "na",
+        "value": 0.214,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      },
+      {
+        "source": "raster",
+        "uniform": 1,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 3,
+        "joint": "na",
+        "value": 0.124,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      }
+    ],
+    "timing": {
+      "bodyShift": {
+        "peak": 1.995,
+        "peakTick": 4,
+        "onset": 2
+      },
+      "shoulder": {
+        "peak": 2.531,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 5.113,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 2.093,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 6.946,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 16.895,
+        "peakTick": 5,
+        "onset": 2
+      }
+    },
+    "unchanged": [
+      4,
+      4
+    ]
+  },
+  {
+    "move": "acH3",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 0.96,
+        "peakTick": 6,
+        "onset": 3
+      },
+      "shoulder": {
+        "peak": 0.255,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 4.109,
+        "peakTick": 8,
+        "onset": 2
+      },
+      "distal": {
+        "peak": 5.271,
+        "peakTick": 8,
+        "onset": 2
+      },
+      "tip": {
+        "peak": 4.396,
+        "peakTick": 6,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 4.051,
+        "peakTick": 2,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      37,
+      37
+    ]
+  },
+  {
+    "move": "ajL2",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 1.531,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 4.557,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 12.547,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 2.65,
+        "peakTick": 2,
+        "onset": 2
+      },
+      "tip": {
+        "peak": 16.698,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 10.47,
+        "peakTick": 2,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      4,
+      4
+    ]
+  },
+  {
+    "move": "ajL3",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 1.694,
+        "peakTick": 3,
+        "onset": 2
+      },
+      "shoulder": {
+        "peak": 0.18,
+        "peakTick": 1,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 3.275,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 11.109,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 12.199,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 2.865,
+        "peakTick": 1,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      21,
+      21
+    ]
+  },
+  {
+    "move": "ajM2",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 1.46,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 3.58,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 6.825,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 5.271,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 4.867,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 9.275,
+        "peakTick": 4,
+        "onset": 3
+      }
+    },
+    "unchanged": [
+      22,
+      22
+    ]
+  },
+  {
+    "move": "ajM3",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 2.62,
+        "peakTick": 5,
+        "onset": 2
+      },
+      "shoulder": {
+        "peak": 0.27,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 5.217,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 11.299,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 15.916,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 4.297,
+        "peakTick": 2,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      28,
+      28
+    ]
+  },
+  {
+    "move": "ajH2",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 4
+    },
+    "issues": [
+      {
+        "source": "raster",
+        "uniform": 0,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 0,
+        "joint": "na",
+        "value": 0.221,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      },
+      {
+        "source": "raster",
+        "uniform": 0,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 1,
+        "joint": "na",
+        "value": 0.165,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      },
+      {
+        "source": "raster",
+        "uniform": 1,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 0,
+        "joint": "na",
+        "value": 0.221,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      },
+      {
+        "source": "raster",
+        "uniform": 1,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 1,
+        "joint": "na",
+        "value": 0.165,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      }
+    ],
+    "timing": {
+      "bodyShift": {
+        "peak": 0.77,
+        "peakTick": 5,
+        "onset": 3
+      },
+      "shoulder": {
+        "peak": 1.44,
+        "peakTick": 5,
+        "onset": 2
+      },
+      "proximal": {
+        "peak": 5.34,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 3.034,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 5.347,
+        "peakTick": 1,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 24.243,
+        "peakTick": 5,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      4,
+      4
+    ]
+  },
+  {
+    "move": "ajH3",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 2.238,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 0.266,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 6.979,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 6.855,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 13.799,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 4.241,
+        "peakTick": 2,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      35,
+      35
+    ]
+  },
+  {
+    "move": "liftPalm",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 2
+    },
+    "issues": [
+      {
+        "code": "support-slip",
+        "tick": 2,
+        "joint": "fl",
+        "value": 4.963,
+        "limit": 4,
+        "severity": "review",
+        "detail": "Root path is authored/preview data; no live floor friction inference.",
+        "source": "motion"
+      },
+      {
+        "code": "motion-reversal",
+        "tick": 16,
+        "joint": "na",
+        "value": 4.152,
+        "limit": 3,
+        "severity": "review",
+        "detail": "May be intended for spins, multi-hit attacks or recovery.",
+        "source": "motion"
+      }
+    ],
+    "timing": {
+      "bodyShift": {
+        "peak": 2.092,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 1.89,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 10.556,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 9.33,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 16.046,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 2.865,
+        "peakTick": 1,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      23,
+      23
+    ]
+  },
+  {
+    "move": "flightJab",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 4
+    },
+    "issues": [
+      {
+        "source": "raster",
+        "uniform": 0,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 0,
+        "joint": "na",
+        "value": 0.202,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      },
+      {
+        "source": "raster",
+        "uniform": 0,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 2,
+        "joint": "na",
+        "value": 0.201,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      },
+      {
+        "source": "raster",
+        "uniform": 1,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 0,
+        "joint": "na",
+        "value": 0.202,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      },
+      {
+        "source": "raster",
+        "uniform": 1,
+        "viewYaw": 0,
+        "code": "end-on-foreshortening",
+        "tick": 2,
+        "joint": "na",
+        "value": 0.201,
+        "limit": 0.25,
+        "detail": "Strong depth-facing segment. Inspect cross-section; expected in some turns.",
+        "severity": "review"
+      }
+    ],
+    "timing": {
+      "bodyShift": {
+        "peak": 0.721,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 0.582,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 11.147,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 1.037,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 11.553,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 0,
+        "peakTick": null,
+        "onset": null
+      }
+    },
+    "unchanged": [
+      4,
+      4
+    ]
+  },
+  {
+    "move": "flightKnee",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "issues": [],
+    "timing": {
+      "bodyShift": {
+        "peak": 1.122,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 0.18,
+        "peakTick": 1,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 5.229,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 1.792,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 4.808,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 2.865,
+        "peakTick": 1,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      23,
+      23
+    ]
+  },
+  {
+    "move": "flightSpin",
+    "counts": {
+      "error": 0,
+      "warning": 17,
+      "review": 4
+    },
+    "issues": [
+      {
+        "code": "acceleration-spike",
+        "tick": 21,
+        "joint": "fa.tip",
+        "value": 28.812,
+        "limit": 24,
+        "severity": "warning",
+        "detail": "",
+        "source": "motion"
+      },
+      {
+        "code": "acceleration-spike",
+        "tick": 21,
+        "joint": "nl.mid",
+        "value": 26.214,
+        "limit": 24,
+        "severity": "warning",
+        "detail": "",
+        "source": "motion"
+      },
+      {
+        "code": "acceleration-spike",
+        "tick": 21,
+        "joint": "nl.tip",
+        "value": 27.646,
+        "limit": 24,
+        "severity": "warning",
+        "detail": "",
+        "source": "motion"
+      },
+      {
+        "code": "acceleration-spike",
+        "tick": 22,
+        "joint": "na.tip",
+        "value": 29.333,
+        "limit": 24,
+        "severity": "warning",
+        "detail": "",
+        "source": "motion"
+      },
+      {
+        "code": "jerk-spike",
+        "tick": 22,
+        "joint": "na.tip",
+        "value": 43.752,
+        "limit": 35,
+        "severity": "warning",
+        "detail": "",
+        "source": "motion"
+      },
+      {
+        "code": "acceleration-spike",
+        "tick": 22,
+        "joint": "fa.tip",
+        "value": 31.611,
+        "limit": 24,
+        "severity": "warning",
+        "detail": "",
+        "source": "motion"
+      },
+      {
+        "code": "jerk-spike",
+        "tick": 22,
+        "joint": "fa.tip",
+        "value": 46.745,
+        "limit": 35,
+        "severity": "warning",
+        "detail": "",
+        "source": "motion"
+      },
+      {
+        "code": "acceleration-spike",
+        "tick": 22,
+        "joint": "nl.mid",
+        "value": 28.988,
+        "limit": 24,
+        "severity": "warning",
+        "detail": "",
+        "source": "motion"
+      },
+      {
+        "code": "jerk-spike",
+        "tick": 22,
+        "joint": "nl.mid",
+        "value": 42.071,
+        "limit": 35,
+        "severity": "warning",
+        "detail": "",
+        "source": "motion"
+      },
+      {
+        "code": "acceleration-spike",
+        "tick": 22,
+        "joint": "nl.tip",
+        "value": 29.198,
+        "limit": 24,
+        "severity": "warning",
+        "detail": "",
+        "source": "motion"
+      },
+      {
+        "code": "jerk-spike",
+        "tick": 22,
+        "joint": "nl.tip",
+        "value": 44.704,
+        "limit": 35,
+        "severity": "warning",
+        "detail": "",
+        "source": "motion"
+      },
+      {
+        "code": "acceleration-spike",
+        "tick": 22,
+        "joint": "fl.mid",
+        "value": 26.574,
+        "limit": 24,
+        "severity": "warning",
+        "detail": "",
+        "source": "motion"
+      },
+      {
+        "code": "jerk-spike",
+        "tick": 22,
+        "joint": "fl.mid",
+        "value": 38.154,
+        "limit": 35,
+        "severity": "warning",
+        "detail": "",
+        "source": "motion"
+      },
+      {
+        "code": "jerk-spike",
+        "tick": 23,
+        "joint": "na.tip",
+        "value": 38.862,
+        "limit": 35,
+        "severity": "warning",
+        "detail": "",
+        "source": "motion"
+      },
+      {
+        "code": "jerk-spike",
+        "tick": 23,
+        "joint": "fa.tip",
+        "value": 38.885,
+        "limit": 35,
+        "severity": "warning",
+        "detail": "",
+        "source": "motion"
+      },
+      {
+        "code": "jerk-spike",
+        "tick": 23,
+        "joint": "nl.mid",
+        "value": 35.422,
+        "limit": 35,
+        "severity": "warning",
+        "detail": "",
+        "source": "motion"
+      },
+      {
+        "code": "jerk-spike",
+        "tick": 23,
+        "joint": "nl.tip",
+        "value": 36.251,
+        "limit": 35,
+        "severity": "warning",
+        "detail": "",
+        "source": "motion"
+      },
+      {
+        "code": "motion-reversal",
+        "tick": 21,
+        "joint": "nl",
+        "value": 7.884,
+        "limit": 3,
+        "severity": "review",
+        "detail": "May be intended for spins, multi-hit attacks or recovery.",
+        "source": "motion"
+      },
+      {
+        "code": "depth-crossing",
+        "tick": 21,
+        "joint": "na",
+        "value": 13.392,
+        "limit": 12,
+        "severity": "review",
+        "detail": "Check foreground occlusion; not proof of incorrect paint order.",
+        "source": "motion"
+      },
+      {
+        "code": "depth-crossing",
+        "tick": 21,
+        "joint": "fa",
+        "value": 18.366,
+        "limit": 12,
+        "severity": "review",
+        "detail": "Check foreground occlusion; not proof of incorrect paint order.",
+        "source": "motion"
+      },
+      {
+        "code": "depth-crossing",
+        "tick": 21,
+        "joint": "nl",
+        "value": 22.949,
+        "limit": 12,
+        "severity": "review",
+        "detail": "Check foreground occlusion; not proof of incorrect paint order.",
+        "source": "motion"
+      }
+    ],
+    "timing": {
+      "bodyShift": {
+        "peak": 2.886,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 1.694,
+        "peakTick": 3,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 7.319,
+        "peakTick": 1,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 12.183,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 14.223,
+        "peakTick": 4,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 27.211,
+        "peakTick": 3,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      18,
+      18
+    ]
+  },
+  {
+    "move": "flightMeteor",
+    "counts": {
+      "error": 0,
+      "warning": 1,
+      "review": 1
+    },
+    "issues": [
+      {
+        "code": "jerk-spike",
+        "tick": 3,
+        "joint": "nl.tip",
+        "value": 35.398,
+        "limit": 35,
+        "severity": "warning",
+        "detail": "",
+        "source": "motion"
+      },
+      {
+        "source": "choreography",
+        "code": "distal-peak-before-proximal",
+        "tick": 7,
+        "joint": "nl",
+        "severity": "review",
+        "value": null,
+        "limit": null,
+        "detail": "Distal relative motion peaks before proximal motion during startup. Inspect intended chamber and release; not always incorrect."
+      }
+    ],
+    "timing": {
+      "bodyShift": {
+        "peak": 2.042,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "shoulder": {
+        "peak": 0.27,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "proximal": {
+        "peak": 8.02,
+        "peakTick": 5,
+        "onset": 1
+      },
+      "distal": {
+        "peak": 14.89,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "tip": {
+        "peak": 17.207,
+        "peakTick": 2,
+        "onset": 1
+      },
+      "yaw": {
+        "peak": 4.297,
+        "peakTick": 2,
+        "onset": 1
+      }
+    },
+    "unchanged": [
+      25,
+      25
+    ]
+  }
+]

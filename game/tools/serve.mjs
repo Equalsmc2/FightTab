@@ -99,7 +99,7 @@ function listen(port){
   };
   const ready=()=>{
     server.removeListener("error",retry);const p=server.address().port;
-    const suffix=lan?"/?lan=1":"/";const url="http://127.0.0.1:"+p+suffix;
+    const suffix=process.argv.includes("--perf")?"/?perf":lan?"/?lan=1":"/";const url="http://127.0.0.1:"+p+suffix;
     console.log("FightTab is running at "+url);
     if(lan){console.log("Other devices on the same network can open:");
       const ips=addresses();for(const a of ips)console.log("  http://"+a.address+":"+p+suffix);

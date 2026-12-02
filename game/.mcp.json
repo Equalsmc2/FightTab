@@ -1,0 +1,1 @@
+{"mcpServers":{"fighttab-motion":{"command":"node","args":["tools/animation/motion-server.cjs","mcp"]}}}

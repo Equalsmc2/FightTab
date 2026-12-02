@@ -63,7 +63,7 @@ const CLIPS = {
       if (a === "route") await p.evaluate(() => { const R = window.__route, w = FT.Game.world, f = w.fighters[0]; const b = R.next && R.presses < R.len ? window.__bits(R.key) : 0; if (b) R.presses++; R.next = false; window.__step(b, 0); if (w.events.some(e => e.t === "hit" && e.by === f.id)) R.next = true; });
       else await p.evaluate(([a, d]) => window.__step(window.__bits(a), window.__bits(d || "")), [a, d]);
       await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-      const box = await p.evaluate(() => { const G = FT.Game, f = G.world.fighters[0], R = G.renderers[0], s = R.cv.width / R.lr.width; return { x: (f.x / 1.5 - R.vxp) * s, y: (f.y / 1.5 - R.vyp) * s }; });
+      const box = await p.evaluate(() => { const G = FT.Game, f = G.world.fighters[0], R = G.renderers[0], s = R.scale; return { x: (f.x - R.view.x) * s, y: (f.y - R.view.y) * s }; });
       await p.screenshot({ path: path.join(dir, String(k++).padStart(4, "0") + ".png"), clip: { x: Math.max(0, Math.min(1280 - 400, box.x - 200)), y: Math.max(0, Math.min(720 - 260, box.y - 200)), width: 400, height: 260 } });
     }
     console.log(name, k, "frames");

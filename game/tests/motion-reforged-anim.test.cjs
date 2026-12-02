@@ -50,7 +50,7 @@ test("approved E2 head art and the 41 approved cels are untouched (face, proport
   const crypto = require("crypto");
   const h = crypto.createHash("sha256").update(JSON.stringify([FT.CanaryArt.HEADS, FT.CanaryArt.NECK, FT.CanaryArt.COLORS, FT.CanaryArt.UNIFORMS])).digest("hex");
   assert.equal(h, "222186f5fdf890c4a8319f4e3e5e71d85245a51f1130fe89f9832a8d6651edc7", "head grids, pivots, palette and uniforms identical to v1.4.2");
-  assert.deepEqual(R.BONE, { thigh: 9.5, shin: 9.5, torso: 10, upper: 6.5, fore: 6, hipZ: 2.4, shZ: 3.6, neck: 1.5 });
+  assert.deepEqual(R.BONE, { thigh: 9.5, shin: 9.5, torso: 10, upper: 6.5, fore: 6, hipZ: 2.4, shZ: 3.6, neck: 1.5, head: 8 });
 });
 test("planted feet: during a held run cel the stance foot moves backwards with the ground, never forwards, and never snaps at cel changes", () => {
   for (const [name, cyc] of [["run", A.RUN_CYCLE], ["jog", A.JOG_CYCLE]]) {

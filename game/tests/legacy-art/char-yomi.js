@@ -99,7 +99,6 @@
     throwForward:[[3,-30],[22,-51],[-20,-15],[-33,-2],[22,-17],[31,-2],[7,-41],[-8,-34],[38,-46],[55,-42]],
     throwUp:[[0,-36],[-7,-60],[-15,-19],[-18,-2],[14,-19],[21,-2],[-15,-45],[-26,-35],[11,-81],[20,-101]],
     throwDown:[[3,-20],[19,-37],[-17,-9],[-27,-2],[20,-9],[31,-2],[5,-29],[-4,-17],[37,-20],[43,-6]],
-    reel:[[0,-33],[-13,-54],[-21,-21],[-33,-12],[14,-20],[3,-7],[-12,-75],[-7,-90],[5,-76],[10,-94]]
   };
   const blendJ=(a,b,t)=>a.map((q,i)=>mix(q,b[i],t));
   const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
@@ -156,7 +155,7 @@
       case 'hold':return motion.hold;
       case 'grabbed':return motion.grabbed;
       case 'carried':return motion.tuck;
-      case 'lasso':if(f.lasso?.phase==='reel')return motion.reel;break;
+      
     }
     return null;
   }
@@ -203,7 +202,7 @@
   }
   function joints(f,p,o){
     let s=(!o.pose&&locomotion(f,p,o))||skeleton(p), target=null,k=0;
-    if(f.state==='attack'&&!o.pose){const m=FT.fighters[f.char]?.moves[f.move];if(m&&key[m.anim])s=attackPose(f,p,o,m);}
+    if(f.state==='attack'&&!o.pose){const m=FT.fighters[f.char]?.moves[f.move];if(m&&key[m.anim]&&(!m.autoOnly||!FT.CanaryAnim)&&!f.chain?.some(x=>x.startsWith("throw")))s=attackPose(f,p,o,m);}
     if(o.pose){for(const [name,poses] of Object.entries(FT.Char.ATK))if(p===poses[1]&&key[name]){target=key[name];k=1;break;}}
     const S=FT.fighters.canary.specials, sf=f.sf||0;
     if(f.state==='led'){
@@ -216,7 +215,7 @@
     if(f.state==='counter'){target=sf<S.counter.s?blendJ(motion.idle,special.counter,ease((sf+1)/S.counter.s)):sf<S.counter.s+S.counter.w?special.counter:blendJ(special.counter,motion.idle,ease((sf-S.counter.s-S.counter.w)/S.counter.r));k=1;}
     if(f.state==='stopcast'){target=blendJ(special.charge,special.snap,ease((sf+1)/3));k=1;}
     if(f.state==='stopwind'){const wind=FT.fighters.canary.stop.wind;if(f.stopCharge!==undefined){const speed=1+f.stopCharge/FT.fighters.canary.stop.frames;const phase=(sf*speed%18)/18,pull=Math.sin(phase*Math.PI)**2;target=motion.idle.map(q=>q.slice());target[0]=[0,-33];target[1]=[3-pull*4,-55];target[6]=[-6-pull*13,-44];target[7]=[14-pull*27,-46+pull*5];target[8]=[14,-47];target[9]=[22,-43];if(Math.abs(f.vx)>0.4){const walk=locomotion({...f,state:'stand'},p,o)||motion.idle;for(const i of [2,3,4,5])target[i]=walk[i];}}else target=sf<wind-3?blendJ(motion.idle,special.charge,ease((sf+1)/12)):blendJ(special.charge,special.snap,ease((sf-wind+4)/3));k=1;}
-    if(f.state==='lasso'&&f.lasso?.phase!=='reel'){target=sf<S.lasso.s?blendJ(motion.idle,special.lasso,ease((sf+1)/S.lasso.s)):f.lasso?.phase==='back'?blendJ(special.lasso,motion.idle,ease((f.lasso.t||0)/9)):special.lasso;k=1;}
+    if(f.state==='lasso'){target=sf<S.net.s?blendJ(motion.idle,special.lasso,ease((sf+1)/S.net.s)):blendJ(special.lasso,motion.idle,ease((sf-S.net.s)/S.net.r));k=1;}
     if(target)s=s.map((a,i)=>mix(a,target[i],k));
     // Short authored throw / wall reaction overrides use actual confirmed event data.
     const a=o.anim||{};
@@ -265,13 +264,14 @@
   function smearFrame(f){
     const sf=f.sf||0, profile=FT.fighters[f.char]||FT.fighters.canary, S=profile.specials;
     if(f.state==='attack'){
+      if(f.chain?.some(x=>x.startsWith("throw")))return null;
       const m=profile.moves[f.move], spec=m&&smearMoves[m.anim];
       if(!spec||sf<m.s||sf>=m.s+(m.lvl===1?1:2))return null;
       return {limb:spec[0],rear:["cross","aircross","airbackfist"].includes(m.anim),arc:spec[1],power:(m.lvl===3?1.15:m.lvl===2?.93:.72)*(sf===m.s?1:.65)};
     }
     if(f.state==='led'&&sf>=S.led.s+1&&sf<S.led.s+4)return {limb:'arm',arc:1.4,power:sf===S.led.s+2?1:.68};
     if(f.state==='toss'&&sf>=S.trombone.s&&sf<S.trombone.s+2)return {limb:'arm',arc:-.95,power:1};
-    if(f.state==='lasso'&&f.lasso?.phase!=='reel'&&sf>=S.lasso.s&&sf<S.lasso.s+2)return {limb:'arm',arc:1.35,power:.85};
+    if(f.state==='lasso'&&sf>=S.net.s&&sf<S.net.s+2)return {limb:'arm',arc:1.35,power:.85};
     if(f.state==='stopwind'&&sf>=profile.stop.wind-3&&sf<profile.stop.wind-1)return {limb:'arm',arc:.7,power:.55};
     if(f.state==='counter'&&sf===S.counter.s)return {limb:'arm',arc:.55,power:.48};
     return null;

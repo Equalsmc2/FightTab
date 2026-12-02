@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0;background:#e9e2d4"><canvas id="c" width="1200" height="420"></canvas>
-<script src="../../docs/js/util.js"></script><script src="../../docs/js/campus.js"></script><script src="../../docs/js/moves.js"></script><script src="../../docs/js/char.js"></script>
+<script src="../../docs/js/util.js"></script><script src="../../docs/js/campus.js"></script><script src="../../docs/js/moves.js"></script><script src="../legacy-art/char.js"></script>
 <script>const x=document.getElementById('c').getContext('2d');
 [['idle',0],['idle',1],['jab',0],['roundhouse',1],['hit',0]].forEach(([n,u],i)=>{x.save();x.translate(120+i*240,400);x.scale(5,5);
 const pose=FT.Char.POSES[n]||FT.Char.ATK[n][1];FT.Char.draw(x,{x:0,y:0,face:1,state:'stand',sf:0,vx:0,uniform:u,char:'canary'},{pose,t:0.3,seat:0,uniform:u,fx:false});x.restore();});

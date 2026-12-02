@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "name": "Flip Tap",
+  "move": "j8L",
+  "duration": 19,
+  "loop": false,
+  "keys": [
+    {
+      "tick": 0,
+      "ease": "hold",
+      "pose": {
+        "y": 21,
+        "lean": 18,
+        "nl": [
+          72,
+          -128
+        ],
+        "fl": [
+          14,
+          -70
+        ],
+        "na": [
+          40,
+          70
+        ],
+        "fa": [
+          -18,
+          42
+        ],
+        "face": "focus",
+        "ground": false
+      }
+    },
+    {
+      "tick": 4,
+      "ease": "hold",
+      "pose": {
+        "y": 22,
+        "lean": -10,
+        "nl": [
+          130,
+          -70
+        ],
+        "fl": [
+          18,
+          -76
+        ],
+        "na": [
+          -24,
+          60
+        ],
+        "fa": [
+          40,
+          88
+        ],
+        "smear": [
+          "nl",
+          [
+            72,
+            -128
+          ]
+        ],
+        "face": "focus",
+        "ground": false,
+        "point": "n"
+      }
+    },
+    {
+      "tick": 5,
+      "ease": "hold",
+      "pose": {
+        "y": 22,
+        "lean": -14,
+        "nl": [
+          145,
+          -22
+        ],
+        "fl": [
+          8,
+          -66
+        ],
+        "na": [
+          -36,
+          44
+        ],
+        "fa": [
+          46,
+          98
+        ],
+        "point": "n",
+        "face": "focus",
+        "ground": false
+      }
+    },
+    {
+      "tick": 10,
+      "ease": "hold",
+      "pose": {
+        "y": 22,
+        "lean": 5,
+        "nl": [
+          76,
+          -118
+        ],
+        "fl": [
+          20,
+          -88
+        ],
+        "na": [
+          16,
+          64
+        ],
+        "fa": [
+          -26,
+          54
+        ],
+        "face": "focus",
+        "ground": false
+      }
+    },
+    {
+      "tick": 15,
+      "ease": "hold",
+      "pose": {
+        "y": 22,
+        "lean": 6,
+        "nl": [
+          80,
+          -110
+        ],
+        "fl": [
+          20,
+          -95
+        ],
+        "na": [
+          40,
+          70
+        ],
+        "fa": [
+          -25,
+          75
+        ],
+        "ground": false
+      }
+    }
+  ]
+}

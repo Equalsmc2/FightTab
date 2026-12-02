@@ -1,0 +1,260 @@
+{
+  "schema": 2,
+  "name": "Anatomical sprint — contact, load, passing, toe-off",
+  "duration": 24,
+  "loop": true,
+  "rootVelocity": [
+    2.777777777777778,
+    0
+  ],
+  "keys": [
+    {
+      "tick": 0,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17.3,
+        "lean": 32,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 1,
+        "ground": false,
+        "na": [
+          -57,
+          62
+        ],
+        "fa": [
+          51,
+          86
+        ]
+      },
+      "targets": {
+        "nl": [
+          10,
+          1.6
+        ],
+        "fl": [
+          -11,
+          4.5
+        ]
+      }
+    },
+    {
+      "tick": 3,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16.7,
+        "lean": 35,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 1,
+        "ground": false,
+        "na": [
+          -33,
+          75
+        ],
+        "fa": [
+          27,
+          82
+        ]
+      },
+      "targets": {
+        "nl": [
+          3.5,
+          1.6
+        ],
+        "fl": [
+          -5,
+          7.2
+        ]
+      }
+    },
+    {
+      "tick": 6,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17.5,
+        "lean": 35,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 1,
+        "ground": false,
+        "na": [
+          13,
+          77
+        ],
+        "fa": [
+          -17,
+          72
+        ]
+      },
+      "targets": {
+        "nl": [
+          -3.5,
+          1.6
+        ],
+        "fl": [
+          7,
+          8.8
+        ]
+      }
+    },
+    {
+      "tick": 9,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17.2,
+        "lean": 32,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 1,
+        "ground": false,
+        "na": [
+          51,
+          83
+        ],
+        "fa": [
+          -53,
+          62
+        ]
+      },
+      "targets": {
+        "nl": [
+          -10,
+          1.6
+        ],
+        "fl": [
+          10.8,
+          3.2
+        ]
+      }
+    },
+    {
+      "tick": 12,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17.3,
+        "lean": 32,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 1,
+        "ground": false,
+        "na": [
+          51,
+          86
+        ],
+        "fa": [
+          -57,
+          62
+        ]
+      },
+      "targets": {
+        "nl": [
+          -11,
+          4.5
+        ],
+        "fl": [
+          10,
+          1.6
+        ]
+      }
+    },
+    {
+      "tick": 15,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16.7,
+        "lean": 35,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 1,
+        "ground": false,
+        "na": [
+          27,
+          82
+        ],
+        "fa": [
+          -33,
+          75
+        ]
+      },
+      "targets": {
+        "nl": [
+          -5,
+          7.2
+        ],
+        "fl": [
+          3.5,
+          1.6
+        ]
+      }
+    },
+    {
+      "tick": 18,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17.5,
+        "lean": 35,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 1,
+        "ground": false,
+        "na": [
+          -17,
+          72
+        ],
+        "fa": [
+          13,
+          77
+        ]
+      },
+      "targets": {
+        "nl": [
+          7,
+          8.8
+        ],
+        "fl": [
+          -3.5,
+          1.6
+        ]
+      }
+    },
+    {
+      "tick": 21,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17.2,
+        "lean": 32,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 1,
+        "ground": false,
+        "na": [
+          -53,
+          62
+        ],
+        "fa": [
+          51,
+          83
+        ]
+      },
+      "targets": {
+        "nl": [
+          10.8,
+          3.2
+        ],
+        "fl": [
+          -10,
+          1.6
+        ]
+      }
+    }
+  ]
+}

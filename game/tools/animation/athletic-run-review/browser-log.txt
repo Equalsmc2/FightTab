@@ -1,0 +1,4 @@
+old 1 actual run poses ['run 0', 'run 1', 'run 2', 'run 3', 'run 4', 'run 5', 'run 6', 'run 7'] max flex 111.25
+old -1 actual run poses ['run 0', 'run 1', 'run 2', 'run 3', 'run 4', 'run 5', 'run 6', 'run 7'] max flex 111.25
+new 1 actual run poses ['run 0', 'run 1', 'run 2', 'run 3', 'run 4', 'run 5', 'run 6', 'run 7'] max flex 102.5
+new -1 actual run poses ['run 0', 'run 1', 'run 2', 'run 3', 'run 4', 'run 5', 'run 6', 'run 7'] max flex 102.5

@@ -1,0 +1,14 @@
+/* DEV ONLY. Loaded into a separate local practice page, never the published game. */
+(()=>{'use strict';const FT=globalThis.FT,G=FT.Game,original=FT.CanaryAnim.pose,originalFrame=FT.Renderer.prototype.frame,originalMoves=Object.fromEntries(Object.entries(FT.fighters.canary.moves).map(([k,v])=>[k,v.hit]));let draft=null,boxes=true;
+FT.CanaryAnim.pose=function(f,o){if(draft&&G.world?.opt.mode==='practice'&&f.seat===0&&f.state==='attack'&&f.move===draft.move&&!f.chain?.some(x=>['throw','throwally','throwprop','throwbanner'].includes(x))){return draft.frames[Math.min(f.sf,draft.frames.length-1)].pose;}return original(f,o);};
+FT.Renderer.prototype.frame=function(w,f,dt,opt){return originalFrame.call(this,w,f,dt,{...opt,hitboxes:boxes&&w===G.world});};
+function reset(){for(const [k,b] of Object.entries(originalMoves))FT.fighters.canary.moves[k].hit=b;draft=null;}
+function setup(dist=55,facing=1){G.startPractice();const w=G.world,x=FT.campus.rooms[1].x0+380;w.props=[];for(const [i,f] of w.fighters.entries())Object.assign(f,{x:x+i*dist*facing,y:0,face:i?-facing:facing,room:1,vx:0,vy:0,state:'stand',grounded:true,ground:null,spawnInv:0,hitstop:0,held:0,buf:{}});G.settings.autoCombos=false;G.practice.dummy='stand';G.practice.hitboxes=boxes;document.getElementById('ui').innerHTML='';}
+function install(c,{distance=42,facing=1,hitboxes=true}={}){reset();if(!c?.move||!Object.hasOwn(originalMoves,c.move)||!Array.isArray(c.frames)||c.frames.length!==c.duration||!Array.isArray(c.hitboxes))throw Error('A compiled real-move recipe is required');const m=FT.fighters.canary.moves[c.move];if(c.duration!==m.s+m.a+m.r||c.hitboxes.some(h=>h.f0<m.s||h.f1>=m.s+m.a||h.f1<h.f0))throw Error('Invalid active timing');draft=c;boxes=!!hitboxes;FT.fighters.canary.moves[c.move].hit=c.hitboxes;setup(Math.max(15,Math.min(500,Number(distance)||42)),facing===-1?-1:1);}
+// This page is deliberately practice-only even if the player opens its pause menu.
+G.toMenu=()=>{reset();setup();};G.hostRoom=G.joinRoom=async()=>{throw Error('Network play is disabled in the workshop');};G.startRivalry=()=>{reset();setup();};G.saveSettings=()=>{};
+window.FTWorkshopPreview={install,reset,setup,get draft(){return draft;}};
+window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;try{if(e.data?.type==='fighttab-preview'){install(e.data.clip,e.data.options);parent.postMessage({type:'fighttab-preview-ready'},location.origin);window.focus();}else if(e.data?.type==='fighttab-reset'){reset();setup();}}catch(error){parent.postMessage({type:'fighttab-preview-error',error:error.message},location.origin);}});
+// No remote mode or persistence in the workshop page; start a private local practice match.
+function boot(){if(!G.cv){setTimeout(boot,20);return;}setup();if(parent!==window)parent.postMessage({type:'fighttab-preview-loaded'},location.origin);}boot();
+})();

@@ -60,3 +60,11 @@ simulation-fingerprint tests still pass.
 - The fire stairs keep their original footprint (see zig-zag above).
 - Not run this release: performance measurement, a LAN test, and a human visual review at several camera positions. No Windows
   run, the uploader was never executed, and nothing was deployed.
+
+
+## v1.5.4 — Architectural Reforging
+- Four indoor/exterior return staircases use shorter opposing flights, supported landings and continuous pixel-art stair silhouettes. Both gyms have seating-bank and aisle artwork. Stair geometry, stair anchors, navigation waypoints and localized support selection changed; room bounds, door connections and non-stair geometry remain intact. Hold W while moving onto an ascending flight, S while moving onto a descending flight, and reverse horizontal direction at the landing.
+- Owl Courtyard, Maple Street and Sun Court regain individual camera framing, with a blended transition near each join. Ground artwork still matches at both street seams.
+- Elevator wall buttons now request the floor they are on, F works for calling/riding when no item is selected, G is the dedicated lift input. Boarding at the bottom attaches bodies to the moving lift rather than static ground. Rider requests the opposite floor; active travel is not reversed by repeated input. F keeps item pickup priority.
+- 205/205 automated tests passed, including four switchbacks in both directions, both gym aisles, carrying a prop and a flag, bot traversal, camera blend at three viewport widths and elevator calls/rides. Chromium rendered 45 environment views (all 17 rooms, doorways, joins and six stair structures) without page errors. Both sidewalk/subsoil samples matched across joins. Chromium keyboard F/G call and round-trip tests passed on both lifts using in-memory local game HTML.
+- No image generation. Existing weighted movement values, combat, character art/animations, audio and Firebase configuration retained. Geometry changes require all clients to update. Live online multiplayer, Windows uploader execution, extended human playtesting and every possible traversal interaction were not tested. No deployment.

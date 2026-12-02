@@ -1,0 +1,16 @@
+# FightTab v1.14.1 — Expressive Motion
+Base: v1.14.0 Attack Flow. The scope is all 39 authored melee attacks, including aerials, combos and pursuit moves. No new artwork or special/throw animation changes.
+
+- Six attack-family timing profiles: light, drive, sweep, rise, slide and aerial. Pose emphasis uses a strictly increasing blend of linear and smooth timing, plus bounded phase-dependent time remapping. No new held frames. Independent proximal/distal clocks introduce overlapping arm action and airborne leg action; grounded legs retain existing shared foot-target IK. Torso leads the follow-through, while bounded arm-angle accents bias recovery. All authored key endpoints and first active contact poses remain exact, and the original smear remains on the last startup tick. Existing head, hair, cloth, deform and locomotion paths are retained.
+- Controls: `poseWeight` (0–.85), `timeWarp` (-.55–.55), `jointDelay` (0–.55), `overshoot` (0–8 degrees; bounded follow-through bias rather than forced endpoint crossing), `contactLock` (0–.8; soft active contact emphasis, not a literal stationary IK lock). Existing schema 2 hard locks remain independently available. Grounded foot clocks intentionally remain coupled; no generic per-joint custom curve editor in this update.
+- New Motion API/MCP/HTTP actions `expressive_catalog` and `expressive_preset`; the latter generates an editable per-tick attack recipe with custom profile and rebaked hitbox draft. Controls added to Motion Workshop. Draft controls do not mutate live gameplay. Profile changes require regenerating the draft; normal per-tick editing remains available.
+- All attack and articulated hurtbox tables regenerated deterministically with existing bindings, not runtime renderer-dependent. Original move metadata (timings, damage, knockback, lunges and manual hitboxes) and first-contact pose hashes verified. Collision data changes during moving frames. Existing movement simulation, render, physical IK, clothing/hair and carry files byte-identical. No gameplay hitstop changes.
+
+## Verification
+450/450 Node regression tests passed (447 existing plus three expressive tests). Includes all 39 timeline/box bake checks, six combo routes, grounded anatomy, planted roundhouse support, exact first-contact/metadata parity, targeted-contact bounds, monotonic clock checks, custom profile generation for every attack and API validation. Browser: inlined shipped game keyboard tests for jab with overlay toggled on/off and full roundhouse both facings, no reported page errors. Real native renderer comparisons generated for nine attacks in both uniforms; review sheet samples eight non-roundhouse attacks. Differences deliberately favor timing over radically different contact silhouettes. Preview GIFs play at slowed speed. Existing locomotion tests passed; no separate live keyboard locomotion retest this release. Direct browser exercise of new Workshop controls, online multiplayer, Windows uploader execution and subjective exhaustive motion/balance review not performed.
+
+## Reproduce
+`node --test tests/*.test.cjs tests/*.test.mjs`
+`node tools/animation/bake-live-hitboxes.cjs`
+`node tools/animation/attack-flow-review/render.cjs <root> <output-dir>`
+`python tools/animation/attack-flow-review/compare-expressive.py <before-dir> <after-dir> <output-dir>`

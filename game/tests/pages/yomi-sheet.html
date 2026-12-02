@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0;background:#f2eee7"><canvas id="c" width="1200" height="1040"></canvas>
-<script src="../../docs/js/util.js"></script><script src="../../docs/js/campus.js"></script><script src="../../docs/js/moves.js"></script><script src="../../docs/js/char.js"></script><script src="../../docs/js/char-yomi.js"></script><script>
+<script src="../../docs/js/util.js"></script><script src="../../docs/js/campus.js"></script><script src="../../docs/js/moves.js"></script><script src="../legacy-art/char.js"></script><script src="../legacy-art/char-yomi.js"></script><script>
 const c=document.getElementById('c'),x=c.getContext('2d');
 const moves=Object.entries(FT.fighters.canary.moves), S=FT.fighters.canary.specials;
 const items=[['Idle',{state:'stand',sf:0}],['Run',{state:'stand',sf:0,vx:6}],...moves.map(([id,m])=>[m.name,{state:'attack',move:id,sf:m.s+1,grounded:!m.air}]),['LED windup',{state:'led',sf:3}],['LED follow-through',{state:'led',sf:S.led.s+4}],['Counter',{state:'counter',sf:5}],['Trombone windup',{state:'toss',sf:7}],['Trombone release',{state:'toss',sf:S.trombone.s}],['Wire lasso',{state:'lasso',sf:6}],['Time stop charge',{state:'stopwind',sf:20}],['Time stop snap',{state:'stopwind',sf:35}],['Hitstun',{state:'hit',sf:3}],['Air dash',{state:'airdash',sf:3,grounded:false}]];

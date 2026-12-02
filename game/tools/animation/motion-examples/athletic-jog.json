@@ -1,0 +1,260 @@
+{
+  "schema": 2,
+  "name": "Relaxed jog — compact natural steps",
+  "duration": 32,
+  "loop": true,
+  "rootVelocity": [
+    2.3333333333333335,
+    0
+  ],
+  "keys": [
+    {
+      "tick": 0,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17.3,
+        "lean": 11,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 0,
+        "ground": false,
+        "na": [
+          -24.48,
+          75
+        ],
+        "fa": [
+          20.88,
+          81
+        ]
+      },
+      "targets": {
+        "nl": [
+          8.19,
+          1.6
+        ],
+        "fl": [
+          -7.800000000000001,
+          3.06
+        ]
+      }
+    },
+    {
+      "tick": 4,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17,
+        "lean": 14,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 0,
+        "ground": false,
+        "na": [
+          -12.24,
+          80
+        ],
+        "fa": [
+          11.52,
+          83
+        ]
+      },
+      "targets": {
+        "nl": [
+          2.73,
+          1.6
+        ],
+        "fl": [
+          -4.68,
+          4.95
+        ]
+      }
+    },
+    {
+      "tick": 8,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17.5,
+        "lean": 14,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 0,
+        "ground": false,
+        "na": [
+          7.199999999999999,
+          80
+        ],
+        "fa": [
+          -9.36,
+          77
+        ]
+      },
+      "targets": {
+        "nl": [
+          -2.73,
+          1.6
+        ],
+        "fl": [
+          3.5100000000000002,
+          5.760000000000001
+        ]
+      }
+    },
+    {
+      "tick": 12,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17.3,
+        "lean": 11,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 0,
+        "ground": false,
+        "na": [
+          21.599999999999998,
+          82
+        ],
+        "fa": [
+          -23.759999999999998,
+          75
+        ]
+      },
+      "targets": {
+        "nl": [
+          -8.19,
+          1.6
+        ],
+        "fl": [
+          7.800000000000001,
+          2.9699999999999998
+        ]
+      }
+    },
+    {
+      "tick": 16,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17.3,
+        "lean": 11,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 0,
+        "ground": false,
+        "na": [
+          20.88,
+          81
+        ],
+        "fa": [
+          -24.48,
+          75
+        ]
+      },
+      "targets": {
+        "nl": [
+          -7.800000000000001,
+          3.06
+        ],
+        "fl": [
+          8.19,
+          1.6
+        ]
+      }
+    },
+    {
+      "tick": 20,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17,
+        "lean": 14,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 0,
+        "ground": false,
+        "na": [
+          11.52,
+          83
+        ],
+        "fa": [
+          -12.24,
+          80
+        ]
+      },
+      "targets": {
+        "nl": [
+          -4.68,
+          4.95
+        ],
+        "fl": [
+          2.73,
+          1.6
+        ]
+      }
+    },
+    {
+      "tick": 24,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17.5,
+        "lean": 14,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 0,
+        "ground": false,
+        "na": [
+          -9.36,
+          77
+        ],
+        "fa": [
+          7.199999999999999,
+          80
+        ]
+      },
+      "targets": {
+        "nl": [
+          3.5100000000000002,
+          5.760000000000001
+        ],
+        "fl": [
+          -2.73,
+          1.6
+        ]
+      }
+    },
+    {
+      "tick": 28,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17.3,
+        "lean": 11,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 0,
+        "ground": false,
+        "na": [
+          -23.759999999999998,
+          75
+        ],
+        "fa": [
+          21.599999999999998,
+          82
+        ]
+      },
+      "targets": {
+        "nl": [
+          7.800000000000001,
+          2.9699999999999998
+        ],
+        "fl": [
+          -8.19,
+          1.6
+        ]
+      }
+    }
+  ]
+}

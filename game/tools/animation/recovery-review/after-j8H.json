@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "name": "Overhead Flip",
+  "move": "j8H",
+  "duration": 33,
+  "loop": false,
+  "keys": [
+    {
+      "tick": 0,
+      "ease": "hold",
+      "pose": {
+        "y": 20,
+        "lean": 34,
+        "nl": [
+          110,
+          -145
+        ],
+        "fl": [
+          94,
+          -132
+        ],
+        "na": [
+          68,
+          88
+        ],
+        "fa": [
+          58,
+          96
+        ],
+        "face": "focus",
+        "ground": false
+      }
+    },
+    {
+      "tick": 4,
+      "ease": "hold",
+      "pose": {
+        "y": 22,
+        "lean": -65,
+        "nl": [
+          110,
+          -118
+        ],
+        "fl": [
+          44,
+          -76
+        ],
+        "na": [
+          -50,
+          70
+        ],
+        "fa": [
+          30,
+          90
+        ],
+        "face": "focus",
+        "ground": false
+      }
+    },
+    {
+      "tick": 8,
+      "ease": "hold",
+      "pose": {
+        "y": 22,
+        "lean": -55,
+        "nl": [
+          147,
+          -25
+        ],
+        "fl": [
+          50,
+          -90
+        ],
+        "na": [
+          -65,
+          50
+        ],
+        "fa": [
+          48,
+          68
+        ],
+        "smear": [
+          "nl",
+          [
+            110,
+            -118
+          ]
+        ],
+        "face": "focus",
+        "ground": false,
+        "point": "n"
+      }
+    },
+    {
+      "tick": 9,
+      "ease": "hold",
+      "pose": {
+        "y": 22,
+        "lean": -63,
+        "nl": [
+          164,
+          -8
+        ],
+        "fl": [
+          57,
+          -108
+        ],
+        "na": [
+          -75,
+          42
+        ],
+        "fa": [
+          64,
+          50
+        ],
+        "point": "n",
+        "tail": [
+          0,
+          1
+        ],
+        "face": "focus",
+        "ground": false
+      }
+    },
+    {
+      "tick": 18,
+      "ease": "hold",
+      "pose": {
+        "y": 22,
+        "lean": -125,
+        "nl": [
+          108,
+          -126
+        ],
+        "fl": [
+          91,
+          -128
+        ],
+        "na": [
+          120,
+          68
+        ],
+        "fa": [
+          97,
+          76
+        ],
+        "face": "focus",
+        "ground": false
+      }
+    },
+    {
+      "tick": 24,
+      "ease": "hold",
+      "pose": {
+        "y": 22,
+        "lean": -230,
+        "nl": [
+          105,
+          -135
+        ],
+        "fl": [
+          84,
+          -121
+        ],
+        "na": [
+          90,
+          84
+        ],
+        "fa": [
+          65,
+          80
+        ],
+        "face": "focus",
+        "ground": false
+      }
+    },
+    {
+      "tick": 30,
+      "ease": "hold",
+      "pose": {
+        "y": 22,
+        "lean": 6,
+        "nl": [
+          80,
+          -110
+        ],
+        "fl": [
+          20,
+          -95
+        ],
+        "na": [
+          40,
+          70
+        ],
+        "fa": [
+          -25,
+          75
+        ],
+        "ground": false
+      }
+    }
+  ]
+}

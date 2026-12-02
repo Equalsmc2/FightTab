@@ -42,10 +42,10 @@ test("drop through a one-way platform and climb stairs only when holding up", ()
   run(w, 60, { 0: B.right });
   assert.ok(a.y > -5, "walking past the stair foot without up stays on the floor");
   place(w, a, st.x0 + 22, 0);
-  run(w, 140, { 0: B.right | B.up });
-  assert.ok(a.y < -300, "holding up climbs the stairs, y=" + a.y.toFixed(0));
+  run(w, 82, { 0: B.right | B.up });
+  assert.ok(Math.abs(a.y+270)<3, "holding up reaches the switchback landing, y="+a.y.toFixed(0));
   // stand on the walkway, drop through
-  place(w, a, st.x0 + 120, -540); w.step({}); w.step({});
+  place(w, a, st.x0 + 650, -540); w.step({}); w.step({});
   assert.ok(a.grounded && Math.abs(a.y + 540) < 2);
   w.step({ 0: B.down | B.jump }); run(w, 80);
   assert.ok(a.y > -200, "dropped off the walkway (onto the stairs or floor below)");
@@ -163,18 +163,18 @@ test("counter: valid window negates the hit and starts a short room-local mini s
   assert.equal(u.fs[0].state, "grabbed");
 });
 
-test("LED scatter: six small pieces, per-target damage cap, finite lifetime, no friendly fire", () => {
+test("LED scatter: six explosive pieces, diminishing overlapping damage, finite lifetime, no friendly fire", () => {
   const { w, fs: [c, d, ally] } = setup(3, { teams: [0, 1, 0] });
   place(w, c, hall(), 0, 1); place(w, d, hall() + 70, 0, -1); place(w, ally, hall() + 120);
-  w.step({ 0: B.right | B.special }); run(w, 10);
+  w.step({ 0: B.right | B.special }); run(w, FT.fighters.canary.specials.led.s);
   assert.equal(w.props.filter(p => p.kind === "led").length, 6);
   run(w, 80);
-  assert.ok(d.hp >= 94 && d.hp <= 98, "small total damage, got " + (100 - d.hp));
+  assert.equal(d.hp, 78, "all six overlapping blasts deal damage");
   assert.equal(ally.hp, 100, "teammate untouched");
   assert.equal(w.props.filter(p => p.kind === "led").length, 0, "pieces expire");
 });
 
-test("trombone: short heavy toss, second press extends the slide, retrieval and recall", () => {
+test("trombone: short heavy toss, second press extends the slide, manual retrieval", () => {
   const { w, fs: [c, d] } = setup(2);
   place(w, c, hall(), 0, 1); place(w, d, hall() + 400, 0, -1);
   w.step({ 0: B.special }); run(w, 16);
@@ -184,14 +184,14 @@ test("trombone: short heavy toss, second press extends the slide, retrieval and 
   run(w, 80);
   assert.ok(t.grounded, "lands");
   const dist = t.x - c.x; assert.ok(dist > 60 && dist < 340, "short range, " + dist.toFixed(0));
-  // walk to it to retrieve
-  run(w, 90, { 0: B.right });
-  assert.equal(c.tromb, 0, "retrieved");
+  // Standing directly over it is not a pickup.
+  place(w,c,t.x,t.y); run(w,12); assert.equal(c.tromb,t.id);
+  w.step({0:B.interact}); assert.equal(c.tromb,0,"manual F retrieval");
 });
 
 test("gym net deploys, allows allied 2D climbing, traps foes, and can be replaced without cooldown",()=>{
  const {w,fs:[c,a,e]}=setup(3,{teams:[0,0,1]});place(w,c,hall());place(w,a,hall()+250);place(w,e,hall()+350);
- w.step({0:B.up|B.special});run(w,20);assert.equal(w.nets.length,1);const n=w.nets[0];assert.ok(n.x1-n.x0>=48&&n.y1-n.y0>=78);assert.equal(n.owner,c.id);assert.equal(c.lasso,null);
+ w.step({0:B.up|B.special});run(w,20);assert.equal(w.nets.length,1);const n=w.nets[0];assert.ok(n.x1-n.x0>=48&&n.y1-n.y0>=78);assert.equal(n.owner,c.id);assert.equal(c.lasso,undefined);
  place(w,a,(n.x0+n.x1)/2,0);run(w,2,{1:B.up});assert.equal(a.state,"climb");let x=a.x,y=a.y;run(w,5,{1:B.up|B.right});assert.ok(a.y<y&&a.x>x);w.step({1:B.jump});assert.equal(a.state,"air");
  place(w,e,(n.x0+n.x1)/2,0);w.step({});assert.equal(e.state,"netted");let ex=e.x,ey=e.y;run(w,10,{2:B.right});assert.equal(e.state,"netted");assert.equal(e.x,ex);assert.equal(e.y,ey);assert.equal(e.netMash,1);for(let i=0;i<7;i++){w.step({});w.step({2:B.light});}assert.notEqual(e.state,"netted");assert.ok(n.escaped.includes(e.id));
  place(w,c,hall()+130);w.step({0:B.up|B.special});run(w,20);assert.equal(w.nets.length,1);assert.notEqual(w.nets[0].id,n.id);
@@ -385,7 +385,7 @@ test("no starting prop blocks a doorway", () => {
 
 test("1.0.2 LED underhand: all six rise, then fall along ballistic paths", () => {
   const { w, fs: [c] } = setup(1); place(w,c,hall());
-  w.step({0:B.right|B.special}); run(w,9);
+  w.step({0:B.right|B.special}); run(w,FT.fighters.canary.specials.led.s);
   const pieces=w.props.filter(p=>p.kind==='led'); assert.equal(pieces.length,6);
   assert.ok(pieces.every(p=>p.vy < -2.5 && p.vx>0 && p.y > -48));
   const first=pieces[0], y=first.y; run(w,8); assert.ok(first.y<y-25);
@@ -423,7 +423,7 @@ test("1.0.2 trombone: frozen stroke waits for thaw and does not end time stop",(
 test('1.0.4 LED fan: six distinct arcs rise and fall, mirrored in both directions', () => {
   for (const face of [-1, 1]) {
     const {w,fs:[c]}=setup(1); place(w,c,hall(),0,face);
-    w.step({0:(face===1?B.right:B.left)|B.special}); run(w,9);
+    w.step({0:(face===1?B.right:B.left)|B.special}); run(w,FT.fighters.canary.specials.led.s);
     const pieces=w.props.filter(p=>p.kind==='led'); assert.equal(pieces.length,6);
     assert.ok(pieces.every(p=>p.vx*face>0 && p.vy<0));
     const initial=pieces.map(p=>({x:p.x,y:p.y}));

@@ -1,0 +1,158 @@
+{
+  "5L": {
+    "rectangles": 3,
+    "maxDelta": 12.998999999999999
+  },
+  "6L": {
+    "rectangles": 3,
+    "maxDelta": 9.639000000000003
+  },
+  "8L": {
+    "rectangles": 4,
+    "maxDelta": 14.334000000000003
+  },
+  "2L": {
+    "rectangles": 3,
+    "maxDelta": 11.927999999999997
+  },
+  "5M": {
+    "rectangles": 4,
+    "maxDelta": 18.242
+  },
+  "6M": {
+    "rectangles": 5,
+    "maxDelta": 9.181999999999999
+  },
+  "8M": {
+    "rectangles": 5,
+    "maxDelta": 11.126
+  },
+  "2M": {
+    "rectangles": 4,
+    "maxDelta": 13.648000000000003
+  },
+  "5H": {
+    "rectangles": 4,
+    "maxDelta": 15.822
+  },
+  "6H": {
+    "rectangles": 7,
+    "maxDelta": 11.095999999999997
+  },
+  "8H": {
+    "rectangles": 5,
+    "maxDelta": 20.477000000000004
+  },
+  "2H": {
+    "rectangles": 10,
+    "maxDelta": 13.440000000000001
+  },
+  "jL": {
+    "rectangles": 6,
+    "maxDelta": 9.828
+  },
+  "j8L": {
+    "rectangles": 4,
+    "maxDelta": 17.243000000000002
+  },
+  "j2L": {
+    "rectangles": 4,
+    "maxDelta": 9.419
+  },
+  "jM": {
+    "rectangles": 5,
+    "maxDelta": 13.481000000000002
+  },
+  "j8M": {
+    "rectangles": 6,
+    "maxDelta": 11.443999999999999
+  },
+  "j2M": {
+    "rectangles": 14,
+    "maxDelta": 10.757
+  },
+  "jH": {
+    "rectangles": 5,
+    "maxDelta": 9.745000000000001
+  },
+  "j8H": {
+    "rectangles": 6,
+    "maxDelta": 13.509
+  },
+  "j2H": {
+    "rectangles": 5,
+    "maxDelta": 11.036999999999999
+  },
+  "acL2": {
+    "rectangles": 3,
+    "maxDelta": 17.22
+  },
+  "acL3": {
+    "rectangles": 3,
+    "maxDelta": 18.274
+  },
+  "acL4": {
+    "rectangles": 4,
+    "maxDelta": 9.995000000000001
+  },
+  "acM2": {
+    "rectangles": 4,
+    "maxDelta": 9.474
+  },
+  "acM3": {
+    "rectangles": 4,
+    "maxDelta": 17.174000000000007
+  },
+  "acH2": {
+    "rectangles": 4,
+    "maxDelta": 20.231
+  },
+  "acH3": {
+    "rectangles": 4,
+    "maxDelta": 11.591999999999999
+  },
+  "ajL2": {
+    "rectangles": 4,
+    "maxDelta": 17.703000000000003
+  },
+  "ajL3": {
+    "rectangles": 4,
+    "maxDelta": 17.534
+  },
+  "ajM2": {
+    "rectangles": 4,
+    "maxDelta": 16.162
+  },
+  "ajM3": {
+    "rectangles": 4,
+    "maxDelta": 13.142
+  },
+  "ajH2": {
+    "rectangles": 4,
+    "maxDelta": 16.957
+  },
+  "ajH3": {
+    "rectangles": 5,
+    "maxDelta": 17.121
+  },
+  "liftPalm": {
+    "rectangles": 4,
+    "maxDelta": 21.285
+  },
+  "flightJab": {
+    "rectangles": 4,
+    "maxDelta": 20.046
+  },
+  "flightKnee": {
+    "rectangles": 4,
+    "maxDelta": 18.125
+  },
+  "flightSpin": {
+    "rectangles": 4,
+    "maxDelta": 24.662
+  },
+  "flightMeteor": {
+    "rectangles": 4,
+    "maxDelta": 35.45
+  }
+}

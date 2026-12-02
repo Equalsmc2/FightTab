@@ -58,15 +58,18 @@
   const rate = p => clamp(9 - p.mass * 0.35, 2.2, 8);
   function simStep(w, p, c) {
     if (p.carryFor !== c.id || p.cdx === undefined) { p.carryFor = c.id; p.cdx = p.x - c.x; p.cdy = p.y - c.y; }
-    const t = target(p, c), r = rate(p);
+    const t = target(p, c);
+    // Only the initial physical lift, never flag handling or ordinary carried turns.
+    const boost=p.kind!=="banner" && p.pickupLift && FT.inPersonalTime(w,c)?FT.setupRates.propPickup:1;
+    const r = rate(p)*boost;
     // move along the straight line to the grip, at most r per tick (no diagonal speed-up)
     const ex = t.dx - p.cdx, ey = t.dy - p.cdy, L = Math.hypot(ex, ey);
-    if (L <= r) { p.cdx = t.dx; p.cdy = t.dy; } else { p.cdx += ex / L * r; p.cdy += ey / L * r; }
-    p.ang = approach(p.ang || 0, t.ang, 0.16);
+    if (L <= r) { p.cdx = t.dx; p.cdy = t.dy; delete p.pickupLift; } else { p.cdx += ex / L * r; p.cdy += ey / L * r; }
+    p.ang = approach(p.ang || 0, t.ang, 0.16*boost);
     p.flip = profile(p).flip ? (c.face < 0 ? 1 : 0) : 0;
     p.x = c.x + p.cdx; p.y = c.y + p.cdy;
   }
-  function release(p) { delete p.cdx; delete p.cdy; delete p.carryFor; }
+  function release(p) { delete p.pickupLift; delete p.cdx; delete p.cdy; delete p.carryFor; }
   // Push a just-released prop out of walls, closed doors and other blockers, toward the carrier's centre line,
   // then upward if needed. Deterministic; never moves it further than its own width.
   function clear(w, p, cx) {

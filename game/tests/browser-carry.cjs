@@ -12,7 +12,7 @@ const kinds = (process.argv[3] || "ball,lacrosse,can,paint,book,tray,cone,stand,
   await p.waitForTimeout(300);
   const key = async (k, hold = 60) => { await p.keyboard.down(k); await p.waitForTimeout(hold); await p.keyboard.up(k); };
   const crop = async (name) => {
-    const box = await p.evaluate(() => { const G = FT.Game, f = G.world.fighters[0], R = G.renderers[0]; const art = R.artScale || (R.cv.height / 360); const sx = (f.x / 1.5 - R.vxp) * (R.cv.width / R.lr.width), sy = (f.y / 1.5 - R.vyp) * (R.cv.height / R.lr.height); return { x: sx, y: sy }; });
+    const box = await p.evaluate(() => { const G = FT.Game, f = G.world.fighters[0], R = G.renderers[0]; const sx = (f.x - R.view.x) * R.scale, sy = (f.y - R.view.y) * R.scale; return { x: sx, y: sy }; });
     await p.screenshot({ path: path.join(out, name + ".png"), clip: { x: Math.max(0, box.x - 150), y: Math.max(0, box.y - 190), width: 300, height: 230 } });
   };
   for (const k of kinds) {

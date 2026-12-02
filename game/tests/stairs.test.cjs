@@ -13,18 +13,28 @@ function setup(x, y) {
 const ends = p => { const lo = p.y0 > p.y1 ? [p.x0, p.y0] : [p.x1, p.y1], hi = p.y0 > p.y1 ? [p.x1, p.y1] : [p.x0, p.y0]; return { lo, hi, up: hi[0] > lo[0] ? B.right : B.left, down: hi[0] > lo[0] ? B.left : B.right }; };
 const lineY = (p, x) => p.y0 + (p.y1 - p.y0) * (x - p.x0) / (p.x1 - p.x0);
 
-test("every flight (2 interior stairs, 2 fire stairs, 2 gym bleachers) is climbable up and down without falling through", () => {
-  assert.equal(FLIGHTS.length, 6);
-  for (const p of FLIGHTS) {
-    const e = ends(p), s = setup(e.lo[0] + (e.up === B.right ? 6 : -6), e.lo[1]);
-    let minY = 0, fell = false;
-    for (let i = 0; i < 260; i++) { s.run(1, e.up | B.up); minY = Math.min(minY, s.f.y); const lx = Math.max(Math.min(p.x0, p.x1), Math.min(Math.max(p.x0, p.x1), s.f.x)); if (s.f.y > lineY(p, lx) + 40 && Math.min(p.x0, p.x1) < s.f.x && s.f.x < Math.max(p.x0, p.x1)) fell = true; }
-    assert.ok(minY <= e.hi[1] + 2, `${p.kind} at ${p.x0}: reached ${minY.toFixed(0)} of ${e.hi[1]}`);
-    assert.ok(!fell, p.kind + " fell through");
-    if (p.kind === "bleachers") continue; // bleacher descent and gym movement unchanged from 1.5.1 (not covered here)
-    const mx = (p.x0 + p.x1) / 2, t = setup(mx, lineY(p, mx));
-    t.f.room = t.w.roomAt(t.f.x, t.f.y - 30); t.run(300, e.down);
-    assert.ok(t.f.y >= e.lo[1] - 2, `${p.kind} at ${p.x0}: came down to ${t.f.y.toFixed(0)}`);
+const routes = ["N.st","S.st","N.cr","S.cr"].map(prefix => {
+  const names=prefix.endsWith("st")?["Bot","Turn","Top"]:["Fe","Turn","FeTop"];
+  return names.map(n=>C.nav.nodes[C.navIndex[prefix+n]]);
+});
+function reach(s,d){
+  for(let i=0;i<300;i++){
+    const dx=d.x-s.f.x,dy=d.y-s.f.y;
+    if(Math.abs(dx)<12&&Math.abs(dy)<3)return;
+    s.run(1,(Math.abs(dx)>5?(dx>0?B.right:B.left):0)|(dy<-2?B.up:dy>2?B.down:0));
+  }
+  assert.fail(`failed to reach ${d.id}: ${s.f.x},${s.f.y}`);
+}
+test("all four switchbacks are traversable via the landing in both directions",()=>{
+  assert.equal(FLIGHTS.length,10);
+  for(const [bottom,turn,top] of routes){const s=setup(bottom.x,bottom.y);for(const dest of [turn,top,turn,bottom])reach(s,dest);}
+});
+test("both gym seating aisles remain climbable and descendable",()=>{
+  for(const p of FLIGHTS.filter(q=>q.kind==="bleachers")){
+    const e=ends(p),s=setup(e.lo[0]-(e.up===B.right?12:-12),0);
+    for(let i=0;i<180&&s.f.y>e.hi[1]+1;i++)s.run(1,e.up|B.up);
+    assert.ok(s.f.y<=e.hi[1]+2);
+    const mid=(p.x0+p.x1)/2,t=setup(mid,lineY(p,mid));t.f.grounded=false;t.run(10,0);t.run(150,e.down);assert.ok(t.f.y>=-2);
   }
 });
 test("on stairwell stairs: stop, reverse, jump and land, keep momentum", () => {
@@ -39,17 +49,23 @@ test("on stairwell stairs: stop, reverse, jump and land, keep momentum", () => {
     assert.ok(s.f.grounded, p.kind + " lands again after a jump");
   }
 });
-test("carrying an object and a flag up a flight works (no snag)", () => {
-  const p = FLIGHTS.find(q => q.kind === "stairs"), e = ends(p);
-  const s = setup(e.lo[0] + 12, 0), ball = s.w.addProp("trashcan", e.lo[0] + 40, 0); ball.room = s.f.room;
-  s.run(20, 0); s.run(2, B.grab); s.run(20, 0);
-  assert.ok(s.f.carry, "picked up");
-  s.run(320, e.up | B.up);
-  assert.ok(s.f.y <= e.hi[1] + 2 && s.f.carry, "carried to the top");
+test("F pickup and carried objects survive both flights",()=>{
+  const [bottom,turn,top]=routes[0],s=setup(bottom.x,bottom.y),ball=s.w.addProp("trashcan",bottom.x+18,0);ball.room=s.f.room;
+  s.run(2,B.interact);s.run(15,0);assert.ok(s.f.carry);reach(s,turn);reach(s,top);assert.ok(s.f.carry);
+});
+test("enemy flag stays carried through the return staircase",()=>{
+  const [bottom,turn,top]=routes[2],s=setup(bottom.x,bottom.y),b=s.w.banners[1];s.w.opt.mode="rivalry";Object.assign(b,{x:bottom.x+18,y:0,room:s.f.room,state:"dropped",lock:0});
+  s.run(2,B.interact);s.run(15,0);assert.equal(s.f.banner,1);reach(s,turn);reach(s,top);assert.equal(s.f.banner,1);
+});
+test("tactical bot navigation reaches top and bottom of every switchback",()=>{
+  for(const [bottom,turn,top] of routes){const s=setup(bottom.x,bottom.y),bot=new FT.Bot(0,"normal",5);for(const dest of [top,bottom]){
+    for(let i=0;i<650;i++){s.run(1,bot.navigate(s.w,s.f,{...dest,kind:"test"}));if(Math.abs(s.f.x-dest.x)<20&&Math.abs(s.f.y-dest.y)<3)break;}
+    assert.ok(Math.abs(s.f.y-dest.y)<3&&Math.abs(s.f.x-dest.x)<20,dest.id);
+  }}
 });
 test("stair art: treads are centred on the walking line (feet land within half a riser)", () => {
   for (const p of FLIGHTS.filter(q => q.kind !== "bleachers")) {
-    const rise = Math.abs(p.y1 - p.y0) / 1.5, n = Math.max(4, Math.round(rise / 5)), h = rise / n;
+    const rise = Math.abs(p.y1 - p.y0) / 1.5, n = Math.max(4, Math.round(rise / 3.5)), h = rise / n;
     assert.ok(h <= 6, "riser height " + h.toFixed(2) + " art px");
   }
 });

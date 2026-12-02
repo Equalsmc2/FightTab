@@ -1,0 +1,29 @@
+"""Browser UI and isolated actual game preview. Route transport through the local API when Chromium blocks loopback."""
+from pathlib import Path
+import os, subprocess, time, urllib.request, urllib.error, json, re, io, base64
+from playwright.sync_api import sync_playwright
+from PIL import Image, ImageDraw, ImageFont
+root=Path(__file__).resolve().parents[1];tools=root/'tools/animation';port=18789;url=f'http://127.0.0.1:{port}';origin='http://fighttab-workshop.test';out=tools/'workshop-examples';out.mkdir(exist_ok=True)
+server=subprocess.Popen(['node',str(tools/'motion-server.cjs'),'serve',str(port)],cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+def local_fetch(name,method='GET',body=None):
+ try:
+  with urllib.request.urlopen(urllib.request.Request(url+name,data=body.encode() if body else None,headers={'Content-Type':'application/json'},method=method),timeout=30) as r:return {'status':r.status,'body':r.read().decode()}
+ except urllib.error.HTTPError as e:return {'status':e.code,'body':e.read().decode()}
+try:
+ for _ in range(60):
+  try:urllib.request.urlopen(url+'/catalog',timeout=1).close();break
+  except Exception:time.sleep(.1)
+ with sync_playwright() as pw:
+  b=pw.chromium.launch(executable_path=os.environ.get('FT_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox','--disable-dev-shm-usage']);p=b.new_page(viewport={'width':1360,'height':900});errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.expose_function('localFetch',local_fetch);html=(tools/'workshop.html').read_text().replace('<script src="/workshop.js"></script>','<script>window.fetch=async (name,opt={})=>{const v=await localFetch(name,opt.method||"GET",opt.body||null);return {ok:v.status<400,status:v.status,json:async()=>JSON.parse(v.body)}};</script><script>'+(tools/'workshop.js').read_text()+'</script>');p.set_content(html);p.wait_for_function("document.querySelector('#status').textContent.includes('Compiled')",timeout=20000);p.wait_for_function("typeof inspection!=='undefined'&&!!inspection");p.screenshot(path=str(out/'workshop.png'));print('PASS workshop rendered',flush=True)
+  # Actual UI drag of the near foot at chamber frame, then apply expression and authored hold.
+  p.locator('#keys button').filter(has_text=re.compile('^9$')).click();p.wait_for_function('inspection.pose.y===18');start=p.evaluate("coord(inspection.joints['nl.tip'].screen)");end=p.evaluate('coord([8,22])');rect=p.locator('#view').bounding_box();p.mouse.move(rect['x']+start[0]*rect['width']/576,rect['y']+start[1]*rect['height']/352);p.mouse.down();p.mouse.move(rect['x']+end[0]*rect['width']/576,rect['y']+end[1]*rect['height']/352,steps=6);p.mouse.up();p.wait_for_function("recipe.keys.find(k=>k.tick===9).targets?.nl?.[1]>20");print('PASS actual IK drag',flush=True)
+  p.select_option('#ease','hold');p.fill('#lean','-19');p.click('#poseApply');p.wait_for_function("recipe.keys.find(k=>k.tick===9).ease==='hold'");p.select_option('#face','angry');p.click('#layer');p.wait_for_function("recipe.keys.find(k=>k.tick===9).pose.face==='angry'");p.click('#alternate');p.wait_for_function('inspection.pose.yaw===35');p.click('#alternate');p.wait_for_function('inspection.pose.yaw!==35');print('PASS pose hold, expression, alternate view',flush=True)
+  p.locator('#keys button').filter(has_text=re.compile('^11$')).click();p.click('#smearPrevious');p.fill('#fromA','65');p.fill('#fromB','-104');p.click('#smearApply');p.wait_for_function("recipe.keys.find(k=>k.tick===11).pose.smear[1][0]===65");p.click('#smearRemove');p.wait_for_function("!recipe.keys.find(k=>k.tick===11).pose.smear");p.click('#smearApply');p.wait_for_function("recipe.keys.find(k=>k.tick===11).pose.smear");print('PASS smear editing and removal',flush=True)
+  p.locator('#keys button').filter(has_text=re.compile('^12$')).click();p.select_option('#mode','box');rect=p.locator('#view').bounding_box();a=p.evaluate('coord([8/1.5,48/1.5])');z=p.evaluate('coord([38/1.5,19/1.5])');p.mouse.move(rect['x']+a[0]*rect['width']/576,rect['y']+a[1]*rect['height']/352);p.mouse.down();p.mouse.move(rect['x']+z[0]*rect['width']/576,rect['y']+z[1]*rect['height']/352,steps=5);p.mouse.up();p.click('#boxReplace');p.wait_for_function('recipe.hitboxes?.[0].x1===38');print('PASS drawn hitbox rectangle',flush=True)
+  p.locator('#reference').set_input_files(str(root/'tools/animation/motion-previews/kick.gif'));p.click('#analyze');p.wait_for_function("document.querySelector('#referenceData').value.includes('durationMs')",timeout=30000);print('PASS reference GIF',flush=True)
+  # Separate real browser practice view. Local URL navigation is blocked in the sandbox;
+  # inline the exact served game scripts and invoke the same installation hook.
+  c=p.evaluate('compiled');game=b.new_page(viewport={'width':960,'height':540});game.on('pageerror',lambda e:errors.append(str(e)));docs=root/'docs';html=(docs/'index.html').read_text();html=re.sub(r'<script src="(js/[^"?]+)\?v=[^"]+"></script>',lambda m:'<script>'+ (docs/m[1]).read_text().replace('</script','<\\/script')+'</script>',html);html=html.replace('<link rel="stylesheet" href="style.css">','<style>'+ (docs/'style.css').read_text()+'</style>').replace('</body>','<script>'+(tools/'game-preview.js').read_text()+'</script></body>');game.set_content(html);game.wait_for_function('!!FT.Game.world&&!!FTWorkshopPreview');game.evaluate('(c)=>FTWorkshopPreview.install(c,{distance:28,hitboxes:true})',c);game.evaluate("()=>{window.hitEvents=[];const w=FT.Game.world,e=w.ev.bind(w);w.ev=(t,d)=>{if(t==='hit')hitEvents.push(d);e(t,d)}}");game.keyboard.press('l',delay=20);game.wait_for_function('hitEvents.some(e=>e.move==="5H")',timeout=3000);assert game.evaluate('FT.fighters.canary.moves["5H"].hit[0].x1===38');print('PASS actual keyboard attack and edited hitbox (inline practice)',flush=True)
+  assert not errors,errors;b.close()
+finally:
+ server.terminate();server.wait(timeout=5)

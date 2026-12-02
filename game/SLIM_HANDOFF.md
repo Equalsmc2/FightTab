@@ -1,0 +1,110 @@
+# Slim art handoff — FightTab 1.13.1
+
+Same current game and source, not a gameplay update. Start with CONTINUATION.md and tools/animation/README.md. The latest live game is docs/index.html. The Motion API (motion-api.cjs and motion-server.cjs), animation studio, VFX workshop, pixel restoration/rendering labs, their example recipes and test fixtures are retained. Editable art and regeneration source remain in tools/art/canary-e. Treat existing art as technical reference only for the new sprite assignment. Historical screenshot/video/GIF review outputs are omitted; review scripts can regenerate outputs where applicable. Historical source fixtures in tests/legacy-art remain because tests depend on them. No game files changed. The most recent versioned uploader now defaults to this archive name.
+
+Removed files:
+- tools/art/canary-e/cloth.log — generated log
+- tools/art/canary-e/locomotion.log — generated log
+- tools/art/canary-e/node-tests.log — generated log
+- tools/animation/canary-review/review-03.png — historical review export
+- tools/animation/canary-review/review-08.png — historical review export
+- tools/animation/canary-review/review-06.png — historical review export
+- tools/animation/canary-review/review-05.png — historical review export
+- tools/animation/canary-review/qa/teammate.log — historical review export
+- tools/animation/canary-review/qa/combat-feel.log — historical review export
+- tools/animation/canary-review/qa/ctf.log — historical review export
+- tools/animation/canary-review/qa/combos.log — historical review export
+- tools/animation/canary-review/qa/downhill.log — historical review export
+- tools/animation/canary-review/qa/node-tests.log — historical review export
+- tools/animation/canary-review/qa/direct-and-specials.log — historical review export
+- tools/animation/canary-review/qa/recovered-attacks.log — historical review export
+- tools/animation/canary-review/review-07.png — historical review export
+- tools/animation/canary-review/review-04.png — historical review export
+- tools/animation/canary-review/review-01.png — historical review export
+- tools/animation/canary-review/game-5H.png — historical review export
+- tools/animation/canary-review/review-02.png — historical review export
+- tools/animation/canary-review/Canary_Gameplay_Abilities.gif — historical review export
+- tools/animation/canary-review/Canary_Gameplay_Attacks.gif — historical review export
+- tools/animation/canary-review/Canary_Combat_Before_After.gif — historical review export
+- tools/animation/canary-review/Canary_Abilities_Before_After.gif — historical review export
+- tools/animation/canary-review/game-8H.png — historical review export
+- tools/animation/canary-review/Canary_Movement_Before_After.gif — historical review export
+- tools/animation/canary-review/game-j8H.png — historical review export
+- tools/animation/canary-review/Canary_Interactions_Before_After.gif — historical review export
+- tools/animation/recovery-review/Canary_Recovery_Contact_Sheet.jpg — historical review export
+- tools/animation/recovery-review/Canary_Recovery_Before_After.gif — historical review export
+- tools/animation/anime-motion-review/run-comparison.png — historical review export
+- tools/animation/anime-motion-review/5H-comparison.png — historical review export
+- tools/animation/anime-motion-review/polish/5H-sheet.png — historical review export
+- tools/animation/anime-motion-review/polish/run-sheet.png — historical review export
+- tools/animation/anime-motion-review/polish/idle-sheet.png — historical review export
+- tools/animation/anime-motion-review/idle-comparison.png — historical review export
+- tools/animation/athletic-run-review/Run_Gameplay.mp4 — historical review export
+- tools/animation/athletic-run-review/Run_Comparison.mp4 — historical review export
+- tools/animation/athletic-run-review/FightTab_1.9.6_Run_Gameplay.mp4 — historical review export
+- tools/animation/athletic-run-review/Run_Comparison.png — historical review export
+- tools/animation/athletic-run-review/FightTab_1.9.6_Run_Comparison.mp4 — historical review export
+- tools/animation/athletic-run-review/FightTab_1.9.6_Run_Comparison.png — historical review export
+- tools/animation/track-run-review/Canary_Track_Run.gif — historical review export
+- tools/animation/track-run-review/Canary_Track_Run_Comparison.png — historical review export
+- tools/animation/combat-anatomy-review/combat-review-1.png — historical review export
+- tools/animation/combat-anatomy-review/combat-review-2.png — historical review export
+- tools/animation/combat-anatomy-review/combat-review-3.png — historical review export
+- tools/animation/combat-anatomy-review/combat-review-0.png — historical review export
+- tools/animation/combat-anatomy-review/selected-comparison.png — historical review export
+- tools/animation/combat-anatomy-review/combat-review-4.png — historical review export
+- tools/animation/leg-review/FightTab_1.9.4_Leg_Comparison.mp4 — historical review export
+- tools/animation/leg-review/FightTab_1.9.4_Leg_Comparison.png — historical review export
+- tools/animation/leg-review/keyboard-combos.log — historical review export
+- tools/animation/leg-review/keyboard-attacks.log — historical review export
+- tools/animation/momentum-motion-review/FightTab_1.9.8_Momentum_Comparison.mp4 — historical review export
+- tools/animation/momentum-motion-review/FightTab_1.9.8_Momentum_Comparison.png — historical review export
+- tools/animation/momentum-motion-review/gameplay.png — historical review export
+- tools/animation/climb-review/FightTab_1.9.13_Climb_Comparison.jpg — historical review export
+- tools/animation/choreography-review/combo-H.gif — historical review export
+- tools/animation/choreography-review/combo-jM.gif — historical review export
+- tools/animation/choreography-review/combo-L.gif — historical review export
+- tools/animation/choreography-review/regressions.log — historical review export
+- tools/animation/choreography-review/keyboard-combos.log — historical review export
+- tools/animation/choreography-review/combo-M.gif — historical review export
+- tools/animation/choreography-review/combo-P.gif — historical review export
+- tools/animation/choreography-review/capture-partial.log — historical review export
+- tools/animation/choreography-review/combo-jH.gif — historical review export
+- tools/animation/choreography-review/combo-jL.gif — historical review export
+- tools/animation/running-anatomy-review/Run_Gameplay.mp4 — historical review export
+- tools/animation/running-anatomy-review/Run_Comparison.mp4 — historical review export
+- tools/animation/running-anatomy-review/Run_Comparison.png — historical review export
+- screenshots/full-locomotion/vaultExit.png — archived gameplay screenshot
+- screenshots/full-locomotion/wall-contact-1.png — archived gameplay screenshot
+- screenshots/full-locomotion/second.png — archived gameplay screenshot
+- screenshots/full-locomotion/slideJump.png — archived gameplay screenshot
+- screenshots/full-locomotion/mantle.png — archived gameplay screenshot
+- screenshots/full-locomotion/climb.png — archived gameplay screenshot
+- screenshots/full-locomotion/dashExit.png — archived gameplay screenshot
+- screenshots/full-locomotion/wall-contact--1.png — archived gameplay screenshot
+- screenshots/full-locomotion/climbExit.png — archived gameplay screenshot
+- screenshots/full-locomotion/wall.png — archived gameplay screenshot
+- screenshots/full-locomotion/riding.png — archived gameplay screenshot
+- screenshots/1.8.2-home-goal.png — archived gameplay screenshot
+- screenshots/time-resume.png — archived gameplay screenshot
+- screenshots/1.8.2-catch.png — archived gameplay screenshot
+- screenshots/1.8.2-capture.png — archived gameplay screenshot
+- screenshots/1.8.2-upper.png — archived gameplay screenshot
+- screenshots/1.8.2-roof.png — archived gameplay screenshot
+- screenshots/personal-setup/prop.png — archived gameplay screenshot
+- screenshots/personal-setup/door.png — archived gameplay screenshot
+- screenshots/personal-setup/trombone.png — archived gameplay screenshot
+- screenshots/personal-setup/net.png — archived gameplay screenshot
+- screenshots/1.8.2-gym.png — archived gameplay screenshot
+- screenshots/1.8.2-map.png — archived gameplay screenshot
+- screenshots/uniform-cloth/run-1.png — archived gameplay screenshot
+- screenshots/uniform-cloth/jump--1.png — archived gameplay screenshot
+- screenshots/uniform-cloth/run--1.png — archived gameplay screenshot
+- screenshots/uniform-cloth/slide--1.png — archived gameplay screenshot
+- screenshots/uniform-cloth/jump-1.png — archived gameplay screenshot
+- screenshots/uniform-cloth/slide-1.png — archived gameplay screenshot
+- UPLOAD_FIGHTTAB_1.12.4.bat — obsolete uploader
+- UPLOAD_FIGHTTAB_1.12.8.bat — obsolete uploader
+- UPLOAD_FIGHTTAB_1.12.9.bat — obsolete uploader
+- UPLOAD_FIGHTTAB_1.12.7.bat — obsolete uploader
+- UPLOAD_FIGHTTAB_1.12.6.bat — obsolete uploader

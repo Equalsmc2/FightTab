@@ -1,0 +1,256 @@
+{
+  "schema": 2,
+  "name": "Canary sprint — planted drive, readable swing",
+  "duration": 24,
+  "loop": true,
+  "keys": [
+    {
+      "tick": 0,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 15,
+        "lean": 32,
+        "yaw": 0,
+        "na": [
+          -62,
+          60
+        ],
+        "fa": [
+          53,
+          91
+        ],
+        "face": "focus",
+        "ground": false,
+        "flare": 1
+      },
+      "targets": {
+        "nl": [
+          11,
+          1.6
+        ],
+        "fl": [
+          -11,
+          4.5
+        ]
+      }
+    },
+    {
+      "tick": 3,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 14.5,
+        "lean": 36,
+        "yaw": 0,
+        "na": [
+          -40,
+          76
+        ],
+        "fa": [
+          32,
+          86
+        ],
+        "face": "focus",
+        "ground": false,
+        "flare": 1
+      },
+      "targets": {
+        "nl": [
+          3,
+          1.6
+        ],
+        "fl": [
+          -6,
+          9.5
+        ]
+      }
+    },
+    {
+      "tick": 6,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16,
+        "lean": 35,
+        "yaw": 0,
+        "na": [
+          14,
+          80
+        ],
+        "fa": [
+          -19,
+          71
+        ],
+        "face": "focus",
+        "ground": false,
+        "flare": 1
+      },
+      "targets": {
+        "nl": [
+          -5,
+          1.6
+        ],
+        "fl": [
+          5,
+          10.5
+        ]
+      }
+    },
+    {
+      "tick": 9,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 14.8,
+        "lean": 32,
+        "yaw": 0,
+        "na": [
+          54,
+          85
+        ],
+        "fa": [
+          -59,
+          59
+        ],
+        "face": "focus",
+        "ground": false,
+        "flare": 1
+      },
+      "targets": {
+        "nl": [
+          -12,
+          1.6
+        ],
+        "fl": [
+          11,
+          4.5
+        ]
+      }
+    },
+    {
+      "tick": 12,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 15,
+        "lean": 32,
+        "yaw": 0,
+        "na": [
+          53,
+          91
+        ],
+        "fa": [
+          -62,
+          60
+        ],
+        "face": "focus",
+        "ground": false,
+        "flare": 1
+      },
+      "targets": {
+        "nl": [
+          -11,
+          4.5
+        ],
+        "fl": [
+          11,
+          1.6
+        ]
+      }
+    },
+    {
+      "tick": 15,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 14.5,
+        "lean": 36,
+        "yaw": 0,
+        "na": [
+          32,
+          86
+        ],
+        "fa": [
+          -40,
+          76
+        ],
+        "face": "focus",
+        "ground": false,
+        "flare": 1
+      },
+      "targets": {
+        "nl": [
+          -6,
+          9.5
+        ],
+        "fl": [
+          3,
+          1.6
+        ]
+      }
+    },
+    {
+      "tick": 18,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16,
+        "lean": 35,
+        "yaw": 0,
+        "na": [
+          -19,
+          71
+        ],
+        "fa": [
+          14,
+          80
+        ],
+        "face": "focus",
+        "ground": false,
+        "flare": 1
+      },
+      "targets": {
+        "nl": [
+          5,
+          10.5
+        ],
+        "fl": [
+          -5,
+          1.6
+        ]
+      }
+    },
+    {
+      "tick": 21,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 14.8,
+        "lean": 32,
+        "yaw": 0,
+        "na": [
+          -59,
+          59
+        ],
+        "fa": [
+          54,
+          85
+        ],
+        "face": "focus",
+        "ground": false,
+        "flare": 1
+      },
+      "targets": {
+        "nl": [
+          11,
+          4.5
+        ],
+        "fl": [
+          -12,
+          1.6
+        ]
+      }
+    }
+  ]
+}

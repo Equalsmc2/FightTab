@@ -1,0 +1,6 @@
+const fs=require('fs'),path=require('path'),root=path.resolve(__dirname,'../../..');
+const FT=require(path.join(root,'tests/load.cjs'));for(const f of ['canary-art','hair-physics','char-reforged','canary-anim'])require(path.join(root,'docs/js',f+'.js'));
+const R=FT.CharReforged,A=FT.CanaryAnim,M=require(path.join(root,'tools/animation/motion-api.cjs'));const out=process.argv[2]||__dirname;fs.mkdirSync(out,{recursive:true});const raw=[],meta=[];
+for(let team=0;team<2;team++)for(const [name,yaw] of [['Front',90],['Three-quarter',48],['Profile',0],['Rear',270]]){const p={...A.P.ready,yaw,face:'side'},r=new R.Ras(R.W,R.H,2);R.paint(r,p,FT.CanaryArt.UNIFORMS[team],{});raw.push(Buffer.from(r.u.buffer));meta.push({name,team});}
+fs.writeFileSync(path.join(out,'poses.raw'),Buffer.concat(raw));fs.writeFileSync(path.join(out,'poses.json'),JSON.stringify({w:R.W*2,h:R.H*2,meta}));
+for(const name of ['run','slide-runtime','kick','throw']){const recipe=JSON.parse(fs.readFileSync(path.join(root,'tools/animation/motion-examples',name+'.json')));const result=M.render(recipe,0,2);fs.writeFileSync(path.join(out,name+'.raw'),result.raw);fs.writeFileSync(path.join(out,name+'.json'),JSON.stringify(result.meta));console.log(name,result.meta.audit);}

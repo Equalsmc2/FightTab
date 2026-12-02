@@ -1,0 +1,6 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const FT=require('./load.cjs');for(const n of ['canary-art','hair-physics','char-reforged','canary-anim'])require('../docs/js/'+n+'.js');
+const A=FT.CanaryAnim,R=FT.CharReforged,C=FT.AnimCore;
+const f={state:'stand',char:'canary',grounded:true,face:1,vx:6,held:FT.util.B.right,banner:-1};
+test('inertial gait responds to acceleration, settles, and resets outside free locomotion',()=>{const a={};for(let i=0;i<20;i++)C.track(a,{...f,vx:1+i*.25},1/60);assert.ok(a.gaitPhysics.lean>0);for(let i=0;i<100;i++)C.track(a,f,1/60);assert.ok(Math.abs(a.gaitPhysics.lean)<.01);C.track(a,{...f,state:'slide'},1/60);assert.equal(a.gaitPhysics,null);});
+test('continuous gait has finite reachable anatomical poses across speed and terrain',()=>{for(const face of [-1,1])for(const grade of [-.4,0,.4])for(const blend of [0,.5,1])for(let i=0;i<160;i++){const a={phase:'run',gaitPhysics:{u:i/160,blend,lean:4,arm:2}};const p=R.preparePose(A.pose({...f,face,vx:face*6,held:face===1?FT.util.B.right:FT.util.B.left,ground:{kind:'stairs',x0:0,x1:100,y0:0,y1:grade*100}},{anim:a}));for(const n of ['nl','fl']){assert.ok(p[n].every(Number.isFinite));assert.ok(p[n][1]<=0&&p[n][1]>=-130);}}});

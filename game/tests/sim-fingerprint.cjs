@@ -34,5 +34,6 @@ function scenario(seed) {
   return hash(fp.join("") + state(w));
 }
 const result = [1, 7, 42].map(scenario).join("-");
+function manualFingerprint(){const previous=FT.moveHitboxes;try{FT.moveHitboxes=m=>m.hit;return [1,7,42].map(scenario).join("-");}finally{FT.moveHitboxes=previous;}}
 if (require.main === module) console.log(result);
-module.exports = { scenario, fingerprint: () => result };
+module.exports = { scenario, fingerprint: () => result, manualFingerprint };

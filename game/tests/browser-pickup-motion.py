@@ -34,7 +34,7 @@ with sync_playwright() as pw:
  for name,vals in result['out'].items(): print(name,':',', '.join(vals))
  assert all(any(s in x for x in result['out'][k]) for k,s in [('run','pivot'),('short hop','short hop'),('full jump','stand jump rise'),('air dash','air dash up'),('double jump','double jump'),('vault','vault'),('slide','floor slide'),('wall kick','wall kick'),('mantle','mantle'),('rope','rope climb'),('net','prepare throw'),('counter','counter whiff'),('heavy throw','heavy heave'),('combo','contact')])
  assert not errors,errors
- out=root/'screenshots'/'motion'/'verified-1.5.1';out.mkdir(exist_ok=True)
+ out=root/'screenshots'/'motion'/'verified-1.5.1';out.mkdir(exist_ok=True,parents=True)
  for i,(name,data) in enumerate(result['images'].items()): (out/(str(i).zfill(2)+'-'+name.replace(' ','-')+'.png')).write_bytes(base64.b64decode(data.split(',')[1]))
  (out/'coverage.json').write_text(json.dumps(result['out'],indent=2));b.close()
  print('PASS live renderer dispatch, canvas draws and actual simulation input sequences')

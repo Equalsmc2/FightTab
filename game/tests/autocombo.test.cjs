@@ -9,3 +9,11 @@ test('hold does not repeat and whiff cannot cancel into followup',()=>{let {w,a}
 test('manual direction overrides chain; opt-out flag prevents repeat cancel',()=>{let {w,a,d}=setup();firstHit(w,a,d);w.step({0:B.light|B.right});run(w,9,B.right);assert.equal(a.move,'6L');({w,a,d}=setup());firstHit(w,a,d,B.light,NO_AUTO);w.step({0:B.light|NO_AUTO});run(w,10,NO_AUTO);assert.equal(a.move,'5L');assert.equal(a.atkSerial,1);});
 test('manual medium branch remains available, no auto followup after branch',()=>{const {w,a,d}=setup();firstHit(w,a,d);w.step({0:B.medium});run(w,9);assert.equal(a.move,'5M');assert.deepEqual(a.chain,['5L','5M']);});
 test('ability rev only starts on explicit E input during hit-confirm',()=>{const {w,a,d}=setup();firstHit(w,a,d);w.step({0:B.ability});run(w,145,B.ability);assert.equal(a.state,'stopwind');assert.ok(a.stopCharge>=120);assert.equal(w.stops.length,0);run(w,1);const n=a.stopCharge;w.step({0:B.ability});run(w,3);assert.equal(w.stops[0].max,n);assert.equal(a.stopCharge,0);});
+
+test('early heavy re-press survives startup, but cannot create a repeat on whiff',()=>{
+ const {w,a}=setup();w.step({0:B.heavy});w.step({0:0});w.step({0:B.heavy});run(w,25);assert.ok(a.chain.includes('acH2'));
+ const miss=setup(false,450);miss.w.step({0:B.heavy});miss.w.step({0:0});miss.w.step({0:B.heavy});run(miss.w,65);assert.equal(miss.a.atkSerial,1);
+});
+test('prop and ally release poses do not generate phantom normal hitboxes',()=>{
+ const {a}=setup();for(const tag of ['throwprop','throwally','throwbanner','throw']){Object.assign(a,{state:'attack',move:'5L',sf:P.moves['5L'].s,chain:[tag],hitstop:0,frozen:false});assert.equal(FT.Fighter.activeBoxes(a).length,0,tag);}
+});

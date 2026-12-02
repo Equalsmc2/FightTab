@@ -1,0 +1,260 @@
+{
+  "schema": 2,
+  "name": "Athletic run — grounded contact, measured cadence",
+  "duration": 32,
+  "loop": true,
+  "rootVelocity": [
+    3.3333333333333335,
+    0
+  ],
+  "keys": [
+    {
+      "tick": 0,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17.2,
+        "lean": 18,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 0,
+        "ground": false,
+        "na": [
+          -34,
+          82
+        ],
+        "fa": [
+          29,
+          88
+        ]
+      },
+      "targets": {
+        "nl": [
+          10.5,
+          1.6
+        ],
+        "fl": [
+          -10,
+          3.4
+        ]
+      }
+    },
+    {
+      "tick": 4,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16.9,
+        "lean": 21,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 0,
+        "ground": false,
+        "na": [
+          -17,
+          87
+        ],
+        "fa": [
+          16,
+          90
+        ]
+      },
+      "targets": {
+        "nl": [
+          3.5,
+          1.6
+        ],
+        "fl": [
+          -6,
+          5.5
+        ]
+      }
+    },
+    {
+      "tick": 8,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17.4,
+        "lean": 21,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 0,
+        "ground": false,
+        "na": [
+          10,
+          87
+        ],
+        "fa": [
+          -13,
+          84
+        ]
+      },
+      "targets": {
+        "nl": [
+          -3.5,
+          1.6
+        ],
+        "fl": [
+          4.5,
+          6.4
+        ]
+      }
+    },
+    {
+      "tick": 12,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17.2,
+        "lean": 18,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 0,
+        "ground": false,
+        "na": [
+          30,
+          89
+        ],
+        "fa": [
+          -33,
+          82
+        ]
+      },
+      "targets": {
+        "nl": [
+          -10.5,
+          1.6
+        ],
+        "fl": [
+          10,
+          3.3
+        ]
+      }
+    },
+    {
+      "tick": 16,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17.2,
+        "lean": 18,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 0,
+        "ground": false,
+        "na": [
+          29,
+          88
+        ],
+        "fa": [
+          -34,
+          82
+        ]
+      },
+      "targets": {
+        "nl": [
+          -10,
+          3.4
+        ],
+        "fl": [
+          10.5,
+          1.6
+        ]
+      }
+    },
+    {
+      "tick": 20,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16.9,
+        "lean": 21,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 0,
+        "ground": false,
+        "na": [
+          16,
+          90
+        ],
+        "fa": [
+          -17,
+          87
+        ]
+      },
+      "targets": {
+        "nl": [
+          -6,
+          5.5
+        ],
+        "fl": [
+          3.5,
+          1.6
+        ]
+      }
+    },
+    {
+      "tick": 24,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17.4,
+        "lean": 21,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 0,
+        "ground": false,
+        "na": [
+          -13,
+          84
+        ],
+        "fa": [
+          10,
+          87
+        ]
+      },
+      "targets": {
+        "nl": [
+          4.5,
+          6.4
+        ],
+        "fl": [
+          -3.5,
+          1.6
+        ]
+      }
+    },
+    {
+      "tick": 28,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17.2,
+        "lean": 18,
+        "yaw": 0,
+        "face": "focus",
+        "flare": 0,
+        "ground": false,
+        "na": [
+          -33,
+          82
+        ],
+        "fa": [
+          30,
+          89
+        ]
+      },
+      "targets": {
+        "nl": [
+          10,
+          3.3
+        ],
+        "fl": [
+          -10.5,
+          1.6
+        ]
+      }
+    }
+  ]
+}

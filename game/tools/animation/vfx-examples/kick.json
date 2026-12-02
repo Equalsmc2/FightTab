@@ -1,0 +1,463 @@
+{
+  "schema": 2,
+  "name": "Turning kick • plant, chamber, snap",
+  "duration": 36,
+  "move": "5H",
+  "floor": true,
+  "keys": [
+    {
+      "tick": 0,
+      "root": [
+        0,
+        0
+      ],
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "y": 18,
+        "lean": 3,
+        "yaw": -8,
+        "nl": [
+          18,
+          -32
+        ],
+        "fl": [
+          -8,
+          -10
+        ],
+        "na": [
+          12,
+          66
+        ],
+        "fa": [
+          -10,
+          65
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 5,
+      "root": [
+        -2,
+        0
+      ],
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "y": 16,
+        "lean": -7,
+        "yaw": -35,
+        "nl": [
+          35,
+          -74
+        ],
+        "fl": [
+          -12,
+          -12
+        ],
+        "na": [
+          -35,
+          85
+        ],
+        "fa": [
+          55,
+          75
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 9,
+      "root": [
+        -1,
+        0
+      ],
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "y": 18,
+        "lean": -14,
+        "yaw": -28,
+        "nl": [
+          94,
+          -124
+        ],
+        "fl": [
+          -8,
+          -5
+        ],
+        "na": [
+          -48,
+          55
+        ],
+        "fa": [
+          70,
+          58
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 11,
+      "root": [
+        2,
+        0
+      ],
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "y": 18.8,
+        "lean": -18,
+        "yaw": 9,
+        "nl": [
+          101,
+          -27
+        ],
+        "fl": [
+          -8,
+          -5
+        ],
+        "na": [
+          -72,
+          45
+        ],
+        "fa": [
+          65,
+          45
+        ],
+        "ground": false,
+        "face": "focus",
+        "smear": [
+          "nl",
+          [
+            94,
+            -124
+          ]
+        ],
+        "point": "n"
+      }
+    },
+    {
+      "tick": 12,
+      "root": [
+        3,
+        0
+      ],
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "y": 19,
+        "lean": -23,
+        "yaw": 13,
+        "nl": [
+          105,
+          -5
+        ],
+        "fl": [
+          -8,
+          -5
+        ],
+        "na": [
+          -78,
+          42
+        ],
+        "fa": [
+          56,
+          58
+        ],
+        "ground": false,
+        "face": "focus",
+        "point": "n"
+      }
+    },
+    {
+      "tick": 14,
+      "root": [
+        3.5,
+        0
+      ],
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "y": 19,
+        "lean": -20,
+        "yaw": 19,
+        "nl": [
+          107,
+          -8
+        ],
+        "fl": [
+          -8,
+          -5
+        ],
+        "na": [
+          -66,
+          52
+        ],
+        "fa": [
+          49,
+          60
+        ],
+        "ground": false,
+        "face": "focus",
+        "point": "n"
+      }
+    },
+    {
+      "tick": 16,
+      "root": [
+        3,
+        0
+      ],
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "y": 18,
+        "lean": -14,
+        "yaw": 33,
+        "nl": [
+          97,
+          -48
+        ],
+        "fl": [
+          -8,
+          -5
+        ],
+        "na": [
+          -36,
+          75
+        ],
+        "fa": [
+          35,
+          80
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 20,
+      "root": [
+        2,
+        0
+      ],
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "y": 17,
+        "lean": -4,
+        "yaw": 35,
+        "nl": [
+          57,
+          -100
+        ],
+        "fl": [
+          -8,
+          -5
+        ],
+        "na": [
+          -22,
+          72
+        ],
+        "fa": [
+          32,
+          70
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 25,
+      "root": [
+        1,
+        0
+      ],
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "y": 16,
+        "lean": 9,
+        "yaw": 8,
+        "nl": [
+          30,
+          -46
+        ],
+        "fl": [
+          -8,
+          -5
+        ],
+        "na": [
+          20,
+          62
+        ],
+        "fa": [
+          -12,
+          75
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 31,
+      "root": [
+        0,
+        0
+      ],
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "y": 18,
+        "lean": 3,
+        "yaw": 0,
+        "nl": [
+          15,
+          -24
+        ],
+        "fl": [
+          -8,
+          -5
+        ],
+        "na": [
+          8,
+          40
+        ],
+        "fa": [
+          -6,
+          36
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 35,
+      "root": [
+        0,
+        0
+      ],
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "y": 18,
+        "lean": 3,
+        "yaw": 0,
+        "nl": [
+          12,
+          -18
+        ],
+        "fl": [
+          -12,
+          -2
+        ],
+        "na": [
+          8,
+          38
+        ],
+        "fa": [
+          -6,
+          32
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    }
+  ],
+  "locks": [
+    {
+      "limb": "fl",
+      "from": 0,
+      "to": 30,
+      "at": [
+        -4,
+        1.6
+      ]
+    }
+  ],
+  "events": [
+    {
+      "tick": 12,
+      "type": "contact",
+      "label": "5H active"
+    }
+  ],
+  "vfx": [
+    {
+      "id": "boot-arc",
+      "kind": "trail",
+      "tick": 8,
+      "duration": 7,
+      "anchor": "nl.tip",
+      "params": {
+        "length": 6,
+        "width": 3,
+        "color": "#e9bd69"
+      },
+      "offset": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "contact",
+      "kind": "impact",
+      "tick": 12,
+      "duration": 13,
+      "anchor": "contact",
+      "params": {},
+      "offset": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "sparks",
+      "kind": "particles",
+      "tick": 12,
+      "duration": 23,
+      "anchor": "contact",
+      "params": {
+        "count": 27,
+        "angle": 12,
+        "spread": 150,
+        "speed": 3.5
+      },
+      "offset": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "camera-hit",
+      "kind": "camera",
+      "tick": 12,
+      "duration": 11,
+      "anchor": "contact",
+      "params": {
+        "strength": 3,
+        "zoom": 0.05
+      },
+      "offset": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "impact-sound",
+      "kind": "sound",
+      "tick": 12,
+      "duration": 14,
+      "anchor": "contact",
+      "params": {},
+      "offset": [
+        0,
+        0
+      ]
+    }
+  ]
+}

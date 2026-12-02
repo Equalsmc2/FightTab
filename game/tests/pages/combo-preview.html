@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0;background:#efece4"><canvas id="c" width="560" height="280"></canvas>
-<script src="../../docs/js/util.js"></script><script src="../../docs/js/campus.js"></script><script src="../../docs/js/moves.js"></script><script src="../../docs/js/sim.js"></script><script src="../../docs/js/fighter.js"></script><script src="../../docs/js/char.js"></script><script src="../../docs/js/char-yomi.js"></script>
+<script src="../../docs/js/util.js"></script><script src="../../docs/js/campus.js"></script><script src="../../docs/js/moves.js"></script><script src="../../docs/js/sim.js"></script><script src="../../docs/js/fighter.js"></script><script src="../legacy-art/char.js"></script><script src="../legacy-art/char-yomi.js"></script>
 <script>
 const ctx=c.getContext('2d'), {B}=FT.util, P=FT.fighters.canary;
 window.preview=(r)=>{const w=new FT.World({seed:9,noProps:true,mode:'practice'}),a=w.addFighter({seat:0,team:0}),d=w.addFighter({seat:1,team:1}),air=r.startsWith('j'),x=FT.campus.rooms[1].x0+300,y=air?-220:0;for(const [f,dx,face] of [[a,0,1],[d,35,-1]])Object.assign(f,{x:x+dx,y,vx:0,vy:0,face,grounded:!air,ground:null,state:air?'air':'stand',room:w.roomAt(x,y-30)});const b=B[{L:'light',M:'medium',H:'heavy'}[r.slice(-1)]],frames=[];let next=false,n=0,flash=0,hitX=0,hitY=0;

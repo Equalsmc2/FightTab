@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "name": "Aerial feint / recoil and recovery",
+  "duration": 48,
+  "loop": false,
+  "keys": [
+    {
+      "tick": 0,
+      "base": "squat",
+      "ease": "hold",
+      "pose": {}
+    },
+    {
+      "tick": 4,
+      "base": "rise",
+      "ease": "smooth",
+      "pose": {
+        "na": [
+          110,
+          40
+        ],
+        "fa": [
+          -25,
+          75
+        ]
+      }
+    },
+    {
+      "tick": 10,
+      "base": "apex",
+      "ease": "hold",
+      "pose": {
+        "yaw": -38,
+        "lean": -12,
+        "na": [
+          -35,
+          95
+        ],
+        "fa": [
+          50,
+          70
+        ]
+      }
+    },
+    {
+      "tick": 14,
+      "base": "apex",
+      "ease": "hold",
+      "pose": {
+        "yaw": 45,
+        "lean": 20,
+        "nl": [
+          115,
+          -35
+        ],
+        "fl": [
+          -25,
+          -60
+        ],
+        "na": [
+          -45,
+          25
+        ],
+        "fa": [
+          95,
+          20
+        ]
+      }
+    },
+    {
+      "tick": 18,
+      "base": "airdash",
+      "ease": "smooth",
+      "pose": {
+        "lean": 25,
+        "nl": [
+          85,
+          -50
+        ],
+        "fl": [
+          -65,
+          -30
+        ]
+      }
+    },
+    {
+      "tick": 27,
+      "base": "fall",
+      "ease": "smooth",
+      "pose": {
+        "lean": 8
+      }
+    },
+    {
+      "tick": 36,
+      "base": "land",
+      "ease": "smooth",
+      "pose": {}
+    },
+    {
+      "tick": 44,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {}
+    }
+  ]
+}

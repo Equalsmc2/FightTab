@@ -1,0 +1,95 @@
+{
+ "ver": [
+  "1.15.4-performance-reforging",
+  false
+ ],
+ "log": [
+  [
+   "start",
+   [
+    "stand",
+    120,
+    0,
+    1
+   ]
+  ],
+  [
+   "run right",
+   [
+    "stand",
+    402,
+    0,
+    1
+   ]
+  ],
+  [
+   "slide",
+   [
+    "stand",
+    577,
+    0,
+    1
+   ]
+  ],
+  [
+   "double jump",
+   [
+    "air",
+    580,
+    -150,
+    1
+   ]
+  ],
+  [
+   "KeyJ",
+   [
+    "stand",
+    580,
+    -100,
+    1
+   ]
+  ],
+  [
+   "KeyK",
+   [
+    "stand",
+    608,
+    -128,
+    1
+   ]
+  ],
+  [
+   "KeyL",
+   [
+    "attack",
+    608,
+    -128,
+    1
+   ]
+  ],
+  [
+   "turn + heavy (roundhouse)",
+   [
+    "attack",
+    436,
+    0,
+    -1
+   ]
+  ],
+  [
+   "ability (time stop)",
+   [
+    "stand",
+    436,
+    0,
+    -1
+   ]
+  ]
+ ],
+ "fps": "60 FPS",
+ "world": {
+  "tick": 667,
+  "fighters": 8
+ },
+ "errs": []
+}

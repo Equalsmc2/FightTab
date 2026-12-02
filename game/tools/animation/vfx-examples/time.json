@@ -1,0 +1,116 @@
+{
+  "schema": 2,
+  "name": "Time distortion study",
+  "duration": 72,
+  "floor": true,
+  "keys": [
+    {
+      "tick": 0,
+      "base": "ready",
+      "ease": "hold"
+    },
+    {
+      "tick": 12,
+      "base": "guard",
+      "ease": "hold"
+    },
+    {
+      "tick": 40,
+      "base": "guard",
+      "ease": "hold"
+    },
+    {
+      "tick": 56,
+      "base": "ready",
+      "ease": "hold"
+    }
+  ],
+  "vfx": [
+    {
+      "id": "wave",
+      "kind": "screen",
+      "tick": 12,
+      "duration": 42,
+      "anchor": "hip",
+      "params": {
+        "mode": "ripple",
+        "strength": 1,
+        "radius": 90
+      },
+      "offset": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "inversion",
+      "kind": "screen",
+      "tick": 17,
+      "duration": 32,
+      "anchor": "hip",
+      "params": {
+        "mode": "invert",
+        "strength": 0.8,
+        "radius": 67
+      },
+      "offset": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rgb-release",
+      "kind": "screen",
+      "tick": 46,
+      "duration": 19,
+      "anchor": "hip",
+      "params": {
+        "mode": "rgb",
+        "strength": 0.9,
+        "radius": 80
+      },
+      "offset": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "clock-sparks",
+      "kind": "particles",
+      "tick": 12,
+      "duration": 36,
+      "anchor": "hip",
+      "params": {
+        "count": 36,
+        "angle": 0,
+        "spread": 360,
+        "speed": 1.5,
+        "gravity": -0.035,
+        "drag": 0.95,
+        "size": 2,
+        "color": "#f4e9ad",
+        "endColor": "#699fc1"
+      },
+      "offset": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "time-tone",
+      "kind": "sound",
+      "tick": 12,
+      "duration": 42,
+      "anchor": "hip",
+      "params": {
+        "voice": "chime",
+        "gain": 0.5,
+        "pitch": 0.8
+      },
+      "offset": [
+        0,
+        0
+      ]
+    }
+  ]
+}

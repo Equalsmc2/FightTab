@@ -1,0 +1,1073 @@
+[
+  {
+    "move": "5L",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 14.196,
+      "acceleration": 19.7,
+      "jerk": 27.275,
+      "reachGap": 0,
+      "footSlip": 2.26
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "6L",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 8.111,
+      "acceleration": 4.867,
+      "jerk": 8.063,
+      "reachGap": 0,
+      "footSlip": 1.618
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "8L",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 1
+    },
+    "max": {
+      "step": 18.602,
+      "acceleration": 13.173,
+      "jerk": 18.134,
+      "reachGap": 0,
+      "footSlip": 1.939
+    },
+    "issues": [
+      {
+        "code": "motion-reversal",
+        "tick": 14,
+        "joint": "na",
+        "value": 4.613,
+        "limit": 3,
+        "severity": "review",
+        "detail": "May be intended for spins, multi-hit attacks or recovery."
+      }
+    ],
+    "reversals": [
+      {
+        "tick": 14,
+        "from": 12,
+        "peakTick": 9,
+        "amount": 4.613
+      }
+    ]
+  },
+  {
+    "move": "2L",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 1
+    },
+    "max": {
+      "step": 13.124,
+      "acceleration": 10.096,
+      "jerk": 14.516,
+      "reachGap": 0,
+      "footSlip": 4.046
+    },
+    "issues": [
+      {
+        "code": "support-slip",
+        "tick": 12,
+        "joint": "nl",
+        "value": 4.046,
+        "limit": 4,
+        "severity": "review",
+        "detail": "Root path is authored/preview data; no live floor friction inference."
+      }
+    ],
+    "reversals": []
+  },
+  {
+    "move": "5M",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 7.577,
+      "acceleration": 3.977,
+      "jerk": 4.305,
+      "reachGap": 0,
+      "footSlip": 1.704
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "6M",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 7.523,
+      "acceleration": 9.296,
+      "jerk": 13.271,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "8M",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 1
+    },
+    "max": {
+      "step": 13.569,
+      "acceleration": 7.535,
+      "jerk": 10.633,
+      "reachGap": 0,
+      "footSlip": 0.829
+    },
+    "issues": [
+      {
+        "code": "motion-reversal",
+        "tick": 20,
+        "joint": "na",
+        "value": 4.313,
+        "limit": 3,
+        "severity": "review",
+        "detail": "May be intended for spins, multi-hit attacks or recovery."
+      }
+    ],
+    "reversals": [
+      {
+        "tick": 20,
+        "from": 17,
+        "peakTick": 13,
+        "amount": 4.313
+      }
+    ]
+  },
+  {
+    "move": "2M",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 12.654,
+      "acceleration": 7.776,
+      "jerk": 9.626,
+      "reachGap": 0,
+      "footSlip": 2.042
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "5H",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 1
+    },
+    "max": {
+      "step": 15.41,
+      "acceleration": 16.892,
+      "jerk": 20.316,
+      "reachGap": 0,
+      "footSlip": 3.147
+    },
+    "issues": [
+      {
+        "code": "motion-reversal",
+        "tick": 29,
+        "joint": "nl",
+        "value": 5.759,
+        "limit": 3,
+        "severity": "review",
+        "detail": "May be intended for spins, multi-hit attacks or recovery."
+      }
+    ],
+    "reversals": [
+      {
+        "tick": 29,
+        "from": 26,
+        "peakTick": 15,
+        "amount": 5.759
+      }
+    ]
+  },
+  {
+    "move": "6H",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 9.276,
+      "acceleration": 7.238,
+      "jerk": 9.083,
+      "reachGap": 0,
+      "footSlip": 3.242
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "8H",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 1
+    },
+    "max": {
+      "step": 9.572,
+      "acceleration": 9.572,
+      "jerk": 11.552,
+      "reachGap": 0,
+      "footSlip": 3.621
+    },
+    "issues": [
+      {
+        "code": "motion-reversal",
+        "tick": 26,
+        "joint": "na",
+        "value": 3.743,
+        "limit": 3,
+        "severity": "review",
+        "detail": "May be intended for spins, multi-hit attacks or recovery."
+      }
+    ],
+    "reversals": [
+      {
+        "tick": 26,
+        "from": 23,
+        "peakTick": 14,
+        "amount": 3.743
+      }
+    ]
+  },
+  {
+    "move": "2H",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 3
+    },
+    "max": {
+      "step": 9.06,
+      "acceleration": 7.256,
+      "jerk": 11.672,
+      "reachGap": 0,
+      "footSlip": 4.478
+    },
+    "issues": [
+      {
+        "code": "support-slip",
+        "tick": 4,
+        "joint": "fl",
+        "value": 4.128,
+        "limit": 4,
+        "severity": "review",
+        "detail": "Root path is authored/preview data; no live floor friction inference."
+      },
+      {
+        "code": "support-slip",
+        "tick": 5,
+        "joint": "fl",
+        "value": 4.478,
+        "limit": 4,
+        "severity": "review",
+        "detail": "Root path is authored/preview data; no live floor friction inference."
+      },
+      {
+        "code": "support-slip",
+        "tick": 6,
+        "joint": "fl",
+        "value": 4.325,
+        "limit": 4,
+        "severity": "review",
+        "detail": "Root path is authored/preview data; no live floor friction inference."
+      }
+    ],
+    "reversals": []
+  },
+  {
+    "move": "jL",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 18.84,
+      "acceleration": 16.595,
+      "jerk": 22.618,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "j8L",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 24.485,
+      "acceleration": 18.851,
+      "jerk": 30.221,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "j2L",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 1
+    },
+    "max": {
+      "step": 15.14,
+      "acceleration": 11.536,
+      "jerk": 14.705,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [
+      {
+        "code": "motion-reversal",
+        "tick": 17,
+        "joint": "nl",
+        "value": 5.413,
+        "limit": 3,
+        "severity": "review",
+        "detail": "May be intended for spins, multi-hit attacks or recovery."
+      }
+    ],
+    "reversals": [
+      {
+        "tick": 17,
+        "from": 14,
+        "peakTick": 9,
+        "amount": 5.413
+      }
+    ]
+  },
+  {
+    "move": "jM",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 8.885,
+      "acceleration": 4.869,
+      "jerk": 8.602,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "j8M",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 21.283,
+      "acceleration": 16.051,
+      "jerk": 24.373,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "j2M",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 7.907,
+      "acceleration": 5.994,
+      "jerk": 7.911,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "jH",
+    "counts": {
+      "error": 0,
+      "warning": 1,
+      "review": 2
+    },
+    "max": {
+      "step": 19.459,
+      "acceleration": 25.698,
+      "jerk": 32.525,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [
+      {
+        "code": "acceleration-spike",
+        "tick": 30,
+        "joint": "nl.mid",
+        "value": 25.698,
+        "limit": 24,
+        "severity": "warning",
+        "detail": ""
+      },
+      {
+        "code": "motion-reversal",
+        "tick": 30,
+        "joint": "nl",
+        "value": 15.287,
+        "limit": 3,
+        "severity": "review",
+        "detail": "May be intended for spins, multi-hit attacks or recovery."
+      },
+      {
+        "code": "depth-crossing",
+        "tick": 29,
+        "joint": "nl",
+        "value": 21.974,
+        "limit": 12,
+        "severity": "review",
+        "detail": "Check foreground occlusion; not proof of incorrect paint order."
+      }
+    ],
+    "reversals": [
+      {
+        "tick": 30,
+        "from": 29,
+        "peakTick": 15,
+        "amount": 15.287
+      }
+    ]
+  },
+  {
+    "move": "j8H",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 20.141,
+      "acceleration": 19.685,
+      "jerk": 31.296,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "j2H",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 11.776,
+      "acceleration": 11.912,
+      "jerk": 22.541,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "acL2",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 16.793,
+      "acceleration": 20.841,
+      "jerk": 34.787,
+      "reachGap": 0,
+      "footSlip": 2.253
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "acL3",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 10.543,
+      "acceleration": 7.998,
+      "jerk": 10.838,
+      "reachGap": 0,
+      "footSlip": 2.369
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "acL4",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 9.276,
+      "acceleration": 6.28,
+      "jerk": 10.443,
+      "reachGap": 0,
+      "footSlip": 1.58
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "acM2",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 11.974,
+      "acceleration": 9.49,
+      "jerk": 12.601,
+      "reachGap": 0,
+      "footSlip": 1.393
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "acM3",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 1
+    },
+    "max": {
+      "step": 15.497,
+      "acceleration": 9.832,
+      "jerk": 15.548,
+      "reachGap": 0,
+      "footSlip": 0.742
+    },
+    "issues": [
+      {
+        "code": "motion-reversal",
+        "tick": 22,
+        "joint": "na",
+        "value": 4.429,
+        "limit": 3,
+        "severity": "review",
+        "detail": "May be intended for spins, multi-hit attacks or recovery."
+      }
+    ],
+    "reversals": [
+      {
+        "tick": 22,
+        "from": 18,
+        "peakTick": 12,
+        "amount": 4.429
+      }
+    ]
+  },
+  {
+    "move": "acH2",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 7.013,
+      "acceleration": 7.283,
+      "jerk": 7.754,
+      "reachGap": 0,
+      "footSlip": 1.478
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "acH3",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 8.136,
+      "acceleration": 4.304,
+      "jerk": 6.195,
+      "reachGap": 0,
+      "footSlip": 1.443
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "ajL2",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 16.698,
+      "acceleration": 20.454,
+      "jerk": 34.42,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "ajL3",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 11.233,
+      "acceleration": 7.807,
+      "jerk": 9.59,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "ajM2",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 9,
+      "acceleration": 5.591,
+      "jerk": 5.886,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "ajM3",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 17.673,
+      "acceleration": 12.028,
+      "jerk": 17.538,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "ajH2",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 9.224,
+      "acceleration": 11.634,
+      "jerk": 12.968,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "ajH3",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 13.799,
+      "acceleration": 7.526,
+      "jerk": 7.602,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "liftPalm",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 2
+    },
+    "max": {
+      "step": 21.228,
+      "acceleration": 15.378,
+      "jerk": 27.532,
+      "reachGap": 0,
+      "footSlip": 4.963
+    },
+    "issues": [
+      {
+        "code": "support-slip",
+        "tick": 2,
+        "joint": "fl",
+        "value": 4.963,
+        "limit": 4,
+        "severity": "review",
+        "detail": "Root path is authored/preview data; no live floor friction inference."
+      },
+      {
+        "code": "motion-reversal",
+        "tick": 16,
+        "joint": "na",
+        "value": 4.152,
+        "limit": 3,
+        "severity": "review",
+        "detail": "May be intended for spins, multi-hit attacks or recovery."
+      }
+    ],
+    "reversals": [
+      {
+        "tick": 16,
+        "from": 14,
+        "peakTick": 8,
+        "amount": 4.152
+      }
+    ]
+  },
+  {
+    "move": "flightJab",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 11.553,
+      "acceleration": 19.047,
+      "jerk": 28.512,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "flightKnee",
+    "counts": {
+      "error": 0,
+      "warning": 0,
+      "review": 0
+    },
+    "max": {
+      "step": 16.924,
+      "acceleration": 14.632,
+      "jerk": 22.202,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [],
+    "reversals": []
+  },
+  {
+    "move": "flightSpin",
+    "counts": {
+      "error": 0,
+      "warning": 17,
+      "review": 4
+    },
+    "max": {
+      "step": 23.62,
+      "acceleration": 31.611,
+      "jerk": 46.745,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [
+      {
+        "code": "acceleration-spike",
+        "tick": 21,
+        "joint": "fa.tip",
+        "value": 28.812,
+        "limit": 24,
+        "severity": "warning",
+        "detail": ""
+      },
+      {
+        "code": "acceleration-spike",
+        "tick": 21,
+        "joint": "nl.mid",
+        "value": 26.214,
+        "limit": 24,
+        "severity": "warning",
+        "detail": ""
+      },
+      {
+        "code": "acceleration-spike",
+        "tick": 21,
+        "joint": "nl.tip",
+        "value": 27.646,
+        "limit": 24,
+        "severity": "warning",
+        "detail": ""
+      },
+      {
+        "code": "acceleration-spike",
+        "tick": 22,
+        "joint": "na.tip",
+        "value": 29.333,
+        "limit": 24,
+        "severity": "warning",
+        "detail": ""
+      },
+      {
+        "code": "jerk-spike",
+        "tick": 22,
+        "joint": "na.tip",
+        "value": 43.752,
+        "limit": 35,
+        "severity": "warning",
+        "detail": ""
+      },
+      {
+        "code": "acceleration-spike",
+        "tick": 22,
+        "joint": "fa.tip",
+        "value": 31.611,
+        "limit": 24,
+        "severity": "warning",
+        "detail": ""
+      },
+      {
+        "code": "jerk-spike",
+        "tick": 22,
+        "joint": "fa.tip",
+        "value": 46.745,
+        "limit": 35,
+        "severity": "warning",
+        "detail": ""
+      },
+      {
+        "code": "acceleration-spike",
+        "tick": 22,
+        "joint": "nl.mid",
+        "value": 28.988,
+        "limit": 24,
+        "severity": "warning",
+        "detail": ""
+      },
+      {
+        "code": "jerk-spike",
+        "tick": 22,
+        "joint": "nl.mid",
+        "value": 42.071,
+        "limit": 35,
+        "severity": "warning",
+        "detail": ""
+      },
+      {
+        "code": "acceleration-spike",
+        "tick": 22,
+        "joint": "nl.tip",
+        "value": 29.198,
+        "limit": 24,
+        "severity": "warning",
+        "detail": ""
+      },
+      {
+        "code": "jerk-spike",
+        "tick": 22,
+        "joint": "nl.tip",
+        "value": 44.704,
+        "limit": 35,
+        "severity": "warning",
+        "detail": ""
+      },
+      {
+        "code": "acceleration-spike",
+        "tick": 22,
+        "joint": "fl.mid",
+        "value": 26.574,
+        "limit": 24,
+        "severity": "warning",
+        "detail": ""
+      },
+      {
+        "code": "jerk-spike",
+        "tick": 22,
+        "joint": "fl.mid",
+        "value": 38.154,
+        "limit": 35,
+        "severity": "warning",
+        "detail": ""
+      },
+      {
+        "code": "jerk-spike",
+        "tick": 23,
+        "joint": "na.tip",
+        "value": 38.862,
+        "limit": 35,
+        "severity": "warning",
+        "detail": ""
+      },
+      {
+        "code": "jerk-spike",
+        "tick": 23,
+        "joint": "fa.tip",
+        "value": 38.885,
+        "limit": 35,
+        "severity": "warning",
+        "detail": ""
+      },
+      {
+        "code": "jerk-spike",
+        "tick": 23,
+        "joint": "nl.mid",
+        "value": 35.422,
+        "limit": 35,
+        "severity": "warning",
+        "detail": ""
+      },
+      {
+        "code": "jerk-spike",
+        "tick": 23,
+        "joint": "nl.tip",
+        "value": 36.251,
+        "limit": 35,
+        "severity": "warning",
+        "detail": ""
+      },
+      {
+        "code": "motion-reversal",
+        "tick": 21,
+        "joint": "nl",
+        "value": 7.884,
+        "limit": 3,
+        "severity": "review",
+        "detail": "May be intended for spins, multi-hit attacks or recovery."
+      },
+      {
+        "code": "depth-crossing",
+        "tick": 21,
+        "joint": "na",
+        "value": 13.392,
+        "limit": 12,
+        "severity": "review",
+        "detail": "Check foreground occlusion; not proof of incorrect paint order."
+      },
+      {
+        "code": "depth-crossing",
+        "tick": 21,
+        "joint": "fa",
+        "value": 18.366,
+        "limit": 12,
+        "severity": "review",
+        "detail": "Check foreground occlusion; not proof of incorrect paint order."
+      },
+      {
+        "code": "depth-crossing",
+        "tick": 21,
+        "joint": "nl",
+        "value": 22.949,
+        "limit": 12,
+        "severity": "review",
+        "detail": "Check foreground occlusion; not proof of incorrect paint order."
+      }
+    ],
+    "reversals": [
+      {
+        "tick": 21,
+        "from": 20,
+        "peakTick": 9,
+        "amount": 7.884
+      }
+    ]
+  },
+  {
+    "move": "flightMeteor",
+    "counts": {
+      "error": 0,
+      "warning": 1,
+      "review": 0
+    },
+    "max": {
+      "step": 21.233,
+      "acceleration": 22.293,
+      "jerk": 35.398,
+      "reachGap": 0,
+      "footSlip": 0
+    },
+    "issues": [
+      {
+        "code": "jerk-spike",
+        "tick": 3,
+        "joint": "nl.tip",
+        "value": 35.398,
+        "limit": 35,
+        "severity": "warning",
+        "detail": ""
+      }
+    ],
+    "reversals": []
+  }
+]

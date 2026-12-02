@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "name": "Turning kick / timing study",
+  "duration": 36,
+  "loop": false,
+  "keys": [
+    {
+      "tick": 0,
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "lean": -5,
+        "yaw": -30,
+        "na": [
+          -30,
+          80
+        ],
+        "fa": [
+          25,
+          90
+        ]
+      }
+    },
+    {
+      "tick": 6,
+      "base": "crouch",
+      "ease": "hold",
+      "pose": {
+        "y": 16,
+        "lean": -13,
+        "yaw": -55,
+        "nl": [
+          36,
+          -65
+        ],
+        "fl": [
+          -20,
+          -20
+        ],
+        "na": [
+          -48,
+          65
+        ],
+        "fa": [
+          65,
+          75
+        ]
+      }
+    },
+    {
+      "tick": 10,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 19,
+        "lean": -12,
+        "yaw": 20,
+        "nl": [
+          78,
+          -65
+        ],
+        "fl": [
+          -10,
+          -8
+        ],
+        "na": [
+          -55,
+          35
+        ],
+        "fa": [
+          60,
+          60
+        ]
+      }
+    },
+    {
+      "tick": 11,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 20,
+        "lean": -12,
+        "yaw": 40,
+        "nl": [
+          103,
+          -10
+        ],
+        "fl": [
+          -8,
+          -5
+        ],
+        "na": [
+          -45,
+          30
+        ],
+        "fa": [
+          65,
+          55
+        ],
+        "smear": [
+          "nl",
+          [
+            78,
+            -65
+          ]
+        ],
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 12,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 20,
+        "lean": -15,
+        "yaw": 18,
+        "nl": [
+          108,
+          -4
+        ],
+        "fl": [
+          -10,
+          -5
+        ],
+        "na": [
+          -55,
+          38
+        ],
+        "fa": [
+          75,
+          50
+        ],
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 16,
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "y": 19,
+        "lean": -8,
+        "yaw": -18,
+        "nl": [
+          75,
+          -85
+        ],
+        "fl": [
+          -12,
+          -10
+        ],
+        "na": [
+          -20,
+          65
+        ],
+        "fa": [
+          35,
+          70
+        ]
+      }
+    },
+    {
+      "tick": 24,
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "lean": 6,
+        "nl": [
+          35,
+          -48
+        ],
+        "fl": [
+          -14,
+          -10
+        ]
+      }
+    },
+    {
+      "tick": 33,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {}
+    }
+  ],
+  "move": "5H"
+}

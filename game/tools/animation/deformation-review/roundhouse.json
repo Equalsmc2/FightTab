@@ -1,0 +1,1292 @@
+{
+  "schema": 2,
+  "name": "roundhouse • connected deformation",
+  "move": "5H",
+  "duration": 36,
+  "keys": [
+    {
+      "tick": 0,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16.927,
+        "lean": -3,
+        "nl": [
+          46.298,
+          -69.01
+        ],
+        "fl": [
+          -6.684,
+          -44.988
+        ],
+        "na": [
+          -27,
+          91
+        ],
+        "fa": [
+          62,
+          92
+        ],
+        "yaw": -19,
+        "face": "focus",
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -6,
+        "neckPitch": 0.5
+      }
+    },
+    {
+      "tick": 1,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16.927,
+        "lean": -3,
+        "nl": [
+          46.298,
+          -69.01
+        ],
+        "fl": [
+          -6.684,
+          -44.988
+        ],
+        "na": [
+          -27,
+          91
+        ],
+        "fa": [
+          62,
+          92
+        ],
+        "yaw": -19,
+        "face": "focus",
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -6,
+        "neckPitch": 0.5
+      }
+    },
+    {
+      "tick": 2,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16.927,
+        "lean": -3,
+        "nl": [
+          46.298,
+          -69.01
+        ],
+        "fl": [
+          -6.684,
+          -44.988
+        ],
+        "na": [
+          -27,
+          91
+        ],
+        "fa": [
+          62,
+          92
+        ],
+        "yaw": -19,
+        "face": "focus",
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -6,
+        "neckPitch": 0.5
+      }
+    },
+    {
+      "tick": 3,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 13.547,
+        "lean": 18,
+        "nl": [
+          64.381,
+          -98.773
+        ],
+        "fl": [
+          -23.693,
+          -46.316
+        ],
+        "na": [
+          60,
+          58
+        ],
+        "fa": [
+          -24,
+          69
+        ],
+        "yaw": -32,
+        "face": "focus",
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 0.5,
+        "neckPitch": -2.5
+      }
+    },
+    {
+      "tick": 4,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 13.547,
+        "lean": 18,
+        "nl": [
+          64.381,
+          -98.773
+        ],
+        "fl": [
+          -23.693,
+          -46.316
+        ],
+        "na": [
+          60,
+          58
+        ],
+        "fa": [
+          -24,
+          69
+        ],
+        "yaw": -32,
+        "face": "focus",
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 0.5,
+        "neckPitch": -2.5
+      }
+    },
+    {
+      "tick": 5,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 13.547,
+        "lean": 18,
+        "nl": [
+          64.381,
+          -98.773
+        ],
+        "fl": [
+          -23.693,
+          -46.316
+        ],
+        "na": [
+          60,
+          58
+        ],
+        "fa": [
+          -24,
+          69
+        ],
+        "yaw": -32,
+        "face": "focus",
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 0.5,
+        "neckPitch": -2.5
+      }
+    },
+    {
+      "tick": 6,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 14.027,
+        "lean": 10,
+        "nl": [
+          110,
+          -120
+        ],
+        "fl": [
+          -14.001,
+          -56.253
+        ],
+        "na": [
+          -38,
+          67
+        ],
+        "fa": [
+          66,
+          58
+        ],
+        "yaw": -43,
+        "face": "focus",
+        "flare": 2,
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -2,
+        "neckPitch": -1.5
+      }
+    },
+    {
+      "tick": 7,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 14.027,
+        "lean": 10,
+        "nl": [
+          110,
+          -120
+        ],
+        "fl": [
+          -14.001,
+          -56.253
+        ],
+        "na": [
+          -38,
+          67
+        ],
+        "fa": [
+          66,
+          58
+        ],
+        "yaw": -43,
+        "face": "focus",
+        "flare": 2,
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -2,
+        "neckPitch": -1.5
+      }
+    },
+    {
+      "tick": 8,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 14.027,
+        "lean": 10,
+        "nl": [
+          110,
+          -120
+        ],
+        "fl": [
+          -14.001,
+          -56.253
+        ],
+        "na": [
+          -38,
+          67
+        ],
+        "fa": [
+          66,
+          58
+        ],
+        "yaw": -43,
+        "face": "focus",
+        "flare": 2,
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -2,
+        "neckPitch": -1.5
+      }
+    },
+    {
+      "tick": 9,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 14.326,
+        "lean": -14,
+        "nl": [
+          135,
+          -120
+        ],
+        "fl": [
+          -0.39,
+          -69.754
+        ],
+        "na": [
+          -84,
+          44
+        ],
+        "fa": [
+          105,
+          38
+        ],
+        "yaw": -13,
+        "face": "focus",
+        "flare": 3,
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -9,
+        "neckPitch": 2
+      }
+    },
+    {
+      "tick": 10,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 14.326,
+        "lean": -14,
+        "nl": [
+          135,
+          -120
+        ],
+        "fl": [
+          -0.39,
+          -69.754
+        ],
+        "na": [
+          -84,
+          44
+        ],
+        "fa": [
+          105,
+          38
+        ],
+        "yaw": -13,
+        "face": "focus",
+        "flare": 3,
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -9,
+        "neckPitch": 2
+      }
+    },
+    {
+      "tick": 11,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16.5,
+        "lean": -32,
+        "nl": [
+          109,
+          -9
+        ],
+        "fl": [
+          -2.974,
+          -52.292
+        ],
+        "na": [
+          -115,
+          31
+        ],
+        "fa": [
+          118,
+          32
+        ],
+        "yaw": 0,
+        "face": "focus",
+        "point": "n",
+        "flare": 4,
+        "smear": [
+          "nl",
+          [
+            46.298,
+            -69.01
+          ],
+          {
+            "kind": "ribbon",
+            "width": 7.5,
+            "trail": 1,
+            "curve": 28,
+            "palette": "cloth",
+            "bold": true
+          }
+        ],
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -9.5,
+        "neckPitch": 5
+      }
+    },
+    {
+      "tick": 12,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16.5,
+        "lean": -32,
+        "nl": [
+          110,
+          -3
+        ],
+        "fl": [
+          -2.974,
+          -52.292
+        ],
+        "na": [
+          -110,
+          34
+        ],
+        "fa": [
+          120,
+          32
+        ],
+        "yaw": 0,
+        "face": "focus",
+        "point": "n",
+        "flare": 4,
+        "tailSwing": 1,
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -2.5,
+        "neckPitch": 5
+      }
+    },
+    {
+      "tick": 13,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16.5,
+        "lean": -32,
+        "nl": [
+          110,
+          -3
+        ],
+        "fl": [
+          -2.974,
+          -52.292
+        ],
+        "na": [
+          -110,
+          34
+        ],
+        "fa": [
+          120,
+          32
+        ],
+        "yaw": 0,
+        "face": "focus",
+        "point": "n",
+        "flare": 4,
+        "tailSwing": 1,
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -2.5,
+        "neckPitch": 5
+      }
+    },
+    {
+      "tick": 14,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16.5,
+        "lean": -32,
+        "nl": [
+          110,
+          -3
+        ],
+        "fl": [
+          -2.974,
+          -52.292
+        ],
+        "na": [
+          -110,
+          34
+        ],
+        "fa": [
+          120,
+          32
+        ],
+        "yaw": 0,
+        "face": "focus",
+        "point": "n",
+        "flare": 4,
+        "tailSwing": 1,
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -2.5,
+        "neckPitch": 5
+      }
+    },
+    {
+      "tick": 15,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16.5,
+        "lean": -32,
+        "nl": [
+          110,
+          -3
+        ],
+        "fl": [
+          -2.974,
+          -52.292
+        ],
+        "na": [
+          -110,
+          34
+        ],
+        "fa": [
+          120,
+          32
+        ],
+        "yaw": 0,
+        "face": "focus",
+        "point": "n",
+        "flare": 4,
+        "tailSwing": 1,
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -2.5,
+        "neckPitch": 5
+      }
+    },
+    {
+      "tick": 16,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16.5,
+        "lean": -32,
+        "nl": [
+          110,
+          -3
+        ],
+        "fl": [
+          -2.974,
+          -52.292
+        ],
+        "na": [
+          -110,
+          34
+        ],
+        "fa": [
+          120,
+          32
+        ],
+        "yaw": 0,
+        "face": "focus",
+        "point": "n",
+        "flare": 4,
+        "tailSwing": 1,
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -9.5,
+        "neckPitch": 5
+      }
+    },
+    {
+      "tick": 17,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16.033,
+        "lean": -25,
+        "nl": [
+          105.229,
+          -37.181
+        ],
+        "fl": [
+          -1.099,
+          -57.605
+        ],
+        "na": [
+          -93,
+          44
+        ],
+        "fa": [
+          106,
+          42
+        ],
+        "yaw": 22,
+        "face": "focus",
+        "flare": 3,
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -5.5,
+        "neckPitch": 4
+      }
+    },
+    {
+      "tick": 18,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 15.167,
+        "lean": -25,
+        "nl": [
+          97.858,
+          -33.634
+        ],
+        "fl": [
+          0.625,
+          -65.274
+        ],
+        "na": [
+          -93,
+          44
+        ],
+        "fa": [
+          106,
+          42
+        ],
+        "yaw": 22,
+        "face": "focus",
+        "flare": 3,
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -5.5,
+        "neckPitch": 4
+      }
+    },
+    {
+      "tick": 19,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 14.7,
+        "lean": -25,
+        "nl": [
+          100,
+          -35
+        ],
+        "fl": [
+          -1.264,
+          -66.452
+        ],
+        "na": [
+          -93,
+          44
+        ],
+        "fa": [
+          106,
+          42
+        ],
+        "yaw": 22,
+        "face": "focus",
+        "flare": 3,
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -5.5,
+        "neckPitch": 4
+      }
+    },
+    {
+      "tick": 20,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 14.64,
+        "lean": -6,
+        "nl": [
+          105.455,
+          -86.861
+        ],
+        "fl": [
+          -1.116,
+          -66.995
+        ],
+        "na": [
+          -58,
+          63
+        ],
+        "fa": [
+          80,
+          61
+        ],
+        "yaw": 48,
+        "face": "focus",
+        "flare": 2,
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 0,
+        "neckPitch": 1
+      }
+    },
+    {
+      "tick": 21,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 14.509,
+        "lean": -6,
+        "nl": [
+          67.062,
+          -81.341
+        ],
+        "fl": [
+          -0.803,
+          -68.162
+        ],
+        "na": [
+          -58,
+          63
+        ],
+        "fa": [
+          80,
+          61
+        ],
+        "yaw": 48,
+        "face": "focus",
+        "flare": 2,
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 0,
+        "neckPitch": 1
+      }
+    },
+    {
+      "tick": 22,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 14.377,
+        "lean": -6,
+        "nl": [
+          67.841,
+          -82.428
+        ],
+        "fl": [
+          -2.943,
+          -66.798
+        ],
+        "na": [
+          -58,
+          63
+        ],
+        "fa": [
+          80,
+          61
+        ],
+        "yaw": 48,
+        "face": "focus",
+        "flare": 2,
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 0,
+        "neckPitch": 1
+      }
+    },
+    {
+      "tick": 23,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 14.317,
+        "lean": -6,
+        "nl": [
+          68.194,
+          -82.918
+        ],
+        "fl": [
+          -5.29,
+          -64.656
+        ],
+        "na": [
+          -58,
+          63
+        ],
+        "fa": [
+          80,
+          61
+        ],
+        "yaw": 48,
+        "face": "focus",
+        "flare": 2,
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 0,
+        "neckPitch": 1
+      }
+    },
+    {
+      "tick": 24,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 14.641,
+        "lean": 13,
+        "nl": [
+          69.816,
+          -95.476
+        ],
+        "fl": [
+          -6.08,
+          -61.688
+        ],
+        "na": [
+          -18,
+          70
+        ],
+        "fa": [
+          53,
+          70
+        ],
+        "yaw": 30,
+        "face": "focus",
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 6,
+        "neckPitch": -2
+      }
+    },
+    {
+      "tick": 25,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 15.353,
+        "lean": 13,
+        "nl": [
+          55.095,
+          -83.994
+        ],
+        "fl": [
+          -8.196,
+          -54.552
+        ],
+        "na": [
+          -18,
+          70
+        ],
+        "fa": [
+          53,
+          70
+        ],
+        "yaw": 30,
+        "face": "focus",
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 6,
+        "neckPitch": -2
+      }
+    },
+    {
+      "tick": 26,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16.064,
+        "lean": 13,
+        "nl": [
+          51.245,
+          -77.539
+        ],
+        "fl": [
+          -10.978,
+          -46.282
+        ],
+        "na": [
+          -18,
+          70
+        ],
+        "fa": [
+          53,
+          70
+        ],
+        "yaw": 30,
+        "face": "focus",
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 6,
+        "neckPitch": -2
+      }
+    },
+    {
+      "tick": 27,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16.388,
+        "lean": 13,
+        "nl": [
+          49.429,
+          -74.438
+        ],
+        "fl": [
+          -12.553,
+          -41.959
+        ],
+        "na": [
+          -18,
+          70
+        ],
+        "fa": [
+          53,
+          70
+        ],
+        "yaw": 30,
+        "face": "focus",
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 6,
+        "neckPitch": -2
+      }
+    },
+    {
+      "tick": 28,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16.698,
+        "lean": -3,
+        "nl": [
+          47.647,
+          -71.361
+        ],
+        "fl": [
+          -14.313,
+          -37.349
+        ],
+        "na": [
+          -39,
+          91
+        ],
+        "fa": [
+          53,
+          100
+        ],
+        "yaw": 0,
+        "face": "smirk",
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 1,
+        "neckPitch": 0.5
+      }
+    },
+    {
+      "tick": 29,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 17.38,
+        "lean": -3,
+        "nl": [
+          43.53,
+          -64.133
+        ],
+        "fl": [
+          -19.707,
+          -24.269
+        ],
+        "na": [
+          -39,
+          91
+        ],
+        "fa": [
+          53,
+          100
+        ],
+        "yaw": 0,
+        "face": "smirk",
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 1,
+        "neckPitch": 0.5
+      }
+    },
+    {
+      "tick": 30,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 18.061,
+        "lean": -3,
+        "nl": [
+          39.045,
+          -56.088
+        ],
+        "fl": [
+          -20.536,
+          -16.687
+        ],
+        "na": [
+          -39,
+          91
+        ],
+        "fa": [
+          53,
+          100
+        ],
+        "yaw": 0,
+        "face": "smirk",
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 1,
+        "neckPitch": 0.5
+      }
+    },
+    {
+      "tick": 31,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 18.371,
+        "lean": -3,
+        "nl": [
+          36.827,
+          -52.049
+        ],
+        "fl": [
+          -16.976,
+          -19.031
+        ],
+        "na": [
+          -39,
+          91
+        ],
+        "fa": [
+          53,
+          100
+        ],
+        "yaw": 0,
+        "face": "smirk",
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 1,
+        "neckPitch": 0.5
+      }
+    },
+    {
+      "tick": 32,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 18.422,
+        "lean": -13,
+        "nl": [
+          36.448,
+          -51.356
+        ],
+        "fl": [
+          -17.779,
+          -17.287
+        ],
+        "na": [
+          -48,
+          100
+        ],
+        "fa": [
+          54,
+          112
+        ],
+        "face": "smirk",
+        "yaw": -16,
+        "hd": [
+          0,
+          -1
+        ],
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -2,
+        "neckPitch": 2
+      }
+    },
+    {
+      "tick": 33,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 18.529,
+        "lean": -13,
+        "nl": [
+          35.64,
+          -49.872
+        ],
+        "fl": [
+          -19.837,
+          -12.881
+        ],
+        "na": [
+          -48,
+          100
+        ],
+        "fa": [
+          54,
+          112
+        ],
+        "face": "smirk",
+        "yaw": -16,
+        "hd": [
+          0,
+          -1
+        ],
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -2,
+        "neckPitch": 2
+      }
+    },
+    {
+      "tick": 34,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 18.644,
+        "lean": -13,
+        "nl": [
+          34.749,
+          -48.23
+        ],
+        "fl": [
+          -16.007,
+          -17.598
+        ],
+        "na": [
+          -48,
+          100
+        ],
+        "fa": [
+          54,
+          112
+        ],
+        "face": "smirk",
+        "yaw": -16,
+        "hd": [
+          0,
+          -1
+        ],
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -2,
+        "neckPitch": 2
+      }
+    },
+    {
+      "tick": 35,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 18.694,
+        "lean": -13,
+        "nl": [
+          34.353,
+          -47.5
+        ],
+        "fl": [
+          -12.004,
+          -22.787
+        ],
+        "na": [
+          -48,
+          100
+        ],
+        "fa": [
+          54,
+          112
+        ],
+        "face": "smirk",
+        "yaw": -16,
+        "hd": [
+          0,
+          -1
+        ],
+        "ground": true,
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": -2,
+        "neckPitch": 2
+      }
+    }
+  ]
+}

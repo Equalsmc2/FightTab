@@ -1,0 +1,76 @@
+{
+ "reference": "/tmp/claude-0/-home-user-FightTab/953db7d3-82ff-5cc7-8e96-b83efd1fcf8c/scratchpad/ref1153",
+ "candidate": "/tmp/claude-0/-home-user-FightTab/953db7d3-82ff-5cc7-8e96-b83efd1fcf8c/scratchpad/v1153",
+ "results": {
+  "idle-1": {
+   "frames": 300,
+   "identicalFrames": 300,
+   "firstDiff": null,
+   "stateEqual": true,
+   "errors": []
+  },
+  "idle-8": {
+   "frames": 300,
+   "identicalFrames": 300,
+   "firstDiff": null,
+   "stateEqual": true,
+   "errors": []
+  },
+  "locomotion-8": {
+   "frames": 300,
+   "identicalFrames": 300,
+   "firstDiff": null,
+   "stateEqual": true,
+   "errors": []
+  },
+  "attacks-8": {
+   "frames": 300,
+   "identicalFrames": 300,
+   "firstDiff": null,
+   "stateEqual": true,
+   "errors": []
+  },
+  "spins-8": {
+   "frames": 300,
+   "identicalFrames": 300,
+   "firstDiff": null,
+   "stateEqual": true,
+   "errors": []
+  },
+  "props-8": {
+   "frames": 300,
+   "identicalFrames": 300,
+   "firstDiff": null,
+   "stateEqual": true,
+   "errors": []
+  },
+  "destruction-8": {
+   "frames": 300,
+   "identicalFrames": 300,
+   "firstDiff": null,
+   "stateEqual": true,
+   "errors": []
+  },
+  "timestop-8": {
+   "frames": 300,
+   "identicalFrames": 300,
+   "firstDiff": null,
+   "stateEqual": true,
+   "errors": []
+  },
+  "split-8": {
+   "frames": 300,
+   "identicalFrames": 300,
+   "firstDiff": null,
+   "stateEqual": true,
+   "errors": []
+  },
+  "match": {
+   "frames": 300,
+   "identicalFrames": 300,
+   "firstDiff": null,
+   "stateEqual": true,
+   "errors": []
+  }
+ }
+}

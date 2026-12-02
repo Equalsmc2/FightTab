@@ -1,0 +1,419 @@
+{
+  "schema": 2,
+  "name": "Workshop kick • chamber, snap, recoil",
+  "duration": 36,
+  "move": "5H",
+  "floor": true,
+  "keys": [
+    {
+      "tick": 0,
+      "root": [
+        0,
+        0
+      ],
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "y": 18,
+        "lean": 3,
+        "yaw": -8,
+        "nl": [
+          18,
+          -32
+        ],
+        "fl": [
+          -8,
+          -10
+        ],
+        "na": [
+          12,
+          66
+        ],
+        "fa": [
+          -10,
+          65
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 5,
+      "root": [
+        -2,
+        0
+      ],
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 16,
+        "lean": -10,
+        "yaw": -35,
+        "nl": [
+          35,
+          -74
+        ],
+        "fl": [
+          -12,
+          -12
+        ],
+        "na": [
+          -35,
+          85
+        ],
+        "fa": [
+          55,
+          75
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 9,
+      "root": [
+        -1,
+        0
+      ],
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 18,
+        "lean": -19,
+        "yaw": -22,
+        "nl": [
+          94,
+          -124
+        ],
+        "fl": [
+          -8,
+          -5
+        ],
+        "na": [
+          -62,
+          52
+        ],
+        "fa": [
+          56,
+          66
+        ],
+        "ground": false,
+        "face": "angry"
+      },
+      "targets": {
+        "nl": [
+          8,
+          22
+        ]
+      }
+    },
+    {
+      "tick": 11,
+      "root": [
+        2,
+        0
+      ],
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "yaw": 9,
+        "lean": -18,
+        "flare": 0,
+        "hd": [
+          0,
+          0
+        ],
+        "y": 18.8,
+        "nl": [
+          101,
+          -27
+        ],
+        "fl": [
+          -5.75,
+          -29.5
+        ],
+        "na": [
+          -72,
+          45
+        ],
+        "fa": [
+          65,
+          45
+        ],
+        "ground": false,
+        "face": "focus",
+        "point": "n"
+      }
+    },
+    {
+      "tick": 12,
+      "root": [
+        3,
+        0
+      ],
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 19,
+        "lean": -23,
+        "yaw": 13,
+        "nl": [
+          105,
+          -5
+        ],
+        "fl": [
+          -8,
+          -5
+        ],
+        "na": [
+          -78,
+          42
+        ],
+        "fa": [
+          56,
+          58
+        ],
+        "ground": false,
+        "face": "angry",
+        "point": "n",
+        "hd": [
+          -8,
+          0
+        ],
+        "flare": 2
+      }
+    },
+    {
+      "tick": 14,
+      "root": [
+        3.5,
+        0
+      ],
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "y": 19,
+        "lean": -20,
+        "yaw": 19,
+        "nl": [
+          107,
+          -8
+        ],
+        "fl": [
+          -8,
+          -5
+        ],
+        "na": [
+          -66,
+          52
+        ],
+        "fa": [
+          49,
+          60
+        ],
+        "ground": false,
+        "face": "focus",
+        "point": "n",
+        "flare": 1
+      }
+    },
+    {
+      "tick": 16,
+      "root": [
+        3,
+        0
+      ],
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "y": 18,
+        "lean": -14,
+        "yaw": 33,
+        "nl": [
+          97,
+          -48
+        ],
+        "fl": [
+          -8,
+          -5
+        ],
+        "na": [
+          -36,
+          75
+        ],
+        "fa": [
+          35,
+          80
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 20,
+      "root": [
+        2,
+        0
+      ],
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "y": 17,
+        "lean": -4,
+        "yaw": 35,
+        "nl": [
+          57,
+          -100
+        ],
+        "fl": [
+          -8,
+          -5
+        ],
+        "na": [
+          -22,
+          72
+        ],
+        "fa": [
+          32,
+          70
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 25,
+      "root": [
+        1,
+        0
+      ],
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "y": 16,
+        "lean": 9,
+        "yaw": 8,
+        "nl": [
+          30,
+          -46
+        ],
+        "fl": [
+          -8,
+          -5
+        ],
+        "na": [
+          20,
+          62
+        ],
+        "fa": [
+          -12,
+          75
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 31,
+      "root": [
+        0,
+        0
+      ],
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "y": 18,
+        "lean": 3,
+        "yaw": 0,
+        "nl": [
+          15,
+          -24
+        ],
+        "fl": [
+          -8,
+          -5
+        ],
+        "na": [
+          8,
+          40
+        ],
+        "fa": [
+          -6,
+          36
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 35,
+      "root": [
+        0,
+        0
+      ],
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "y": 18,
+        "lean": 3,
+        "yaw": 0,
+        "nl": [
+          12,
+          -18
+        ],
+        "fl": [
+          -12,
+          -2
+        ],
+        "na": [
+          8,
+          38
+        ],
+        "fa": [
+          -6,
+          32
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    }
+  ],
+  "locks": [
+    {
+      "limb": "fl",
+      "from": 0,
+      "to": 30,
+      "at": [
+        -4,
+        1.6
+      ]
+    }
+  ],
+  "events": [
+    {
+      "tick": 12,
+      "type": "contact",
+      "label": "5H active"
+    }
+  ],
+  "hitboxes": [
+    {
+      "source": 0,
+      "f0": 12,
+      "f1": 13,
+      "x0": 8,
+      "y0": -48,
+      "x1": 38,
+      "y1": -19
+    },
+    {
+      "source": 0,
+      "f0": 14,
+      "f1": 15,
+      "x0": 9,
+      "y0": -48,
+      "x1": 46,
+      "y1": -20
+    }
+  ]
+}

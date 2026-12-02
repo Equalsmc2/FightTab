@@ -1,0 +1,5 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),V=require('./volume.cjs'),M=require('./motion-api.cjs');
+function pair(id,uniform=0,volume=true){const recipe=V.preset({id}),before=M.render(recipe,uniform,2,{volume,spatialCloth:false}),after=M.render(recipe,uniform,2,{volume,spatialCloth:true});const {w,h,n}=after.meta,size=w*h*4;const frames=after.meta.frames.map((f,t)=>{let changed=0;for(let i=t*size;i<(t+1)*size;i+=4)changed+=before.raw.readUInt32LE(i)!==after.raw.readUInt32LE(i);return {tick:t,changed,secondary:f.secondary,volume:f.volume};});return {before,after,report:{name:recipe.name,uniform,volume,w,h,duration:n,frames,beforeAudit:before.meta.audit,afterAudit:after.meta.audit}};}
+if(require.main===module){const out=process.argv[2]||'cloth-review';fs.mkdirSync(out,{recursive:true});for(const id of process.argv.slice(3)){const q=pair(id);for(const [k,v] of [['before',q.before.raw],['after',q.after.raw]])fs.writeFileSync(path.join(out,id+'-'+k+'.raw'),v);fs.writeFileSync(path.join(out,id+'.json'),JSON.stringify(q.report));console.log(id,q.report.afterAudit);}}
+module.exports={pair};

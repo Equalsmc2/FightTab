@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "name": "Scissor Flip",
+  "move": "j8M",
+  "duration": 27,
+  "loop": false,
+  "keys": [
+    {
+      "tick": 0,
+      "ease": "hold",
+      "pose": {
+        "y": 22,
+        "lean": 16,
+        "nl": [
+          50,
+          -100
+        ],
+        "fl": [
+          20,
+          -100
+        ],
+        "na": [
+          60,
+          60
+        ],
+        "fa": [
+          20,
+          80
+        ],
+        "face": "focus",
+        "ground": false
+      }
+    },
+    {
+      "tick": 6,
+      "ease": "hold",
+      "pose": {
+        "y": 22,
+        "lean": -14,
+        "nl": [
+          130,
+          -40
+        ],
+        "fl": [
+          40,
+          -100
+        ],
+        "na": [
+          20,
+          40
+        ],
+        "fa": [
+          -20,
+          60
+        ],
+        "smear": [
+          "nl",
+          [
+            50,
+            -100
+          ]
+        ],
+        "face": "focus",
+        "ground": false,
+        "point": "n",
+        "tailSwing": 0.5
+      }
+    },
+    {
+      "tick": 7,
+      "ease": "hold",
+      "pose": {
+        "y": 22,
+        "lean": -30,
+        "nl": [
+          166,
+          -6
+        ],
+        "fl": [
+          40,
+          -100
+        ],
+        "na": [
+          -10,
+          40
+        ],
+        "fa": [
+          -40,
+          60
+        ],
+        "point": "n",
+        "tail": [
+          0,
+          1
+        ],
+        "face": "focus",
+        "ground": false
+      }
+    },
+    {
+      "tick": 15,
+      "ease": "hold",
+      "pose": {
+        "y": 22,
+        "lean": -10,
+        "nl": [
+          120,
+          -60
+        ],
+        "fl": [
+          30,
+          -100
+        ],
+        "na": [
+          10,
+          50
+        ],
+        "fa": [
+          -20,
+          60
+        ],
+        "face": "focus",
+        "ground": false
+      }
+    },
+    {
+      "tick": 23,
+      "ease": "hold",
+      "pose": {
+        "y": 22,
+        "lean": 6,
+        "nl": [
+          70,
+          -110
+        ],
+        "fl": [
+          20,
+          -95
+        ],
+        "na": [
+          40,
+          70
+        ],
+        "fa": [
+          -25,
+          75
+        ],
+        "ground": false
+      }
+    }
+  ]
+}

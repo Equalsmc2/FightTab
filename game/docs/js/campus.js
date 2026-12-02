@@ -60,7 +60,10 @@
       // levels: floor y values that have a door. Build solid segments between openings.
       const openings = levels.map(f => [f - DOOR_H, f]).sort((p, q) => p[0] - q[0]);
       let y = top;
-      for (const [o0, o1] of openings) { if (o0 > y) S(x0, y, x0 + WT, o0, mat); y = o1; }
+      for (const [o0, o1] of openings) {
+        if(o0>y)S(x0,y,x0+WT,o0,mat);
+        y=o1;
+      }
       if (y < 0) S(x0, y, x0 + WT, 0, mat);
     }
     // Ground (bedrock) under everything is added once for the whole world below.
@@ -75,9 +78,9 @@
     S(hatchX1, ROOF_Y, N.ext1, ROOF_Y + T, "concrete", "slab");
     S(N.w0 - 200, ROOF_Y - 26, N.w0 + 14, ROOF_Y, "concrete", "parapet");
     // Walls.
-    wall(N.gym1, [0, UP_Y]);
-    wall(N.hall1, [0, UP_Y]);
-    wall(N.st1, [0, UP_Y]);
+    wall(N.gym1, [0, UP_Y],ROOF_Y,"brick");
+    wall(N.hall1, [0, UP_Y],ROOF_Y,"brick");
+    wall(N.st1, [0, UP_Y],ROOF_Y,"brick");
     // Exterior east wall: ground door, a high window, and an upper fire-escape door.
     const winY0 = -330, winY1 = -200;
     S(N.cl1, ROOF_Y + T, N.cl1 + WT, UP_Y - DOOR_H, "brick");
@@ -110,7 +113,10 @@
     P(HL + 60, -690, HL + 240, -690, "shelf"); P(HL + 840, -700, HL + 1080, -700, "loft");
     A(HL + 460, -1000, "chandelier"); A(HL + 960, -1000, "light");
     // Stairwell: grand stair up to an open walkway; ladder through the roof hatch.
-    P(N.st0 + 30, 0, N.st1 - 120, UP_Y, "stairs");
+    // Compact return stair: climb outwards, turn on a full landing, climb back.
+    P(ST + 90, 0, ST + 450, -270, "stairs");
+    P(ST + 450, -270, ST + 570, -270, "stairlanding");
+    P(ST + 90, UP_Y, ST + 450, -270, "stairs");
     P(N.st0, UP_Y, N.st1, UP_Y, "walkway");
     half.ladders.push({ x0: hatchX0 + 22, x1: hatchX1 - 22, y0: ROOF_Y - 4, y1: UP_Y, kind: "hatch" });
     A(ST + 180, -980, "pipe"); A(N.st1 - 180, -980, "pipe"); A(ST + 380, -300, "rail");
@@ -121,12 +127,14 @@
     P(CL + 280, UP_Y - 90, CL + 500, UP_Y - 90, "bench");
     A(CL + 380, -470, "projector"); A(CL + 680, -1000, "crane"); A(CL + 180, -1000, "crane");
     // Courtyard: fire escape, ladder to roof, bench, tree.
-    P(N.ext1, UP_Y, N.ext1 + 240, UP_Y, "fire");
-    P(N.ext1 + 240, UP_Y, N.ext1 + 740, 0, "firestairs");
+    P(EX, UP_Y, EX + 110, UP_Y, "fire");
+    P(EX + 110, 0, EX + 440, -270, "firestairs");
+    P(EX + 440, -270, EX + 550, -270, "firelanding");
+    P(EX + 110, UP_Y, EX + 440, -270, "firestairs");
     half.ladders.push({ x0: N.ext1 + 14, x1: N.ext1 + 44, y0: ROOF_Y - 4, y1: UP_Y, kind: "fire" });
     P(EX + 780, -60, EX + 900, -60, "bench");
     P(EX + 840, -300, EX + 1000, -300, "tree");
-    A(EX + 230, UP_Y - 70, "rail"); A(EX + 920, -360, "branch"); A(N.court1 - 60, -620, "flag");
+    A(EX + 85, UP_Y - 70, "rail"); A(EX + 920, -360, "branch"); A(N.court1 - 60, -620, "flag");
     // Roof: HVAC block and antenna.
     S(HL + 200, ROOF_Y - 90, HL + 450, ROOF_Y, "metal", "hvac");
     P(HL + 900, ROOF_Y - 150, HL + 1060, ROOF_Y - 150, "tank");
@@ -139,23 +147,23 @@
     nd("gymW", G + 210, 0, 0); nd("gymE", N.gym1 - 40, 0, 0); nd("gymBl", G + 460, 0, 0); nd("gymBal", G + 1000, UP_Y, 0); nd("gymBalE", N.gym1 - 40, UP_Y, 0);
     nd("hallW", HL + 40, 0, 1); nd("hallE", N.hall1 - 40, 0, 1); nd("hallMid", HL + 630, 0, 1);
     nd("libW", HL + 40, UP_Y, 2); nd("libE", N.hall1 - 40, UP_Y, 2); nd("libPatch", HL + 630, UP_Y, 2);
-    nd("stGW", ST + 40, 0, 3); nd("stGE", N.st1 - 40, 0, 3); nd("stBot", ST + 40, 0, 3); nd("stTop", N.st1 - 130, UP_Y, 3);
+    nd("stGW", ST + 40, 0, 3); nd("stGE", N.st1 - 40, 0, 3); nd("stBot", ST + 70, 0, 3); nd("stTurn", ST + 485, -270, 3); nd("stTop", ST + 78, UP_Y, 3);
     nd("stUW", ST + 40, UP_Y, 3); nd("stUE", N.st1 - 40, UP_Y, 3); nd("stLad", ST + 370, UP_Y, 3);
     nd("clW", CL + 40, 0, 4); nd("clE", N.cl1 - 40, 0, 4); nd("clLift", CL + 960, 0, 4);
     nd("robW", CL + 40, UP_Y, 5); nd("robE", N.cl1 - 40, UP_Y, 5); nd("robLift", CL + 960, UP_Y, 5);
     nd("roofHatch", ST + 370, ROOF_Y, 6); nd("roofSky", G + 640, ROOF_Y, 6); nd("roofE", N.cl1 + 20, ROOF_Y, 6);
-    nd("crW", EX + 40, 0, 7); nd("crFe", EX + 740, 0, 7); nd("crFeTop", EX + 240, UP_Y, 7); nd("crLad", EX + 29, UP_Y, 7); nd("crE", N.court1 - 40, 0, 7);
+    nd("crW", EX + 40, 0, 7); nd("crFe", EX + 90, 0, 7); nd("crTurn", EX + 475, -270, 7); nd("crFeTop", EX + 98, UP_Y, 7); nd("crLad", EX + 29, UP_Y, 7); nd("crE", N.court1 - 40, 0, 7);
     // walk edges inside rooms
     ed("gymW", "gymBl", "walk"); ed("gymBl", "gymE", "walk"); ed("gymBl", "gymBal", "walk"); ed("gymBal", "gymBalE", "walk");
     ed("gymW", "gymE", "walk");
     ed("hallW", "hallMid", "walk"); ed("hallMid", "hallE", "walk");
     ed("libW", "libPatch", "walk"); ed("libPatch", "libE", "walk");
-    ed("stGW", "stBot", "walk"); ed("stBot", "stGE", "walk"); ed("stBot", "stTop", "walk"); ed("stTop", "stUE", "walk");
-    ed("stUW", "stLad", "walk"); ed("stLad", "stTop", "walk");
+    ed("stGW", "stBot", "walk"); ed("stBot", "stGE", "walk"); ed("stBot", "stTurn", "stair"); ed("stTurn", "stTop", "stair"); ed("stTop", "stUE", "walk");
+    ed("stUW", "stTop", "walk"); ed("stUW", "stLad", "walk"); ed("stLad", "stTop", "walk");
     ed("clW", "clLift", "walk"); ed("clLift", "clE", "walk");
     ed("robW", "robLift", "walk"); ed("robLift", "robE", "walk");
     ed("roofSky", "roofHatch", "walk"); ed("roofHatch", "roofE", "walk");
-    ed("crW", "crFe", "walk"); ed("crFe", "crFeTop", "walk"); ed("crFeTop", "crLad", "walk"); ed("crFe", "crE", "walk");
+    ed("crW", "crFe", "walk"); ed("crFe", "crTurn", "stair"); ed("crTurn", "crFeTop", "stair"); ed("crFeTop", "crLad", "walk"); ed("crFe", "crE", "walk");
     // drops (one-way down)
     ed("stUW", "stGW", "drop"); ed("gymBal", "gymBl", "drop");
     // doors (bidirectional)
@@ -225,8 +233,13 @@
     props.push({ kind: "cone", x: mid - 230, y: 0 }, { kind: "cone", x: mid + 150, y: 0 }, { kind: "trashcan", x: mid + 520, y: 0 },
       { kind: "can", x: mid - 40, y: 0 }, { kind: "ball", x: mid + 60, y: 0 });
 
+    const flagSpawns = [0,1].map(team => [
+      {...stands[team], label:"Rear gym"},
+      {x: team ? mx(G+240) : G+240, y: ROOF_Y, team, label:"Back roof"},
+      {x: team ? mx(HL+310) : HL+310, y: UP_Y, team, label:team?"Arts wing":"Library"}
+    ]);
     const navIndex = {}; nav.nodes.forEach((n, i) => { navIndex[n.id] = i; });
-    return { H, T, WT, SKY, TOTAL, DOOR_H, ROOF_Y, UP_Y, rooms, solids, plats, doors, breakables, ladders, lifts, switches, anchors, decor, props, nav, navIndex, spawns, stands };
+    return { H, T, WT, SKY, TOTAL, DOOR_H, ROOF_Y, UP_Y, rooms, solids, plats, doors, breakables, ladders, lifts, switches, anchors, decor, props, nav, navIndex, spawns, stands, flagSpawns };
   }
 
   // School-specific props and decor. Geometry is identical; dressing differs.

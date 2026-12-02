@@ -48,6 +48,27 @@
     if (phase === "brake" && a.phase !== "brake") a.brakeFrac = speed / run;
     if (phase !== a.phase) { a.phaseFrom = a.phase; a.phaseT = 0; } else a.phaseT = (a.phaseT || 0) + t;
     a.phase = phase;
+    // Presentation-only inertial gait. Integrate bounded substeps so frame rate
+    // changes do not turn the spring into a different animation.
+    const free = moving && !f.carry && !(f.banner >= 0);
+    if (!free) { a.gaitPhysics = null; }
+    else {
+      const q = a.gaitPhysics || (a.gaitPhysics = {u:0, lean:0, lv:0, arm:0, av:0, speed:speed, dir});
+      if (q.dir !== dir) { q.u=0; q.lean=0; q.lv=0; q.arm=0; q.av=0; q.dir=dir; }
+      const elapsed = clamp(t,0,4), accel = clamp((speed-q.speed)/Math.max(.25,elapsed),-2,2);
+      const blend = clamp((speed/run-.30)/.32,0,1);
+      // Walk -> jog -> sprint, on a single distance-driven phase clock.
+      // Only presentation changes; preserve the original sprint cadence.
+      const walk = clamp((.55-speed/run)/.27,0,1);
+      const length = (112+48*blend)*(1-walk)+84*walk;
+      q.u = (q.u + speed*elapsed/length)%1;
+      for(let left=elapsed;left>1e-6;){const h=Math.min(.5,left);left-=h;
+        q.lv += ((clamp(accel*8,-9,9)-q.lean)*.20-q.lv*.55)*h; q.lean=clamp(q.lean+q.lv*h,-10,10);
+        q.av += ((q.lean*.65-q.arm)*.14-q.av*.48)*h; q.arm=clamp(q.arm+q.av*h,-8,8);
+      }
+      q.speed=speed; q.blend=blend; q.walk=walk; q.length=length;
+    }
+
     // a reversal finishes with a pivot cel as the velocity crosses zero under the new facing
     if (a.lastDir && dir && dir !== a.lastDir && grounded) a.pivotT = 6;
     if (dir) a.lastDir = dir;
@@ -69,6 +90,100 @@
     if (!a.wasGrounded && grounded) { a.landT = 0; a.landPower = a.wasGrounded === false ? (f.landSpeed || Math.abs(f.vy || 0)) : 0; }
     if (grounded) a.landT = (a.landT || 0) + t;
     a.wasGrounded = grounded;
+    // Independent cranial inertia, in facing-local coordinates. Integrates once
+    // per presentation tick (not per layered draw); freeze and hitstop retain it.
+    if(!f.frozen && !(f.hitstop>0) && t>0){
+      const elapsed=clamp(t,0,4),face=f.face||1,vx=f.vx||0,vy=f.vy||0;
+      let q=a.headMotion;
+      if(!q||Math.hypot((f.x??0)-q.x,(f.y??0)-q.y)>160)q=a.headMotion={vx,vy,face,x:f.x??0,y:f.y??0,pitch:0,pv:0,neck:0,nv:0};
+      if(q.face!==face){q.pitch=-q.pitch;q.pv=-q.pv;q.neck=-q.neck;q.nv=-q.nv;}
+      const ax=clamp((vx-q.vx)/Math.max(.25,elapsed)*face,-3,3),ay=clamp((vy-q.vy)/Math.max(.25,elapsed),-5,5);
+      const target=clamp(-ax*5+ay*1.45,-18,18),nt=clamp(-ax*2.8,-11,11);
+      for(let left=elapsed;left>1e-6;){const h=Math.min(.5,left);left-=h;
+        q.pv+=((target-q.pitch)*.22-q.pv*.48)*h;q.pitch=clamp(q.pitch+q.pv*h,-18,18);
+        q.nv+=((nt-q.neck)*.17-q.nv*.46)*h;q.neck=clamp(q.neck+q.nv*h,-11,11);
+      }
+      Object.assign(q,{vx,vy,face,x:f.x??0,y:f.y??0});
+    }
+    // Visual momentum across ordinary movement states. No simulation values are
+    // written: the renderer already freezes this context during hitstop/time stop.
+    const bodyFree = !f.carry && !(f.banner >= 0) && ["stand","squat","air","land","airdash","dash","wallslide","ledge","mantle","vault","climb","landroll"].includes(f.state);
+    if (!bodyFree) a.bodyMotion = null;
+    else {
+      const elapsed = clamp(t, 0, 4), face = f.face || 1, vx = f.vx || 0, vy = f.vy || 0;
+      const q = a.bodyMotion || (a.bodyMotion = {vx, vy, face, dir:dir || face, tilt:0, tv:0, brake:0, bv:0, impact:0, iv:0, airV:vy, av:0, turn:0});
+      const ax = clamp((vx-q.vx)/Math.max(.25,elapsed), -2.8, 2.8);
+      if (dir && speed > .35 && dir !== q.dir && grounded && f.state === "stand") q.turn=6;
+      if (dir && speed > .35) q.dir = dir;
+      const stopping = grounded && f.state === "stand" && (phase === "brake" || phase === "coast" || (ax*q.dir < -.45));
+      const brakeTarget = stopping ? clamp((Math.max(speed,Math.abs(q.vx))/run)*.85 + Math.max(0,-ax*q.dir)*.30,0,1) : 0;
+      if (grounded && (f.state === "land" || f.state === "stand") && a.landT <= t+.01 && a.landPower > 2 && ["air","airdash","wallslide","vault","mantle","climb"].includes(a.prevState)) {
+        q.impact = Math.max(q.impact, .12); q.iv = clamp(a.landPower/13, .25, 1.35)*.36;
+      }
+      if (!grounded || f.state === "squat") { q.impact=0; q.iv=0; }
+      if (face !== q.face && grounded && speed < 2.8 && f.state === "stand") q.turn = 6;
+      if (!grounded || f.state !== "stand") q.turn=0;
+      const tiltTarget = clamp(ax*(grounded?q.dir:face)*12,-24,24);
+      for(let left=elapsed;left>1e-6;){const h=Math.min(.5,left);left-=h;
+        q.tv += ((tiltTarget-q.tilt)*.19-q.tv*.48)*h; q.tilt=clamp(q.tilt+q.tv*h,-24,24);
+        q.bv += ((brakeTarget-q.brake)*.22-q.bv*.52)*h; q.brake=clamp(q.brake+q.bv*h,0,1);
+        q.iv += (-q.impact*.085-q.iv*.31)*h; q.impact=clamp(q.impact+q.iv*h,0,1.12); if(q.impact===0 && q.iv<0)q.iv=0;
+        q.av += ((vy-q.airV)*.26-q.av*.62)*h; q.airV=clamp(q.airV+q.av*h,-25,25);
+      }
+      q.turn=Math.max(0,q.turn-elapsed); q.vx=vx; q.vy=vy; q.face=face;
+    }
+    // A small independent recoil spring accumulates actual acceleration during a normal.
+    // It is consumed only in recovery; the authored active/smear poses never move.
+    // Renderer calls track only outside hitstop and time stop. Reset on chains and exits.
+    const combatFree=f.state==="attack" && !!prof.moves[f.move] && !f.carry && !(f.banner>=0)
+      && !(f.chain||[]).some(k=>["throwprop","throwbanner","throwally","throw"].includes(k));
+    if(!combatFree) a.combatMotion=null;
+    else {
+      const vx=f.vx||0,vy=f.vy||0,face=f.face||1,elapsed=clamp(t,0,4);
+      let q=a.combatMotion;
+      if(!q||q.move!==f.move||f.sf<q.sf||face!==q.face)q=a.combatMotion={move:f.move,sf:f.sf,face,vx,vy,tilt:0,tv:0,follow:0,fv:0};
+      const ax=clamp((vx-q.vx)/Math.max(.25,elapsed),-3,3),ay=clamp((vy-q.vy)/Math.max(.25,elapsed),-4,4);
+      const target=clamp(vx*face*.9+ax*face*5,-10,10),followTarget=clamp(-ay*1.8+target*.25,-6,6);
+      for(let left=elapsed;left>1e-6;){const h=Math.min(.5,left);left-=h;
+        q.tv+=((target-q.tilt)*.19-q.tv*.5)*h;q.tilt=clamp(q.tilt+q.tv*h,-10,10);
+        q.fv+=((followTarget-q.follow)*.16-q.fv*.5)*h;q.follow=clamp(q.follow+q.fv*h,-6,6);
+      }
+      Object.assign(q,{sf:f.sf,face,vx,vy});
+    }
+    // Traversal inertia is local to presentation, just like the hair spring.
+    // Detect impulses from resource/lock changes, never from a renderer-only flip timer.
+    // Clear on contact, attack or carrying so a stale burst cannot override a later move.
+    const traversalFree = bodyFree && !f.carry && !(f.banner >= 0);
+    if (!traversalFree) { a.traverseMotion = null; a.slideJump=false; }
+    else {
+      const elapsed=clamp(t,0,4), vx=f.vx||0, vy=f.vy||0, face=f.face||1;
+      const q=a.traverseMotion || (a.traverseMotion={state:f.state, age:0, vx,vy,face,
+        jumps:f.jumps, wallLock:f.wallLock||0, wallSpent:!!f.wallSpent, tilt:0,tv:0,
+        follow:0,fv:0, surface:0,sv:0, kind:null, burstAge:0, burstPower:0});
+      const prior=q.state, changed=prior!==f.state;
+      const ax=clamp((vx-q.vx)/Math.max(.25,elapsed),-3,3);
+      const ay=clamp((vy-q.vy)/Math.max(.25,elapsed),-5,5);
+      if (changed) { q.age=0; q.kind=null; }
+      if (f.state==='air' && !grounded) {
+        const second=Number.isFinite(q.jumps)&&Number.isFinite(f.jumps)&&f.jumps<q.jumps&&vy<0;
+        const wall=!!f.wallSpent && (f.wallLock||0)>0 && (prior==='wallslide'||!q.wallSpent||(f.wallLock||0)>q.wallLock+1);
+        const kind=wall?'wall':second?'second':changed&&prior==='airdash'?'dashExit':changed&&prior==='climb'?'climbExit':changed&&prior==='vault'?'vaultExit':changed&&['ledge','mantle'].includes(prior)?'ledgeExit':changed&&prior==='squat'&&a.slideJump?'slideJump':null;
+        if(kind){q.kind=kind;q.burstAge=0;q.burstPower=clamp(Math.max(Math.abs(vx)/10,Math.max(0,-vy)/12),.35,1.2);}
+      } else q.kind=null;
+      // A slide jump first passes through the existing jump squat.
+      if (f.state==='squat' && a.stateT===0) a.slideJump=a.prevState==='slide';
+      else if(f.state!=='squat'&&f.state!=='air') a.slideJump=false;
+      if(q.kind && q.burstAge>=18) q.kind=null;
+      const tiltTarget=clamp(ax*face*14,-26,26), followTarget=clamp(-ay*5,-20,20);
+      const surfaceTarget=grounded&&f.ground?.mass?clamp((f.surfaceVX||0)*face*1.7,-14,14):0;
+      for(let left=elapsed;left>1e-6;){const h=Math.min(.5,left);left-=h;
+        q.tv+=((tiltTarget-q.tilt)*.23-q.tv*.52)*h;q.tilt=clamp(q.tilt+q.tv*h,-26,26);
+        q.fv+=((followTarget-q.follow)*.17-q.fv*.45)*h;q.follow=clamp(q.follow+q.fv*h,-20,20);
+        q.sv+=((surfaceTarget-q.surface)*.18-q.sv*.5)*h;q.surface=clamp(q.surface+q.sv*h,-14,14);
+      }
+      q.age+=elapsed;if(q.kind)q.burstAge+=elapsed;
+      Object.assign(q,{state:f.state,vx,vy,face,jumps:f.jumps,wallLock:f.wallLock||0,wallSpent:!!f.wallSpent});
+    }
     // transition timers (recoveries out of traversal, mounts, escapes)
     if (a.prevState && a.stateT === 0) {
       if ((a.prevState === "slide" || a.prevState === "landroll") && f.state === "stand") a.recoverT = 9;
@@ -114,7 +229,7 @@
     const t = sf - m.s - m.a;
     if (t < hold) return { pose: spec.hit, phase: "hold", name: "contact hold" };
     const c = share(spec.ft, Math.max(1, m.r - hold), t - hold);
-    return { pose: c.pose, phase: "recovery", name: "recovery " + (c.i + 1) };
+    return { pose: spec.recoveryCels?.[t-hold] || c.pose, phase: "recovery", name: "recovery " + (c.i + 1) };
   }
   // Distance-driven cycle. Returns the cel index and how far the body has travelled inside that cel,
   // so the renderer can keep the stance foot fixed on the floor during the cel.

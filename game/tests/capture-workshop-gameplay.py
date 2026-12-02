@@ -1,0 +1,15 @@
+from pathlib import Path
+import os,re,json,subprocess,base64,io
+from PIL import Image,ImageDraw,ImageFont
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parents[1];docs=root/'docs';tools=root/'tools/animation';out=tools/'workshop-examples';recipe=out/'workshop-kick.json';c=json.loads(subprocess.check_output(['node','-e',f"console.log(JSON.stringify(require('./tools/animation/workshop.cjs').compile({{recipe:require('./tools/animation/workshop-examples/workshop-kick.json')}})))"],cwd=root))
+html=(docs/'index.html').read_text();html=re.sub(r'<script src="(js/[^"?]+)\?v=[^"]+"></script>',lambda m:'<script>'+ (docs/m[1]).read_text().replace('</script','<\\/script')+'</script>',html);html=html.replace('<link rel="stylesheet" href="style.css">','<style>'+ (docs/'style.css').read_text()+'</style>').replace('</body>','<script>'+(tools/'game-preview.js').read_text()+'</script></body>')
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.environ.get('FT_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox','--disable-dev-shm-usage']);p=b.new_page(viewport={'width':960,'height':540});errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.set_content(html);p.wait_for_function('!!FT.Game.world&&!!FTWorkshopPreview');
+ for boxes,name in [(False,'gameplay-preview'),(True,'gameplay-hitboxes')]:
+  p.evaluate('(v)=>FTWorkshopPreview.install(v.c,{distance:32,hitboxes:v.boxes})',{'c':c,'boxes':boxes});p.wait_for_timeout(200)
+  p.evaluate('''()=>{window.capture=[];window.hitEvents=[];const w=FT.Game.world,ev=w.ev.bind(w);w.ev=(t,d)=>{if(t==='hit')hitEvents.push(d);ev(t,d)};let n=0;const cv=FT.Game.cv,tmp=document.createElement('canvas');tmp.width=640;tmp.height=360;const ctx=tmp.getContext('2d');function step(){if(n++%2===0){ctx.imageSmoothingEnabled=false;ctx.drawImage(cv,0,0,640,360);capture.push({data:tmp.toDataURL('image/png'),state:w.fighters[0].state,tick:w.fighters[0].sf,hp:w.fighters[1].hp});}if(n<100)requestAnimationFrame(step);}requestAnimationFrame(step);}''');p.keyboard.press('l',delay=20);p.wait_for_function('capture.length>=50',timeout=10000);a=p.evaluate('capture');hits=p.evaluate('hitEvents');assert any(h['move']=='5H' for h in hits),hits;assert any(x['state']=='attack' for x in a);assert any(x['hp']<100 for x in a);imgs=[];font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',13)
+  for x in a:
+   raw=Image.open(io.BytesIO(base64.b64decode(x['data'].split(',')[1]))).convert('RGB');im=Image.new('RGB',(640,390),'#202a34');im.paste(raw,(0,30));d=ImageDraw.Draw(im);d.text((10,7),f"{'COLLISION VIEW' if boxes else 'REAL PRACTICE PREVIEW'}  |  5H  |  {x['state']}  {x['tick']}  |  dummy HP {x['hp']}",font=font,fill='#f3e7ce');imgs.append(im)
+  imgs[0].save(out/(name+'.gif'),save_all=True,append_images=imgs[1:],duration=33,loop=0,disposal=2,optimize=True);imgs[len(imgs)//3].save(out/(name+'.png'));print('PASS',name,'actual keyboard 5H, hits',len(hits),'frames',len(imgs),flush=True)
+ assert not errors,errors;b.close()

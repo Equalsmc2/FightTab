@@ -1,0 +1,9 @@
+# FightTab 1.12.2 — Upright Flow
+
+Base: 1.12.1 Directional Cloth. Includes the in-progress native hair/walk fixes and an upright free run/jog animation.
+
+- Hair: native hair rendering follows the original two eight-node tapered chains directly; removed the imposed curl offsets. Original hair physics solver and clothing solver unchanged. E palette, new face, directional torso and leg-contact skirt retained.
+- Walk: authored walk keys now blend into jog and run on the existing presentation distance clock. At low speed the walk cycle is actually selected. No changes to acceleration, maximum speed, dash, sliding, wall jumps, combat or physics.
+- Run: new sustained run lean keys 5/7/8/6 degrees per half stride, jog 3/4/5/4. Reduced additional free-run acceleration lean. Arm and leg key angles, foot targets, gait cadence and planted-foot IK retained for sustained run; starting, stopping and carrying retain their distinctive acting. This is a new upright pose treatment of the existing stride, not a replacement locomotion system.
+- Verification: 410/410 Node tests pass (404 previous plus six new). Live Chromium keyboard acceleration, walking, reversal, stopping, jump/fast fall and landing passed via inlined local page. Native-resolution comparison rendered the previous and new run with the real rig, hair and cloth solvers. Sustained lean measured 18–21° before and 5–8° after. Deterministic simulation fingerprint db6a3c92-d543308a-425c9621 matches 1.12.1. Simulation and physics source files unchanged apart from the visual animation and shared release version metadata. New full deployment, Internet multiplayer, physical controllers, real hardware performance and Windows uploader execution not verified.
+- Remaining art work: campus, props, effects, complete visual review of transitions. No new source imagery generated. No publishing performed.

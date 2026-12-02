@@ -1,0 +1,279 @@
+{
+  "schema": 2,
+  "name": "Hard landing • planted squash",
+  "duration": 8,
+  "keys": [
+    {
+      "tick": 0,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 11,
+        "lean": 34,
+        "nl": [
+          61,
+          -110
+        ],
+        "fl": [
+          37,
+          -103
+        ],
+        "na": [
+          37,
+          19
+        ],
+        "fa": [
+          -39,
+          38
+        ],
+        "face": "focus",
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 22,
+        "neckPitch": 0,
+        "deform": {
+          "bodyY": 0.92
+        }
+      }
+    },
+    {
+      "tick": 1,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 11,
+        "lean": 34,
+        "nl": [
+          61,
+          -110
+        ],
+        "fl": [
+          37,
+          -103
+        ],
+        "na": [
+          37,
+          19
+        ],
+        "fa": [
+          -39,
+          38
+        ],
+        "face": "focus",
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 21,
+        "neckPitch": 0,
+        "deform": {
+          "bodyY": 0.88
+        }
+      }
+    },
+    {
+      "tick": 2,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 11,
+        "lean": 34,
+        "nl": [
+          61,
+          -110
+        ],
+        "fl": [
+          37,
+          -103
+        ],
+        "na": [
+          37,
+          19
+        ],
+        "fa": [
+          -39,
+          38
+        ],
+        "face": "focus",
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 19.5,
+        "neckPitch": 0,
+        "deform": {
+          "bodyY": 0.94
+        }
+      }
+    },
+    {
+      "tick": 3,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 11,
+        "lean": 34,
+        "nl": [
+          61,
+          -110
+        ],
+        "fl": [
+          37,
+          -103
+        ],
+        "na": [
+          37,
+          19
+        ],
+        "fa": [
+          -39,
+          38
+        ],
+        "face": "focus",
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 18,
+        "neckPitch": 0,
+        "deform": {
+          "bodyY": 0.985
+        }
+      }
+    },
+    {
+      "tick": 4,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 11,
+        "lean": 12,
+        "nl": [
+          66,
+          -119
+        ],
+        "fl": [
+          46,
+          -114
+        ],
+        "na": [
+          23,
+          86
+        ],
+        "fa": [
+          -17,
+          72
+        ],
+        "face": "focus",
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 10.5,
+        "neckPitch": 3,
+        "deform": {}
+      }
+    },
+    {
+      "tick": 5,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 11,
+        "lean": 12,
+        "nl": [
+          66,
+          -119
+        ],
+        "fl": [
+          46,
+          -114
+        ],
+        "na": [
+          23,
+          86
+        ],
+        "fa": [
+          -17,
+          72
+        ],
+        "face": "focus",
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 9,
+        "neckPitch": 3,
+        "deform": {}
+      }
+    },
+    {
+      "tick": 6,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 11,
+        "lean": 12,
+        "nl": [
+          66,
+          -119
+        ],
+        "fl": [
+          46,
+          -114
+        ],
+        "na": [
+          23,
+          86
+        ],
+        "fa": [
+          -17,
+          72
+        ],
+        "face": "focus",
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 7.5,
+        "neckPitch": 3,
+        "deform": {}
+      }
+    },
+    {
+      "tick": 7,
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 11,
+        "lean": 12,
+        "nl": [
+          66,
+          -119
+        ],
+        "fl": [
+          46,
+          -114
+        ],
+        "na": [
+          23,
+          86
+        ],
+        "fa": [
+          -17,
+          72
+        ],
+        "face": "focus",
+        "tail": [
+          0,
+          0
+        ],
+        "headPitch": 6.5,
+        "neckPitch": 3,
+        "deform": {}
+      }
+    }
+  ]
+}

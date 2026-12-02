@@ -1,0 +1,162 @@
+{
+  "schema": 2,
+  "name": "stress-reversal",
+  "duration": 42,
+  "keys": [
+    {
+      "tick": 0,
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "ground": false,
+        "yaw": 0,
+        "limb3": {
+          "nl": [
+            10,
+            0,
+            -5,
+            0
+          ],
+          "fl": [
+            -10,
+            0,
+            0,
+            0
+          ]
+        },
+        "nl": [
+          10,
+          -15
+        ],
+        "fl": [
+          -10,
+          10
+        ]
+      }
+    },
+    {
+      "tick": 10,
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "ground": false,
+        "yaw": 75,
+        "limb3": {
+          "nl": [
+            85,
+            0,
+            -30,
+            0
+          ],
+          "fl": [
+            -35,
+            0,
+            0,
+            0
+          ]
+        },
+        "nl": [
+          85,
+          -115
+        ],
+        "fl": [
+          -35,
+          35
+        ]
+      }
+    },
+    {
+      "tick": 20,
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "ground": false,
+        "yaw": -75,
+        "limb3": {
+          "nl": [
+            -35,
+            0,
+            0,
+            0
+          ],
+          "fl": [
+            85,
+            0,
+            -30,
+            0
+          ]
+        },
+        "nl": [
+          -35,
+          35
+        ],
+        "fl": [
+          85,
+          -115
+        ]
+      }
+    },
+    {
+      "tick": 30,
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "ground": false,
+        "yaw": 75,
+        "limb3": {
+          "nl": [
+            85,
+            0,
+            -30,
+            0
+          ],
+          "fl": [
+            -35,
+            0,
+            0,
+            0
+          ]
+        },
+        "nl": [
+          85,
+          -115
+        ],
+        "fl": [
+          -35,
+          35
+        ]
+      }
+    },
+    {
+      "tick": 41,
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "ground": false,
+        "yaw": 0,
+        "limb3": {
+          "nl": [
+            10,
+            0,
+            -5,
+            0
+          ],
+          "fl": [
+            -10,
+            0,
+            0,
+            0
+          ]
+        },
+        "nl": [
+          10,
+          -15
+        ],
+        "fl": [
+          -10,
+          10
+        ]
+      }
+    }
+  ]
+}

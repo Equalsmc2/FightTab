@@ -106,3 +106,7 @@ table.stats { width: 100%; border-collapse: collapse; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
 
+
+/* Independent diagnostic overlay: never captured in a frozen gameplay view. */
+#fps-display { position:fixed; z-index:10; right:12px; bottom:36px; pointer-events:none; background:rgba(20,23,34,.84); color:#dcebdc; border:1px solid #6b7d83; padding:4px 8px; font:600 12px ui-monospace,monospace; font-variant-numeric:tabular-nums; border-radius:4px; }
+#fps-display[hidden] { display:none; }

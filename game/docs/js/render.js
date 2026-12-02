@@ -13,13 +13,14 @@
       this.cv = canvas; this.ctx = canvas.getContext("2d");
       this.settings = settings || { shake: 1, flashes: 1, intense: 1, hitboxes: false, labels: true };
       this.cam = { x: 0, y: -540, room: 0, init: false, shake: 0, sx: 0, sy: 0 };
-      this.anims = new Map(); this.fx = []; this.pops = []; this.impact = 0; this.stopFx = []; this.t = 0;
+      this.flagCloth = new WeakMap(); this.anims = new Map(); this.fx = []; this.pops = []; this.impact = 0; this.stopFx = []; this.t = 0;
       this.resize();
     }
     setViewport(i, n) { this.vpI = i; this.vpN = n; this.resize(); }
     vpRect() {
       const n = this.vpN || 1, i = this.vpI || 0, W = this.cv.width / n;
-      return { x: Math.round(W * i), y: 0, w: Math.round(W), h: this.cv.height };
+      const x=Math.round(W*i);
+      return { x, y:0, w:Math.round(W*(i+1))-x, h:this.cv.height };
     }
     resize() {
       const dpr = Math.min(2, g.devicePixelRatio || 1);
@@ -42,68 +43,154 @@
         const R = e.room;
         switch (e.t) {
           case "hit": {
-            const lvl=e.lvl||0, big=lvl>=3||e.dmg>=9;
+            const lvl=e.lvl||0, big=lvl>=3||e.dmg>=9||e.impact==="meteor"||e.impact==="throw";
             this.hitParticles(e);
-            if(R===this.cam.room){this.shake(big?5:lvl===2?2.6:1.1);if(big&&e.dmg>=10)this.impact=Math.max(this.impact,2);}
+            if(R===this.cam.room){this.shake(big?9:e.impact==="launcher"?7:lvl===2?5:lvl===0?0:3);if(big)this.impact=Math.max(this.impact,2);}
             break;
           }
-          case "block": this.fx.push({x:e.x,y:e.y,room:R,kind:"guardEdge",life:9,max:9,r:19,col:"#9fd3ff",live:true}); break;
+          case "block": this.fx.push({x:e.x,y:e.y,room:R,kind:"guardEdge",life:10,max:10,r:23,col:"#9fd3ff",live:true,hitParticle:true}); break;
           case "parry": this.ring(e.x, e.y, R, 34, "#7cf2ff"); this.pop("PARRY", e.x, e.y - 30, R, "#7cf2ff"); if(R===this.cam.room)this.impact = Math.max(this.impact, 2); break;
           case "clash": this.ring(e.x, e.y, R, 40, "#ffe08a"); this.burst(e.x, e.y, R, 12, "#ffe08a", 5, "spark"); this.pop("CLASH", e.x, e.y - 30, R, "#ffe08a"); if(R===this.cam.room){this.shake(5);this.impact=2;} break;
           case "counter": this.pop("COUNTER", e.x, e.y - 40, R, "#f4c430"); this.stopFx.push({ kind: "mini", x: e.x, y: e.y, room: R, t: 0 }); break;
           case "stop": this.stopFx.push({ kind: "full", x: e.x, y: e.y, room: R, t: 0 }); break;
           case "resume": break; // Per-viewport reveal shutter is rendered by the game shell.
           case "stopclash": this.pop("NO STOP", e.x, e.y, R, "#ddd"); break;
-          case "slam": this.burst(e.x, e.y, R, 14, "#e8c58a", 5, "wood"); this.ring(e.x, e.y, R, 44, "#fff"); this.pop(e.broken ? "BREAK!" : "SLAM!", e.x, e.y - 50, R, "#ffd27a"); if(R===this.cam.room){this.shake(8);this.impact=3;} break;
-          case "shatter": this.burst(e.x, e.y, R, 18, "#d6eefc", 6, "glass"); if(R===this.cam.room)this.shake(4); break;
-          case "crack": this.burst(e.x, e.y, R, 4, "#d6eefc", 3, "glass"); break;
+          case "slam": this.burst(e.x, e.y, R, 10, "#c9b9a8", 4); this.ring(e.x, e.y, R, 44, "#fff"); this.pop("SLAM!", e.x, e.y - 50, R, "#ffd27a"); if(R===this.cam.room){this.shake(8);this.impact=3;} break;
+          case "shatter": this.burst(e.x,e.y,R,18,e.mat==="glass"?"#d6eefc":"#c49a6c",6,e.mat==="glass"?"glass":"wood"); if(R===this.cam.room)this.shake(4); break;
+          case "crack": this.burst(e.x,e.y,R,4,e.mat==="glass"?"#d6eefc":"#c49a6c",3,e.mat==="glass"?"glass":"wood"); break;
           case "break": this.burst(e.x, e.y, R, 10, e.mat === "glass" ? "#d6eefc" : e.mat === "metal" ? "#b9c2cc" : "#c49a6c", 4, e.mat === "glass" ? "glass" : "wood"); break;
-          case "impact": if (e.power > 60) this.dust(e.x, e.y, R, 4); break;
+          case "impact": {
+            // Aggregate chain contact; don't repeat individual prop impacts or strike cues.
+            if(e.cause==="strike"||e.cause==="prop"||e.power<(e.chain?8:25))break;
+            const strong=e.power>=55, metal=e.mat==="metal"||e.mat==="brass";
+            const life=strong?12:8,col=metal?"#e3edf5":e.mat==="wood"?"#e9c18c":"#eee0bb";
+            this.fx.push({x:e.x,y:e.y,room:R,kind:"hitCore",life,max:life,dir:1,tier:strong?2:1,r:clamp(9+e.power*.13,10,23),col,live:false,hitParticle:true,fresh:true});
+            if(strong){this.materialParticles({...e,lvl:2});if(R===this.cam.room)this.shake(3);}
+            break;
+          }
           case "wallbounce": {const a=this.anims.get(e.id);if(a)a.wallPose=9;} this.ring(e.x, e.y, R, 30, "#fff"); this.dust(e.x, e.y, R, 6); if(R===this.cam.room)this.shake(5); if(R===this.cam.room)this.impact = Math.max(this.impact, 2); break;
           case "groundbounce": this.dust(e.x, e.y, R, 8); if(R===this.cam.room)this.shake(4); break;
           case "knockdown": this.dust(e.x, e.y, R, 7); break;
           case "land": if ((e.power || 0) > 6) this.dust(e.x, e.y, R, 3); { const a = this.anims.get(e.id); if (a) a.sq = 1; } break;
           case "wallkick": case "jump": case "jump2": this.dust(e.x, e.y, R, 3); break;
           case "throw": {const a=this.anims.get(e.id);if(a){a.throwPose=10;a.throwDir=e.dir;} break;}
-          case "strikeprop": if(e.frozen)this.fx.push({x:e.x,y:e.y,room:R,kind:"impactCut",life:7,max:7,dir:e.dir||1,r:14+4*(e.lvl||1),col:"#e9d39b",live:true}); break;
+          case "strikeprop": {
+            const color=e.mat==="metal"||e.mat==="brass"?"#e1e8ef":e.mat==="wood"?"#e9c18c":"#eee0bb";
+            this.fx.push({x:e.x,y:e.y,room:R,kind:"impactCut",life:10,max:10,dir:e.dir||1,r:12+4*(e.lvl||1),col:color,live:true,hitParticle:true,fresh:true});
+            this.materialParticles(e);
+            if(R===this.cam.room)this.shake(e.lvl>=3?5:2.5); break;
+          }
           case "thawprop": if(Math.hypot(e.vx,e.vy)>2)this.fx.push({x:e.x,y:e.y,room:R,kind:"releaseTrace",life:12,max:12,vx:e.vx*.25,vy:e.vy*.25,dir:Math.atan2(e.vy,e.vx),r:Math.min(56,12+Math.hypot(e.vx,e.vy)),col:"#ffe3a4",live:true}); break;
           case "dash": case "airdash": this.dust(e.x, e.y, R, 3); break;
+          case "skid": this.dust(e.x-(e.dir||1)*9,e.y,R,2); break;
           case "escape": this.ring(e.x, e.y, R, 50, "#ffffff"); this.pop("BREAK AWAY", e.x, e.y - 30, R, "#fff"); break;
           case "tech": this.ring(e.x, e.y - 30, R, 20, "#fff"); break;
           case "ko": this.burst(e.x, e.y, R, 16, "#ffffff", 6, "spark"); this.ring(e.x, e.y, R, 60, "#fff"); if(R===this.cam.room){this.shake(7);this.impact=Math.max(this.impact,3);} break;
           case "spawn": this.ring(e.x, e.y - 36, R, 36, "#ffffff"); break;
           case "ledburst": {const color=({amber:"#ffbd59",white:"#f5f7ff",red:"#ff6868",green:"#91f0a9"})[e.variant]||"#ffbd59";
-            this.fx.push({x:e.x,y:e.y,room:R,kind:"hitCore",life:4,max:4,dir:1,r:8,col:color,live:true});
-            this.burst(e.x,e.y,R,this.settings.intense?9:5,color,3.5,"spark");this.burst(e.x,e.y,R,3,"#f5f0dc",2,"glass");break;}
+            this.fx.push({x:e.x,y:e.y,room:R,kind:"hitCore",life:6,max:6,dir:1,tier:2,r:21,col:color,live:true,hitParticle:true,fresh:true});
+            this.ring(e.x,e.y,R,(e.radius||42)/1.3,color);
+            this.burst(e.x,e.y,R,this.settings.intense?12:6,color,5.5,"spark");this.burst(e.x,e.y,R,4,"#f5f0dc",3,"glass");break;}
+          case "ledprime": this.ring(e.x,e.y,R,10,"#ffdb9a");break;
           case "led": this.burst(e.x, e.y, R, 5, "#ffcf7a", 2.5, "spark"); break;
           case "slide": this.fx.push({x:e.x,y:e.y,room:R,kind:"contact",life:6,max:6,dir:1,r:10,col:"#ffd36b",live:true}); break;
           case "netstrike": this.burst(e.x,e.y,R,5,"#c7a679",3,"wood"); break;
           case "netbreak": this.burst(e.x,e.y,R,14,"#c7a679",4,"wood"); break;
           case "latch": this.ring(e.x, e.y, R, 12, "#f0b35a"); break;
           case "score": this.pop("CAPTURE!", e.x, e.y - 20, R, e.team ? "#ffb15c" : "#a9cdf5", 1.4); if(R===this.cam.room)this.shake(4); break;
-          case "pickup": this.pop("BANNER", e.x, e.y - 20, R, "#ffffff", 0.8); break;
-          case "return": this.ring(e.x, e.y, R, 40, "#fff"); break;
+          case "pass": this.fx.push({x:e.x,y:e.y,room:R,kind:"releaseTrace",life:10,max:10,dir:Math.atan2(e.vy??-8,e.vx??1),r:24,col:e.team?"#ffb15c":"#a9cdf5",live:true,hitParticle:true,fresh:true}); break;
+          case "pickup": this.pop(e.caught?"CAUGHT!":"FLAG TAKEN", e.x, e.y - 45, R, e.team?"#ffb15c":"#a9cdf5", .8); break;
+          case "drop": this.pop("FLAG DROPPED",e.x,e.y-35,R,"#ffe4a7",.8);break;
+          case "return": this.ring(e.x, e.y, R, 40, "#fff"); if(e.id)this.pop("FLAG RETURNED",e.x,e.y-30,R,"#fff",.9); break;
           case "deny": this.pop("·", e.x, e.y, R, "#bbb", 0.6); break;
           case "blocked": this.pop("BLOCKED", e.x, e.y - 20, R, "#ff9a7a", 0.8); break;
         }
       }
     }
+    // Trigger on the authored strike window, not on every render or on a hit event.
+    // A skipped one-tick smear still leaves its exact swept limb path on screen.
+    attackTrail(f,a,info,dt,opt={}) {
+      const profile=FT.fighters[f.char||"canary"]||FT.fighters.canary;
+      const m=f.state==='attack'&&!f.chain?.some(x=>typeof x==='string'&&x.startsWith('throw'))?profile.moves[f.move]:null;
+      const special=({led:'led',toss:'trombone',lasso:'net'})[f.state];
+      const timing=m||(special==="led"?FT.ledTiming(f,profile):profile.specials[special]);
+      const key=m?f.move:special;
+      if(!timing||!key){a.trailAttack=null;return;}
+      if(opt.hairFrozen||f.frozen||dt<=0)return;
+      const sf=f.sf||0, face=f.face||1;
+      if(!a.trailAttack||a.trailAttack.key!==key||sf<a.trailAttack.sf||a.trailAttack.room!==f.room||a.trailAttack.face!==face)
+        a.trailAttack={key,sf,room:f.room,face,emitted:false};
+      const rec=a.trailAttack;rec.sf=sf;
+      const start=timing.s-1,end=timing.s+(m?m.a:3);
+      if(sf<start||sf>end)return;
+      // Keep the original authored arc, but reconstruct it at the interpolated
+      // live fighter position for each active frame. Never drag a finished arc
+      // into a different move, direction, room or recovery state.
+      if(!rec.trace){
+        const raw=info.pose?.smear?info.pose:FT.CanaryAnim.celFor({...f,sf:start},{}).pose;
+        rec.trace=FT.CharReforged.attackTrace({...f,x:0,y:0},raw);
+        if(!rec.trace)return;
+        const pts=rec.trace.points,span=pts.reduce((n,p,i)=>i?n+Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]):0,0);
+        if(span<3||!Number.isFinite(span)||span>260){rec.trace=null;return;}
+      }
+      const trace=rec.trace,px=FT.CharReforged.PX;
+      const ox=Math.round(f.x/px)*px,oy=Math.round(f.y/px)*px;
+      let points=trace.points.map(p=>[p[0]+ox,p[1]+oy]);
+      // Taper the adjustment into the real striking limb position. A hand or
+      // foot may change pose during an active lunge, independently of root motion.
+      const tip=FT.CharReforged.attackTip(f,info.pose,trace.limb);
+      if(tip){const last=points.at(-1),dx=tip[0]-last[0],dy=tip[1]-last[1];
+        if(Math.hypot(dx,dy)<85)points=points.map((p,i)=>{const u=i/(points.length-1);return [p[0]+dx*u*u,p[1]+dy*u*u];});}
+      const tier=m?.lvl||2,rich=!!this.settings.intense,life=rich?5+tier*2:5;
+      if(rec.emitted){
+        const p=rec.ribbon;
+        if(p&&p.life>0&&this.fx.includes(p)){
+          p.points=points;p.x=f.x;p.y=f.y-40;
+          // During an active multi-frame strike the ribbon stays live. Freeze
+          // the lifetime in hitstop, and release it to fade at the final pose.
+          if(!(f.hitstop>0))p.life=Math.max(p.life,life);
+          return;
+        }
+      }
+      rec.emitted=true;
+      const p=rec.ribbon={kind:'attackRibbon',points,limb:trace.limb,x:f.x,y:f.y-40,room:f.room,ownerId:f.id,tier,life,max:life,
+        r:rich?2.5+tier*1.6:2.4,col:f.team?'#f4bc79':'#a8c7ed',live:true,hitParticle:true,fresh:true};
+      this.fx.push(p);
+      if(this.fx.length>260)this.fx.splice(0,this.fx.length-260);
+    }
+    materialParticles(e) {
+      const mat=e.mat||'wood',metal=mat==='metal'||mat==='brass'||mat==='can';
+      const col=({brass:'#f7c35a',metal:'#d1e5f2',can:'#efcaaa',wood:'#bf8957',glass:'#c9f3ff',plastic:'#eee1be',paper:'#fff3d5',rubber:'#a9a1a0'})[mat]||'#e1d4c1';
+      const shape=metal?'metalSpark':mat==='glass'?'glassShard':mat==='wood'?'splinter':'materialChip';
+      const tier=clamp(e.lvl||1,1,3),angle=Number.isFinite(e.angle)?e.angle:e.dir<0?Math.PI:0;
+      const count=this.settings.intense?3+tier*2:2+tier;
+      for(let i=0;i<count;i++){
+        const a=angle+(Math.random()-.5)*2.8, v=2+Math.random()*(tier*2+2), life=8+tier*2+Math.random()*5;
+        this.fx.push({kind:shape,x:e.x,y:e.y,room:e.room,live:!e.frozen,hitParticle:true,life,max:life,col,r:1.5+tier*.35,rot:a,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.4,g:metal?.10:.25});
+      }
+      if(this.fx.length>260)this.fx.splice(0,this.fx.length-260);
+    }
     // Hit particles are local presentation only: emitted once per confirmed hit.
     // Short contact core, directional sparks, and slower tumbling embers.
     hitParticles(e){
-      const lvl=e.lvl||0, tier=lvl>=3||e.dmg>=9?3:Math.max(1,lvl), dir=e.dir<0?-1:1;
-      const rich=!!this.settings.intense, count=(rich?[0,8,13,20]:[0,3,5,7])[tier];
-      const hue=lvl===0?'#ffe4a7':tier===3?'#ffbe63':'#ffe1a2';
+      const lvl=e.lvl||0, special=e.impact==="launcher"||e.impact==="meteor"||e.impact==="throw";
+      const tier=e.impact==="meteor"||e.impact==="throw"||lvl>=3||e.dmg>=9?3:e.impact==="launcher"?2:Math.max(1,lvl),dir=e.dir<0?-1:1;
+      const rich=!!this.settings.intense, count=lvl===0?3:(rich?[0,6,10,14]:[0,3,5,7])[tier];
+      const angle=Number.isFinite(e.angle)?e.angle:(dir<0?Math.PI:0);
+      const hue=lvl===0?'#ffe4a7':tier===3?'#f5a64c':tier===2?'#ffcf76':'#ffe9b0';
       const base={x:e.x,y:e.y,room:e.room,live:true,hitParticle:true};
-      const coreLife=tier===3?5:3;
-      this.fx.push({...base,kind:'hitCore',dir,r:7+tier*3,col:hue,life:coreLife,max:coreLife});
+      // A readable, ink-outlined contact cel; large impacts have longer directional shapes,
+      // not more global hitstop. Even reduced-effects mode retains the contact cue.
+      const coreLife=lvl===0?5:[0,7,9,11][tier];
+      this.fx.push({...base,kind:'hitCore',dir,angle,tier,r:lvl===0?9:(rich?[0,14,22,32]:[0,12,17,23])[tier],col:hue,life:coreLife,max:coreLife,fresh:true});
       for(let i=0;i<count;i++){
-        const angle=(i+.25+Math.random()*.5)/count*Math.PI*2;
-        const v=(2.4+tier*1.55)*(.55+Math.random()*.7);
+        const ray=angle+(i%4===0?Math.PI:0)+(i%4===0?.8:2.4)*(Math.random()-.5);
+        const v=(2.4+tier*1.8)*(.55+Math.random()*.7);
         const life=8+tier*2+Math.random()*5;
-        this.fx.push({...base,kind:i%3===0?'hitChip':'hitRay',vx:Math.cos(angle)*v+dir*tier*.85,vy:Math.sin(angle)*v,g:i%3===0?.23:.05,life,max:life,col:i%4===0?'#fffaf0':hue,r:i%3===0?1.4+tier*.38:1+tier*.32,rot:angle});
+        this.fx.push({...base,kind:i%3===0?'hitChip':'hitRay',vx:Math.cos(ray)*v+Math.cos(angle)*tier*1.2,vy:Math.sin(ray)*v+Math.sin(angle)*tier*1.2,g:i%3===0?.23:.05,life,max:life,col:i%4===0?'#fffaf0':hue,r:i%3===0?1.4+tier*.38:1+tier*.32,rot:ray});
       }
-      if(rich&&tier>=2){const life=10+tier;this.fx.push({...base,kind:'hitWave',dir,r:14+tier*5,col:hue,life,max:life});}
+      if(lvl!==0&&tier>=2&&(rich||special)){const life=12+tier;this.fx.push({...base,kind:'hitWave',dir,angle,r:18+tier*7,col:hue,life,max:life,fresh:true});}
+      if(lvl!==0&&tier===3&&rich){const life=9;this.fx.push({...base,kind:'impactProngs',angle,r:34,col:'#fff4d9',life,max:life,fresh:true});}
       if(this.fx.length>260)this.fx.splice(0,this.fx.length-260);
     }
     shake(a) { this.cam.shake = Math.max(this.cam.shake, a * this.settings.shake); }
@@ -131,7 +218,29 @@
       fy+=clamp((focus?.vy||0)*2.8,-32,26);
       let tx = fx - vw / 2 + look, ty = fy - vh * 0.6;
       const pad = 40;
-      if (R.x1 - R.x0 + pad * 2 <= vw) tx = (R.x0 + R.x1) / 2 - vw / 2; else tx = clamp(tx, R.x0 - pad, R.x1 + pad - vw);
+      // Each outdoor room has its own framing. Blend between the two bounded
+      // camera targets only in a small approach zone, not across the whole campus.
+      // Both rooms remain drawn during the handoff so there is no background seam.
+      const rawX = tx;
+      const framed = r => r.x1 - r.x0 + pad * 2 <= vw
+        ? (r.x0 + r.x1) / 2 - vw / 2
+        : clamp(rawX, r.x0 - pad, r.x1 + pad - vw);
+      tx = framed(R);
+      if (R.outdoor && R.y1 === 0) {
+        const exterior = C.rooms.filter(r => r.outdoor && r.y1 === 0);
+        const span = 240;
+        for (const other of exterior) {
+          if (other === R) continue;
+          const isLeft = other.x1 === R.x0, isRight = other.x0 === R.x1;
+          if (!isLeft && !isRight) continue;
+          const edge = isLeft ? R.x0 : R.x1;
+          if (Math.abs(fx - edge) >= span) continue;
+          const t = clamp((fx - edge + span) / (2 * span), 0, 1);
+          const smooth = t * t * (3 - 2 * t);
+          tx = isLeft ? lerp(framed(other), framed(R), smooth) : lerp(framed(R), framed(other), smooth);
+          break;
+        }
+      }
       const bottom = R.y1 + 34, top = R.outdoor ? R.y0 : R.y0 - 30;
       if (bottom - top <= vh) ty = bottom - vh; else ty = clamp(ty, top, bottom - vh);
       if (!cam.init) { cam.x = tx; cam.y = ty; cam.init = true; }
@@ -145,161 +254,75 @@
     }
     // ---------------------------------------------------------------- frame
     frame(world, focus, dt, opt = {}) {
-      if (FT.PixCampus && this.settings.envStyle !== "vector") return this.framePixel(world, focus, dt, opt);
-      return this.frameVector(world, focus, dt, opt);
-    }
-    frameVector(world, focus, dt, opt = {}) {
-      this.t += dt; E().setTime(this.t);
-      const ctx = this.ctx, cam = this.cam;
-      this.updateCamera(world, focus, dt);
-      const view = { x: cam.x + cam.sx, y: cam.y + cam.sy, w: this.vw, h: this.vh };
-      const vp = this.vpRect();
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.save(); ctx.beginPath(); ctx.rect(vp.x, vp.y, vp.w, vp.h); ctx.clip();
-      ctx.fillStyle = "#15131a"; ctx.fillRect(vp.x, vp.y, vp.w, vp.h);
-      ctx.setTransform(this.scale, 0, 0, this.scale, vp.x - view.x * this.scale, vp.y - view.y * this.scale);
-      const cur = cam.room, curR = C.rooms[cur];
-      const visRooms = C.rooms.filter(r => r.x1 > view.x && r.x0 < view.x + view.w && r.y1 > view.y && r.y0 < view.y + view.h);
-      const outdoorCur = curR.outdoor;
-      const anyOutdoor = visRooms.some(r => r.outdoor);
-      const Env = E();
-      if (anyOutdoor) { Env.sky(ctx, view); Env.skyline(ctx, view); }
-      for (const r of visRooms) {
-        const P = Env.PAL[r.school === 1 ? 1 : 0];
-        if (r.outdoor) { Env.outdoorGround(ctx, r, view); for (const d of C.decor) if (d.room === r.id) Env.decor(ctx, d, P, view); continue; }
-        if (outdoorCur) continue;
-        Env.interior(ctx, r, P, view);
-        for (const d of C.decor) if (d.room === r.id) Env.decor(ctx, d, P, view);
-      }
-      if (outdoorCur) for (const b of BUILD) if (b.x1 > view.x && b.x0 < view.x + view.w && view.y + view.h > C.ROOF_Y) Env.facade(ctx, b.school, b.x0, b.x1, view);
-      const hidden = (x0, y0, x1, y1) => outdoorCur && BUILD.some(b => x0 >= b.x0 - 1 && x1 <= b.x1 + 1 && y0 >= C.ROOF_Y + 1 && y1 <= 1);
-      // structure
-      for (const s of C.solids) {
-        if (s.x1 < view.x - 30 || s.x0 > view.x + view.w + 30 || s.y1 < view.y - 30 || s.y0 > view.y + view.h + 30) continue;
-        if (hidden(s.x0, s.y0, s.x1, s.y1)) continue;
-        Env.cutSection(ctx, s, view);
-      }
-      // roof cap over facades
-      if (outdoorCur) for (const b of BUILD) { Env.rect(ctx, b.x0, C.ROOF_Y, b.x1 - b.x0, 24, "#6b6570"); Env.rect(ctx, b.x0, C.ROOF_Y, b.x1 - b.x0, 4, "#9a948a"); }
-      for (const p of world.plats()) {
-        if (p.x1 < view.x || p.x0 > view.x + view.w) continue;
-        if (hidden(p.x0, Math.min(p.y0, p.y1), p.x1, Math.max(p.y0, p.y1))) continue;
-        Env.platform(ctx, p, Env.PAL[0]);
-      }
-      C.breakables.forEach(k => { if (k.x1 > view.x && k.x0 < view.x + view.w && !(hidden(k.x0, k.y0, k.x1, k.y1) && k.kind !== "window")) Env.breakable(ctx, k, world.breaks[k.id], view); });
-      C.doors.forEach(d => {
-        if (d.x1 < view.x - 60 || d.x0 > view.x + view.w + 60) return;
-        if (hidden(d.x0, d.y0, d.x1, d.y1) && !outsideDoor(d)) return;
-        Env.door(ctx, d, world.doors[d.id], Env.PAL[d.school || 0]);
-        const ra = C.rooms[d.a], rb = C.rooms[d.b];
-        if (cur === d.a || (outdoorCur && rb.outdoor && !ra.outdoor && false)) Env.doorLabel(ctx, d, "a");
-        if (cur === d.b) Env.doorLabel(ctx, d, "b");
-      });
-      for (const l of C.ladders) if (l.x1 > view.x && l.x0 < view.x + view.w) Env.ladder(ctx, l);
-      for (const sw of C.switches) if (sw.x > view.x && sw.x < view.x + view.w && !hidden(sw.x, sw.y - 80, sw.x + 1, sw.y)) Env.lightSwitch(ctx, sw, world.lifts[sw.lift].y !== world.lifts[sw.lift].target);
-      for (const a of world.anchors) if (a.kind !== "edge" && a.kind !== "ladder" && a.x > view.x && a.x < view.x + view.w && !hidden(a.x, a.y, a.x + 1, a.y + 1)) Env.anchorMark(ctx, a);
-      for (const s of world.spills) if (!hidden(s.x0, s.y - 5, s.x1, s.y)) Env.spill(ctx, s);
-      C.stands.forEach((st, i) => { if (st.x > view.x - 100 && st.x < view.x + view.w + 100 && !hidden(st.x, -10, st.x + 1, 0)) Env.bannerStand(ctx, st, i); });
-      // entities
-      const visible = (room, x, y) => {
-        if (room === cur) return true;
-        const r = C.rooms[room]; if (!r) return false;
-        if (outdoorCur && r.outdoor) return true;
-        return x > curR.x0 - 50 && x < curR.x1 + 50 && y > curR.y0 - 40 && y < curR.y1 + 40;
-      };
-      for (const p of world.props) if (visible(p.room, p.x, p.y) && p.x > view.x - 80 && p.x < view.x + view.w + 80) Env.prop(ctx, opt.interp ? Object.assign({}, p, opt.interp(p)) : p);
-      for (const b of world.banners) if (b.state !== "carried" && visible(b.room, b.x, b.y)) Env.bannerFlag(ctx, b, this.t);
-      this.drawNets(ctx,world,visible);
-      const fighters = world.fighters.filter(f => f.state !== "dead" && visible(f.room, f.x, f.y));
-      for (const f of fighters) this.shadow(ctx, world, f);
-      for (const f of fighters) this.fighter(ctx, world, f, dt, opt);
-      // wires
-      for (const f of fighters) if (f.lasso && f.lasso.phase !== "wind") this.wire(ctx, f);
-      this.drawFx(ctx, world, dt, visible);
-      // fog over other rooms when indoors
-      if (!outdoorCur) {
-        ctx.fillStyle = "rgba(20,18,26,.86)";
-        for (const r of visRooms) if (r.id !== cur) ctx.fillRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
-      }
-      // time-stop presentation (room-local)
-      this.drawStops(ctx, world, view, visRooms, visible, opt);
-      if (this.settings.hitboxes) this.debugBoxes(ctx, world);
-      this.drawStoredForce(ctx,world,visible);
-      // labels: stagger tags that would overlap in a crowd
-      const tags = fighters.filter(f => f.state !== "ko").sort((a, b) => a.x - b.x);
-      const placed = [];
-      for (const f of tags) {
-        let lift = 0;
-        for (const q of placed) if (Math.abs(q.x - f.x) < 62 && Math.abs(q.y - (f.y - lift)) < 15) lift += 16;
-        f.tagLift = lift; placed.push({ x: f.x, y: f.y - lift });
-      }
-      for (const f of fighters) this.label(ctx, f, opt);
-      this.drawPings(ctx, world, opt.team, view);
-      this.drawPops(ctx, visible);
-      // impact frame
-      if (this.impact > 0) {
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.fillStyle = `rgba(255,248,230,${0.036 * this.impact * (this.settings.flashes && this.settings.intense ? 1 : 0)})`; ctx.fillRect(vp.x, vp.y, vp.w, vp.h);
-        this.impact--;
-      }
-      ctx.restore();
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      this.view = view;
+      return this.framePixel(world, focus, dt, opt);
     }
     // ---------------------------------------------------------------- Campus Reforged pixel pipeline
-    // The world is drawn into a low-resolution framebuffer (1 art px = 1.5 world units, Canary's grid),
-    // with the camera snapped to whole art pixels, then scaled up with nearest-neighbour sampling
-    // (sharp-bilinear when the screen is not an integer multiple). Labels/pops stay crisp on top.
+    // Camera snaps to native texels. The world camera dimensions still use world units.
+    // Draw the pixel layer with nearest-neighbor sampling and paint text directly at device resolution.
     lowres(w, h) {
       if (!this.lr || this.lr.width !== w || this.lr.height !== h) { this.lr = document.createElement("canvas"); this.lr.width = w; this.lr.height = h; this.lrx = this.lr.getContext("2d"); }
       this.lrx.imageSmoothingEnabled = false; return this.lrx;
     }
     drawPropPx(ctx, p) {
+      if(p.kind==="led"&&(p.frozen||p.ledFuse>0)){
+        const x=p.x,y=p.y-p.h/2,r=p.ledFuse>0?9:7;
+        ctx.save();ctx.strokeStyle="#493439";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.closePath();ctx.stroke();ctx.strokeStyle="#ffe4a2";ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
+      }
       const spr = FT.PixCampus.propSprite(p);
       if (!spr) { E().prop(ctx, p); return; }
-      const PX = 1.5, w = (spr.w + spr.pad * 2) * PX, h = (spr.h + spr.pad * 2) * PX;
+      const PX = FT.PixKit.PX, texel=FT.PixKit.TEXEL, w = (spr.w + spr.pad * 2) * PX, h = (spr.h + spr.pad * 2) * PX;
       ctx.save(); ctx.imageSmoothingEnabled = false;
-      ctx.translate(Math.round(p.x / PX) * PX, Math.round((p.y - p.h / 2) / PX) * PX);
+      ctx.translate(Math.round(p.x / texel) * texel, Math.round((p.y - p.h / 2) / texel) * texel);
       const q = Math.round((p.ang || 0) / (Math.PI / 2)) * (Math.PI / 2);
       ctx.rotate(Math.abs((p.ang || 0) - q) < 0.03 ? q : p.ang);
       if (p.flip) ctx.scale(-1, 1);
       ctx.drawImage(spr.cv, -w / 2, -h / 2, w, h); ctx.restore();
     }
+    flagPoints(b, shown, dt, velocity, paused=false, time=this.t) {
+      let state=this.flagCloth.get(b); if(!state){state=FT.FlagCloth.create();this.flagCloth.set(b,state);}
+      const x=Math.round(shown.x/1.5),y=Math.round(shown.y/1.5)-46;
+      const vx=velocity??b.vx??0,vy=shown.vy??b.vy??0;
+      const outdoors=!!C.rooms[shown.room]?.outdoor;
+      // A moving flag sees still air; outdoor flags have stronger gusts at rest.
+      const dir=outdoors?(b.team?-1:1):(shown.face||1);
+      FT.FlagCloth.update(state,{x,y,time,dt,frozen:!!b.frozen||paused,wind:outdoors?.52:.14,dir,vx,vy});
+      return FT.FlagCloth.points(state);
+    }
     withArt(ctx, fn) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); fn(new FT.PixKit.Pen(ctx, this.vxp, this.vyp)); ctx.restore(); }
     framePixel(world, focus, dt, opt = {}) {
-      this.t += dt; E().setTime(this.t);
-      const main = this.ctx, cam = this.cam, PC = FT.PixCampus, PX = 1.5;
+      this.t += dt;
+      const main = this.ctx, cam = this.cam, PC = FT.PixCampus, {PX,TEXEL,DENSITY:d} = FT.PixKit;
       this.updateCamera(world, focus, dt);
-      const vp = this.vpRect(), art = this.scale * PX;
+      const vp = this.vpRect(), art = this.scale * TEXEL;
       const Wl = Math.ceil(vp.w / art), Hl = Math.ceil(vp.h / art);
-      const vxp = Math.round((cam.x + cam.sx) / PX), vyp = Math.round((cam.y + cam.sy) / PX);
+      const vxp = Math.round((cam.x + cam.sx) / TEXEL)/d, vyp = Math.round((cam.y + cam.sy) / TEXEL)/d;
       this.vxp = vxp; this.vyp = vyp;
-      const view = { x: vxp * PX, y: vyp * PX, w: Wl * PX, h: Hl * PX };
+      const view = { x: vxp * PX, y: vyp * PX, w: Wl * TEXEL, h: Hl * TEXEL };
       const ctx = this.lowres(Wl, Hl);
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
       const cur = cam.room, curR = C.rooms[cur];
       const visRooms = C.rooms.filter(r => r.x1 > view.x && r.x0 < view.x + view.w && r.y1 > view.y && r.y0 < view.y + view.h);
       const outdoorCur = curR.outdoor;
       // 1. parallax backdrop (sky, clouds, town) — visible outdoors and through every real window
-      PC.drawBackdrop(ctx, vxp, vyp, Wl, Hl, this.t);
+      PC.drawBackdrop(ctx, vxp, vyp, Wl/d, Hl/d, this.t);
       // 2. room layers (cached, world aligned)
       for (const r of visRooms) {
         if (outdoorCur && !r.outdoor) continue;
-        const L = PC.bakeRoom(r.id); ctx.drawImage(L.cv, L.ox - vxp, L.oy - vyp);
+        const L = PC.bakeRoom(r.id); ctx.drawImage(L.cv, (L.ox-vxp)*d, (L.oy-vyp)*d);
       }
-      if (outdoorCur) for (const b of BUILD) if (b.x1 > view.x && b.x0 < view.x + view.w && view.y + view.h > C.ROOF_Y) { const F = PC.bakeFacade(b.school); ctx.drawImage(F.cv, F.ox - vxp, F.oy - vyp); }
+      if (outdoorCur) for (const b of BUILD) if (b.x1 > view.x && b.x0 < view.x + view.w && view.y + view.h > C.ROOF_Y) { const F = PC.bakeFacade(b.school); ctx.drawImage(F.cv, (F.ox-vxp)*d, (F.oy-vyp)*d); }
       const hidden = (x0, y0, x1, y1) => outdoorCur && BUILD.some(b => x0 >= b.x0 - 1 && x1 <= b.x1 + 1 && y0 >= C.ROOF_Y + 1 && y1 <= 1);
       // 3. cut sections (walls, slabs) and ground
       C.solids.forEach((s, i) => {
         if (s.x1 < view.x - 30 || s.x0 > view.x + view.w + 30 || s.y1 < view.y - 30 || s.y0 > view.y + view.h + 30) return;
         if (hidden(s.x0, s.y0, s.x1, s.y1)) return;
         if (s.kind === "ground") {
-          const y = Math.round(s.y0 / PX) - vyp; ctx.fillStyle = "#2c2522"; ctx.fillRect(0, y, Wl, Hl); ctx.fillStyle = "#3e3430"; ctx.fillRect(0, y, Wl, 2);
+          const y = (Math.round(s.y0 / PX) - vyp)*d; ctx.fillStyle = "#2c2522"; ctx.fillRect(0, y, Wl, Hl); ctx.fillStyle = "#3e3430"; ctx.fillRect(0, y, Wl, 2);
           // 1.5.2: each ground-floor room has its own section (floor slab, lawn, curb, plaza) under its floor
-          if (PC.groundSection) for (const r of C.rooms) if (r.y1 === 0 && r.x1 > view.x && r.x0 < view.x + view.w) { const g = PC.groundSection(r.id); ctx.drawImage(g.cv, g.ox - vxp, y); }
+          if (PC.groundSection) for (const r of C.rooms) if (r.y1 === 0 && r.x1 > view.x && r.x0 < view.x + view.w) { const g = PC.groundSection(r.id); ctx.drawImage(g.cv, (g.ox-vxp)*d, y); }
           return;
         }
-        const a = PC.solidArt(i); if (a) ctx.drawImage(a.cv, a.ox - vxp, a.oy - vyp);
+        const a = PC.solidArt(i); if (a) ctx.drawImage(a.cv, (a.ox-vxp)*d, (a.oy-vyp)*d);
       });
       // 4. dynamic gameplay objects: lift, glass/floor breakables, doors, ladders, switches, spills
       this.withArt(ctx, pen => {
@@ -315,7 +338,7 @@
         for (const s of world.spills) if (!hidden(s.x0, s.y - 5, s.x1, s.y)) PC.drawSpill(pen, s);
       });
       // 5. entities in world space (1/1.5 transform maps world units onto art pixels)
-      ctx.setTransform(1 / PX, 0, 0, 1 / PX, -vxp, -vyp);
+      ctx.setTransform(1/TEXEL,0,0,1/TEXEL,-vxp*d,-vyp*d);
       const visible = (room, x, y) => {
         if (room === cur) return true;
         const r = C.rooms[room]; if (!r) return false;
@@ -324,37 +347,44 @@
       };
       // Carried props are drawn once, by their carrier, between the body and the gripping hand.
       for (const p of world.props) if (!(p.carrier && world.fighter(p.carrier)) && visible(p.room, p.x, p.y) && p.x > view.x - 80 && p.x < view.x + view.w + 80) this.drawPropPx(ctx, opt.interp ? Object.assign({}, p, opt.interp(p)) : p);
-      this.withArt(ctx, pen => { for (const b of world.banners) if (b.state !== "carried" && visible(b.room, b.x, b.y)) PC.drawBannerFlag(pen, b, this.t, false); });
+      this.withArt(ctx, pen => { for (const b of world.banners) if (world.opt.mode === "rivalry" && b.state !== "carried" && visible(b.room, b.x, b.y)) PC.drawBannerFlag(pen, b, this.t, false, this.flagPoints(b,b,opt.fxDt??dt,undefined,!!opt.hairFrozen,opt.hairTime)); });
       this.drawNets(ctx,world,visible);
       const fighters = world.fighters.filter(f => f.state !== "dead" && visible(f.room, f.x, f.y));
       this.withArt(ctx, pen => { for (const f of fighters) { const gy = f.grounded ? f.y : this.groundBelow(world, f.x, f.y), d = gy - f.y; if (d > 300) continue; const k = 1 - d / 300, x = Math.round(f.x / PX), y = Math.round(gy / PX) - 1, hw = Math.round(9 * (0.6 + 0.4 * k)); pen.r(x - hw, y, hw * 2, 1, `rgba(20,14,26,${0.34 * k})`); pen.r(x - hw + 2, y - 1, hw * 2 - 4, 1, `rgba(20,14,26,${0.2 * k})`); } });
-      for (const f of fighters) if (!(f.state === "carried" && f.heldBy && fighters.some(c => c.id === f.heldBy && c.carry && c.carry.id === f.id) && (this.settings.style ?? "reforged") === "reforged")) this.fighter(ctx, world, f, dt, opt);
-      for (const f of fighters) if (f.lasso && f.lasso.phase !== "wind") this.wire(ctx, f);
-      this.drawFx(ctx, world, dt, visible);
+      for (const f of fighters) if (!(f.state === "carried" && f.heldBy && fighters.some(c => c.id === f.heldBy && c.carry && c.carry.id === f.id))) this.fighter(ctx, world, f, dt, opt);
+      this.drawFx(ctx, world, opt.fxDt??dt, visible, !!opt.hairFrozen);
       if (!outdoorCur) { ctx.fillStyle = "rgba(18,15,24,.88)"; for (const r of visRooms) if (r.id !== cur) ctx.fillRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0); }
       this.drawStops(ctx, world, view, visRooms, visible, opt);
       this.drawStoredForce(ctx, world, visible);
       // 6. upscale to the screen
       main.setTransform(1, 0, 0, 1, 0, 0);
       main.save(); main.beginPath(); main.rect(vp.x, vp.y, vp.w, vp.h); main.clip();
-      if (Math.abs(art - Math.round(art)) < 0.01) { main.imageSmoothingEnabled = false; main.drawImage(this.lr, vp.x, vp.y, Wl * art, Hl * art); }
-      else {
-        const n = Math.max(1, Math.ceil(art));
-        if (!this.mid || this.mid.width !== Wl * n || this.mid.height !== Hl * n) { this.mid = document.createElement("canvas"); this.mid.width = Wl * n; this.mid.height = Hl * n; this.midx = this.mid.getContext("2d"); }
-        this.midx.imageSmoothingEnabled = false; this.midx.drawImage(this.lr, 0, 0, Wl * n, Hl * n);
-        main.imageSmoothingEnabled = true; main.imageSmoothingQuality = "high"; main.drawImage(this.mid, vp.x, vp.y, Wl * art, Hl * art);
-      }
+      main.imageSmoothingEnabled=false;
+      main.drawImage(this.lr,vp.x,vp.y,Wl*art,Hl*art);
       // 7. crisp overlay: name tags, pings, pops, debug boxes
       main.setTransform(this.scale, 0, 0, this.scale, vp.x - view.x * this.scale, vp.y - view.y * this.scale);
-      if (this.settings.hitboxes) this.debugBoxes(main, world);
+      if (opt.hitboxes) this.debugBoxes(main, world);
+      if(world.opt.mode==="rivalry")this.objectiveMarkers(main,world,focus,view,visible);
       const tags = fighters.filter(f => f.state !== "ko").sort((a, b) => a.x - b.x), placed = [];
       for (const f of tags) { let lift = 0; for (const q of placed) if (Math.abs(q.x - f.x) < 62 && Math.abs(q.y - (f.y - lift)) < 15) lift += 16; f.tagLift = lift; placed.push({ x: f.x, y: f.y - lift }); }
       for (const f of fighters) this.label(main, f, opt);
       this.drawPings(main, world, opt.team, view);
       this.drawPops(main, visible);
-      if (this.impact > 0) { main.setTransform(1, 0, 0, 1, 0, 0); main.fillStyle = `rgba(255,248,230,${0.036 * this.impact * (this.settings.flashes && this.settings.intense ? 1 : 0)})`; main.fillRect(vp.x, vp.y, vp.w, vp.h); this.impact--; }
+      if (this.impact > 0) { main.setTransform(1, 0, 0, 1, 0, 0); main.fillStyle = `rgba(255,248,230,${0.036 * this.impact * (this.settings.flashes && this.settings.intense ? 1 : 0)})`; main.fillRect(vp.x, vp.y, vp.w, vp.h); this.impact=Math.max(0,this.impact-(opt.fxDt??dt)*60); }
       main.restore(); main.setTransform(1, 0, 0, 1, 0, 0);
       this.view = view;
+    }
+    objectiveMarkers(ctx,w,focus,view,visible){
+      ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.font='900 10px Arial,sans-serif';
+      const tag=(s,x,y,col)=>{const tw=ctx.measureText(s).width+12;ctx.fillStyle="rgba(29,26,34,.88)";ctx.fillRect(x-tw/2,y-8,tw,16);ctx.fillStyle=col;ctx.fillText(s,x,y);};
+      for(const st of C.stands){if(!visible(w.roomAt(st.x,-30),st.x,st.y)||st.x<view.x-60||st.x>view.x+view.w+60||st.y<view.y||st.y>view.y+view.h+10)continue;
+        const col=st.team?"#ffb15c":"#a9cdf5";ctx.fillStyle="rgba(29,26,34,.8)";ctx.fillRect(st.x-56,st.y-7,112,6);ctx.fillStyle=col;ctx.fillRect(st.x-56,st.y-5,112,3);ctx.fillRect(st.x-56,st.y-15,3,13);ctx.fillRect(st.x+53,st.y-15,3,13);
+        tag(focus?.team===st.team&&focus.banner>=0?"CARRY FLAG HERE":"GYM CAPTURE",st.x,st.y-121,col);
+      }
+      for(const b of w.banners){if(b.state==="carried"||!visible(b.room,b.x,b.y)||b.x<view.x-35||b.x>view.x+view.w+35||b.y-85<view.y||b.y>view.y+view.h+85)continue;
+        const col=b.team?"#ffb15c":"#a9cdf5";tag(focus?.team===b.team?(b.state==="stand"?"YOUR FLAG":"RETURN FLAG"):"ENEMY FLAG",b.x,b.y-86,col);
+      }
+      ctx.restore();
     }
     groundBelow(world, x, y) {
       let best = y + 400;
@@ -403,20 +433,20 @@
       const b = world.banners.find(b => b.state === "carried" && b.carrier === f.id);
       const drawFlag = (hand) => {
         if (!b) return;
-        const fb = Object.assign({}, b, { x: b.cdx !== undefined ? f.x+b.cdx : b.x, y: b.cdy !== undefined ? f.y+b.cdy : b.y, face:f.face });
+        const fb = Object.assign({}, b, { x: b.cdx !== undefined ? f.x+b.cdx : b.x, y: b.cdy !== undefined ? f.y+b.cdy : b.y, face:f.face, vy:f.vy });
         if(hand) { fb.x=hand[0]; fb.y=hand[1]+b.h/2; }
         const time=b.frozen ? poseTime : this.t;
-        if (this.lr && ctx === this.lrx) this.withArt(ctx, pen => FT.PixCampus.drawBannerFlag(pen, fb, time, true)); else E().bannerFlag(ctx, fb, time);
+        this.withArt(ctx, pen => FT.PixCampus.drawBannerFlag(pen, fb, time, true, this.flagPoints(b,fb,opt.fxDt??dt,f.vx,!!opt.hairFrozen,opt.hairTime)));
       };
-      const drawFn = (c, ff, o) => FT.drawFighter(c, ff, o, this.settings.style);
+      const drawFn = (c, ff, o) => FT.drawFighter(c, ff, o);
       if (FT.HairPhysics && !a.hairState) a.hairState=FT.HairPhysics.create();
-      const base = { hairState:a.hairState, hairTime:opt.hairTime??this.t, hairDt:opt.hairTime===undefined?dt:undefined, hairFrozen:!!opt.hairFrozen, t: poseTime, anim: a, seat: f.seat, uniform: f.uniform, alpha, hasTromb: tromb, squash: a.sq, blink: a.blink > 0, wink: a.wink, smearColor: f.team ? "#ffe2bf" : "#dceaff", world };
-      const reforged = (this.settings.style ?? "reforged") === "reforged" && FT.CharReforged;
+      if(FT.UniformCloth&&!a.clothState)a.clothState=FT.UniformCloth.create();
+      const base = { volume:this.settings.volumeRig===true, spatialCloth:this.settings.spatialCloth!==false, clothState:a.clothState, hairState:a.hairState, hairTime:opt.hairTime??this.t, hairDt:opt.hairTime===undefined?dt:undefined, hairFrozen:!!opt.hairFrozen, t: poseTime, anim: a, seat: f.seat, uniform: f.uniform, alpha, hasTromb: tromb, squash: a.sq, blink: a.blink > 0, wink: a.wink, smearColor: f.team ? "#ffe2bf" : "#dceaff", world };
       const held = f.carry && f.carry.type === "prop" ? world.prop(f.carry.id) : null;
       const rider = f.carry && f.carry.type === "fighter" ? world.fighter(f.carry.id) : null;
-      const drawHeld = p => { const q = p.cdx !== undefined ? Object.assign({}, p, { x: f.x + p.cdx, y: f.y + p.cdy }) : p; if (this.lr && ctx === this.lrx) this.drawPropPx(ctx, q); else E().prop(ctx, q); };
+      const drawHeld = p => { const q = p.cdx !== undefined ? Object.assign({}, p, { x: f.x + p.cdx, y: f.y + p.cdy }) : p; this.drawPropPx(ctx, q); };
       let info;
-      if (reforged && b) {
+      if (b) {
         // Match interpolated carrier position in the grip IK as well as the flag art.
         const wb = Object.create(world); wb.banners = world.banners.map(q => q===b && b.cdx!==undefined ? Object.assign({},q,{x:f.x+b.cdx,y:f.y+b.cdy}) : q);
         const bo = Object.assign({},base,{world:wb});
@@ -425,11 +455,12 @@
         drawFn(ctx,f,Object.assign({},bo,{layer:"back"}));
         if(!other) drawFlag();
         info=drawFn(ctx,f,Object.assign({},bo,{layer:"front"}));
-      } else if (reforged && (held || rider)) {
+      } else if (held || rider) {
         // Layers: body and far arm, then the one real object (or the ally), then the near arm gripping it.
         const ra=rider&&this.anim(rider);
         if(ra&&FT.HairPhysics&&!ra.hairState)ra.hairState=FT.HairPhysics.create();
-        const ro = rider && { hairState:ra.hairState,hairTime:opt.hairTime??this.t,hairDt:opt.hairTime===undefined?dt:undefined,hairFrozen:!!opt.hairFrozen,t:poseTime,anim:ra,seat:rider.seat,uniform:rider.uniform,world };
+        if(ra&&FT.UniformCloth&&!ra.clothState)ra.clothState=FT.UniformCloth.create();
+        const ro = rider && { spatialCloth:this.settings.spatialCloth!==false, clothState:ra.clothState,hairState:ra.hairState,hairTime:opt.hairTime??this.t,hairDt:opt.hairTime===undefined?dt:undefined,hairFrozen:!!opt.hairFrozen,t:poseTime,anim:ra,seat:rider.seat,uniform:rider.uniform,world };
         if (rider) drawFn(ctx, rider, Object.assign({}, ro, { layer: "back" }));
         const behind = held && FT.Carry && FT.Carry.profile(held).behind;
         if (behind) drawHeld(held);
@@ -439,10 +470,9 @@
         info = drawFn(ctx, f, Object.assign({}, base, { layer: "front" }));
       } else {
         info = drawFn(ctx, f, base);
-        if (held) drawHeld(held);
-        if (b) drawFlag(info.hand);
       }
       a.hand = info.hand;
+      this.attackTrail(f,a,info,dt,opt);
       if(f.state==="netted"){
         ctx.save(); const x=f.x,y=f.y-37;
         for(let i=0;i<4;i++){
@@ -461,7 +491,7 @@
         ctx.beginPath(); ctx.ellipse(f.x, f.y - (f.crouch ? 26 : 36), 30, f.crouch ? 32 : 42, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
       }
       if (f.state === "stopcast") {
-        ctx.save();ctx.strokeStyle="#e7d9a3";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(info.hand[0],info.hand[1],10-f.sf*2,0,Math.PI*2);ctx.stroke();ctx.restore();
+        ctx.save();ctx.strokeStyle="#e7d9a3";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(info.hand[0],info.hand[1],Math.max(0,10-f.sf*2),0,Math.PI*2);ctx.stroke();ctx.restore();
       }
       if (f.state === "stopwind") {
         ctx.save(); const k=clamp((f.stopCharge||0)/FT.fighters.canary.stop.frames,0,1), x=info.hand[0],y=info.hand[1],n=8+14*(1-k);
@@ -476,31 +506,24 @@
         const cols=Math.max(2,Math.round((n.x1-n.x0)/18)),rows=Math.max(3,Math.round((n.y1-n.y0)/18));
         const dx=(x1-x0)/cols,dy=(y1-y0)/rows;
         ctx.save();
-        const rope=(a,b,c,d,w=4.5)=>{ctx.strokeStyle="#49382d";ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();ctx.strokeStyle="#c7a679";ctx.lineWidth=w-2;ctx.stroke();};
+        const rope=(a,b,c,d,w=4.5)=>{
+          ctx.strokeStyle="#44363d";ctx.lineWidth=w;
+          ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();
+          ctx.strokeStyle="#b89366";ctx.lineWidth=w-2.25;ctx.stroke();
+          ctx.strokeStyle="#d4b589";ctx.lineWidth=.75;ctx.beginPath();
+          ctx.moveTo(a-.75,b-.75);ctx.lineTo(c-.75,d-.75);ctx.stroke();
+        };
         if(n.ax!==undefined){rope(x0,y0,n.ax,n.ay,5);rope(x1,y0,n.ax,n.ay,5);}
         for(let i=0;i<=cols;i++)rope(x0+i*dx,y0,x0+i*dx,y1,i===0||i===cols?6:4.5);
         for(let j=0;j<=rows;j++){
           if(n.hp===1 && j===Math.floor(rows/2)){rope(x0,y0+j*dy,cx-7,y0+j*dy+4);rope(cx+7,y0+j*dy+4,x1,y0+j*dy);}
           else rope(x0,y0+j*dy,x1,y0+j*dy,j===0||j===rows?6:4.5);
         }
-        for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){const x=x0+i*dx,y=y0+j*dy;ctx.fillStyle="#58412f";ctx.fillRect(x-3,y-3,6,6);ctx.fillStyle="#e2c292";ctx.fillRect(x-1.5,y-2,3,3);}
+        for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){const x=x0+i*dx,y=y0+j*dy;ctx.fillStyle="#58412f";ctx.fillRect(x-3,y-3,6,6);ctx.fillStyle="#e2c292";ctx.fillRect(x-1.5,y-2,3,3);ctx.fillStyle="#977856";ctx.fillRect(x-.75,y+.75,1.5,.75);}
         // Canvas rope end wraps and metal eyelets; team fabric tags, not magic energy.
         for(const x of [x0,x1]){ctx.fillStyle="#373842";ctx.fillRect(x-4,y0-5,8,8);ctx.fillStyle="#adb1ac";ctx.fillRect(x-2,y0-3,4,4);ctx.fillStyle=n.team?"#d98346":"#5278b0";ctx.fillRect(x-4,y0+8,8,12);}
         ctx.restore();
       }
-    }
-    wire(ctx, f) {
-      const L = f.lasso, a = this.anim(f);
-      const hx = a.hand ? a.hand[0] : f.x + f.face * 10, hy = a.hand ? a.hand[1] : f.y - 50;
-      ctx.save(); ctx.lineCap = "round";
-      const reel = L.phase === "reel";
-      const mx = (hx + L.tx) / 2, my = (hy + L.ty) / 2 + (reel ? 0 : 14);
-      ctx.strokeStyle = "#221c26"; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo(mx, my, L.tx, L.ty); ctx.stroke();
-      ctx.strokeStyle = reel ? "#f0b35a" : "#c98b3a"; ctx.lineWidth = 1.6; ctx.stroke();
-      // hook / clip at the tip
-      ctx.strokeStyle = "#9aa3ad"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(L.tx, L.ty, 3.5, 0, Math.PI * 1.5); ctx.stroke();
-      if (reel) { ctx.strokeStyle = "rgba(255,230,170,.6)"; ctx.lineWidth = 1; for (let i = 1; i < 4; i++) { const t = (i / 4 + this.t * 2) % 1; ctx.beginPath(); ctx.arc(lerp(hx, L.tx, t), lerp(hy, L.ty, t), 1.4, 0, 7); ctx.stroke(); } }
-      ctx.restore();
     }
     label(ctx, f, opt) {
       if (!this.settings.labels || f.state === "ko") return;
@@ -521,26 +544,56 @@
       ctx.fillStyle = f.hp > 35 ? "#7be07f" : "#ff7a5c"; ctx.fillRect(f.x - 14, y + 16, 28 * f.hp / 100, 3);
       ctx.restore();
     }
-    drawFx(ctx, world, dt, visible) {
+    drawFx(ctx, world, dt, visible, paused=false) {
       const stopped = new Set(world.stops.map(s => s.room));
       for (const p of this.fx) {
-        const fr = stopped.has(p.room) && !p.live;
-        if (!fr) { const step=p.hitParticle?clamp(dt*60,0,3):1;p.life -= step; if (p.vx !== undefined) { p.x += p.vx*step; p.y += p.vy*step; p.vy += (p.g || 0)*step; p.vx *= Math.pow(p.hitParticle?.96:.92,step); } }
+        const owner=p.kind==='attackRibbon'&&world.fighter?.(p.ownerId);
+        const fr = paused || stopped.has(p.room) && !p.live || !!(owner&&(owner.frozen||owner.hitstop>0));
+        if (!fr) { const step=p.hitParticle?clamp(dt*60,0,3):1;if(p.fresh){p.fresh=false;}else p.life -= step; if (p.vx !== undefined) { p.x += p.vx*step; p.y += p.vy*step; p.vy += (p.g || 0)*step; p.vx *= Math.pow(p.hitParticle?.96:.92,step); } }
         if(p.life<=0)continue;
         if (!visible(p.room, p.x, p.y)) continue;
         const k = Math.max(0, p.life / p.max);
         ctx.save(); ctx.globalAlpha = k;
-        if(p.kind==='hitCore'){
-          ctx.translate(p.x,p.y);ctx.scale(p.dir,1);const r=p.r*(.6+k*.4);
-          ctx.fillStyle=p.col;ctx.beginPath();ctx.moveTo(-r*.6,0);ctx.lineTo(-r*.12,-r*.75);ctx.lineTo(r*.3,-r*.25);ctx.lineTo(r,0);ctx.lineTo(r*.3,r*.25);ctx.lineTo(-r*.12,r*.75);ctx.closePath();ctx.fill();
-          ctx.fillStyle='#fffaf1';ctx.fillRect(-r*.22,-1.4,r*.6,2.8);
+        if(p.kind==='attackRibbon'){
+          const pts=p.points;ctx.lineCap='round';ctx.lineJoin='round';
+          // A short tapered two-tone path follows the real authored arc; no full-body afterimage.
+          for(let i=1;i<pts.length;i++){
+            const u=i/(pts.length-1),width=p.r*(.18+.82*u)*(.6+.4*k);
+            ctx.globalAlpha=k*(.25+.65*u);ctx.strokeStyle='#483a47';ctx.lineWidth=width+1.8;
+            ctx.beginPath();ctx.moveTo(...pts[i-1]);ctx.lineTo(...pts[i]);ctx.stroke();
+            ctx.strokeStyle=p.col;ctx.lineWidth=width;ctx.stroke();
+            if(p.tier>=2){ctx.strokeStyle='#fff7e5';ctx.lineWidth=Math.max(1,width*.34);ctx.stroke();}
+          }
+        }else if(p.kind==='impactProngs'){
+          ctx.translate(p.x,p.y);ctx.rotate(p.angle||0);ctx.globalAlpha=k;
+          const r=p.r*(.7+.65*(1-k));
+          for(const n of [-1,1]){ctx.beginPath();ctx.moveTo(r*.24,n*r*.36);ctx.lineTo(r*.65,n*r*.74);ctx.lineTo(r*.9,n*r*.91);ctx.lineTo(r*.66,n*r*.47);ctx.closePath();ctx.fillStyle=p.col;ctx.strokeStyle='#392834';ctx.lineWidth=1.5;ctx.stroke();ctx.fill();}
+        }else if(['metalSpark','glassShard','splinter','materialChip'].includes(p.kind)){
+          ctx.translate(p.x,p.y);ctx.rotate(p.kind==='metalSpark'?Math.atan2(p.vy,p.vx):p.rot+(p.max-p.life)*.16);ctx.fillStyle=p.col;ctx.strokeStyle='#54414a';ctx.lineWidth=1;
+          const r=p.r;ctx.beginPath();
+          if(p.kind==='metalSpark'){ctx.moveTo(-r*3,0);ctx.lineTo(r*.8,-r*.45);ctx.lineTo(r*1.5,0);ctx.lineTo(r*.8,r*.45);}
+          else if(p.kind==='glassShard'){ctx.moveTo(-r,-r*.5);ctx.lineTo(r*1.1,-r);ctx.lineTo(r*.2,r*1.3);}
+          else if(p.kind==='splinter'){ctx.moveTo(-r*2,-r*.4);ctx.lineTo(r*1.8,-r*.65);ctx.lineTo(r,r*.55);ctx.lineTo(-r,r*.5);}
+          else{ctx.moveTo(-r,-r);ctx.lineTo(r,-r*.6);ctx.lineTo(r*.5,r);ctx.lineTo(-r*.7,r*.6);}
+          ctx.closePath();ctx.stroke();ctx.fill();
+        }else if(p.kind==='hitCore'){
+          ctx.translate(p.x,p.y);if(Number.isFinite(p.angle))ctx.rotate(p.angle);else ctx.scale(p.dir,1);
+          const r=p.r*(.78+k*.22);ctx.globalAlpha=Math.min(1,k*2.2);
+          // Bold outlined shape survives the low-res framebuffer and light campus backgrounds.
+          ctx.beginPath();
+          if(p.tier===1){ctx.moveTo(-r*.68,0);ctx.lineTo(-r*.12,-r*.18);ctx.lineTo(r*.12,-r*.56);ctx.lineTo(r*.28,-r*.14);ctx.lineTo(r,0);ctx.lineTo(r*.25,r*.18);ctx.lineTo(r*.08,r*.53);ctx.lineTo(-r*.16,r*.17);}
+          else if(p.tier===2){ctx.moveTo(-r*.65,0);ctx.lineTo(-r*.12,-r*.22);ctx.lineTo(r*.32,-r*.72);ctx.lineTo(r*.33,-r*.25);ctx.lineTo(r,0);ctx.lineTo(r*.37,r*.2);ctx.lineTo(r*.22,r*.75);ctx.lineTo(-r*.12,r*.25);}
+          else{ctx.moveTo(-r*.72,0);ctx.lineTo(-r*.28,-r*.18);ctx.lineTo(-r*.40,-r*.69);ctx.lineTo(r*.04,-r*.37);ctx.lineTo(r*.68,-r*.76);ctx.lineTo(r*.42,-r*.16);ctx.lineTo(r,0);ctx.lineTo(r*.36,r*.18);ctx.lineTo(r*.58,r*.64);ctx.lineTo(r*.01,r*.34);ctx.lineTo(-r*.36,r*.57);ctx.lineTo(-r*.24,r*.14);}
+          ctx.closePath();
+          ctx.strokeStyle='#342330';ctx.lineWidth=p.tier===3?3:2;ctx.lineJoin='miter';ctx.stroke();ctx.fillStyle=p.col;ctx.fill();
+          ctx.fillStyle='#fffaf1';ctx.beginPath();ctx.moveTo(-r*.34,0);ctx.lineTo(r*.04,-r*.18);ctx.lineTo(r*.53,0);ctx.lineTo(r*.04,r*.18);ctx.closePath();ctx.fill();
         }else if(p.kind==='hitRay'){
           ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));const len=Math.hypot(p.vx,p.vy)*(1.15+k*.9);ctx.fillStyle=p.col;
           ctx.beginPath();ctx.moveTo(-len,-p.r*.34);ctx.lineTo(0,-p.r);ctx.lineTo(p.r,0);ctx.lineTo(0,p.r);ctx.lineTo(-len,p.r*.34);ctx.closePath();ctx.fill();
         }else if(p.kind==='hitChip'){
           ctx.translate(p.x,p.y);ctx.rotate(p.rot+(p.max-p.life)*.21);ctx.fillStyle=p.col;ctx.fillRect(-p.r,-p.r*.55,p.r*2,p.r*1.1);
         }else if(p.kind==='hitWave'){
-          ctx.translate(p.x,p.y);ctx.scale(p.dir,1);ctx.strokeStyle=p.col;ctx.lineWidth=1.7*k;const r=p.r*(.6+(1-k)*.8);ctx.beginPath();ctx.ellipse(0,0,r*.65,r,0,-1.15,1.15);ctx.stroke();
+          ctx.translate(p.x,p.y);if(Number.isFinite(p.angle))ctx.rotate(p.angle);else ctx.scale(p.dir,1);const r=p.r*(.6+(1-k)*.8);ctx.beginPath();ctx.ellipse(0,0,r*.65,r,0,-1.15,1.15);ctx.strokeStyle='#46313d';ctx.lineWidth=5*k;ctx.stroke();ctx.strokeStyle=p.col;ctx.lineWidth=2.8*k;ctx.stroke();
         }else if(p.kind==="impactCut"){
           ctx.translate(p.x,p.y);ctx.scale(p.dir,1);const r=p.r*(1.05+(1-k)*.25);
           ctx.beginPath();ctx.moveTo(-r*.7,0);ctx.lineTo(-r*.12,-r*.21);ctx.lineTo(r*.65,-r*.7);ctx.lineTo(r*.33,-r*.12);ctx.lineTo(r*1.1,0);ctx.lineTo(r*.26,r*.13);ctx.lineTo(r*.58,r*.63);ctx.lineTo(-r*.18,r*.24);ctx.closePath();
@@ -601,7 +654,7 @@
         ctx.beginPath(); ctx.rect(r.x0, r.y0 - 40, r.x1 - r.x0, r.y1 - r.y0 + 80); ctx.clip();
         ctx.globalCompositeOperation = "saturation"; ctx.fillStyle = "hsl(0,0%,50%)"; ctx.globalAlpha = full ? 0.92 : 0.78;
         ctx.fillRect(view.x, view.y, view.w, view.h);
-        ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = 1; ctx.fillStyle = full ? "#b9c6ea" : "#efd8b8";
+        ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = 1; ctx.fillStyle = full ? "#bdc4da" : "#efd8b8";
         ctx.fillRect(view.x, view.y, view.w, view.h);
         ctx.globalCompositeOperation = "source-over";
         // still air: fine horizontal hairlines (full) or a camera-shutter frame (mini)
@@ -620,10 +673,9 @@
         const f = world.fighter(active.owner);
         if (f && visible(f.room, f.x, f.y)) {
           this.fighter(ctx, world, f, 0, opt);
-          if (f.lasso && f.lasso.phase !== "wind") this.wire(ctx, f);
           if (f.carry && f.carry.type === "fighter") { const o = world.fighter(f.carry.id); if (o) this.fighter(ctx, world, o, 0, opt); }
         }
-        for (const p of world.props) if (p.personal > 0 && p.room === s.room) { if (this.lr && ctx === this.lrx) this.drawPropPx(ctx, p); else E().prop(ctx, p); }
+        for (const p of world.props) if (p.personal > 0 && p.room === s.room) { this.drawPropPx(ctx, p); }
         // remaining-time arc at the stopper (small, not a clock face)
         if (f) {
           ctx.save(); ctx.strokeStyle = "#f4c430"; ctx.lineWidth = 3; ctx.globalAlpha = 0.9;
@@ -658,11 +710,10 @@
       for (const f of world.fighters) {
         if (f.state === "dead") continue;
         const h = FT.Fighter.height(f);
-        ctx.strokeStyle = f.inv > 0 || f.spawnInv > 0 ? "#7cf29b" : "#5ec4e8"; ctx.strokeRect(f.x - f.w / 2, f.y - h, f.w, h);
+        ctx.strokeStyle = f.inv > 0 || f.spawnInv > 0 ? "#7cf29b" : "#5ec4e8"; for(const b of FT.Fighter.hurtBoxes(f))ctx.strokeRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);
         for (const b of FT.Fighter.activeBoxes(f)) { ctx.fillStyle = "rgba(255,60,60,.35)"; ctx.fillRect(b.r.x0, b.r.y0, b.r.x1 - b.r.x0, b.r.y1 - b.r.y0); ctx.strokeStyle = "#ff3c3c"; ctx.strokeRect(b.r.x0, b.r.y0, b.r.x1 - b.r.x0, b.r.y1 - b.r.y0); }
       }
       for (const p of world.props) { ctx.strokeStyle = p.armed ? "#ff9a3c" : "rgba(255,255,255,.4)"; ctx.strokeRect(p.x - p.w / 2, p.y - p.h, p.w, p.h); }
-      ctx.fillStyle = "#f4c430"; for (const a of world.anchors) { ctx.fillRect(a.x - 2, a.y - 2, 4, 4); }
       ctx.restore();
     }
   }

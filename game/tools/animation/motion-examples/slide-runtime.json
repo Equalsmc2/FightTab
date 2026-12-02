@@ -1,0 +1,338 @@
+{
+  "schema": 2,
+  "name": "Canary slide \u2022 drop / heel skid / recover",
+  "duration": 48,
+  "floor": true,
+  "keys": [
+    {
+      "tick": 0,
+      "root": [
+        0,
+        0
+      ],
+      "rootEase": "linear",
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 12.5,
+        "lean": 23,
+        "yaw": 0,
+        "nl": [
+          59,
+          -104
+        ],
+        "fl": [
+          -18,
+          -82
+        ],
+        "na": [
+          -50,
+          60
+        ],
+        "fa": [
+          58,
+          65
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 2,
+      "root": [
+        7,
+        0
+      ],
+      "rootEase": "linear",
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 8.5,
+        "lean": 7,
+        "yaw": 0,
+        "nl": [
+          65,
+          -76
+        ],
+        "fl": [
+          23,
+          -119
+        ],
+        "na": [
+          -55,
+          43
+        ],
+        "fa": [
+          74,
+          43
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 4,
+      "root": [
+        15,
+        0
+      ],
+      "rootEase": "linear",
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 6.5,
+        "lean": -21,
+        "yaw": 0,
+        "nl": [
+          76,
+          -37
+        ],
+        "fl": [
+          87,
+          -142
+        ],
+        "na": [
+          -95,
+          36
+        ],
+        "fa": [
+          63,
+          54
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 6,
+      "root": [
+        24,
+        0
+      ],
+      "rootEase": "linear",
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 5.9,
+        "lean": -39,
+        "yaw": 0,
+        "nl": [
+          78,
+          -8
+        ],
+        "fl": [
+          109,
+          -161
+        ],
+        "na": [
+          -82,
+          54
+        ],
+        "fa": [
+          67,
+          57
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 10,
+      "root": [
+        42,
+        0
+      ],
+      "rootEase": "linear",
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 5.9,
+        "lean": -42,
+        "yaw": 0,
+        "nl": [
+          80,
+          -10
+        ],
+        "fl": [
+          105,
+          -156
+        ],
+        "na": [
+          -85,
+          56
+        ],
+        "fa": [
+          62,
+          65
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 26,
+      "root": [
+        102,
+        0
+      ],
+      "rootEase": "linear",
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 6.2,
+        "lean": -35,
+        "yaw": 0,
+        "nl": [
+          76,
+          -12
+        ],
+        "fl": [
+          98,
+          -153
+        ],
+        "na": [
+          -78,
+          43
+        ],
+        "fa": [
+          54,
+          66
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 34,
+      "root": [
+        124,
+        0
+      ],
+      "rootEase": "linear",
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 8,
+        "lean": -16,
+        "yaw": 0,
+        "nl": [
+          70,
+          -58
+        ],
+        "fl": [
+          45,
+          -123
+        ],
+        "na": [
+          -60,
+          56
+        ],
+        "fa": [
+          39,
+          68
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 39,
+      "root": [
+        135,
+        0
+      ],
+      "rootEase": "linear",
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 11,
+        "lean": 19,
+        "yaw": 0,
+        "nl": [
+          63,
+          -107
+        ],
+        "fl": [
+          -17,
+          -88
+        ],
+        "na": [
+          -34,
+          66
+        ],
+        "fa": [
+          37,
+          59
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 42,
+      "root": [
+        141,
+        0
+      ],
+      "rootEase": "linear",
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 14.5,
+        "lean": 18,
+        "yaw": 0,
+        "nl": [
+          45,
+          -70
+        ],
+        "fl": [
+          -28,
+          -40
+        ],
+        "na": [
+          -21,
+          58
+        ],
+        "fa": [
+          25,
+          50
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    },
+    {
+      "tick": 46,
+      "root": [
+        145,
+        0
+      ],
+      "rootEase": "linear",
+      "base": "ready",
+      "ease": "hold",
+      "pose": {
+        "y": 18,
+        "lean": 6,
+        "yaw": 0,
+        "nl": [
+          15,
+          -25
+        ],
+        "fl": [
+          -12,
+          -10
+        ],
+        "na": [
+          10,
+          38
+        ],
+        "fa": [
+          -8,
+          32
+        ],
+        "ground": false,
+        "face": "focus"
+      }
+    }
+  ]
+}

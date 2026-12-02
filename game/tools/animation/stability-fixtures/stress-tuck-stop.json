@@ -1,0 +1,193 @@
+{
+  "schema": 2,
+  "name": "stress-tuck-stop",
+  "duration": 36,
+  "keys": [
+    {
+      "tick": 0,
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "ground": false,
+        "yaw": 0,
+        "limb3": {
+          "nl": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "fl": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "nl": [
+          0,
+          0
+        ],
+        "fl": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "tick": 8,
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "ground": false,
+        "yaw": 20,
+        "limb3": {
+          "nl": [
+            85,
+            0,
+            -45,
+            0
+          ],
+          "fl": [
+            90,
+            0,
+            -60,
+            0
+          ]
+        },
+        "nl": [
+          85,
+          -130
+        ],
+        "fl": [
+          90,
+          -150
+        ]
+      }
+    },
+    {
+      "tick": 12,
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "ground": false,
+        "yaw": 40,
+        "limb3": {
+          "nl": [
+            110,
+            0,
+            -20,
+            0
+          ],
+          "fl": [
+            105,
+            0,
+            -35,
+            0
+          ]
+        },
+        "nl": [
+          110,
+          -130
+        ],
+        "fl": [
+          105,
+          -140
+        ]
+      }
+    },
+    {
+      "tick": 20,
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "ground": false,
+        "yaw": 40,
+        "limb3": {
+          "nl": [
+            110,
+            0,
+            -20,
+            0
+          ],
+          "fl": [
+            105,
+            0,
+            -35,
+            0
+          ]
+        },
+        "nl": [
+          110,
+          -130
+        ],
+        "fl": [
+          105,
+          -140
+        ]
+      }
+    },
+    {
+      "tick": 26,
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "ground": false,
+        "yaw": -35,
+        "limb3": {
+          "nl": [
+            20,
+            0,
+            -40,
+            0
+          ],
+          "fl": [
+            35,
+            0,
+            -20,
+            0
+          ]
+        },
+        "nl": [
+          20,
+          -60
+        ],
+        "fl": [
+          35,
+          -55
+        ]
+      }
+    },
+    {
+      "tick": 35,
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "ground": false,
+        "yaw": 0,
+        "limb3": {
+          "nl": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "fl": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "nl": [
+          0,
+          0
+        ],
+        "fl": [
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

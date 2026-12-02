@@ -1,0 +1,8 @@
+# FightTab 1.12.6 — Neck Seam
+Base: 1.12.5 Performance. The user reported a visually detached head in the face-to-face idle fighting stance. The earlier transparent-pixel bridge passed an opacity test but did not eliminate the dark head/neck seam. The E head plates' bottom rows had opaque dark/shaded pixels and the jacket overlapped the separate patch of skin. This update joins the visible neck to the collar and corrects only the bottom seam of the four directional head plates, including expression variants. No face, eye, hair, proportion, gameplay or animation redesign. Neck art uses the existing palette. The editable indexed source, exported runtime art and restoration workshop are synchronized; 240 changes across duplicated expression plates are logged separately from the 1.12.4 restoration history.
+
+## Verification
+- Node suite 414/414, including the previous opacity test and a new three-native-texel-wide continuous skin-core check in the real actingReady, actingBreathe, ready and guard poses, both uniforms, with arms hidden for that diagnostic.
+- Deterministic fingerprint db6a3c92-d543308a-425c9621; simulation and movement files unchanged.
+- Chromium inline-loaded shipped game: face-to-face Practice screenshot, guard, attack and keyboard movement captures, no page errors. Before/after actual rendered stance and both uniforms reviewed. This does not verify all possible live animation transitions.
+- No new image generation. FPS display and previous optimization retained. Direct file/HTTP/Pages deployment, Windows BAT execution and Internet multiplayer remain unverified; no deployment performed.

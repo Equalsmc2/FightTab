@@ -1,0 +1,5 @@
+# v1.13.7 — Practice Overlay
+
+Base: v1.13.6 Bound Hitboxes. The practice command changed `Game.practice.hitboxes`, and the HUD read it, but `Game.draw` did not forward it in the options to `Renderer.frame`. Restored this option; `debugBoxes` already uses `FT.Fighter.activeBoxes`, so it displays the actual baked collision rectangles (not a separate authored preview). The overlay remains disabled by default and outside practice. Existing hitstop and frozen-frame display behavior is retained.
+
+Verification: all 441 Node tests passed. The new `tests/browser-practice-hitboxes.py` exercised Practice, Tab, the actual Show/Hide hitboxes buttons, blue/green body outlines and keyboard jabs facing both directions; each active rectangle was verified against the actual canvas fill calls. No browser page errors. Captured the overlay during a real jab. Test harness inlines installed scripts; Windows deployment and online multiplayer not repeated. Simulation fingerprint 44269cd6-2314a415-ddcb3b3b. No animation, movement, combat data or physics changes.

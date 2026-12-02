@@ -1,0 +1,1162 @@
+{
+  "version": 1,
+  "tickRate": 60,
+  "units": "art pixels; X forward, Y up; angles degrees; 1 art px=1.5 world units",
+  "bones": {
+    "thigh": 9.5,
+    "shin": 9.5,
+    "torso": 10,
+    "upper": 6.5,
+    "fore": 6,
+    "hipZ": 2.4,
+    "shZ": 3.6,
+    "neck": 1.5,
+    "head": 8
+  },
+  "poses": [
+    "ready",
+    "actingReady",
+    "actingBreathe",
+    "breathe",
+    "look",
+    "actingLook",
+    "crouch",
+    "land",
+    "squat",
+    "rise",
+    "apex",
+    "fall",
+    "flip1",
+    "flip2",
+    "flip3",
+    "dash",
+    "dash2",
+    "airdash",
+    "slip",
+    "ledgeHang",
+    "mantle",
+    "wallSlide",
+    "vault",
+    "backDash",
+    "plummet",
+    "brake",
+    "turn",
+    "guard",
+    "guardLow",
+    "guardHit",
+    "parried",
+    "hitHigh",
+    "hitHold",
+    "hitLow",
+    "hitAir",
+    "wall",
+    "tumble1",
+    "tumble2",
+    "tumble3",
+    "tumble4",
+    "down",
+    "ko",
+    "sitUp",
+    "getup",
+    "roll1",
+    "roll2",
+    "roll3",
+    "dodgeBack",
+    "escape",
+    "grabReach",
+    "grabWind",
+    "grabWhiff",
+    "hold",
+    "grabbed",
+    "climb1",
+    "climb2",
+    "door",
+    "throwF",
+    "throwUp",
+    "throwDown",
+    "impatient",
+    "brushHair",
+    "throwSettle",
+    "ledGather",
+    "ledWind",
+    "ledSmear",
+    "ledRelease",
+    "ledFollow",
+    "tossWind",
+    "tossLift",
+    "tossSmear",
+    "tossRelease",
+    "counterWind",
+    "counter",
+    "counterSnap",
+    "stopLift",
+    "stopSnap",
+    "stopHold",
+    "revGrip",
+    "revPull",
+    "revReset",
+    "airLedGather",
+    "airLedWind",
+    "airLedRelease",
+    "airLedSmear",
+    "airLedRecoil",
+    "airLedSettle",
+    "push",
+    "firstStep",
+    "settle",
+    "skid",
+    "pivot",
+    "pivot2",
+    "squatRun",
+    "hop",
+    "riseRun",
+    "riseDash",
+    "apexRun",
+    "fallBrace",
+    "kickoff",
+    "stompSnap",
+    "airBrake",
+    "dashBurst",
+    "dashUp",
+    "dashUpFwd",
+    "dashDown",
+    "dashDownFwd",
+    "dashUpBack",
+    "dashDownBack",
+    "dashEnd",
+    "landSoft",
+    "landHard",
+    "wallKick",
+    "wallKickTuck",
+    "ledgeReach",
+    "ledgeSway",
+    "mantlePull",
+    "mantleChest",
+    "mantleKnee",
+    "mantleRise",
+    "vaultPlant",
+    "vaultOver",
+    "vaultRelease",
+    "slideDrop",
+    "slideSink",
+    "slideExtend",
+    "slideRun",
+    "slideFast",
+    "slideGlide",
+    "slideSlow",
+    "slideRise1",
+    "slideRise2",
+    "slideRise3",
+    "slideRecover",
+    "rollAbsorb",
+    "rollRise",
+    "wallTech",
+    "airReady",
+    "climbCatch",
+    "climbPush",
+    "launched",
+    "spiked",
+    "tossLight",
+    "tossFollow",
+    "pushThrow",
+    "pushFollow",
+    "heave",
+    "heaveFollow",
+    "counterDrop",
+    "counterWhiff",
+    "netReach",
+    "netLoad",
+    "netSmear",
+    "netRelease",
+    "netFollow",
+    "tangle1",
+    "tangle2",
+    "tangle3",
+    "netBurst"
+  ],
+  "fields": [
+    "y",
+    "lean",
+    "yaw",
+    "nl",
+    "fl",
+    "na",
+    "fa",
+    "ground",
+    "face",
+    "hd",
+    "headSeat",
+    "headPitch",
+    "neckPitch",
+    "tail",
+    "tailSwing",
+    "flare",
+    "flat",
+    "fit",
+    "point",
+    "watch",
+    "cord",
+    "bundle",
+    "ropes",
+    "smear",
+    "reach",
+    "feet",
+    "plant",
+    "climbGrip"
+  ],
+  "moves": {
+    "5L": {
+      "name": "Jab",
+      "startup": 4,
+      "active": 3,
+      "recovery": 8,
+      "hit": [
+        {
+          "f0": 4,
+          "f1": 6,
+          "x0": 10,
+          "y0": -54,
+          "x1": 48,
+          "y1": -30,
+          "dmg": 3,
+          "hs": 13,
+          "bs": 9,
+          "kb": [
+            2.6,
+            0
+          ]
+        }
+      ]
+    },
+    "6L": {
+      "name": "Shin Kick",
+      "startup": 6,
+      "active": 3,
+      "recovery": 11,
+      "hit": [
+        {
+          "f0": 6,
+          "f1": 8,
+          "x0": 10,
+          "y0": -31,
+          "x1": 46,
+          "y1": -5,
+          "dmg": 4,
+          "hs": 14,
+          "bs": 10,
+          "kb": [
+            3,
+            0
+          ],
+          "guard": "low"
+        }
+      ]
+    },
+    "8L": {
+      "name": "Palm Up",
+      "startup": 5,
+      "active": 4,
+      "recovery": 10,
+      "hit": [
+        {
+          "f0": 5,
+          "f1": 8,
+          "x0": -6,
+          "y0": -84,
+          "x1": 27,
+          "y1": -48,
+          "dmg": 3,
+          "hs": 14,
+          "bs": 9,
+          "kb": [
+            1,
+            -4.5
+          ]
+        }
+      ]
+    },
+    "2L": {
+      "name": "Low Poke",
+      "startup": 5,
+      "active": 3,
+      "recovery": 9,
+      "hit": [
+        {
+          "f0": 5,
+          "f1": 7,
+          "x0": 8,
+          "y0": -19,
+          "x1": 49,
+          "y1": 4,
+          "dmg": 3,
+          "hs": 12,
+          "bs": 9,
+          "kb": [
+            2.4,
+            0
+          ],
+          "guard": "low"
+        }
+      ]
+    },
+    "5M": {
+      "name": "Elbow Step",
+      "startup": 8,
+      "active": 4,
+      "recovery": 14,
+      "hit": [
+        {
+          "f0": 8,
+          "f1": 11,
+          "x0": 12,
+          "y0": -60,
+          "x1": 47,
+          "y1": -30,
+          "dmg": 6,
+          "hs": 17,
+          "bs": 12,
+          "kb": [
+            4.2,
+            -1
+          ]
+        }
+      ]
+    },
+    "6M": {
+      "name": "Hop Knee",
+      "startup": 15,
+      "active": 5,
+      "recovery": 14,
+      "hit": [
+        {
+          "f0": 15,
+          "f1": 19,
+          "x0": 8,
+          "y0": -36,
+          "x1": 36,
+          "y1": -9,
+          "dmg": 7,
+          "hs": 18,
+          "bs": 12,
+          "kb": [
+            4,
+            -2.5
+          ],
+          "guard": "high"
+        }
+      ]
+    },
+    "8M": {
+      "name": "Rising Elbow",
+      "startup": 7,
+      "active": 5,
+      "recovery": 16,
+      "hit": [
+        {
+          "f0": 7,
+          "f1": 11,
+          "x0": -2,
+          "y0": -74,
+          "x1": 25,
+          "y1": -44,
+          "dmg": 6,
+          "hs": 19,
+          "bs": 12,
+          "kb": [
+            1.4,
+            -7.5
+          ]
+        }
+      ]
+    },
+    "2M": {
+      "name": "Trip Sweep",
+      "startup": 9,
+      "active": 4,
+      "recovery": 16,
+      "hit": [
+        {
+          "f0": 9,
+          "f1": 12,
+          "x0": 6,
+          "y0": -18,
+          "x1": 53,
+          "y1": 4,
+          "dmg": 6,
+          "hs": 22,
+          "bs": 13,
+          "kb": [
+            2,
+            -4.6
+          ],
+          "guard": "low",
+          "trip": true
+        }
+      ]
+    },
+    "5H": {
+      "name": "Turning Kick",
+      "startup": 12,
+      "active": 4,
+      "recovery": 20,
+      "hit": [
+        {
+          "f0": 12,
+          "f1": 15,
+          "x0": 9,
+          "y0": -48,
+          "x1": 46,
+          "y1": -20,
+          "dmg": 10,
+          "hs": 22,
+          "bs": 16,
+          "kb": [
+            8.2,
+            -2.6
+          ],
+          "wallbounce": true
+        }
+      ]
+    },
+    "6H": {
+      "name": "Shoulder Charge",
+      "startup": 13,
+      "active": 7,
+      "recovery": 22,
+      "hit": [
+        {
+          "f0": 13,
+          "f1": 19,
+          "x0": 6,
+          "y0": -62,
+          "x1": 43,
+          "y1": -18,
+          "dmg": 11,
+          "hs": 24,
+          "bs": 16,
+          "kb": [
+            11.5,
+            -1.4
+          ],
+          "wallbounce": true,
+          "slam": true
+        }
+      ]
+    },
+    "8H": {
+      "name": "Launcher",
+      "startup": 10,
+      "active": 5,
+      "recovery": 22,
+      "hit": [
+        {
+          "f0": 10,
+          "f1": 14,
+          "x0": -8,
+          "y0": -90,
+          "x1": 28,
+          "y1": -42,
+          "dmg": 9,
+          "hs": 32,
+          "bs": 16,
+          "kb": [
+            0.8,
+            -15.5
+          ],
+          "launch": true
+        }
+      ]
+    },
+    "2H": {
+      "name": "Floor Slide",
+      "startup": 10,
+      "active": 10,
+      "recovery": 18,
+      "hit": [
+        {
+          "f0": 10,
+          "f1": 19,
+          "x0": 4,
+          "y0": -20,
+          "x1": 56,
+          "y1": 4,
+          "dmg": 9,
+          "hs": 24,
+          "bs": 15,
+          "kb": [
+            5,
+            -3.6
+          ],
+          "guard": "low",
+          "knockdown": true
+        }
+      ]
+    },
+    "jL": {
+      "name": "Air Knee",
+      "startup": 4,
+      "active": 6,
+      "recovery": 8,
+      "hit": [
+        {
+          "f0": 4,
+          "f1": 9,
+          "x0": 4,
+          "y0": -46,
+          "x1": 37,
+          "y1": -14,
+          "dmg": 3,
+          "hs": 14,
+          "bs": 9,
+          "kb": [
+            2.6,
+            -1.6
+          ]
+        }
+      ]
+    },
+    "j8L": {
+      "name": "Flip Tap",
+      "startup": 5,
+      "active": 4,
+      "recovery": 10,
+      "hit": [
+        {
+          "f0": 5,
+          "f1": 8,
+          "x0": -6,
+          "y0": -76,
+          "x1": 27,
+          "y1": -37,
+          "dmg": 3,
+          "hs": 14,
+          "bs": 9,
+          "kb": [
+            1,
+            -4.6
+          ]
+        }
+      ]
+    },
+    "j2L": {
+      "name": "Toe Stomp",
+      "startup": 6,
+      "active": 4,
+      "recovery": 10,
+      "hit": [
+        {
+          "f0": 6,
+          "f1": 9,
+          "x0": -8,
+          "y0": -22,
+          "x1": 25,
+          "y1": 17,
+          "dmg": 4,
+          "hs": 14,
+          "bs": 10,
+          "kb": [
+            1,
+            3.6
+          ],
+          "guard": "high"
+        }
+      ]
+    },
+    "jM": {
+      "name": "Air Kick",
+      "startup": 7,
+      "active": 5,
+      "recovery": 12,
+      "hit": [
+        {
+          "f0": 7,
+          "f1": 11,
+          "x0": 10,
+          "y0": -40,
+          "x1": 50,
+          "y1": -13,
+          "dmg": 6,
+          "hs": 18,
+          "bs": 12,
+          "kb": [
+            5,
+            -2.2
+          ]
+        }
+      ]
+    },
+    "j8M": {
+      "name": "Scissor Flip",
+      "startup": 7,
+      "active": 6,
+      "recovery": 14,
+      "hit": [
+        {
+          "f0": 7,
+          "f1": 12,
+          "x0": -6,
+          "y0": -76,
+          "x1": 27,
+          "y1": -37,
+          "dmg": 6,
+          "hs": 18,
+          "bs": 12,
+          "kb": [
+            1.6,
+            -8.2
+          ]
+        }
+      ]
+    },
+    "j2M": {
+      "name": "Dive Kick",
+      "startup": 8,
+      "active": 14,
+      "recovery": 10,
+      "hit": [
+        {
+          "f0": 8,
+          "f1": 21,
+          "x0": 2,
+          "y0": -20,
+          "x1": 38,
+          "y1": 14,
+          "dmg": 6,
+          "hs": 17,
+          "bs": 12,
+          "kb": [
+            4,
+            -3.2
+          ],
+          "guard": "high"
+        }
+      ]
+    },
+    "jH": {
+      "name": "Air Roundhouse",
+      "startup": 10,
+      "active": 5,
+      "recovery": 18,
+      "hit": [
+        {
+          "f0": 10,
+          "f1": 14,
+          "x0": 8,
+          "y0": -43,
+          "x1": 49,
+          "y1": -15,
+          "dmg": 9,
+          "hs": 22,
+          "bs": 15,
+          "kb": [
+            8.4,
+            -3
+          ],
+          "wallbounce": true,
+          "slam": true
+        }
+      ]
+    },
+    "j8H": {
+      "name": "Overhead Flip",
+      "startup": 9,
+      "active": 6,
+      "recovery": 18,
+      "hit": [
+        {
+          "f0": 9,
+          "f1": 14,
+          "x0": -6,
+          "y0": -79,
+          "x1": 29,
+          "y1": -36,
+          "dmg": 8,
+          "hs": 26,
+          "bs": 15,
+          "kb": [
+            2,
+            -11.5
+          ],
+          "launch": true
+        }
+      ]
+    },
+    "j2H": {
+      "name": "Heel Drop",
+      "startup": 13,
+      "active": 5,
+      "recovery": 20,
+      "hit": [
+        {
+          "f0": 13,
+          "f1": 17,
+          "x0": -4,
+          "y0": -28,
+          "x1": 40,
+          "y1": 13,
+          "dmg": 10,
+          "hs": 26,
+          "bs": 16,
+          "kb": [
+            1.6,
+            12.5
+          ],
+          "meteor": true,
+          "groundbounce": true,
+          "guard": "high"
+        }
+      ]
+    },
+    "acL2": {
+      "name": "Cross",
+      "startup": 4,
+      "active": 3,
+      "recovery": 9,
+      "hit": [
+        {
+          "f0": 4,
+          "f1": 6,
+          "x0": 10,
+          "y0": -54,
+          "x1": 52,
+          "y1": -29,
+          "dmg": 2,
+          "hs": 15,
+          "bs": 10,
+          "kb": [
+            1.5,
+            0
+          ]
+        }
+      ]
+    },
+    "acL3": {
+      "name": "Close Elbow",
+      "startup": 5,
+      "active": 3,
+      "recovery": 10,
+      "hit": [
+        {
+          "f0": 5,
+          "f1": 7,
+          "x0": 8,
+          "y0": -60,
+          "x1": 46,
+          "y1": -28,
+          "dmg": 2,
+          "hs": 17,
+          "bs": 10,
+          "kb": [
+            1.2,
+            0
+          ]
+        }
+      ]
+    },
+    "acL4": {
+      "name": "Snap Kick",
+      "startup": 6,
+      "active": 4,
+      "recovery": 16,
+      "hit": [
+        {
+          "f0": 6,
+          "f1": 9,
+          "x0": 8,
+          "y0": -40,
+          "x1": 49,
+          "y1": -13,
+          "dmg": 4,
+          "hs": 17,
+          "bs": 10,
+          "kb": [
+            6,
+            -2.2
+          ]
+        }
+      ]
+    },
+    "acM2": {
+      "name": "Driving Knee",
+      "startup": 6,
+      "active": 4,
+      "recovery": 12,
+      "hit": [
+        {
+          "f0": 6,
+          "f1": 9,
+          "x0": 8,
+          "y0": -37,
+          "x1": 41,
+          "y1": -10,
+          "dmg": 4,
+          "hs": 20,
+          "bs": 13,
+          "kb": [
+            1.8,
+            0
+          ]
+        }
+      ]
+    },
+    "acM3": {
+      "name": "Rising Palm",
+      "startup": 7,
+      "active": 4,
+      "recovery": 22,
+      "hit": [
+        {
+          "f0": 7,
+          "f1": 10,
+          "x0": 0,
+          "y0": -88,
+          "x1": 31,
+          "y1": -40,
+          "dmg": 6,
+          "hs": 28,
+          "bs": 13,
+          "kb": [
+            1,
+            -13
+          ],
+          "launch": true
+        }
+      ]
+    },
+    "acH2": {
+      "name": "Pivot Hook",
+      "startup": 7,
+      "active": 4,
+      "recovery": 18,
+      "hit": [
+        {
+          "f0": 7,
+          "f1": 10,
+          "x0": 2,
+          "y0": -60,
+          "x1": 58,
+          "y1": -24,
+          "dmg": 6,
+          "hs": 23,
+          "bs": 16,
+          "kb": [
+            2.2,
+            -1
+          ]
+        }
+      ]
+    },
+    "acH3": {
+      "name": "Thrust Kick",
+      "startup": 9,
+      "active": 4,
+      "recovery": 24,
+      "hit": [
+        {
+          "f0": 9,
+          "f1": 12,
+          "x0": 6,
+          "y0": -47,
+          "x1": 47,
+          "y1": -14,
+          "dmg": 8,
+          "hs": 27,
+          "bs": 16,
+          "kb": [
+            12,
+            -2.6
+          ],
+          "wallbounce": true,
+          "slam": true
+        }
+      ]
+    },
+    "ajL2": {
+      "name": "Air Cross",
+      "startup": 4,
+      "active": 4,
+      "recovery": 9,
+      "hit": [
+        {
+          "f0": 4,
+          "f1": 7,
+          "x0": 4,
+          "y0": -55,
+          "x1": 53,
+          "y1": -25,
+          "dmg": 2,
+          "hs": 16,
+          "bs": 10,
+          "kb": [
+            1.2,
+            -1.4
+          ]
+        }
+      ]
+    },
+    "ajL3": {
+      "name": "Air Snap Kick",
+      "startup": 5,
+      "active": 4,
+      "recovery": 12,
+      "hit": [
+        {
+          "f0": 5,
+          "f1": 8,
+          "x0": 6,
+          "y0": -68,
+          "x1": 49,
+          "y1": -20,
+          "dmg": 4,
+          "hs": 18,
+          "bs": 10,
+          "kb": [
+            5,
+            -2
+          ]
+        }
+      ]
+    },
+    "ajM2": {
+      "name": "Air Elbow",
+      "startup": 6,
+      "active": 4,
+      "recovery": 12,
+      "hit": [
+        {
+          "f0": 6,
+          "f1": 9,
+          "x0": 4,
+          "y0": -64,
+          "x1": 48,
+          "y1": -30,
+          "dmg": 4,
+          "hs": 20,
+          "bs": 13,
+          "kb": [
+            2,
+            -2
+          ]
+        }
+      ]
+    },
+    "ajM3": {
+      "name": "Scissor Lift",
+      "startup": 7,
+      "active": 4,
+      "recovery": 17,
+      "hit": [
+        {
+          "f0": 7,
+          "f1": 10,
+          "x0": -8,
+          "y0": -72,
+          "x1": 33,
+          "y1": -23,
+          "dmg": 5,
+          "hs": 22,
+          "bs": 13,
+          "kb": [
+            2,
+            -9
+          ],
+          "launch": true
+        }
+      ]
+    },
+    "ajH2": {
+      "name": "Aerial Backfist",
+      "startup": 7,
+      "active": 4,
+      "recovery": 17,
+      "hit": [
+        {
+          "f0": 7,
+          "f1": 10,
+          "x0": 0,
+          "y0": -56,
+          "x1": 54,
+          "y1": -24,
+          "dmg": 6,
+          "hs": 23,
+          "bs": 16,
+          "kb": [
+            2,
+            -2
+          ]
+        }
+      ]
+    },
+    "ajH3": {
+      "name": "Axe Kick",
+      "startup": 8,
+      "active": 5,
+      "recovery": 22,
+      "hit": [
+        {
+          "f0": 8,
+          "f1": 12,
+          "x0": -4,
+          "y0": -26,
+          "x1": 47,
+          "y1": 16,
+          "dmg": 7,
+          "hs": 25,
+          "bs": 16,
+          "kb": [
+            3,
+            10
+          ],
+          "meteor": true,
+          "groundbounce": true
+        }
+      ]
+    },
+    "liftPalm": {
+      "name": "Lift Palm",
+      "startup": 5,
+      "active": 4,
+      "recovery": 14,
+      "hit": [
+        {
+          "f0": 5,
+          "f1": 8,
+          "x0": -6,
+          "y0": -85,
+          "x1": 48,
+          "y1": -27,
+          "dmg": 4,
+          "hs": 24,
+          "bs": 11,
+          "kb": [
+            1.65,
+            -12
+          ],
+          "launch": true,
+          "meteor": false,
+          "propKb": [
+            1,
+            -4.5
+          ]
+        }
+      ]
+    },
+    "flightJab": {
+      "name": "Pursuit Jab",
+      "startup": 4,
+      "active": 4,
+      "recovery": 14,
+      "hit": [
+        {
+          "f0": 4,
+          "f1": 7,
+          "x0": -2,
+          "y0": -65,
+          "x1": 52,
+          "y1": -21,
+          "dmg": 3,
+          "hs": 24,
+          "bs": 11,
+          "kb": [
+            1.55,
+            -6.5
+          ],
+          "launch": false,
+          "meteor": false
+        }
+      ]
+    },
+    "flightKnee": {
+      "name": "Rising Knee",
+      "startup": 5,
+      "active": 4,
+      "recovery": 14,
+      "hit": [
+        {
+          "f0": 5,
+          "f1": 8,
+          "x0": -3,
+          "y0": -69,
+          "x1": 47,
+          "y1": -18,
+          "dmg": 4,
+          "hs": 24,
+          "bs": 11,
+          "kb": [
+            1.8,
+            -7.5
+          ],
+          "launch": false,
+          "meteor": false
+        }
+      ]
+    },
+    "flightSpin": {
+      "name": "Spinning Kick",
+      "startup": 6,
+      "active": 4,
+      "recovery": 14,
+      "hit": [
+        {
+          "f0": 6,
+          "f1": 9,
+          "x0": -6,
+          "y0": -73,
+          "x1": 58,
+          "y1": -16,
+          "dmg": 5,
+          "hs": 24,
+          "bs": 11,
+          "kb": [
+            2.4,
+            -3
+          ],
+          "launch": false,
+          "meteor": false
+        }
+      ]
+    },
+    "flightMeteor": {
+      "name": "Meteor Kick",
+      "startup": 7,
+      "active": 4,
+      "recovery": 14,
+      "hit": [
+        {
+          "f0": 7,
+          "f1": 10,
+          "x0": -2,
+          "y0": -55,
+          "x1": 49,
+          "y1": 12,
+          "dmg": 7,
+          "hs": 24,
+          "bs": 11,
+          "kb": [
+            4,
+            14
+          ],
+          "launch": false,
+          "meteor": true
+        }
+      ]
+    }
+  },
+  "operations": [
+    "key (pose, hip height, lean, root, hand/foot targets)",
+    "hold / linear / smooth; rootEase separate",
+    "lock (fixed world hand or foot)",
+    "event (contact, release, marker)",
+    "preset (slide, run cycle, turning kick, throw)"
+  ],
+  "limits": {
+    "duration": 240,
+    "renderTicks": 240
+  },
+  "examples": [
+    "run",
+    "kick",
+    "throw",
+    "slide"
+  ]
+}

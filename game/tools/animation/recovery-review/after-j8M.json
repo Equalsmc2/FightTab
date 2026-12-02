@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "name": "Scissor Flip",
+  "move": "j8M",
+  "duration": 27,
+  "loop": false,
+  "keys": [
+    {
+      "tick": 0,
+      "ease": "hold",
+      "pose": {
+        "y": 21,
+        "lean": 24,
+        "nl": [
+          88,
+          -132
+        ],
+        "fl": [
+          75,
+          -126
+        ],
+        "na": [
+          65,
+          50
+        ],
+        "fa": [
+          42,
+          66
+        ],
+        "face": "focus",
+        "ground": false
+      }
+    },
+    {
+      "tick": 6,
+      "ease": "hold",
+      "pose": {
+        "y": 22,
+        "lean": -20,
+        "nl": [
+          132,
+          -36
+        ],
+        "fl": [
+          -12,
+          -50
+        ],
+        "na": [
+          -60,
+          30
+        ],
+        "fa": [
+          54,
+          50
+        ],
+        "smear": [
+          "nl",
+          [
+            88,
+            -132
+          ]
+        ],
+        "face": "focus",
+        "ground": false,
+        "point": "n"
+      }
+    },
+    {
+      "tick": 7,
+      "ease": "hold",
+      "pose": {
+        "y": 22,
+        "lean": -30,
+        "nl": [
+          155,
+          -8
+        ],
+        "fl": [
+          -38,
+          -10
+        ],
+        "na": [
+          -72,
+          26
+        ],
+        "fa": [
+          63,
+          48
+        ],
+        "point": "n",
+        "tail": [
+          0,
+          1
+        ],
+        "face": "focus",
+        "ground": false
+      }
+    },
+    {
+      "tick": 15,
+      "ease": "hold",
+      "pose": {
+        "y": 22,
+        "lean": -12,
+        "nl": [
+          86,
+          -90
+        ],
+        "fl": [
+          112,
+          -105
+        ],
+        "na": [
+          52,
+          64
+        ],
+        "fa": [
+          -30,
+          46
+        ],
+        "face": "focus",
+        "ground": false
+      }
+    },
+    {
+      "tick": 23,
+      "ease": "hold",
+      "pose": {
+        "y": 22,
+        "lean": 6,
+        "nl": [
+          80,
+          -110
+        ],
+        "fl": [
+          20,
+          -95
+        ],
+        "na": [
+          40,
+          70
+        ],
+        "fa": [
+          -25,
+          75
+        ],
+        "ground": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,2951 @@
+{
+  "5L": [
+    {
+      "source": 0,
+      "f0": 4,
+      "f1": 6,
+      "mode": "deformation",
+      "joint": "na.tip",
+      "shape": "rectangle",
+      "size": [
+        20.538,
+        18
+      ],
+      "offset": [
+        -0.269,
+        0
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 4,
+          "offset": [
+            -0.269,
+            0
+          ],
+          "size": [
+            20.538,
+            18
+          ]
+        },
+        {
+          "tick": 5,
+          "offset": [
+            0.026,
+            0
+          ],
+          "size": [
+            19.949,
+            18
+          ]
+        },
+        {
+          "tick": 6,
+          "offset": [
+            0.379,
+            0
+          ],
+          "size": [
+            19.241,
+            18
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "6L": [
+    {
+      "source": 0,
+      "f0": 6,
+      "f1": 8,
+      "mode": "bone",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        21.886,
+        19
+      ],
+      "offset": [
+        1.057,
+        -0.5
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 6,
+          "offset": [
+            1.057,
+            -0.5
+          ],
+          "size": [
+            21.886,
+            19
+          ]
+        },
+        {
+          "tick": 7,
+          "offset": [
+            1.057,
+            -0.5
+          ],
+          "size": [
+            21.886,
+            19
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            1.057,
+            -0.5
+          ],
+          "size": [
+            21.886,
+            19
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "8L": [
+    {
+      "source": 0,
+      "f0": 5,
+      "f1": 8,
+      "mode": "bone",
+      "joint": "na.tip",
+      "shape": "rectangle",
+      "size": [
+        25,
+        24.675
+      ],
+      "offset": [
+        1.5,
+        -4.662
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 5,
+          "offset": [
+            1.5,
+            -4.662
+          ],
+          "size": [
+            25,
+            24.675
+          ]
+        },
+        {
+          "tick": 6,
+          "offset": [
+            1.5,
+            -4.662
+          ],
+          "size": [
+            25,
+            24.675
+          ]
+        },
+        {
+          "tick": 7,
+          "offset": [
+            1.5,
+            -4.662
+          ],
+          "size": [
+            25,
+            24.675
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            1.5,
+            -4.662
+          ],
+          "size": [
+            25,
+            24.675
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "2L": [
+    {
+      "source": 0,
+      "f0": 5,
+      "f1": 7,
+      "mode": "bone",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        23.936,
+        17
+      ],
+      "offset": [
+        2.032,
+        -1.5
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 5,
+          "offset": [
+            2.032,
+            -1.5
+          ],
+          "size": [
+            23.936,
+            17
+          ]
+        },
+        {
+          "tick": 6,
+          "offset": [
+            2.032,
+            -1.5
+          ],
+          "size": [
+            23.936,
+            17
+          ]
+        },
+        {
+          "tick": 7,
+          "offset": [
+            2.032,
+            -1.5
+          ],
+          "size": [
+            23.936,
+            17
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "5M": [
+    {
+      "source": 0,
+      "f0": 8,
+      "f1": 11,
+      "mode": "bone",
+      "joint": "na.mid",
+      "shape": "rectangle",
+      "size": [
+        17,
+        17
+      ],
+      "offset": [
+        1.5,
+        -0.5
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 8,
+          "offset": [
+            1.5,
+            -0.5
+          ],
+          "size": [
+            17,
+            17
+          ]
+        },
+        {
+          "tick": 9,
+          "offset": [
+            1.5,
+            -0.5
+          ],
+          "size": [
+            17,
+            17
+          ]
+        },
+        {
+          "tick": 10,
+          "offset": [
+            1.5,
+            -0.5
+          ],
+          "size": [
+            17,
+            17
+          ]
+        },
+        {
+          "tick": 11,
+          "offset": [
+            1.5,
+            -0.5
+          ],
+          "size": [
+            17,
+            17
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "6M": [
+    {
+      "source": 0,
+      "f0": 15,
+      "f1": 19,
+      "mode": "bone",
+      "joint": "nl.mid",
+      "shape": "rectangle",
+      "size": [
+        20,
+        20
+      ],
+      "offset": [
+        3,
+        0
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 15,
+          "offset": [
+            3,
+            0
+          ],
+          "size": [
+            20,
+            20
+          ]
+        },
+        {
+          "tick": 16,
+          "offset": [
+            3,
+            0
+          ],
+          "size": [
+            20,
+            20
+          ]
+        },
+        {
+          "tick": 17,
+          "offset": [
+            3,
+            0
+          ],
+          "size": [
+            20,
+            20
+          ]
+        },
+        {
+          "tick": 18,
+          "offset": [
+            3,
+            0
+          ],
+          "size": [
+            20,
+            20
+          ]
+        },
+        {
+          "tick": 19,
+          "offset": [
+            3,
+            0
+          ],
+          "size": [
+            20,
+            20
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "8M": [
+    {
+      "source": 0,
+      "f0": 7,
+      "f1": 11,
+      "mode": "bone",
+      "joint": "na.mid",
+      "shape": "rectangle",
+      "size": [
+        25,
+        24
+      ],
+      "offset": [
+        1.5,
+        -5
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 7,
+          "offset": [
+            1.5,
+            -5
+          ],
+          "size": [
+            25,
+            24
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            1.5,
+            -5
+          ],
+          "size": [
+            25,
+            24
+          ]
+        },
+        {
+          "tick": 9,
+          "offset": [
+            1.5,
+            -5
+          ],
+          "size": [
+            25,
+            24
+          ]
+        },
+        {
+          "tick": 10,
+          "offset": [
+            1.5,
+            -5
+          ],
+          "size": [
+            25,
+            24
+          ]
+        },
+        {
+          "tick": 11,
+          "offset": [
+            1.5,
+            -5
+          ],
+          "size": [
+            25,
+            24
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "2M": [
+    {
+      "source": 0,
+      "f0": 9,
+      "f1": 12,
+      "mode": "bone",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        24.356,
+        17
+      ],
+      "offset": [
+        1.822,
+        -1.5
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": true,
+      "keys": [
+        {
+          "tick": 9,
+          "offset": [
+            1.822,
+            -1.5
+          ],
+          "size": [
+            24.356,
+            17
+          ]
+        },
+        {
+          "tick": 10,
+          "offset": [
+            1.822,
+            -1.5
+          ],
+          "size": [
+            24.356,
+            17
+          ]
+        },
+        {
+          "tick": 11,
+          "offset": [
+            1.822,
+            -1.5
+          ],
+          "size": [
+            24.356,
+            17
+          ]
+        },
+        {
+          "tick": 12,
+          "offset": [
+            1.822,
+            -1.5
+          ],
+          "size": [
+            24.356,
+            17
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "5H": [
+    {
+      "source": 0,
+      "f0": 12,
+      "f1": 15,
+      "mode": "deformation",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        27.74,
+        23
+      ],
+      "offset": [
+        1.13,
+        -0.5
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": true,
+      "keys": [
+        {
+          "tick": 12,
+          "offset": [
+            1.13,
+            -0.5
+          ],
+          "size": [
+            27.74,
+            23
+          ]
+        },
+        {
+          "tick": 13,
+          "offset": [
+            1.473,
+            -0.5
+          ],
+          "size": [
+            27.054,
+            23
+          ]
+        },
+        {
+          "tick": 14,
+          "offset": [
+            1.885,
+            -0.5
+          ],
+          "size": [
+            26.229,
+            23
+          ]
+        },
+        {
+          "tick": 15,
+          "offset": [
+            1.885,
+            -0.5
+          ],
+          "size": [
+            26.229,
+            23
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "6H": [
+    {
+      "source": 0,
+      "f0": 13,
+      "f1": 19,
+      "mode": "bone",
+      "joint": "na.root",
+      "shape": "rectangle",
+      "size": [
+        33,
+        32
+      ],
+      "offset": [
+        10.5,
+        -2
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 13,
+          "offset": [
+            10.5,
+            -2
+          ],
+          "size": [
+            33,
+            32
+          ]
+        },
+        {
+          "tick": 14,
+          "offset": [
+            10.5,
+            -2
+          ],
+          "size": [
+            33,
+            32
+          ]
+        },
+        {
+          "tick": 15,
+          "offset": [
+            10.5,
+            -2
+          ],
+          "size": [
+            33,
+            32
+          ]
+        },
+        {
+          "tick": 16,
+          "offset": [
+            10.5,
+            -2
+          ],
+          "size": [
+            33,
+            32
+          ]
+        },
+        {
+          "tick": 17,
+          "offset": [
+            10.5,
+            -2
+          ],
+          "size": [
+            33,
+            32
+          ]
+        },
+        {
+          "tick": 18,
+          "offset": [
+            10.5,
+            -2
+          ],
+          "size": [
+            33,
+            32
+          ]
+        },
+        {
+          "tick": 19,
+          "offset": [
+            10.5,
+            -2
+          ],
+          "size": [
+            33,
+            32
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "8H": [
+    {
+      "source": 0,
+      "f0": 10,
+      "f1": 14,
+      "mode": "bone",
+      "joint": "na.tip",
+      "shape": "rectangle",
+      "size": [
+        17,
+        20
+      ],
+      "offset": [
+        0.5,
+        -2
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 10,
+          "offset": [
+            0.5,
+            -2
+          ],
+          "size": [
+            17,
+            20
+          ]
+        },
+        {
+          "tick": 11,
+          "offset": [
+            0.5,
+            -2
+          ],
+          "size": [
+            17,
+            20
+          ]
+        },
+        {
+          "tick": 12,
+          "offset": [
+            0.5,
+            -2
+          ],
+          "size": [
+            17,
+            20
+          ]
+        },
+        {
+          "tick": 13,
+          "offset": [
+            0.5,
+            -2
+          ],
+          "size": [
+            17,
+            20
+          ]
+        },
+        {
+          "tick": 14,
+          "offset": [
+            0.5,
+            -2
+          ],
+          "size": [
+            17,
+            20
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "2H": [
+    {
+      "source": 0,
+      "f0": 10,
+      "f1": 19,
+      "mode": "bone",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        28.531,
+        25.016
+      ],
+      "offset": [
+        3.735,
+        2.508
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 10,
+          "offset": [
+            3.735,
+            2.508
+          ],
+          "size": [
+            28.531,
+            25.016
+          ]
+        },
+        {
+          "tick": 11,
+          "offset": [
+            3.735,
+            2.508
+          ],
+          "size": [
+            28.531,
+            25.016
+          ]
+        },
+        {
+          "tick": 12,
+          "offset": [
+            3.735,
+            2.508
+          ],
+          "size": [
+            28.531,
+            25.016
+          ]
+        },
+        {
+          "tick": 13,
+          "offset": [
+            3.735,
+            2.508
+          ],
+          "size": [
+            28.531,
+            25.016
+          ]
+        },
+        {
+          "tick": 14,
+          "offset": [
+            3.735,
+            2.508
+          ],
+          "size": [
+            28.531,
+            25.016
+          ]
+        },
+        {
+          "tick": 15,
+          "offset": [
+            3.735,
+            2.508
+          ],
+          "size": [
+            28.531,
+            25.016
+          ]
+        },
+        {
+          "tick": 16,
+          "offset": [
+            3.735,
+            2.508
+          ],
+          "size": [
+            28.531,
+            25.016
+          ]
+        },
+        {
+          "tick": 17,
+          "offset": [
+            3.735,
+            2.508
+          ],
+          "size": [
+            28.531,
+            25.016
+          ]
+        },
+        {
+          "tick": 18,
+          "offset": [
+            3.735,
+            2.508
+          ],
+          "size": [
+            28.531,
+            25.016
+          ]
+        },
+        {
+          "tick": 19,
+          "offset": [
+            3.735,
+            2.508
+          ],
+          "size": [
+            28.531,
+            25.016
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "jL": [
+    {
+      "source": 0,
+      "f0": 4,
+      "f1": 9,
+      "mode": "bone",
+      "joint": "nl.mid",
+      "shape": "rectangle",
+      "size": [
+        20,
+        20
+      ],
+      "offset": [
+        3,
+        0
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 4,
+          "offset": [
+            3,
+            0
+          ],
+          "size": [
+            20,
+            20
+          ]
+        },
+        {
+          "tick": 5,
+          "offset": [
+            3,
+            0
+          ],
+          "size": [
+            20,
+            20
+          ]
+        },
+        {
+          "tick": 6,
+          "offset": [
+            3,
+            0
+          ],
+          "size": [
+            20,
+            20
+          ]
+        },
+        {
+          "tick": 7,
+          "offset": [
+            3,
+            0
+          ],
+          "size": [
+            20,
+            20
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            3,
+            0
+          ],
+          "size": [
+            20,
+            20
+          ]
+        },
+        {
+          "tick": 9,
+          "offset": [
+            3,
+            0
+          ],
+          "size": [
+            20,
+            20
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "j8L": [
+    {
+      "source": 0,
+      "f0": 5,
+      "f1": 8,
+      "mode": "bone",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        25,
+        25.104
+      ],
+      "offset": [
+        1.5,
+        -4.448
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 5,
+          "offset": [
+            1.5,
+            -4.448
+          ],
+          "size": [
+            25,
+            25.104
+          ]
+        },
+        {
+          "tick": 6,
+          "offset": [
+            1.5,
+            -4.448
+          ],
+          "size": [
+            25,
+            25.104
+          ]
+        },
+        {
+          "tick": 7,
+          "offset": [
+            1.5,
+            -4.448
+          ],
+          "size": [
+            25,
+            25.104
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            1.5,
+            -4.448
+          ],
+          "size": [
+            25,
+            25.104
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "j2L": [
+    {
+      "source": 0,
+      "f0": 6,
+      "f1": 9,
+      "mode": "bone",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        24,
+        24.678
+      ],
+      "offset": [
+        1,
+        1.661
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 6,
+          "offset": [
+            1,
+            1.661
+          ],
+          "size": [
+            24,
+            24.678
+          ]
+        },
+        {
+          "tick": 7,
+          "offset": [
+            1,
+            1.661
+          ],
+          "size": [
+            24,
+            24.678
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            1,
+            1.661
+          ],
+          "size": [
+            24,
+            24.678
+          ]
+        },
+        {
+          "tick": 9,
+          "offset": [
+            1,
+            1.661
+          ],
+          "size": [
+            24,
+            24.678
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "jM": [
+    {
+      "source": 0,
+      "f0": 7,
+      "f1": 11,
+      "mode": "bone",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        22.697,
+        19
+      ],
+      "offset": [
+        0.652,
+        -0.5
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 7,
+          "offset": [
+            0.652,
+            -0.5
+          ],
+          "size": [
+            22.697,
+            19
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            0.652,
+            -0.5
+          ],
+          "size": [
+            22.697,
+            19
+          ]
+        },
+        {
+          "tick": 9,
+          "offset": [
+            0.652,
+            -0.5
+          ],
+          "size": [
+            22.697,
+            19
+          ]
+        },
+        {
+          "tick": 10,
+          "offset": [
+            0.652,
+            -0.5
+          ],
+          "size": [
+            22.697,
+            19
+          ]
+        },
+        {
+          "tick": 11,
+          "offset": [
+            0.652,
+            -0.5
+          ],
+          "size": [
+            22.697,
+            19
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "j8M": [
+    {
+      "source": 0,
+      "f0": 7,
+      "f1": 12,
+      "mode": "bone",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        25,
+        26.78
+      ],
+      "offset": [
+        1.5,
+        -3.61
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": true,
+      "keys": [
+        {
+          "tick": 7,
+          "offset": [
+            1.5,
+            -3.61
+          ],
+          "size": [
+            25,
+            26.78
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            1.5,
+            -3.61
+          ],
+          "size": [
+            25,
+            26.78
+          ]
+        },
+        {
+          "tick": 9,
+          "offset": [
+            1.5,
+            -3.61
+          ],
+          "size": [
+            25,
+            26.78
+          ]
+        },
+        {
+          "tick": 10,
+          "offset": [
+            1.5,
+            -3.61
+          ],
+          "size": [
+            25,
+            26.78
+          ]
+        },
+        {
+          "tick": 11,
+          "offset": [
+            1.5,
+            -3.61
+          ],
+          "size": [
+            25,
+            26.78
+          ]
+        },
+        {
+          "tick": 12,
+          "offset": [
+            1.5,
+            -3.61
+          ],
+          "size": [
+            25,
+            26.78
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "j2M": [
+    {
+      "source": 0,
+      "f0": 8,
+      "f1": 21,
+      "mode": "bone",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        24,
+        24
+      ],
+      "offset": [
+        1,
+        2
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 8,
+          "offset": [
+            1,
+            2
+          ],
+          "size": [
+            24,
+            24
+          ]
+        },
+        {
+          "tick": 9,
+          "offset": [
+            1,
+            2
+          ],
+          "size": [
+            24,
+            24
+          ]
+        },
+        {
+          "tick": 10,
+          "offset": [
+            1,
+            2
+          ],
+          "size": [
+            24,
+            24
+          ]
+        },
+        {
+          "tick": 11,
+          "offset": [
+            1,
+            2
+          ],
+          "size": [
+            24,
+            24
+          ]
+        },
+        {
+          "tick": 12,
+          "offset": [
+            1,
+            2
+          ],
+          "size": [
+            24,
+            24
+          ]
+        },
+        {
+          "tick": 13,
+          "offset": [
+            1,
+            2
+          ],
+          "size": [
+            24,
+            24
+          ]
+        },
+        {
+          "tick": 14,
+          "offset": [
+            1,
+            2
+          ],
+          "size": [
+            24,
+            24
+          ]
+        },
+        {
+          "tick": 15,
+          "offset": [
+            1,
+            2
+          ],
+          "size": [
+            24,
+            24
+          ]
+        },
+        {
+          "tick": 16,
+          "offset": [
+            1,
+            2
+          ],
+          "size": [
+            24,
+            24
+          ]
+        },
+        {
+          "tick": 17,
+          "offset": [
+            1,
+            2
+          ],
+          "size": [
+            24,
+            24
+          ]
+        },
+        {
+          "tick": 18,
+          "offset": [
+            1,
+            2
+          ],
+          "size": [
+            24,
+            24
+          ]
+        },
+        {
+          "tick": 19,
+          "offset": [
+            1,
+            2
+          ],
+          "size": [
+            24,
+            24
+          ]
+        },
+        {
+          "tick": 20,
+          "offset": [
+            1,
+            2
+          ],
+          "size": [
+            24,
+            24
+          ]
+        },
+        {
+          "tick": 21,
+          "offset": [
+            1,
+            2
+          ],
+          "size": [
+            24,
+            24
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "jH": [
+    {
+      "source": 0,
+      "f0": 10,
+      "f1": 14,
+      "mode": "bone",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        25.572,
+        28
+      ],
+      "offset": [
+        2.214,
+        8.422
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": true,
+      "keys": [
+        {
+          "tick": 10,
+          "offset": [
+            2.214,
+            8.422
+          ],
+          "size": [
+            25.572,
+            28
+          ]
+        },
+        {
+          "tick": 11,
+          "offset": [
+            2.214,
+            8.422
+          ],
+          "size": [
+            25.572,
+            28
+          ]
+        },
+        {
+          "tick": 12,
+          "offset": [
+            2.214,
+            8.422
+          ],
+          "size": [
+            25.572,
+            28
+          ]
+        },
+        {
+          "tick": 13,
+          "offset": [
+            2.214,
+            8.422
+          ],
+          "size": [
+            25.572,
+            28
+          ]
+        },
+        {
+          "tick": 14,
+          "offset": [
+            2.214,
+            8.422
+          ],
+          "size": [
+            25.572,
+            28
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "j8H": [
+    {
+      "source": 0,
+      "f0": 9,
+      "f1": 14,
+      "mode": "bone",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        25,
+        31.207
+      ],
+      "offset": [
+        1.5,
+        -5.396
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": true,
+      "keys": [
+        {
+          "tick": 9,
+          "offset": [
+            1.5,
+            -5.396
+          ],
+          "size": [
+            25,
+            31.207
+          ]
+        },
+        {
+          "tick": 10,
+          "offset": [
+            1.5,
+            -5.396
+          ],
+          "size": [
+            25,
+            31.207
+          ]
+        },
+        {
+          "tick": 11,
+          "offset": [
+            1.5,
+            -5.396
+          ],
+          "size": [
+            25,
+            31.207
+          ]
+        },
+        {
+          "tick": 12,
+          "offset": [
+            1.5,
+            -5.396
+          ],
+          "size": [
+            25,
+            31.207
+          ]
+        },
+        {
+          "tick": 13,
+          "offset": [
+            1.5,
+            -5.396
+          ],
+          "size": [
+            25,
+            31.207
+          ]
+        },
+        {
+          "tick": 14,
+          "offset": [
+            1.5,
+            -5.396
+          ],
+          "size": [
+            25,
+            31.207
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "j2H": [
+    {
+      "source": 0,
+      "f0": 13,
+      "f1": 17,
+      "mode": "bone",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        24,
+        29
+      ],
+      "offset": [
+        1,
+        4.5
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": true,
+      "keys": [
+        {
+          "tick": 13,
+          "offset": [
+            1,
+            4.5
+          ],
+          "size": [
+            24,
+            29
+          ]
+        },
+        {
+          "tick": 14,
+          "offset": [
+            1,
+            4.5
+          ],
+          "size": [
+            24,
+            29
+          ]
+        },
+        {
+          "tick": 15,
+          "offset": [
+            1,
+            4.5
+          ],
+          "size": [
+            24,
+            29
+          ]
+        },
+        {
+          "tick": 16,
+          "offset": [
+            1,
+            4.5
+          ],
+          "size": [
+            24,
+            29
+          ]
+        },
+        {
+          "tick": 17,
+          "offset": [
+            1,
+            4.5
+          ],
+          "size": [
+            24,
+            29
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "acL2": [
+    {
+      "source": 0,
+      "f0": 4,
+      "f1": 6,
+      "mode": "bone",
+      "joint": "fa.tip",
+      "shape": "rectangle",
+      "size": [
+        18.427,
+        18
+      ],
+      "offset": [
+        0.787,
+        0
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 4,
+          "offset": [
+            0.787,
+            0
+          ],
+          "size": [
+            18.427,
+            18
+          ]
+        },
+        {
+          "tick": 5,
+          "offset": [
+            0.787,
+            0
+          ],
+          "size": [
+            18.427,
+            18
+          ]
+        },
+        {
+          "tick": 6,
+          "offset": [
+            0.787,
+            0
+          ],
+          "size": [
+            18.427,
+            18
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "acL3": [
+    {
+      "source": 0,
+      "f0": 5,
+      "f1": 7,
+      "mode": "bone",
+      "joint": "na.mid",
+      "shape": "rectangle",
+      "size": [
+        20,
+        20
+      ],
+      "offset": [
+        3,
+        0
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 5,
+          "offset": [
+            3,
+            0
+          ],
+          "size": [
+            20,
+            20
+          ]
+        },
+        {
+          "tick": 6,
+          "offset": [
+            3,
+            0
+          ],
+          "size": [
+            20,
+            20
+          ]
+        },
+        {
+          "tick": 7,
+          "offset": [
+            3,
+            0
+          ],
+          "size": [
+            20,
+            20
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "acL4": [
+    {
+      "source": 0,
+      "f0": 6,
+      "f1": 9,
+      "mode": "bone",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        22.669,
+        19
+      ],
+      "offset": [
+        0.666,
+        -0.5
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 6,
+          "offset": [
+            0.666,
+            -0.5
+          ],
+          "size": [
+            22.669,
+            19
+          ]
+        },
+        {
+          "tick": 7,
+          "offset": [
+            0.666,
+            -0.5
+          ],
+          "size": [
+            22.669,
+            19
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            0.666,
+            -0.5
+          ],
+          "size": [
+            22.669,
+            19
+          ]
+        },
+        {
+          "tick": 9,
+          "offset": [
+            0.666,
+            -0.5
+          ],
+          "size": [
+            22.669,
+            19
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "acM2": [
+    {
+      "source": 0,
+      "f0": 6,
+      "f1": 9,
+      "mode": "bone",
+      "joint": "nl.mid",
+      "shape": "rectangle",
+      "size": [
+        33.966,
+        20
+      ],
+      "offset": [
+        9.983,
+        0
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 6,
+          "offset": [
+            9.983,
+            0
+          ],
+          "size": [
+            33.966,
+            20
+          ]
+        },
+        {
+          "tick": 7,
+          "offset": [
+            9.983,
+            0
+          ],
+          "size": [
+            33.966,
+            20
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            9.983,
+            0
+          ],
+          "size": [
+            33.966,
+            20
+          ]
+        },
+        {
+          "tick": 9,
+          "offset": [
+            9.983,
+            0
+          ],
+          "size": [
+            33.966,
+            20
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "acM3": [
+    {
+      "source": 0,
+      "f0": 7,
+      "f1": 10,
+      "mode": "bone",
+      "joint": "na.tip",
+      "shape": "rectangle",
+      "size": [
+        25,
+        24.875
+      ],
+      "offset": [
+        1.5,
+        -4.562
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 7,
+          "offset": [
+            1.5,
+            -4.562
+          ],
+          "size": [
+            25,
+            24.875
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            1.5,
+            -4.562
+          ],
+          "size": [
+            25,
+            24.875
+          ]
+        },
+        {
+          "tick": 9,
+          "offset": [
+            1.5,
+            -4.562
+          ],
+          "size": [
+            25,
+            24.875
+          ]
+        },
+        {
+          "tick": 10,
+          "offset": [
+            1.5,
+            -4.562
+          ],
+          "size": [
+            25,
+            24.875
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "acH2": [
+    {
+      "source": 0,
+      "f0": 7,
+      "f1": 10,
+      "mode": "bone",
+      "joint": "na.tip",
+      "shape": "rectangle",
+      "size": [
+        22,
+        19
+      ],
+      "offset": [
+        2,
+        -0.5
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 7,
+          "offset": [
+            2,
+            -0.5
+          ],
+          "size": [
+            22,
+            19
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            2,
+            -0.5
+          ],
+          "size": [
+            22,
+            19
+          ]
+        },
+        {
+          "tick": 9,
+          "offset": [
+            2,
+            -0.5
+          ],
+          "size": [
+            22,
+            19
+          ]
+        },
+        {
+          "tick": 10,
+          "offset": [
+            2,
+            -0.5
+          ],
+          "size": [
+            22,
+            19
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "acH3": [
+    {
+      "source": 0,
+      "f0": 9,
+      "f1": 12,
+      "mode": "bone",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        25.678,
+        23
+      ],
+      "offset": [
+        2.161,
+        -0.5
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 9,
+          "offset": [
+            2.161,
+            -0.5
+          ],
+          "size": [
+            25.678,
+            23
+          ]
+        },
+        {
+          "tick": 10,
+          "offset": [
+            2.161,
+            -0.5
+          ],
+          "size": [
+            25.678,
+            23
+          ]
+        },
+        {
+          "tick": 11,
+          "offset": [
+            2.161,
+            -0.5
+          ],
+          "size": [
+            25.678,
+            23
+          ]
+        },
+        {
+          "tick": 12,
+          "offset": [
+            2.161,
+            -0.5
+          ],
+          "size": [
+            25.678,
+            23
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "ajL2": [
+    {
+      "source": 0,
+      "f0": 4,
+      "f1": 7,
+      "mode": "bone",
+      "joint": "fa.tip",
+      "shape": "rectangle",
+      "size": [
+        18.425,
+        18
+      ],
+      "offset": [
+        0.788,
+        0
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 4,
+          "offset": [
+            0.788,
+            0
+          ],
+          "size": [
+            18.425,
+            18
+          ]
+        },
+        {
+          "tick": 5,
+          "offset": [
+            0.788,
+            0
+          ],
+          "size": [
+            18.425,
+            18
+          ]
+        },
+        {
+          "tick": 6,
+          "offset": [
+            0.788,
+            0
+          ],
+          "size": [
+            18.425,
+            18
+          ]
+        },
+        {
+          "tick": 7,
+          "offset": [
+            0.788,
+            0
+          ],
+          "size": [
+            18.425,
+            18
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "ajL3": [
+    {
+      "source": 0,
+      "f0": 5,
+      "f1": 8,
+      "mode": "bone",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        21.78,
+        19
+      ],
+      "offset": [
+        1.11,
+        -0.5
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 5,
+          "offset": [
+            1.11,
+            -0.5
+          ],
+          "size": [
+            21.78,
+            19
+          ]
+        },
+        {
+          "tick": 6,
+          "offset": [
+            1.11,
+            -0.5
+          ],
+          "size": [
+            21.78,
+            19
+          ]
+        },
+        {
+          "tick": 7,
+          "offset": [
+            1.11,
+            -0.5
+          ],
+          "size": [
+            21.78,
+            19
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            1.11,
+            -0.5
+          ],
+          "size": [
+            21.78,
+            19
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "ajM2": [
+    {
+      "source": 0,
+      "f0": 6,
+      "f1": 9,
+      "mode": "bone",
+      "joint": "na.mid",
+      "shape": "rectangle",
+      "size": [
+        20,
+        18
+      ],
+      "offset": [
+        3,
+        0
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 6,
+          "offset": [
+            3,
+            0
+          ],
+          "size": [
+            20,
+            18
+          ]
+        },
+        {
+          "tick": 7,
+          "offset": [
+            3,
+            0
+          ],
+          "size": [
+            20,
+            18
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            3,
+            0
+          ],
+          "size": [
+            20,
+            18
+          ]
+        },
+        {
+          "tick": 9,
+          "offset": [
+            3,
+            0
+          ],
+          "size": [
+            20,
+            18
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "ajM3": [
+    {
+      "source": 0,
+      "f0": 7,
+      "f1": 10,
+      "mode": "bone",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        30.426,
+        52
+      ],
+      "offset": [
+        4.213,
+        9
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 7,
+          "offset": [
+            4.213,
+            9
+          ],
+          "size": [
+            30.426,
+            52
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            4.213,
+            9
+          ],
+          "size": [
+            30.426,
+            52
+          ]
+        },
+        {
+          "tick": 9,
+          "offset": [
+            4.213,
+            9
+          ],
+          "size": [
+            30.426,
+            52
+          ]
+        },
+        {
+          "tick": 10,
+          "offset": [
+            4.213,
+            9
+          ],
+          "size": [
+            30.426,
+            52
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "ajH2": [
+    {
+      "source": 0,
+      "f0": 7,
+      "f1": 10,
+      "mode": "bone",
+      "joint": "na.tip",
+      "shape": "rectangle",
+      "size": [
+        21.268,
+        22
+      ],
+      "offset": [
+        2.366,
+        0
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": true,
+      "keys": [
+        {
+          "tick": 7,
+          "offset": [
+            2.366,
+            0
+          ],
+          "size": [
+            21.268,
+            22
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            2.366,
+            0
+          ],
+          "size": [
+            21.268,
+            22
+          ]
+        },
+        {
+          "tick": 9,
+          "offset": [
+            2.366,
+            0
+          ],
+          "size": [
+            21.268,
+            22
+          ]
+        },
+        {
+          "tick": 10,
+          "offset": [
+            2.366,
+            0
+          ],
+          "size": [
+            21.268,
+            22
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "ajH3": [
+    {
+      "source": 0,
+      "f0": 8,
+      "f1": 12,
+      "mode": "bone",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        24,
+        29
+      ],
+      "offset": [
+        1,
+        4.5
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": true,
+      "keys": [
+        {
+          "tick": 8,
+          "offset": [
+            1,
+            4.5
+          ],
+          "size": [
+            24,
+            29
+          ]
+        },
+        {
+          "tick": 9,
+          "offset": [
+            1,
+            4.5
+          ],
+          "size": [
+            24,
+            29
+          ]
+        },
+        {
+          "tick": 10,
+          "offset": [
+            1,
+            4.5
+          ],
+          "size": [
+            24,
+            29
+          ]
+        },
+        {
+          "tick": 11,
+          "offset": [
+            1,
+            4.5
+          ],
+          "size": [
+            24,
+            29
+          ]
+        },
+        {
+          "tick": 12,
+          "offset": [
+            1,
+            4.5
+          ],
+          "size": [
+            24,
+            29
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "liftPalm": [
+    {
+      "source": 0,
+      "f0": 5,
+      "f1": 8,
+      "mode": "bone",
+      "joint": "na.tip",
+      "shape": "rectangle",
+      "size": [
+        19,
+        20
+      ],
+      "offset": [
+        1.5,
+        0
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 5,
+          "offset": [
+            1.5,
+            0
+          ],
+          "size": [
+            19,
+            20
+          ]
+        },
+        {
+          "tick": 6,
+          "offset": [
+            1.5,
+            0
+          ],
+          "size": [
+            19,
+            20
+          ]
+        },
+        {
+          "tick": 7,
+          "offset": [
+            1.5,
+            0
+          ],
+          "size": [
+            19,
+            20
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            1.5,
+            0
+          ],
+          "size": [
+            19,
+            20
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "flightJab": [
+    {
+      "source": 0,
+      "f0": 4,
+      "f1": 7,
+      "mode": "bone",
+      "joint": "na.tip",
+      "shape": "rectangle",
+      "size": [
+        18.545,
+        18
+      ],
+      "offset": [
+        0.727,
+        0
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 4,
+          "offset": [
+            0.727,
+            0
+          ],
+          "size": [
+            18.545,
+            18
+          ]
+        },
+        {
+          "tick": 5,
+          "offset": [
+            0.727,
+            0
+          ],
+          "size": [
+            18.545,
+            18
+          ]
+        },
+        {
+          "tick": 6,
+          "offset": [
+            0.727,
+            0
+          ],
+          "size": [
+            18.545,
+            18
+          ]
+        },
+        {
+          "tick": 7,
+          "offset": [
+            0.727,
+            0
+          ],
+          "size": [
+            18.545,
+            18
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "flightKnee": [
+    {
+      "source": 0,
+      "f0": 5,
+      "f1": 8,
+      "mode": "bone",
+      "joint": "nl.mid",
+      "shape": "rectangle",
+      "size": [
+        26.173,
+        24
+      ],
+      "offset": [
+        2.087,
+        -5
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 5,
+          "offset": [
+            2.087,
+            -5
+          ],
+          "size": [
+            26.173,
+            24
+          ]
+        },
+        {
+          "tick": 6,
+          "offset": [
+            2.087,
+            -5
+          ],
+          "size": [
+            26.173,
+            24
+          ]
+        },
+        {
+          "tick": 7,
+          "offset": [
+            2.087,
+            -5
+          ],
+          "size": [
+            26.173,
+            24
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            2.087,
+            -5
+          ],
+          "size": [
+            26.173,
+            24
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "flightSpin": [
+    {
+      "source": 0,
+      "f0": 6,
+      "f1": 9,
+      "mode": "bone",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        25.583,
+        23
+      ],
+      "offset": [
+        2.209,
+        -0.5
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": true,
+      "keys": [
+        {
+          "tick": 6,
+          "offset": [
+            2.209,
+            -0.5
+          ],
+          "size": [
+            25.583,
+            23
+          ]
+        },
+        {
+          "tick": 7,
+          "offset": [
+            2.209,
+            -0.5
+          ],
+          "size": [
+            25.583,
+            23
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            2.209,
+            -0.5
+          ],
+          "size": [
+            25.583,
+            23
+          ]
+        },
+        {
+          "tick": 9,
+          "offset": [
+            2.209,
+            -0.5
+          ],
+          "size": [
+            25.583,
+            23
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ],
+  "flightMeteor": [
+    {
+      "source": 0,
+      "f0": 7,
+      "f1": 10,
+      "mode": "bone",
+      "joint": "nl.tip",
+      "shape": "rectangle",
+      "size": [
+        25.77,
+        29.079
+      ],
+      "offset": [
+        1.885,
+        4.461
+      ],
+      "rotation": 0,
+      "localRotation": false,
+      "sweep": false,
+      "keys": [
+        {
+          "tick": 7,
+          "offset": [
+            1.885,
+            4.461
+          ],
+          "size": [
+            25.77,
+            29.079
+          ]
+        },
+        {
+          "tick": 8,
+          "offset": [
+            1.885,
+            4.461
+          ],
+          "size": [
+            25.77,
+            29.079
+          ]
+        },
+        {
+          "tick": 9,
+          "offset": [
+            1.885,
+            4.461
+          ],
+          "size": [
+            25.77,
+            29.079
+          ]
+        },
+        {
+          "tick": 10,
+          "offset": [
+            1.885,
+            4.461
+          ],
+          "size": [
+            25.77,
+            29.079
+          ]
+        }
+      ],
+      "reforged": true
+    }
+  ]
+}

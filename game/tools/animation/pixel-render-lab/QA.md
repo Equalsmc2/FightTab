@@ -1,0 +1,9 @@
+# Pixel Rendering Lab — QA
+
+Base: FightTab-1.13.0-Athletic-Arm-Drive.zip. This is a development-tool extension, not a new deployed game version. All 94 player-facing files in `docs/` are byte-identical to the base archive. No uploader changes or publishing.
+
+- Full Node suite: 418/418 (416 existing + 2 new). Simulation fingerprint: db6a3c92-d543308a-425c9621.
+- 428 synchronized samples (214 frames across four sequences, two uniforms); Original matches the shipped renderer exactly. Clean and Artistic preserve alpha occupancy for all samples; Motion makes small edge changes. All modes deterministic and retain existing palette colors in these samples.
+- Chromium at 390×844 CSS viewport: four preview canvases, pause, scrub, slide and run selection, uniform switch, mirror and diff controls exercised. No page errors. Static workshop route and HTML byte parity checked on local HTTP server. Export implemented but not independently exercised in the browser check.
+- Representative screenshots inspected; no substantial visual transformation. The strongest changes were in rotated fabric, not the head. A small angle perturbation study on one running pose returned 145 changed pixels cumulatively in both Original and Motion (alpha changes 7 vs 6), insufficient evidence of improved temporal stability. Individual render times are noisy; one sampled phone-sized browser viewport showed 0.9 ms Original and 2.5 ms Motion. This is not a hardware-phone benchmark or match performance test.
+- The preview samples use the real pose library, hair solver and cloth solver, not a live match. The entire playable build is unchanged. Native pixel scale, locomotion, approved artwork, physics and networking are preserved. Keep Original enabled in production. The lab does not change the source image converter, environment or effects; experimental filters only affect fabric rasterization.

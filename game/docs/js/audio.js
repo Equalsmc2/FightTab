@@ -144,8 +144,6 @@
     toss() { if (!ok("toss")) return; noise("bandpass", 400, 1400, 0.25, 0.2, 0, 1); tone("sawtooth", 233, 220, 0.18, 0.06); },
     slide() { if (!ok("slide")) return; tone("sawtooth", 174, 117, 0.35, 0.18, 0, sfxBus, 0.02); tone("sawtooth", 175.5, 118, 0.35, 0.1, 0, sfxBus, 0.02); },
     brass() { if (!ok("brass", 0.06)) return; tone("triangle", 330, 300, 0.2, 0.3); tone("sine", 990, 900, 0.3, 0.08); },
-    wire() { if (!ok("wire")) return; noise("bandpass", 2000, 5000, 0.15, 0.15, 0, 6); },
-    latch() { if (!ok("latch")) return; tone("square", 1800, 1500, 0.04, 0.12); tone("sine", 900, 900, 0.1, 0.1, 0.02); },
     charge() { if (!ok("charge", .2)) return; tone("sine",150,760,.34,.085); },
     stop() { if (!ok("stop", 0.1)) return; tone("sine", 70, 40, 0.9, 0.6); tone("sine", 1760, 1700, 1.2, 0.07, 0.05); noise("lowpass", 3000, 80, 0.6, 0.3); },
     resume() { if (!ok("resume", 0.1)) return; tone("sine", 40, 90, 0.35, 0.4); noise("lowpass", 120, 2500, 0.25, 0.2); },
@@ -171,7 +169,16 @@
       if (!near && !["score", "final", "pickup", "drop", "return"].includes(e.t)) continue;
       switch (e.t) {
         case "swing": sound(swingKey(e),()=>SFX.swing(e.lvl),e.lvl>=3?.28:e.lvl===2?.23:.18); break;
-        case "hit": {const key=hitKey(e);if(key==="ledhit")sound(key,SFX.ledhit,.19,{gap:.075});else sound(key,()=>SFX.hit(e.lvl,e.dmg),e.lvl>=3?.84:e.lvl===2?.68:.52,{gap:.022});break;}
+        case "hit": {
+          const key=hitKey(e), lvl=e.lvl||1;
+          if(key==="ledhit")sound(key,SFX.ledhit,.19,{gap:.075});
+          else if(key.startsWith("punch")||key.startsWith("kick")){
+            const sampled=playSample(key,lvl>=3?.84:lvl===2?.68:.52,{gap:.022});
+            if(!sampled)SFX.hit(lvl,e.dmg);
+            else if((lvl>=3||e.impact==="launcher"||e.impact==="meteor")&&ok("impact-body",.055))tone("sine",105,48,.085,.12);
+          } else sound(key,()=>SFX.hit(lvl,e.dmg),lvl>=3?.75:lvl===2?.58:.43,{gap:.035});
+          break;
+        }
         case "block": sound("block",SFX.block,e.lvl===0?.23:.51); break;
         case "parry": sound("parry",SFX.parry,.7); break;
         case "clash": sound("clash",SFX.clash,.69); break;
@@ -180,22 +187,22 @@
         case "knockdown": case "groundbounce": sound("ground",SFX.land,.6); break;
         case "dash": case "airdash": case "dodge": sound(e.t,SFX.dash,.34); break;
         case "door": sound("door",SFX.door,.35); break;
-        case "slam": sound("wall",()=>SFX.slam(e.broken),.75); if(e.broken) SFX.wood(180); break;
+        case "slam": sound("wall",()=>SFX.slam(false),.75); break;
         case "shatter": if(e.mat==="glass")sound("glass",SFX.glass,.65);else SFX.wood(240); break;
-        case "crack": SFX.crack(); break;
+        case "crack": if(e.mat==="glass")SFX.crack();else SFX.wood(130); break;
         case "break": if(e.mat === "glass") sound("glass",SFX.glass,.55); else if(e.mat === "metal") sound("metal",()=>SFX.metal(200),.45); else SFX.wood(200); break;
-        case "impact": {const key=materialKey(e.mat,e.kind);if(key)sound(key,()=>SFX.metal(e.power||30),Math.min(.52,.12+(e.power||0)/500));else SFX.wood(e.power||30);break;}
+        case "impact": {if(e.cause==="strike"&&events.some(q=>q.t==="strikeprop"&&q.room===e.room&&q.tick===e.tick&&q.id===e.propId))break;const key=materialKey(e.mat,e.kind);if(key)sound(key,()=>SFX.metal(e.power||30),Math.min(.52,.12+(e.power||0)/500));else SFX.wood(e.power||30);break;}
         case "wallbounce": case "thud": sound("wall",()=>SFX.wood(180),.6); break;
         case "grab": sound("grab",SFX.grab,.38); break;
         case "pickupprop": sound(materialKey(null,e.kind)||"cloth",SFX.grab,.22);break;
         case "lift": if(e.id!==undefined)sound("cloth",SFX.grab,.27);else SFX.lift();break;
-        case "retrieve": case "recall": sound("metalcontact",SFX.brass,.25);break;
+        case "retrieve": sound("metalcontact",SFX.brass,.25);break;
         case "grabtry": sound("cloth",SFX.grab,.16);break;
-        case "throw": case "throwprop": case "toss": if(e.kind === "trombone") sound("toss",SFX.toss,.5); else sound("throw",SFX.throw,.48); break;
+        case "pass": case "throw": case "throwprop": case "toss": if(e.kind === "trombone") sound("toss",SFX.toss,.5); else sound("throw",SFX.throw,.48); break;
         case "ko": sound("ko",SFX.ko,.72); break;
         case "counter": if(!events.some(q=>(q.t==="mini"||q.t==="stop")&&q.id===e.id))sound("counter",SFX.counter,.36);break;
         case "mini": case "stop": cut("charge");cut("resume");sound("stop",SFX.stop,.85,{tag:"stop",fixed:true,gap:0});duck(true);break;
-        case "ledburst": sound("ledhit",SFX.ledhit,.23,{gap:.035}); noise("highpass",5200,1700,.07,.08); break;
+        case "ledburst": sound("ledhit",SFX.ledhit,.29,{gap:.045}); if(ok("ledblast",.065)){noise("highpass",4800,1200,.09,.10);tone("sine",145,52,.085,.09);} break;
         case "led": sound("led",SFX.led,.42); break;
         case "slide": sound("slide",SFX.slide,e.ext?.43:.29);if(e.ext&&e.contact)sound("metalcontact",SFX.brass,.38);break;
         case "netcast": sound("cloth",SFX.grab,.45); break;
@@ -204,8 +211,6 @@
         case "netbreak": noise("highpass",2600,650,.18,.28);SFX.wood(100);break;
         case "counterstance": sound("cloth",SFX.grab,.22);break;
         case "counterready": tone("triangle",650,480,.05,.12);break;
-        case "lassocast": sound("wire",SFX.wire,.45); break;
-        case "latch": case "snag": sound("latch",SFX.latch,.36); break;
         case "stopwind": break; // pull cadence is driven by the real rev state in sync()
         case "resume": if(e.roomStillStopped)break; cut("stop");sound("resume",SFX.resume,.78,{tag:"resume",fixed:true,gap:0});duck(false);break;
         case "stopclash": sound("clash",SFX.clash,.45);break;
@@ -213,7 +218,7 @@
         case "deny": sound("deny",SFX.deny,.23); break; case "ping": if (e.team === localTeam) SFX.ping(); break;
         case "final": SFX.final(e.winner === localTeam); break;
         case "escape": case "tech": sound("recover",SFX.dash,.48); break;
-        case "strikeprop": {const key=materialKey(null,e.kind);if(key)sound(key,()=>SFX.wood(80),.37);else SFX.wood(80);break;}
+        case "strikeprop": {const key=materialKey(e.mat,e.kind),v=e.lvl>=3?.50:e.lvl===2?.38:.28;if(key)sound(key,()=>SFX.metal(80),v);else SFX.wood(40+(e.lvl||1)*30);break;}
       }
     }
   }

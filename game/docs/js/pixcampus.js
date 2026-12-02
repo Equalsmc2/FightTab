@@ -16,10 +16,10 @@
   ];
   // ------------------------------------------------------------------ shared pieces
   function windowPane(pen, x, y, w, h, school, opts = {}) {
-    const c = pen.c, L = LOOK[school];
+
     if (school === N) {
       pen.r(x - 3, y - 3, w + 6, h + 6, P.wood[1]); pen.r(x - 2, y - 2, w + 4, h + 4, P.wood[3]); pen.h(x - 2, y - 2, w + 4, P.wood[5]);
-      c.clearRect(x - pen.ox, y - pen.oy, w, h);
+      pen.clear(x,y,w,h);
       // double-hung sashes: cream muntins
       const mid = y + Math.floor(h * 0.48);
       pen.r(x, mid - 1, w, 3, P.cream); pen.h(x, mid + 2, w, P.plasterN[1]);
@@ -30,29 +30,35 @@
       pen.r(x - 4, y + h + 3, w + 8, 3, P.cream); pen.h(x - 4, y + h + 6, w + 8, P.plasterN[0]);
     } else {
       pen.r(x - 2, y - 2, w + 4, h + 4, P.steel[1]);
-      c.clearRect(x - pen.ox, y - pen.oy, w, h);
+      pen.clear(x,y,w,h);
       const cols = opts.cols || Math.max(1, Math.round(w / 34));
       for (let i = 1; i < cols; i++) { pen.r(x + Math.round(w * i / cols) - 1, y, 2, h, P.steel[1]); pen.h(x + Math.round(w * i / cols) - 1, y, 2, P.orange[4]); }
       if (h > 40) pen.r(x, y + Math.floor(h * 0.62), w, 2, P.steel[1]);
       pen.r(x - 2, y + h + 2, w + 4, 2, P.steel[3]);
     }
-    if (opts.opaque) { pen.r(x, y, w, h, P.glass[0]); pen.dither(x, y, w, Math.floor(h * 0.5), P.glass[1], 2); pen.r(x, y + h - 4, w, 4, "#3d5f74"); }
-    // glare: two thin diagonal streaks, deliberately sparse
-    c.fillStyle = "rgba(255,255,255,0.42)";
-    for (let i = 0; i < h; i++) { const sx = x + 4 + Math.floor(i * 0.6); if (sx + 2 < x + w) c.fillRect(sx - pen.ox, y + i - pen.oy, 2, 1); const sx2 = sx + 9; if (sx2 < x + w && i % 3) c.fillRect(sx2 - pen.ox, y + i - pen.oy, 1, 1); }
-    c.fillStyle = school === N ? "rgba(255,226,170,0.10)" : "rgba(255,210,160,0.08)"; c.fillRect(x - pen.ox, y - pen.oy, w, h);
+    if(opts.opaque){
+      pen.r(x,y,w,h,"#69869b");pen.r(x,y,w,Math.floor(h*.45),"#819cac");
+      pen.r(x,y+h-4,w,4,"#425c76");
+      const cols=opts.cols||Math.max(2,Math.round(w/18));
+      for(let i=1;i<cols;i++)pen.r(x+Math.round(w*i/cols),y,school===N?1:1.5,h,"#576e81");
+      pen.r(x,y+Math.floor(h*.48),w,1.5,school===N?"#9a8a78":"#586576");
+    }
+    // Fine native-texel reflections inside the actual glass opening.
+    for(let y0=0;y0<h;y0+=.5){
+      const sx=x+3+Math.round(y0*1.2)*.5;
+      if(sx+1.5<x+w)pen.r(sx,y+y0,1.5,.5,"rgba(229,237,244,.38)");
+      if(sx+7<x+w)pen.r(sx+6,y+y0,.5,.5,"rgba(229,237,244,.24)");
+    }
+    pen.r(x,y,w,h,school===N?"rgba(255,226,170,.10)":"rgba(255,210,160,.08)");
   }
-  // warm late-afternoon light falling from a window onto the wall and floor (dithered, not gradients)
-  // warm late-afternoon light falling from a window: flat translucent parallelogram, brighter lip
-  function sunShaft(pen, x, y, w, h, floorY, col = "rgba(255,232,180,0.11)") {
-    const drop = floorY - (y + h), c = pen.c; c.fillStyle = col;
-    for (let j = 0; j < drop; j++) c.fillRect(x + Math.round(j * 0.55) - pen.ox, y + h + j - pen.oy, w, 1);
-    c.fillStyle = "rgba(255,240,205,0.16)"; c.fillRect(x + Math.round(drop * 0.55) - pen.ox, floorY - 8 - pen.oy, w, 8);
+  function sunShaft(pen,x,y,w,h,floorY,col="rgba(255,232,180,.11)") {
+    const drop=floorY-y-h;
+    for(let j=0;j<drop;j+=.5)pen.r(x+Math.round(j*1.1)*.5,y+h+j,w,.5,col);
+    pen.r(x+Math.round(drop*1.1)*.5,floorY-8,w,8,"rgba(255,240,205,.16)");
   }
-
-  function aoBands(pen, x, y, w, h) {
-    const c = pen.c; [0.22, 0.16, 0.11, 0.07, 0.04].forEach((a, i) => { c.fillStyle = `rgba(20,14,26,${a})`; c.fillRect(x - pen.ox, y + 10 + i - pen.oy, w, 1); });
-    [0.05, 0.09, 0.14].forEach((a, i) => { c.fillStyle = `rgba(20,14,26,${a})`; c.fillRect(x - pen.ox, y + h - 15 + i - pen.oy, w, 1); });
+  function aoBands(pen,x,y,w,h) {
+    [.22,.16,.11,.07,.04].forEach((a,i)=>pen.r(x,y+10+i,w,1,`rgba(20,14,26,${a})`));
+    [.05,.09,.14].forEach((a,i)=>pen.r(x,y+h-15+i,w,1,`rgba(20,14,26,${a})`));
   }
 
   function crest(pen, cx, cy, school, s = 1) {
@@ -125,57 +131,33 @@
     nExterior: { rise: 5, tread: P.concrete[5], treadHi: "#ddd6c8", nosing: P.concrete[3], riser: P.concrete[4], riserLo: P.concrete[3], support: "masonry", stringer: P.concrete[4], rail: "#2a2a33", railHi: "#4a4a55", baluster: "#2a2a33", newel: "#2a2a33", guard: "balusters" },
     sExterior: { rise: 5, tread: P.steel[4], treadHi: P.steel[5], nosing: P.steel[2], riser: null, riserLo: null, support: "columns", stringer: P.orange[3], stringerLo: P.orange[2], rail: P.orange[3], railHi: P.orange[5], baluster: P.steel[3], newel: P.steel[2], column: P.steel[2], columnHi: P.steel[4], guard: "mesh" }
   };
-  function stairFlight(pen, p, style, floorY) {
-    const xa = X(p.x0), xb = X(p.x1), ya = X(p.y0), yb = X(p.y1);
-    const lo = ya > yb ? [xa, ya] : [xb, yb], hi = ya > yb ? [xb, yb] : [xa, ya];
-    const run = Math.abs(hi[0] - lo[0]), rise = lo[1] - hi[1], dir = Math.sign(hi[0] - lo[0]);
-    const n = Math.max(4, Math.round(rise / style.rise)), h = rise / n, r = run / n;
-    const lineY = x => lo[1] - (x - lo[0]) * dir * (rise / run);
-    const S = style, x0 = Math.min(xa, xb), x1 = Math.max(xa, xb);
-    // support under the flight
-    for (let x = x0; x <= x1; x++) {
-      const top = Math.round(lineY(x)) + Math.ceil(h / 2) + 5;
-      if (S.support === "wall" && top < floorY) {
-        pen.r(x, top, 1, floorY - top, S.infill);
-        if (S.block) for (let y = top; y < floorY; y++) { const c = Math.floor((floorY - y) / 5); if ((floorY - y) % 5 === 0 || (x + (c & 1) * 8) % 16 === 0) pen.p(x, y, S.infillLine); }
-        else if ((x - x0) % 30 === 0) pen.v(x, top, floorY - top, S.infillLine);
-      } else if (S.support === "masonry" && top < floorY) {
-        // brick base pierced by an arcade, so the stair reads as a built structure rather than a wall
-        const span = floorY - top, bay = 46, cxA = x0 + Math.floor((x - x0) / bay) * bay + bay / 2, archH = Math.min(span - 14, 74), halfW = 15;
-        for (let y = top; y < floorY; y++) {
-          if (archH > 26 && Math.abs(x - cxA) < halfW) { const ay = floorY - archH + halfW, inside = y > ay || Math.hypot(x - cxA, y - ay) < halfW; if (inside) { if (y === floorY - 1) pen.p(x, y, P.concrete[2]); continue; } if (Math.hypot(x - cxA, y - ay) < halfW + 3 && y <= ay) { pen.p(x, y, P.concrete[4]); continue; } }
-          const course = Math.floor((y - floorY) / 4), joint = (x + (course & 1) * 6) % 12 === 0; pen.p(x, y, y % 4 === 0 || joint ? P.mortarN[1] : P.brickN[(x * 7 + course * 3) % 5 === 0 ? 2 : 3]); }
-      }
+  // Continuous stepped slab, separate from the smooth walking surface.
+  function stairFlight(pen,p,S,floorY){
+    const xa=X(p.x0),xb=X(p.x1),ya=X(p.y0),yb=X(p.y1),run=xb-xa,n=Math.max(4,Math.round(Math.abs(yb-ya)/3.5));
+    const lineY=x=>ya+(yb-ya)*(x-xa)/run;
+    for(let x=xa;x<xb;x++){
+      const k=Math.min(n-1,Math.floor((x-xa)*n/run)),top=Math.round(lineY(xa+(k+.5)*run/n)),bottom=Math.round(lineY(x))+10;
+      pen.v(x,top,bottom-top,S.riser||S.stringer);pen.v(x,top,2,S.tread);pen.p(x,top,S.treadHi);
+      pen.v(x,bottom-3,3,S.stringer);pen.p(x,bottom,S.riserLo||P.steel[1]);
     }
-    // oak wainscot panels on the closed under-stair wall (low band only, where there is room)
-    if (S.support === "wall" && S.panel) for (let x = x0 + 8; x < x1 - 30; x += 30) { const top = Math.round(lineY(x + 24)) + Math.ceil(h / 2) + 10, pt = Math.max(top, floorY - 34); if (floorY - pt > 12) { pen.r(x, pt, 24, floorY - pt - 4, S.panel); pen.h(x, pt, 24, P.wood[4]); pen.r(x + 2, pt + 2, 20, floorY - pt - 8, P.wood[3]); } }
-    if (S.support === "wall") for (let x = x0; x <= x1; x++) { const top = Math.round(lineY(x)) + Math.ceil(h / 2) + 5; if (top < floorY) pen.r(x, floorY - 4, 1, 4, S.panel ? P.wood[1] : P.steel[1]); }
-    if (S.support === "masonry") for (let x = x0; x <= x1; x++) { const top = Math.round(lineY(x)) + Math.ceil(h / 2) + 5; pen.r(x, top, 1, 2, P.concrete[5]); pen.p(x, top + 2, P.concrete[2]); }
-    if (S.support === "columns") {
-      for (let k = 1; k <= 3; k++) {
-        const cx = Math.round(lo[0] + (hi[0] - lo[0]) * k / 3.4), top = Math.round(lineY(cx)) + Math.ceil(h / 2) + 6;
-        pen.r(cx - 3, top + 3, 6, floorY - top - 3, S.column); pen.v(cx - 2, top + 3, floorY - top - 3, S.columnHi); pen.v(cx + 2, top + 3, floorY - top - 3, P.steel[0]); pen.r(cx - 4, floorY - 3, 8, 3, P.concrete[3]); pen.h(cx - 4, floorY - 3, 8, P.concrete[5]);
-        if (k > 1) { const px = Math.round(lo[0] + (hi[0] - lo[0]) * (k - 1) / 3.4), pt = Math.round(lineY(px)) + Math.ceil(h / 2) + 6, ty = Math.max(top, pt) + 10; if (ty < floorY - 10) { pen.r(Math.min(px, cx), ty, Math.abs(cx - px), 2, S.column); pen.h(Math.min(px, cx), ty, Math.abs(cx - px), S.columnHi); } }
-      }
-    }
-    // stringer band following the slope
-    const sth = S.support === "columns" ? 8 : 5;
-    for (let x = x0; x <= x1; x++) { const y = Math.round(lineY(x)) + Math.ceil(h / 2); pen.r(x, y, 1, sth, S.stringer); pen.p(x, y + sth, P.ink); if (S.stringerLo) { pen.p(x, y + sth - 1, S.stringerLo); pen.p(x, y + 1, P.orange[5]); } }
-    // treads and risers, each centred on the walking line
-    for (let i = 0; i < n; i++) {
-      const cx = lo[0] + dir * (i + 0.5) * r, top = Math.round(lineY(cx));
-      const ta = Math.round(lo[0] + dir * i * r), tb = Math.round(lo[0] + dir * (i + 1) * r), tx = Math.min(ta, tb), tw = Math.abs(tb - ta) + 1;
-      if (S.riser) { pen.r(tx, top, tw, Math.ceil(h) + 1, S.riser); pen.h(tx, top + Math.ceil(h), tw, S.riserLo); }
-      pen.r(tx, top - 1, tw, 2, S.tread); pen.h(tx, top - 1, tw, S.treadHi);
-      const nx = dir > 0 ? tx : tx + tw - 1; pen.v(nx, top - 1, 2, S.nosing);
-      if (!S.riser) { pen.h(tx, top + 1, tw, P.ink2); for (let g = tx + 1; g < tx + tw; g += 2) pen.p(g, top, S.stringer === P.orange[3] ? P.steel[2] : S.tread); }
-    }
-    // guard: top rail 20px above the line, balusters or mesh, newel posts at both ends
-    const railY = x => Math.round(lineY(x)) - 20;
-    if (S.guard === "mesh") for (let x = x0; x <= x1; x++) { const ry = railY(x); for (let y = ry + 2; y < ry + 18; y++) if ((x + y) % 3 === 0) pen.p(x, y, S.baluster); }
-    else for (let x = x0 + 2; x <= x1 - 2; x += 4) { const ry = railY(x); pen.v(x, ry + 1, 19, S.baluster); }
-    for (let x = x0; x <= x1; x++) { const ry = railY(x); pen.p(x, ry, S.railHi); pen.p(x, ry + 1, S.rail); pen.p(x, ry + 2, P.ink2); }
-    for (const [nx, ny] of [lo, hi]) { pen.r(nx - 2, ny - 23, 4, 23, S.newel); pen.r(nx - 3, ny - 25, 6, 3, S.railHi); }
+    for(let x=xa+4;x<xb;x+=11){const y=Math.round(lineY(x))-24;pen.v(x,y+2,22,S.baluster);}
+    for(let x=xa;x<=xb;x++){const y=Math.round(lineY(x))-24;pen.p(x,y,S.railHi);pen.v(x,y+1,2,S.rail);}
+    for(const x of [xa,xb-1]){const y=Math.round(lineY(x))-24;pen.r(x-1,y-1,3,25,S.newel);pen.h(x-1,y-1,3,S.railHi);}
+  }
+  function stairTower(pen,plats,school,floorY,outdoor){
+    const mid=plats.find(p=>p.kind===(outdoor?"firelanding":"stairlanding"));if(!mid)return;
+    const fs=plats.filter(p=>p.kind===(outdoor?"firestairs":"stairs"));
+    const l=X(Math.min(mid.x0,...fs.map(p=>p.x0))),r=X(Math.max(mid.x1,...fs.map(p=>p.x1))),near=school===N?l:r,far=school===N?r:l,top=X(-540),half=X(-270);
+    const frame=outdoor?(school===N?"#41454b":"#596172"):(school===N?"#9e927e":"#858b91"),light=outdoor?"#a7aeb6":"#d1c3a9";
+    for(const [x,start] of [[near,top+8],[far+(school===N?-3:3),half+8]]){pen.r(x-3,start,7,floorY-start,frame);pen.v(x-2,start,floorY-start,light);pen.r(x-6,floorY-5,13,5,P.concrete[3]);pen.h(x-6,floorY-5,13,light);}
+    pen.r(l,half+7,r-l,5,frame);pen.h(l,half+7,r-l,light);
+    for(const x of [near,far]){const d=x===near?(school===N?1:-1):(school===N?-1:1);pen.line(x,half+34,x+d*23,half+9,frame,3);}
+    if(outdoor){const wall=school===N?l-X(110):r+X(110);pen.r(Math.min(wall,near),top+8,Math.abs(wall-near),5,frame);pen.line(near,top+35,wall,top+12,frame,3);}
+  }
+  function stairLanding(pen,p,school,outdoor){
+    const x=X(p.x0),y=X(p.y0),w=X(p.x1)-x,dark=outdoor?P.steel[1]:P.concrete[2],face=outdoor?P.steel[3]:P.concrete[4],rail=school===N?P.navy[2]:P.orange[3];
+    pen.r(x,y,w,10,dark);pen.r(x,y,w,7,face);pen.h(x,y,w,P.concrete[5]);pen.h(x,y+7,w,P.steel[2]);
+    for(let i=3;i<w;i+=10)pen.v(x+i,y-23,23,P.steel[3]);pen.r(x,y-25,w,3,rail);pen.r(x,y-25,3,25,dark);pen.r(x+w-3,y-25,3,25,dark);
   }
   // Decks, walkways and landings: a real slab or deck with a fascia, a guard and something holding it up.
   function deck(pen, p, school, floorY, kind) {
@@ -202,50 +184,35 @@
   }
   // Gym bleachers: telescoping seat rows on a steel frame, with an aisle stair (half-height steps on the
   // walking line) and an aisle handrail. Short X-braces per bay instead of long diagonals.
-  function bleachers(pen, p, school, floorY) {
-    const xa = X(p.x0), xb = X(p.x1), ya = X(p.y0), yb = X(p.y1);
-    const lo = ya > yb ? [xa, ya] : [xb, yb], hi = ya > yb ? [xb, yb] : [xa, ya];
-    const run = Math.abs(hi[0] - lo[0]), rise = lo[1] - hi[1], dir = Math.sign(hi[0] - lo[0]), rows = 16, rr = run / rows, rh = rise / rows;
-    const x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), lineY = x => lo[1] - (x - lo[0]) * dir * (rise / run);
-    const seat = school === N ? P.wood : P.steel, frame = school === N ? P.navy[1] : P.steel[1], accent = school === N ? P.navy[4] : P.orange[3];
-    // understructure: translucent shadow, posts every second row, short X-bracing per bay
-    for (let x = x0; x <= x1; x++) { const yy = Math.round(lineY(x)); pen.c.fillStyle = "rgba(24,18,28,0.30)"; pen.c.fillRect(x - pen.ox, yy - pen.oy, 1, floorY - yy); }
-    for (let k = 0; k <= rows; k += 2) {
-      const px = Math.round(lo[0] + dir * k * rr), py = Math.round(lineY(px)) + 2;
-      if (floorY - py > 2) { pen.r(px - 1, py, 2, floorY - py, frame); pen.r(px - 3, floorY - 2, 6, 2, P.concrete[3]); }
-      // horizontal girts tie each pair of posts (no long diagonals)
-      if (k + 2 <= rows) { const qx = Math.round(lo[0] + dir * (k + 2) * rr), qy = Math.round(lineY(qx)) + 2, low = Math.max(py, qy);
-        for (let gy = floorY - 14; gy > low + 4; gy -= 30) pen.h(Math.min(px, qx), gy, Math.abs(qx - px), frame); }
+  function bleachers(pen,p,school,floorY){
+    const xa=X(p.x0),xb=X(p.x1),ya=X(p.y0),yb=X(p.y1),dir=ya>yb?1:-1,lo=dir>0?xa:xb,low=Math.max(ya,yb),run=xb-xa,rise=Math.abs(yb-ya),rows=10,rr=run/rows,rh=rise/rows;
+    const mat=school===N?P.wood:P.steel,frame=school===N?P.navy:P.steel,accent=school===N?P.navy:P.orange,lineY=x=>low-(x-lo)*dir*rise/run;
+    for(let x=xa;x<xb;x++){const k=Math.min(rows-1,Math.floor(Math.abs(x-lo)/rr)),y=Math.round(low-k*rh-rh*.55);pen.v(x,y,Math.max(0,Math.min(floorY-y,Math.round(rh))),mat[2]);}
+    for(let k=0;k<rows;k++){
+      const a=Math.round(lo+dir*k*rr),b=Math.round(lo+dir*(k+1)*rr),x=Math.min(a,b),w=Math.abs(a-b),y=Math.round(low-(k+.55)*rh),back=dir>0?b-5:b;
+      pen.r(x,y,w,5,mat[4]);pen.h(x,y,w,mat[5]);pen.h(x,y+5,w,mat[1]);pen.r(x+2,y+10,Math.max(1,w-4),Math.round(rh)-14,frame[2]);pen.r(back,y-12,5,14,mat[3]);pen.h(back,y-12,5,mat[5]);pen.r(x+2,y+8,Math.max(1,w-4),3,accent[3]);
+      const sx=dir>0?x+3:x+w-5;pen.r(sx,y+16,3,Math.max(0,floorY-y-16),frame[2]);pen.v(sx,y+16,Math.max(0,floorY-y-16),frame[3]);pen.r(sx-2,floorY-3,7,3,mat[2]);
+      // Sparse diagonal bracing under the seating, not a conspicuous square grid.
+      if(k%3===1 && floorY-y>rh+28){
+        const top=y+Math.round(rh)+5,bot=floorY-5;
+        pen.line(x+3,bot,x+w-4,top,frame[1],2);
+        pen.line(x+3,top,x+w-4,bot,frame[2],2);
+      }
     }
-    // seat rows: plank seat with a footboard below, school accent on alternate rows
-    for (let k = 0; k < rows; k++) {
-      const sx = Math.round(lo[0] + dir * k * rr), ex = Math.round(lo[0] + dir * (k + 1) * rr), tx = Math.min(sx, ex), tw = Math.abs(ex - sx) + 1;
-      const top = Math.round(lo[1] - (k + 1) * rh);
-      pen.r(tx, top, tw, 3, seat[4]); pen.h(tx, top, tw, seat[6] || seat[5]); pen.h(tx, top + 3, tw, seat[1]);
-      pen.r(tx, top + 3, tw, Math.round(rh) - 3, "rgba(30,24,34,0.45)"); pen.r(tx, top + Math.round(rh * 0.55), tw, 2, seat[3]);
-      if (k % 2 === 0) pen.h(tx, top + 1, tw, accent);
-    }
-    // aisle stair on the walking line: two half-height steps per row, yellow nosing, centre handrail
-    const n = rows * 2, h = rise / n, r = run / n; // aisle
-    for (let i = 0; i < n; i++) {
-      const cx = lo[0] + dir * (i + 0.5) * r, top = Math.round(lineY(cx));
-      const ta = Math.round(lo[0] + dir * i * r), tb = Math.round(lo[0] + dir * (i + 1) * r), tx = Math.min(ta, tb), tw = Math.abs(tb - ta) + 1;
-      pen.r(tx, top, tw, Math.ceil(h) + 1, school === N ? P.wood[3] : P.steel[3]); pen.r(tx, top - 1, tw, 2, school === N ? P.wood[5] : P.steel[5]);
-      pen.p(dir > 0 ? tx : tx + tw - 1, top - 1, P.yellow[2]);
-    }
-    for (let x = x0; x <= x1; x++) { const ry = Math.round(lineY(x)) - 16; pen.p(x, ry, P.steel[5]); pen.p(x, ry + 1, P.steel[2]); }
-    for (let k = 0; k <= rows; k += 3) { const px = Math.round(lo[0] + dir * k * rr), py = Math.round(lineY(px)); pen.v(px, py - 16, 16, P.steel[2]); }
+    const n=Math.round(rise/3.5);
+    for(let x=xa;x<xb;x++){const k=Math.min(n-1,Math.floor((x-xa)*n/run)),y=Math.round(lineY(xa+(k+.5)*run/n)),bottom=Math.round(lineY(x))+7;pen.v(x,y,bottom-y,mat[3]);pen.p(x,y,mat[5]);pen.v(x,bottom-2,2,mat[1]);}
+    for(let x=xa+5;x<xb;x+=24){const y=Math.round(lineY(x));pen.v(x,y-21,21,P.steel[2]);}for(let x=xa;x<xb;x++){const y=Math.round(lineY(x))-22;pen.p(x,y,P.steel[5]);pen.p(x,y+1,P.steel[2]);}
   }
   function paintPlat(pen, p, school, floorY) {
     if (floorY === undefined) floorY = X(0);
     const x0 = X(p.x0), x1 = X(p.x1), w = x1 - x0, y = X(p.y0), Lk = LOOK[school];
     switch (p.kind) {
+      case "stairlanding": case "firelanding": stairLanding(pen,p,school,p.kind==="firelanding"); break;
       case "bleachers": bleachers(pen, p, school, floorY); break;
       case "stairs": stairFlight(pen, p, STAIR_STYLES[school === N ? "nInterior" : "sInterior"], floorY); break;
       case "firestairs": {
-        // upper switchback flights are carried by the landing and deck, so they are drawn open (no base or columns)
-        const st = STAIR_STYLES[school === N ? "nExterior" : "sExterior"], upper = Math.max(p.y0, p.y1) < -10;
-        stairFlight(pen, p, upper ? Object.assign({}, st, { support: "none" }) : st, floorY); break;
+        const st = STAIR_STYLES[school === N ? "nExterior" : "sExterior"];
+        stairFlight(pen, p, st, floorY); break;
       }
       case "balcony": case "walkway": case "fire": case "loft": deck(pen, p, school, p.kind === "loft" ? undefined : floorY, p.kind); break;
       case "trophy": break; // drawn as the trophy case in the room art
@@ -256,7 +223,7 @@
       }
     }
   }
-  // Fixtures at real lasso anchors; brass ring marks the catch point. Nothing decorative uses this look.
+  // Fixtures remain as environmental artwork; obsolete grappling target markers are not painted.
   function paintAnchor(pen, a, school) {
     const x = X(a.x), y = X(a.y);
     switch (a.kind) {
@@ -265,7 +232,10 @@
         if (school === N) { pen.r(x - 9, y + 2, 18, 3, P.navy[2]); pen.r(x - 7, y + 1, 14, 1, P.navy[3]); for (let i = 0; i < 4; i++) pen.h(x - 9 - i, y + 5 + i, 18 + i * 2, i < 2 ? P.navy[2] : P.navy[3]); pen.h(x - 11, y + 9, 22, "#ffe9b3"); }
         else { pen.r(x - 12, y + 2, 24, 4, P.steel[2]); pen.h(x - 12, y + 6, 24, "#fff4d6"); pen.h(x - 12, y + 2, 24, P.orange[4]); }
         // pool of light under the fixture (dither, baked)
-        for (let j = 0; j < 40; j += 2) pen.dither(x - 12 - j / 2, y + 12 + j, 24 + j, 1, "#fff2cf", 1);
+        for(let j=0;j<40;j+=.5){
+          pen.r(x-11-j*.44,y+12+j,22+j*.88,.5,"rgba(255,229,187,.12)");
+          if(j<19)pen.r(x-6-j*.23,y+12+j,12+j*.46,.5,"rgba(255,238,204,.11)");
+        }
         break;
       }
       case "chandelier": pen.v(x, y - 34, 34, P.gold[1]); pen.h(x - 16, y + 6, 33, P.gold[2]); for (const d of [-16, -8, 0, 8, 16]) { pen.v(x + d, y + 2, 4, P.gold[2]); pen.r(x + d - 1, y + 7, 3, 3, "#fff0c4"); } break;
@@ -278,7 +248,6 @@
       case "antenna": case "flag": case "branch": case "lamp": case "signal": break; // drawn with their host objects
       case "edge": case "ladder": return; // ledge ends and ladder tops: their own geometry is the cue
     }
-    pen.r(x - 2, y - 2, 5, 5, P.ink); pen.r(x - 1, y - 1, 3, 3, P.gold[3]); pen.p(x, y, P.ink2); pen.p(x - 1, y - 1, P.gold[5]);
   }
   // ------------------------------------------------------------------ room painters
   function ctxRoom(r) {
@@ -306,6 +275,19 @@
       if (opts.stripe !== false) { const sy = F - floorH - (opts.stripeY || 46); pen.r(L, sy, W, 4, P.orange[3]); pen.r(L, sy + 4, W, 2, P.burg[3]); pen.r(L, sy + 7, W, 1, P.gold[3]); }
       pen.r(L, F - floorH - 5, W, 5, P.steel[2]); pen.h(L, F - floorH - 5, W, P.steel[4]);
     }
+    // Recessed lower wall panels add depth while keeping the fight plane quiet.
+    if (school===N && opts.wainscot===0) {
+      const base=F-18,rail=base-47;
+      pen.r(L,rail,W,47,"#a7a095");
+      pen.r(L,rail,W,2,"#8d7869");
+      pen.r(L,rail+.5,W,.5,"#d1b69a");
+      pen.r(L,base-4,W,5,"#877264");
+      for(let x=L+9;x<L+W-24;x+=42) {
+        pen.r(x,rail+7,30,30,"#938981");
+        pen.r(x+.5,rail+7.5,29,28,"#b2a999");
+        pen.r(x+1,rail+8,28,.5,"#c5b8a6");
+      }
+    }
     // ceiling structure and wall rhythm (school-specific architecture)
     if (opts.ceiling !== false) {
       if (school === N) {
@@ -316,6 +298,15 @@
         pen.r(L, T + 17, W, 9, P.steel[4]); pen.h(L, T + 17, W, P.steel[5]); pen.h(L, T + 25, W, P.steel[2]); for (let x = L + 40; x < L + W; x += 90) pen.r(x, T + 17, 3, 9, P.steel[3]);
         for (let x = L + 20; x < L + W - 30; x += 110) { pen.r(x, T + 28, 30, 2, P.steel[2]); pen.h(x, T + 30, 30, "#fffbe8"); }
         for (let x = L + 80; x < L + W - 10; x += 220) { pen.r(x, T + 26, 8, F - floorH - T - 26, P.orange[3]); pen.v(x, T + 26, F - floorH - T - 26, P.orange[4]); pen.v(x + 7, T + 26, F - floorH - T - 26, P.orange[2]); }
+      }
+    }
+    // Long, muted lighting bands connect fixtures to the room instead of adding noise.
+    if(opts.ceiling!==false) {
+      for(let x=L+40;x<L+W-48;x+=school===N?180:220){
+        const y=T+(school===N?20:32);
+        pen.r(x-2,y-1,46,2,"#5e5a61");
+        pen.r(x,y,42,1.5,"#f1dfc2");
+        pen.r(x+3,y+1.5,36,.5,"rgba(255,238,203,.4)");
       }
     }
     // floor surface (visible depth band)
@@ -533,7 +524,8 @@
       for (let x = L + 420; x + 80 < R - 300; x += 100) { windowPane(pen, x, T + 40, 70, 70, N); sunShaft(pen, x + 6, T + 40, 56, 70, fy); }
     } else {
       // Band Room: acoustic panels, risers, instrument lockers, stacked chairs, music stands silhouettes
-      for (let j = 0; j < 2; j++) for (let i = 0; i < 9; i++) { const ax = L + 30 + i * 46, ay = T + 30 + j * 50; pen.r(ax, ay, 40, 44, [P.burg[3], P.orange[3], P.burg[2]][(i + j) % 3]); pen.r(ax + 2, ay + 2, 36, 40, "rgba(0,0,0,0.12)"); pen.r(ax, ay, 40, 1, "rgba(255,255,255,0.22)"); pen.v(ax, ay, 44, "rgba(255,255,255,0.12)"); }
+      // Slim fabric acoustic baffles instead of large contrasting checkerboard squares.
+      for (let i = 0; i < 15; i++) { const ax=L+30+i*27,ay=T+33+(i%3===1?5:0),h=76-(i%3===1?10:0); if(ax+20>R-12)break; pen.r(ax+2,ay+2,20,h,"#b7a99a");pen.r(ax,ay,19,h,"#9f817b");pen.v(ax,ay,h,"#c0a39a");for(let j=3;j<h-2;j+=3)for(let k=3;k<18;k+=3)pen.p(ax+k,ay+j,"#8e746f");pen.h(ax,ay+h-1,19,"#816964"); }
       for (let i = 0; i < 3; i++) pen.r(L + 30 + i * 40, fy - 10 * (i + 1), W - 60 - i * 80, 10 * (i + 1), [P.wood[3], P.wood[2], P.wood[3]][i]);
       for (let i = 0; i < 4; i++) { const lx = R - 200 + i * 36; pen.r(lx, fy - 100, 32, 100, P.wood[1]); pen.r(lx + 2, fy - 98, 28, 46, P.wood[2]); pen.r(lx + 2, fy - 48, 28, 46, P.wood[2]); pen.p(lx + 26, fy - 75, P.gold[4]); pen.p(lx + 26, fy - 25, P.gold[4]); }
       // cello and tuba silhouettes in the lockers' open bays
@@ -545,7 +537,6 @@
     for (const p of plats) if (p.kind === "bench") { const x0 = X(p.x0), x1 = X(p.x1), y = X(p.y0); pen.r(x0, y, x1 - x0, 5, school === N ? P.steel[3] : P.wood[3]); pen.h(x0, y, x1 - x0, "#f2e6c9"); pen.h(x0, y + 5, x1 - x0, P.ink); for (const d of [4, x1 - x0 - 8]) pen.r(x0 + d, y + 5, 4, fy - y - 5, school === N ? P.steel[1] : P.wood[1]); if (school === N) { pen.r(x0 + 20, y - 10, 30, 10, P.navy[3]); pen.r(x0 + 24, y - 8, 6, 5, P.yellow[2]); pen.r(x0 + 80, y - 18, 24, 16, P.ink2); pen.r(x0 + 82, y - 16, 20, 11, P.blue[2]); } else { for (let i = 0; i < 3; i++) pen.r(x0 + 16 + i * 30, y - 8, 20, 8, P.ink2); } }
     const lift = C.lifts.find(l => l.rooms && l.rooms[1] === Q.id);
     if (lift) { const x0 = X(lift.x0), x1 = X(lift.x1); pen.r(x0 - 4, T, 4, F - T, P.steel[2]); pen.r(x1, T, 4, F - T, P.steel[2]); pen.r(x0, T, x1 - x0, F - T, "rgba(20,16,26,0.5)"); for (let y = T + 6; y < F; y += 18) pen.h(x0, y, x1 - x0, P.steel[1]); }
-    if (school === N) for (const p of plats) if (p.kind === "counter") {}
   }
   function decorateCounter(pen, Q, plats) {
     for (const p of plats) if (p.kind === "counter") {
@@ -589,17 +580,39 @@
     for (const tx of [L + 600, L + 1950]) { pen.r(tx, deckY - 3, 3, 3, "#d8f36a"); pen.p(tx + 1, deckY - 2, "#9eb83c"); }
     // the HVAC block is a real solid; the water tank top is a real platform; antennas host real anchors
     for (const p of plats) if (p.kind === "tank") { const x0 = X(p.x0), x1 = X(p.x1), y = X(p.y0); pen.r(x0 + 6, y, x1 - x0 - 12, deckY - y - 26, school === N ? P.wood[2] : P.steel[4]); for (let j = y + 4; j < deckY - 26; j += 6) pen.h(x0 + 6, j, x1 - x0 - 12, school === N ? P.wood[1] : P.steel[3]); pen.r(x0, y, x1 - x0, 3, P.ink2); pen.h(x0, y, x1 - x0, "#f2e6c9"); for (let i = 0; i < 4; i++) pen.r(x0 + 8 + i * Math.floor((x1 - x0 - 20) / 3), deckY - 26, 3, 26, P.steel[1]); }
-    for (const a of FT.World.prototype ? C.anchors.filter(a => a.kind === "antenna" && roomOf(a.x, a.y + 5) === Q.id) : []) { const x = X(a.x), y = X(a.y); pen.v(x, y, deckY - y, P.steel[2]); for (let i = 1; i < 4; i++) pen.h(x - 8 + i * 2, y + i * 26, 17 - i * 4, P.steel[2]); pen.p(x, y - 1, P.red[3]); }
+    for (const a of C.anchors.filter(a => a.kind === "antenna" && roomOf(a.x, a.y + 5) === Q.id)) { const x = X(a.x), y = X(a.y); pen.v(x, y, deckY - y, P.steel[2]); for (let i = 1; i < 4; i++) pen.h(x - 8 + i * 2, y + i * 26, 17 - i * 4, P.steel[2]); pen.p(x, y - 1, P.red[3]); }
+  }
+  // The street and school entrances share a world-aligned pedestrian corridor.
+  const STREET_L = X(C.rooms[8].x0), STREET_R = X(C.rooms[8].x1), ENTRY = 82;
+  const outdoorEntry = x => x >= STREET_L - ENTRY && x < STREET_R + ENTRY;
+  function pavement(pen, L, R) {
+    for (let x = L; x < R; x++) {
+      const joint = ((x % 32) + 32) % 32 === 0;
+      pen.v(x, -15, 15, joint ? P.concrete[2] : P.concrete[3]);
+      pen.p(x, -15, P.concrete[4]);
+      if (!joint && hash(x, 92) < .25) pen.p(x, -12 + Math.floor(hash(x, 93) * 10), P.concrete[4]);
+    }
+  }
+  function streetApproach(pen, L, R) {
+    const a = Math.max(L, STREET_L - ENTRY), b = Math.min(R, STREET_R + ENTRY);
+    if (b <= a) return;
+    pen.r(a, -21, b-a, 6, P.asphalt[2]);
+    for (let x = a; x < b; x++) if (((x % 40)+40)%40 >= 10 && ((x%40)+40)%40 < 28) pen.p(x, -19, "#e8e2cc");
+    pavement(pen, a, b);
+    for (const x of [STREET_L-ENTRY, STREET_R+ENTRY-1]) if (x >= L && x < R) {
+      pen.r(x, -21, 2, 6, P.concrete[4]); pen.v(x, -15, 15, P.concrete[2]);
+    }
   }
   function decorateOutdoor(pen, Q, plats) {
     const { L, T, R, F, W, school, theme } = Q;
     if (theme === "street") return decorateStreet(pen, Q, plats);
     // ground: brick pavers (N) or concrete plaza with planting strips (S)
     const gy = F - 10;
-    if (school === N) { M.grass(pen, L, gy, W, 10, P.leaf, 5); for (let x = L + 60; x < R - 40; x += 1) if (x < L + 380 || x > L + 560) { /* lawn */ } M.brick(pen, L + 380, gy + 1, 180, 9, ["#5a2a24", "#77382c", "#934732", "#a65640", "#b86a50", "#c88468"], P.mortarN, 9, 6, 3); }
+    if (school === N) { M.grass(pen, L, gy, W, 10, P.leaf, 5); M.brick(pen, L + 380, gy + 1, 180, 9, ["#5a2a24", "#77382c", "#934732", "#a65640", "#b86a50", "#c88468"], P.mortarN, 9, 6, 3); }
     else { M.speckle(pen, L, gy, W, 10, "#cfc8bb", ["#b7af9f", "#e2dbcf"], 0.15, 8); for (let x = L; x < R; x += 48) pen.v(x, gy, 10, "#a9a193"); M.grass(pen, L + 520, gy + 2, 120, 8, P.leaf, 6); }
-    // crest monument
-    const mx = L + 620;
+    streetApproach(pen, L, R);
+    // Keep the complete monument inside its own yard, away from the road entrance.
+    const mx = school === N ? Math.min(L + 520, R - ENTRY - 90) : Math.max(L + ENTRY + 35, R - 155);
     if (school === N) { M.brick(pen, mx, gy - 40, 80, 40, P.brickN, P.mortarN, 12); pen.r(mx - 3, gy - 44, 86, 4, P.concrete[4]); pen.r(mx + 10, gy - 34, 60, 24, P.navy[2]); pen.textC("NORTHFIELD", mx + 40, gy - 31, P.navy[7]); pen.textC("EST. 1923", mx + 40, gy - 23, P.gold[4]); pen.textC("ACADEMY", mx + 40, gy - 15, P.navy[7]); }
     else { pen.r(mx, gy - 46, 90, 46, P.stucco[3]); pen.r(mx, gy - 46, 90, 4, P.orange[3]); crest(pen, mx + 22, gy - 24, S, 1); pen.text("SUNCREST", mx + 40, gy - 30, P.burg[3]); pen.text("HIGH", mx + 40, gy - 22, P.burg[3]); }
     // lacrosse goal / shade structure
@@ -612,7 +625,8 @@
       const x0 = X(p.x0), x1 = X(p.x1), y = X(p.y0), cx = Math.round((x0 + x1) / 2);
       pen.r(cx - 4, y, 9, gy - y, P.wood[1]); pen.v(cx - 4, y, gy - y, P.wood[2]); pen.v(cx + 3, y, gy - y, P.wood[0]);
       pen.r(x0, y, x1 - x0, 4, P.wood[2]); pen.h(x0, y, x1 - x0, P.wood[4]);
-      foliage(pen, cx, y - 40, 40, P.leaf, 77 + school); foliage(pen, cx - 36, y - 14, 22, P.leaf, 79); foliage(pen, cx + 40, y - 18, 24, P.leaf, 81);
+      // Keep the canopy inside its baked room; clipping a crown at the boundary looks like a seam.
+      for(const [offset,dy,rad,seed] of [[0,-40,40,77+school],[-36,-14,22,79],[40,-18,24,81]]){const rr=Math.min(rad,Math.floor((R-L-6)/3));const px=Math.max(L+Math.ceil(rr*1.5)+2,Math.min(R-Math.ceil(rr*1.5)-3,cx+offset));foliage(pen,px,y+dy,rr,P.leaf,seed);}
     }
     // the real bench platform
     for (const p of plats) if (p.kind === "bench") { const x0 = X(p.x0), x1 = X(p.x1), y = X(p.y0); pen.r(x0, y, x1 - x0, 3, P.wood[3]); pen.h(x0, y, x1 - x0, "#f2e6c9"); pen.r(x0, y - 12, x1 - x0, 3, P.wood[3]); for (const d of [4, x1 - x0 - 6]) { pen.r(x0 + d, y + 3, 3, gy - y - 3, P.ink2); pen.r(x0 + d, y - 12, 2, 12, P.ink2); } }
@@ -620,7 +634,11 @@
   function decorateStreet(pen, Q, plats) {
     const { L, T, R, F, W } = Q, gy = F - 15;
     const sidings = [["#8fa6b5", "#7c93a3", "#5d7383"], ["#c9b490", "#b39d78", "#8f7a58"], ["#a9b98f", "#93a479", "#6f805a"], ["#d8c9c0", "#c2b2a8", "#9c8b80"], ["#b58f84", "#9e7a70", "#7a5a52"]];
-    for (let i = 0, hx = L + 30; hx < R - 60; i++, hx += 190) {
+    // Fit the entire house, roof, garden and fence within the street cache.
+    const houseCount = Math.max(1, Math.floor((W - 100) / 190));
+    const spacing = (W - 100) / houseCount;
+    for (let i = 0; i < houseCount; i++) {
+      const hx = Math.round(L + 50 + i * spacing + (spacing - 150) / 2);
       const sd = sidings[i % sidings.length], hw = 150, hh = 74, base = gy - 14, roofH = 36;
       for (let y = base - hh; y < base; y += 3) pen.r(hx, y, hw, 3, (y / 3) % 2 ? sd[0] : sd[1]);
       for (let k = 0; k < roofH; k++) pen.h(hx - 8 + Math.round(k * (hw / 2 + 8) / roofH), base - hh - k, hw + 16 - 2 * Math.round(k * (hw / 2 + 8) / roofH), k % 3 ? "#4b4a52" : "#5a5962");
@@ -631,9 +649,8 @@
       for (let x = hx - 10; x < hx + hw + 30; x += 5) { pen.r(x, base - 10, 3, 10, "#efe9dc"); pen.p(x + 1, base - 11, "#efe9dc"); } pen.h(hx - 10, base - 7, hw + 40, "#efe9dc");
       pen.r(hx - 20, base, hw + 60, 8, "#6c9a52");
     }
-    // sidewalk, curb, road (road runs into the depth band behind the sidewalk)
-    pen.r(L, gy - 6, W, 6, P.asphalt[2]); for (let x = L; x < R; x += 40) pen.r(x + 10, gy - 4, 18, 1, "#e8e2cc");
-    pen.r(L, gy, W, 2, P.concrete[4]); M.speckle(pen, L, gy + 2, W, 13, P.concrete[3], [P.concrete[2], P.concrete[4]], 0.12, 3); for (let x = L; x < R; x += 32) pen.v(x, gy + 2, 13, P.concrete[2]);
+    // Shared sidewalk/road approaches, with globally phased joints and markings.
+    streetApproach(pen, L, R);
     const mid = Math.round((L + R) / 2);
     for (let i = -6; i <= 6; i++) pen.r(mid + i * 14 - 5, gy - 6, 9, 6, "#e9e5d8");
     // utility poles + sagging wires (above the playfield), hydrant, mailbox, school signs
@@ -668,15 +685,21 @@
     for (const a of C.anchors) if ((a.kind === "lamp" || a.kind === "signal") && roomOf(a.x, a.y) === Q.id) {
       const x = X(a.x), y = X(a.y);
       if (a.kind === "lamp") { pen.r(x - 30, y - 2, 3, gy - y + 2, P.ink2); pen.r(x - 30, y - 4, 32, 3, P.ink2); pen.r(x - 4, y - 2, 10, 4, P.ink2); pen.h(x - 3, y + 2, 8, "#fff2c0"); }
-      else { pen.r(x - 2, y + 2, 4, gy - y - 2, P.ink2); pen.r(x - 6, y - 50, 13, 40, P.ink); ["#e25454", "#f5d040", "#7cf29b"].forEach((c, i) => pen.disc(x, y - 43 + i * 12, 4, i === 2 ? c : P.ink2)); }
+      else { pen.r(x - 2, y - 10, 4, gy - y + 10, P.ink2); pen.r(x - 6, y - 50, 13, 40, P.ink); ["#e25454", "#f5d040", "#7cf29b"].forEach((c, i) => pen.disc(x, y - 43 + i * 12, 4, i === 2 ? c : P.ink2)); }
     }
+  }
+  // Bake native pixels with the same logical origins as the original campus catalog.
+  const layerCanvas = (w,h) => K.canvas(w*K.DENSITY,h*K.DENSITY);
+  function remember(cache,key,value,limit) {
+    if(cache.size>=limit)cache.delete(cache.keys().next().value);
+    cache.set(key,value); return value;
   }
   // ------------------------------------------------------------------ public: bake a room layer
   const cache = new Map();
   function bakeRoom(id) {
-    if (cache.has(id)) return cache.get(id);
+    if(cache.has(id)){ const hit=cache.get(id); cache.delete(id); cache.set(id,hit); return hit; }
     const r = C.rooms[id], Q = ctxRoom(r);
-    const cv = K.canvas(Q.W, Q.H), pen = new Pen(cv.getContext("2d"), Q.L, Q.T);
+    const cv = layerCanvas(Q.W, Q.H), pen = new Pen(cv.getContext("2d"), Q.L, Q.T);
     const plats = C.plats.filter(p => { const cx = (p.x0 + p.x1) / 2, cy = Math.min(p.y0, p.y1) - 2; return roomOf(cx, cy) === id || roomOf(cx, (p.y0 + p.y1) / 2 - 2) === id; });
     if (!r.outdoor) {
       switch (r.theme) {
@@ -690,13 +713,13 @@
       aoBands(pen, Q.L, Q.T, Q.W, Q.H);
     } else if (r.theme === "roof") decorateRoof(pen, Q, plats);
     else decorateOutdoor(pen, Q, plats);
+    if(r.theme==="stair"||r.theme==="courtyard")stairTower(pen,plats,Q.school,Q.F,r.outdoor);
     for (const p of plats) paintPlat(pen, p, Q.school, Q.F);
     for (const a of C.anchors) if (roomOf(a.x, a.y) === id || roomOf(a.x, a.y + 30) === id) paintAnchor(pen, a, Q.school);
     // banner stands (objective markers) are painted as part of the gym floor
     C.stands.forEach((st, team) => { if (roomOf(st.x, -30) !== id) return; const x = X(st.x), fy = Q.F - 12; const ramp = team ? P.orange : P.navy; pen.r(x - 27, fy - 4, 54, 4, P.ink2); pen.r(x - 26, fy - 3, 52, 2, ramp[3]); pen.h(x - 26, fy - 3, 52, ramp[5]); for (let i = -36; i <= 36; i += 6) pen.r(x + i, fy + 2, 3, 1, ramp[4]); pen.textC("HOME", x, fy - 12, ramp[3]); });
     const out = { cv, ox: Q.L, oy: Q.T };
-    cache.set(id, out);
-    return out;
+    return remember(cache,id,out,7);
   }
   // ------------------------------------------------------------------ facades seen from outdoors
   const facades = new Map();
@@ -707,7 +730,7 @@
   function groundSection(rid) {
     if (grounds.has(rid)) return grounds.get(rid);
     const r = C.rooms[rid], L = X(r.x0), R = X(r.x1), W = R - L, Hh = 120, school = r.x0 > C.TOTAL / 2 ? S : N;
-    const cv = K.canvas(W, Hh), pen = new Pen(cv.getContext("2d"), L, 0), kind = GROUND[rid] || "interior";
+    const cv = layerCanvas(W, Hh), pen = new Pen(cv.getContext("2d"), L, 0), kind = GROUND[rid] || "interior";
     if (kind === "interior") {
       const edge = school === N ? P.wood[2] : "#5a5262";
       pen.r(L, 0, W, 2, edge); pen.r(L, 2, W, 5, P.concrete[4]); pen.h(L, 2, W, P.concrete[5]); pen.h(L, 7, W, P.concrete[2]);
@@ -725,13 +748,25 @@
       pen.r(L, 0, W, 4, P.stucco[4] || "#e3d2b8"); for (let x = L; x < R; x += 12) pen.v(x, 0, 4, P.stucco[2] || "#b9a68a"); pen.h(L, 4, W, P.burg[3]);
       pen.r(L, 5, W, 5, "#c9b48f"); pen.r(L, 10, W, Hh - 10, "#3d3028"); for (let i = 0; i < W / 8; i++) pen.p(L + Math.floor(hash(i, 61) * W), 14 + Math.floor(hash(i, 62) * 90), "#4c3d32");
     }
-    const out = { cv, ox: L, oy: 0 }; grounds.set(rid, out); return out;
+    if (r.outdoor && r.theme !== "roof") {
+      // Continuous soil and shared curb cross-section at invisible room boundaries.
+      for (let x = L; x < R; x++) {
+        pen.v(x, 18, Hh - 18, "#392e27");
+        if (hash(x, 101) < .27) pen.p(x, 20 + Math.floor(hash(x,102)*96), "#4b3c31");
+        if (!outdoorEntry(x)) continue;
+        pen.v(x, 0, 2, P.concrete[5]); pen.v(x, 2, 6, P.concrete[4]);
+        if (((x%32)+32)%32 === 0) pen.v(x, 0, 8, P.concrete[3]);
+        pen.p(x, 8, P.concrete[2]); pen.v(x, 9, 9, "#55504a");
+        if (hash(x,103) < .4) pen.p(x, 10 + Math.floor(hash(x,104)*7), "#6e6862");
+      }
+    }
+    const out = { cv, ox: L, oy: 0 }; return remember(grounds,rid,out,8);
   }
   function bakeFacade(school) {
     if (facades.has(school)) return facades.get(school);
     const x0w = school ? C.TOTAL - 4400 : 0, x1w = school ? C.TOTAL : 4400;
     const L = X(x0w), R = X(x1w), T = X(C.ROOF_Y), F = 0, W = R - L;
-    const cv = K.canvas(W, F - T), pen = new Pen(cv.getContext("2d"), L, T);
+    const cv = layerCanvas(W, F - T), pen = new Pen(cv.getContext("2d"), L, T);
     if (school === N) {
       M.brick(pen, L, T, W, F - T, P.brickN, P.mortarN, 31);
       // limestone base, string courses, cornice with dentils
@@ -766,38 +801,61 @@
   // ------------------------------------------------------------------ parallax backdrop (sky, clouds, town)
   let strips = null;
   function makeStrips() {
-    const town = K.canvas(1400, 120), tp = new Pen(town.getContext("2d"));
+    const town = layerCanvas(1400, 120), tp = new Pen(town.getContext("2d"));
     // far layer: cool hills, water tower with "MAPLE JCT", church steeple, rooftops
-    for (let x = 0; x < 1400; x++) { const h = 40 + Math.round(Math.sin(x * 0.006) * 10 + Math.sin(x * 0.017) * 5); tp.v(x, 120 - h, h, "#9fb1bf"); }
-    for (let i = 0; i < 40; i++) { const x = Math.floor(hash(i, 1) * 1380), w = 18 + Math.floor(hash(i, 2) * 30), h = 14 + Math.floor(hash(i, 3) * 22); tp.r(x, 120 - h - 20, w, h + 20, "#8ea2b3"); for (let k = 0; k < w / 2; k++) tp.h(x + k, 120 - h - 20 - Math.floor(k * 0.6), w - 2 * k, "#8ea2b3"); }
+    for (let x = 0; x < 1400; x++) { const h = 40 + Math.round(Math.sin(x * Math.PI * 4 / 1400) * 10 + Math.sin(x * Math.PI * 8 / 1400) * 5); tp.v(x, 120 - h, h, "#9fb1bf"); }
+    for (let i = 0; i < 40; i++) { const x = 16 + Math.floor(hash(i, 1) * 1320), w = 18 + Math.floor(hash(i, 2) * 30), h = 14 + Math.floor(hash(i, 3) * 22); tp.r(x, 120 - h - 20, w, h + 20, "#8ea2b3"); for (let k = 0; k < w / 2; k++) tp.h(x + k, 120 - h - 20 - Math.floor(k * 0.6), w - 2 * k, "#8ea2b3"); }
     const wx = 520; tp.r(wx - 2, 30, 4, 70, "#7d91a3"); tp.r(wx - 14, 30, 4, 70, "#7d91a3"); tp.r(wx + 10, 30, 4, 70, "#7d91a3"); tp.r(wx - 20, 14, 40, 18, "#8ea2b3"); tp.r(wx - 18, 10, 36, 4, "#7d91a3"); tp.textC("MAPLE JCT", wx, 20, "#d9e3ea");
     const sx = 1050; tp.r(sx - 6, 40, 12, 60, "#8ea2b3"); for (let k = 0; k < 6; k++) tp.h(sx - 6 + k, 40 - k * 3, 12 - k * 2, "#8ea2b3"); tp.v(sx, 18, 6, "#8ea2b3");
-    const near = K.canvas(1200, 110), np = new Pen(near.getContext("2d"));
-    for (let i = 0; i < 26; i++) { const x = i * 46 + Math.floor(hash(i, 7) * 20); if (hash(i, 8) > 0.42) { const w = 38 + Math.floor(hash(i, 9) * 20), h = 24 + Math.floor(hash(i, 10) * 16); np.r(x, 110 - h, w, h, "#6f8f7d"); for (let k = 0; k < w / 2 + 4; k++) np.h(x - 4 + k, 110 - h - Math.floor(k * 0.55), w + 8 - 2 * k, "#5f7f6d"); np.r(x + 6, 110 - h + 6, 6, 6, "#a9c2b3"); np.r(x + w - 14, 110 - h + 6, 6, 6, "#a9c2b3"); } else foliage(np, x + 20, 110 - 26 - Math.floor(hash(i, 11) * 12), 16 + Math.floor(hash(i, 12) * 8), ["#2f4a3a", "#3c5c47", "#4a6e55", "#58806a", "#6a957c", "#7fa88f"], i); }
+    const near = layerCanvas(1200, 110), np = new Pen(near.getContext("2d"));
+    for (let i = 0; i < 24; i++) { const x = 30 + i * 47 + Math.floor(hash(i, 7) * 12); if (hash(i, 8) > 0.42) { const w = 38 + Math.floor(hash(i, 9) * 20), h = 24 + Math.floor(hash(i, 10) * 16); np.r(x, 110 - h, w, h, "#6f8f7d"); for (let k = 0; k < w / 2 + 4; k++) np.h(x - 4 + k, 110 - h - Math.floor(k * 0.55), w + 8 - 2 * k, "#5f7f6d"); np.r(x + 6, 110 - h + 6, 6, 6, "#a9c2b3"); np.r(x + w - 14, 110 - h + 6, 6, 6, "#a9c2b3"); } else foliage(np, x + 20, 110 - 26 - Math.floor(hash(i, 11) * 12), 16 + Math.floor(hash(i, 12) * 8), ["#2f4a3a", "#3c5c47", "#4a6e55", "#58806a", "#6a957c", "#7fa88f"], i); }
     np.r(0, 104, 1200, 6, "#5f7f6d");
-    const clouds = K.canvas(1600, 140), cp = new Pen(clouds.getContext("2d"));
-    for (let i = 0; i < 9; i++) { const x = Math.floor(hash(i, 21) * 1500), y = 10 + Math.floor(hash(i, 22) * 100), w = 40 + Math.floor(hash(i, 23) * 60); cp.r(x, y, w, 6, "#f4ecdf"); cp.r(x + 8, y - 4, w - 20, 4, "#fbf6ec"); cp.r(x + 18, y - 8, w / 3, 4, "#fbf6ec"); cp.h(x, y + 6, w, "#d9d3cf"); }
+    const clouds = layerCanvas(1600, 140), cp = new Pen(clouds.getContext("2d"));
+    // Two differently shaped cloud banks. Low contrast undersides keep the roof action readable.
+    const wisps=[
+      [[17,29],[12,39],[7,49],[6,55],[1,62],[0,68],[3,70],[8,63],[14,48]],
+      [[24,31],[18,40],[12,47],[9,56],[7,61],[4,67],[0,75],[3,69],[8,51]]
+    ];
+    for(let i=0;i<9;i++){
+      const x=15+Math.floor(hash(i,21)*1450),y=10+Math.floor(hash(i,22)*100);
+      const size=.65+hash(i,23)*.5;
+      for(const [row,[left,right]] of wisps[i%2].entries()){
+        const sy=y+row*size;
+        cp.r(x+left*size,sy,(right-left)*size,size,row<5?"#eee2d9":row<7?"#dfd4d3":"#cdbfcc");
+      }
+    }
     strips = { town, near, clouds };
   }
   // sky bands (each art pixel row picks a colour; dithered seams) — drawn in screen art space
+  const skyRGB=P.sky.map(color=>color.slice(1).match(/../g).map(c=>parseInt(c,16)));
+  const skyRamp=Array.from({length:96},(_,i)=>{
+    const t=(i/95)**1.25*(skyRGB.length-1),lo=skyRGB[Math.floor(t)],hi=skyRGB[Math.ceil(t)],f=t%1;
+    return `rgb(${lo.map((n,k)=>Math.round(n+(hi[k]-n)*f)).join(",")})`;
+  });
   function drawBackdrop(ctx, vx, vy, w, h, t) {
     if (!strips) makeStrips();
-    const S0 = P.sky;
-    const horizon = Math.round(h * 0.7 + (vy + 360) * 0.02);
-    for (let y = 0; y < h; y++) {
-      const k = Math.max(0, Math.min(1, y / horizon)), idx = Math.min(S0.length - 1, Math.floor(k * k * (S0.length - 1) + 0.0001));
-      ctx.fillStyle = S0[idx]; ctx.fillRect(0, y, w, 1);
-      const next = S0[Math.min(S0.length - 1, idx + 1)], frac = k * k * (S0.length - 1) - idx;
-      if (frac > 0.85) { ctx.fillStyle = next; for (let x = (y * 3) % 4; x < w; x += 4) ctx.fillRect(x, y, 1, 1); }
+    const d=K.DENSITY,horizon=Math.max(1,Math.round(h*.7-(vy+h-23)*.22));
+    const pen=new Pen(ctx);
+    pen.r(0,0,w,h,P.sky.at(-1));
+    // Palette ramps follow the sky's depth, sampled as quiet, flat clusters.
+    for(let i=0;i<skyRamp.length;i++){
+      const top=Math.round(i*horizon*d/skyRamp.length)/d;
+      if(top>=h)break;
+      const end=Math.round((i+1)*horizon*d/skyRamp.length)/d;
+      pen.r(0,top,w,end-top,skyRamp[i]);
     }
-    // low warm sun (pixel disc with ring dither)
-    const sunX = Math.round(w * 0.18 - (vx * 0.02) % 50), sunY = horizon - 50;
-    const pen = new Pen(ctx); pen.disc(sunX, sunY, 16, "#fff1cf"); pen.disc(sunX, sunY, 12, "#fff8e6");
-    const cx = -Math.round((vx * 0.08 + t * 3) % 1600);
-    ctx.drawImage(strips.clouds, cx, Math.round(horizon * 0.15)); ctx.drawImage(strips.clouds, cx + 1600, Math.round(horizon * 0.15));
-    const tx = -Math.round((vx * 0.2) % 1400); for (let o = 0; o < 3; o++) ctx.drawImage(strips.town, tx + o * 1400, horizon - 100);
-    const nx = -Math.round((vx * 0.4) % 1200); for (let o = 0; o < 3; o++) ctx.drawImage(strips.near, nx + o * 1200, horizon - 70);
-    ctx.fillStyle = "#4f6f5d"; ctx.fillRect(0, horizon + 40, w, h);
+    // Low warm sun with a restrained, solid edge.
+    const sunX = Math.round(w * 0.18 - vx * 0.006), sunY = horizon - 50;
+    pen.disc(sunX,sunY,16,"#fbe1ba");pen.disc(sunX,sunY,12,"#fff0d2");
+    // Positive modulo and complete tiling for all camera positions and view sizes.
+    const tile = (cv, offset, y) => {
+      const start = -(((Math.round(offset * d) % cv.width) + cv.width) % cv.width);
+      for (let x = start; x < w * d; x += cv.width) ctx.drawImage(cv, x, Math.round(y*d));
+    };
+    tile(strips.clouds, vx * .08 + t * 3, Math.round(horizon * .15));
+    tile(strips.town, vx * .2, horizon - 100);
+    tile(strips.near, vx * .4, horizon - 70);
+    ctx.fillStyle = "#4f6f5d"; ctx.fillRect(0, (horizon + 40)*d, w*d, Math.max(0, h - horizon - 40)*d);
   }
   // ------------------------------------------------------------------ cut sections (walls, slabs, ground)
   const solidCache = new Map();
@@ -805,7 +863,7 @@
     if (solidCache.has(i)) return solidCache.get(i);
     const s = C.solids[i]; if (s.mat === "air" || s.kind === "ground") { solidCache.set(i, null); return null; }
     const L = X(s.x0), T = X(s.y0), R = X(s.x1), B = X(s.y1), w = Math.min(R - L, 4000), h = Math.min(B - T, 2000);
-    const cv = K.canvas(w, h), pen = new Pen(cv.getContext("2d"), L, T);
+    const cv = layerCanvas(w, h), pen = new Pen(cv.getContext("2d"), L, T);
     const north = s.x0 < C.TOTAL / 2;
     if (s.kind === "hvac") { pen.r(L, T, w, h, P.steel[3]); for (let x = L + 4; x < L + w - 30; x += 5) pen.v(x, T + 6, h - 12, P.steel[1]); pen.disc(L + w - 18, T + h / 2, 12, P.steel[1]); pen.disc(L + w - 18, T + h / 2, 9, P.steel[2]); pen.h(L, T, w, P.steel[5]); pen.r(L, T, w, 1, "#f2e6c9"); }
     else if (s.kind === "parapet") { pen.r(L, T, w, h, north ? P.brickN[3] : P.stucco[2]); pen.r(L, T, w, 3, north ? P.concrete[4] : P.orange[3]); }
@@ -818,7 +876,7 @@
       pen.r(L, T, w, 1, P.ink); pen.r(L, T + h - 1, w, 1, P.ink); pen.v(L, T, h, P.ink); pen.v(L + w - 1, T, h, P.ink);
       if (s.kind === "slab") { pen.h(L, T, w, P.concrete[4]); pen.h(L, T + 1, w, P.concrete[3]); }
     }
-    const out = { cv, ox: L, oy: T }; solidCache.set(i, out); return out;
+    const out = { cv, ox: L, oy: T }; return remember(solidCache,i,out,80);
   }
   // ------------------------------------------------------------------ dynamic gameplay sprites
   function drawDoor(pen, d, st) {
@@ -826,14 +884,19 @@
     const wood = north ? P.wood : null;
     pen.r(x - 2, y - 5, w + 4, h + 5, P.ink); pen.r(x - 1, y - 4, w + 2, 3, north ? P.wood[4] : P.steel[4]);
     pen.r(x, y - 1, w, h + 1, P.void);
-    if (st.state === "broken") { pen.r(x - 6, X(d.y1) - 5, w + 12, 4, north ? P.wood[2] : P.burg[3]); pen.h(x - 6, X(d.y1) - 5, w + 12, north ? P.wood[4] : P.burg[4]); for (let i = 0; i < 4; i++) pen.r(x + 2 + i * 6, X(d.y1) - 8 + (i % 2) * 2, 3, 2, north ? P.wood[3] : P.steel[3]); pen.v(x, y + 10, 10, P.steel[2]); return; }
     const open = st.state === "open" || st.state === "swing" ? (st.state === "swing" ? 1 : 0.85) : 0;
     const dw = Math.max(3, Math.round(w * (1 - open * 0.78)));
     const dx = st.dir < 0 ? x + w - dw : x;
     const body = north ? P.wood[3] : P.burg[3], hi = north ? P.wood[5] : P.burg[5], lo = north ? P.wood[1] : P.burg[1];
     pen.r(dx, y, dw, h, body); pen.v(dx, y, h, hi); pen.v(dx + dw - 1, y, h, lo);
     if (dw > 10) { pen.r(dx + 3, y + 8, dw - 6, 20, P.glass[1]); pen.r(dx + 4, y + 9, 2, 18, P.glass[3]); pen.r(dx + dw - 5, y + Math.floor(h * 0.55), 2, 5, P.gold[4]); pen.r(dx + 3, y + h - 22, dw - 6, 1, lo); pen.r(dx + 3, y + h - 12, dw - 6, 8, north ? P.wood[2] : P.steel[3]); }
-    for (let i = st.hp; i < 3; i++) { pen.line(dx + 2, y + 34 + i * 10, dx + dw - 3, y + 38 + i * 10, P.ink2); pen.p(dx + Math.floor(dw / 2), y + 36 + i * 10, hi); }
+    if(dw>10){
+      pen.r(dx+3,y+8,dw-6,1,P.ink2);
+      pen.line(dx+4,y+25,dx+dw-4,y+11,"rgba(254,246,215,.48)");
+      pen.r(dx+dw-6,y+Math.floor(h*.55)+1,3,2,north?"#c4914c":"#d4c2a2");
+      for(let i=14;i<h-8;i+=29)pen.r(dx+.5,y+i,1,3,lo);
+    }
+    if(st.state === "closed") for (let i = st.hp; i < 3; i++) { pen.line(dx + 2, y + 34 + i * 10, dx + dw - 3, y + 38 + i * 10, P.ink2); pen.p(dx + Math.floor(dw / 2), y + 36 + i * 10, hi); }
   }
   function drawDoorSign(pen, d, side) {
     const other = C.rooms[side === "a" ? d.b : d.a], label = other.short.toUpperCase();
@@ -885,22 +948,28 @@
     const x0 = X(s.x0), x1 = X(s.x1), y = X(s.y), col = s.kind === "paint" ? P.orange[3] : "#6a3218";
     pen.r(x0 + 4, y - 2, x1 - x0 - 8, 2, col); pen.r(x0 + 10, y - 3, x1 - x0 - 24, 1, col); pen.h(x0 + 12, y - 3, 6, "rgba(255,255,255,0.6)");
   }
-  function drawBannerFlag(pen, b, t, carried) {
+  function drawBannerFlag(pen, b, t, carried, cloth) {
     const x = X(b.x), y = X(b.y), ramp = b.team ? P.orange : P.navy, dir = carried ? (b.face || 1) : 1;
-    pen.r(x - 1, y - 48, 3, 48, P.ink); pen.v(x, y - 48, 47, "#e9e3d6"); pen.r(x - 1, y - 50, 3, 3, P.gold[4]);
+    pen.r(x-1,y-48,3,48,"#46404c");pen.r(x-.5,y-48,1,47,"#b8b4bf");
+    pen.r(x-.5,y-48,.5,47,"#eee2cc");pen.disc(x+.5,y-48.5,1.5,P.gold[2]);pen.p(x-.5,y-49.5,P.gold[5]);
+    if(FT.FlagCloth?.draw(pen,cloth,b.team))return;
     for (let i = 0; i < 20; i++) { const wave = Math.round(Math.sin(t * 6 + i * 0.5) * 1.5); pen.v(x + dir * (i + 1), y - 46 + wave, 18 - (i > 16 ? (i - 16) * 2 : 0), i % 7 === 0 ? ramp[2] : ramp[3]); pen.p(x + dir * (i + 1), y - 46 + wave, ramp[5]); }
     pen.text(b.team ? "S" : "N", x + dir * 8 - 1, y - 40, b.team ? P.gold[5] : P.navy[7]);
   }
   // ------------------------------------------------------------------ prop sprites (outlined: physical, usable)
   const spriteCache = new Map();
   function propSprite(p) {
-    const key = p.kind + "|" + (p.variant || "") + "|" + (p.school ?? 0) + "|" + (p.ext ? 1 : 0) + "|" + (p.kind === "led" ? 0 : (p.id % 4));
+    const key = p.kind + "|" + (p.variant || "") + "|" + (p.school ?? 0) + "|" + (p.ext ? 1 : 0) + "|" + (p.kind === "led" ? 0 : (p.id % 12));
     if (spriteCache.has(key)) return spriteCache.get(key);
     const KD = FT.KINDS[p.kind]; if (!KD) return null;
     const w = Math.max(3, Math.round(KD[0] / K.PX)), h = Math.max(3, Math.round(KD[1] / K.PX)), pad = 2;
-    const cv = K.canvas(w + pad * 2, h + pad * 2), pen = new Pen(cv.getContext("2d"), -pad, -pad);
+    const cv = layerCanvas(w + pad * 2, h + pad * 2), pen = new Pen(cv.getContext("2d"), -pad, -pad);
     const o = P.ink;
-    const box = (x, y, ww, hh, fill, hi, lo) => { pen.r(x - 1, y - 1, ww + 2, hh + 2, o); pen.r(x, y, ww, hh, fill); if (hi) pen.h(x, y, ww, hi); if (lo) pen.h(x, y + hh - 1, ww, lo); };
+    const box = (x, y, ww, hh, fill, hi, lo) => { pen.r(x - 1, y - 1, ww + 2, hh + 2, o); pen.r(x, y, ww, hh, fill); if (hi) pen.h(x, y, ww, hi); if (lo) pen.h(x,y+hh-.5,ww,lo);
+      if(ww>=6&&hh>=4&&hi){
+        pen.r(x+.5,y+1.5,Math.min(ww-1,7),.5,hi);
+        pen.r(x+.5,y+2,.5,Math.min(hh-2,4),hi);
+      } };
     switch (p.kind) {
       case "chair": { const c = p.variant === "lawn" ? P.green : P.blue; box(1, Math.floor(h * 0.45), w - 2, 3, c[1], c[2]); box(1, 0, 3, Math.floor(h * 0.48), c[1], c[2]); pen.r(1, Math.floor(h * 0.45) + 4, 1, h - Math.floor(h * 0.45) - 4, o); pen.r(w - 2, Math.floor(h * 0.45) + 4, 1, h - Math.floor(h * 0.45) - 4, o); pen.v(2, Math.floor(h * 0.45) + 4, h - Math.floor(h * 0.45) - 4, P.steel[4]); pen.v(w - 3, Math.floor(h * 0.45) + 4, h - Math.floor(h * 0.45) - 4, P.steel[4]); break; }
       case "desk": { const top = p.variant === "lunch" ? ["#dfe6ea", "#f6f9fb"] : p.variant === "table" ? [P.wood[3], P.wood[5]] : [P.wood[4], P.wood[6]]; box(0, 0, w, 4, top[0], top[1], P.wood[2]); if (p.variant !== "lunch" && p.variant !== "table") box(3, 5, w - 6, 5, P.steel[3], P.steel[5]); for (const d of [2, w - 4]) { pen.r(d - 1, 4, 3, h - 4, o); pen.v(d, 4, h - 4, P.steel[4]); } break; }
@@ -923,7 +992,7 @@
       case "debris": pen.r(0, 0, w, h, p.variant === "glass" ? P.glass[2] : p.variant === "metal" ? P.steel[3] : P.wood[3]); pen.p(0, 0, "#ffffff"); break;
       default: return null; // trombone / LED keep Canary's own art
     }
-    const out = { cv, w, h, pad }; spriteCache.set(key, out); return out;
+    const out = { cv, w, h, pad }; return remember(spriteCache,key,out,220);
   }
   FT.PixCampus = { groundSection, STAIR_STYLES, bakeRoom, bakeFacade, drawBackdrop, solidArt, drawDoor, drawDoorSign, drawBreakable, drawLadder, drawLift, drawSwitch, drawSpill, drawBannerFlag, propSprite, LOOK, X };
 })(globalThis);

@@ -45,8 +45,9 @@ for(const face of [-1,1])test("pursuit has five physical hits at three tap caden
  const hits=s.log.filter(e=>e.t==="hit"&&e.by===s.a.id).map(e=>e.move);
  assert.deepEqual(hits.slice(0,5),P.pursuitRoute);assert.equal(hits.filter(m=>m==="flightMeteor").length,1);}
 });
-test("run-in J and standing J open different routes",()=>{
- const s=scene(true);s.a.vx=P.run;s.tick(B.right|B.light);assert.equal(s.a.move,P.pursuitRoute[0]);
+test("running forward light stays forward light; only up light opens pursuit",()=>{
+ for(const face of [-1,1]){const s=scene(true,face);s.a.vx=P.run*face;s.tick((face===1?B.right:B.left)|B.light);assert.equal(s.a.move,"6L");assert.equal(s.a.face,face);
+ const t=scene(true,face);t.a.vx=P.run*face;t.tick(B.up|B.light);assert.equal(t.a.move,P.pursuitRoute[0]);}
  const t=scene(true);t.tick(B.light);assert.equal(t.a.move,"5L");
 });
 test("no pursuit after whiff, hold, guard, escape, manual branch or opt-out",()=>{

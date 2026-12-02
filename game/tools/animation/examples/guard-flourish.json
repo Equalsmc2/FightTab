@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "name": "Guard flourish / idle loop",
+  "duration": 96,
+  "loop": true,
+  "keys": [
+    {
+      "tick": 0,
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {}
+    },
+    {
+      "tick": 12,
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "lean": -5,
+        "y": 19,
+        "na": [
+          -22,
+          78
+        ],
+        "fa": [
+          14,
+          82
+        ],
+        "yaw": -20
+      }
+    },
+    {
+      "tick": 24,
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "lean": 6,
+        "na": [
+          92,
+          42
+        ],
+        "fa": [
+          35,
+          100
+        ],
+        "yaw": 12,
+        "face": "smirk"
+      }
+    },
+    {
+      "tick": 36,
+      "base": "guard",
+      "ease": "smooth",
+      "pose": {
+        "lean": 4
+      }
+    },
+    {
+      "tick": 54,
+      "base": "guard",
+      "ease": "smooth",
+      "pose": {
+        "lean": 1,
+        "y": 18
+      }
+    },
+    {
+      "tick": 69,
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {
+        "na": [
+          22,
+          55
+        ],
+        "fa": [
+          -6,
+          48
+        ]
+      }
+    },
+    {
+      "tick": 84,
+      "base": "ready",
+      "ease": "smooth",
+      "pose": {}
+    }
+  ]
+}

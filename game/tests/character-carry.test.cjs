@@ -78,7 +78,7 @@ test("carry profiles: every liftable kind has its own grip profile, a valid stan
   assert.notEqual(ball.stance, can.stance); assert.equal(Cy.PROFILES.desk.stance, "heavy");
 });
 test("grips: hands land on the object's grip points in both facings, idle, walking and airborne (<= 2.5 world units)", () => {
-  const bases = [A.P.ready, ...A.WALK_CYCLE, ...A.RUN_CYCLE.slice(0, 4), A.P.apex];
+  const bases = [A.P.ready, ...A.WALK_CYCLE, ...A.CARRY_RUN_CYCLE.slice(0, 4), A.P.apex];
   for (const k of liftable) for (const face of [1, -1]) for (const [bi, base] of bases.entries()) {
     const h = held(k, face, base, base === A.P.apex ? { state: "air", grounded: false } : {});
     const out = R.draw(null, h.f, { reforgedPose: h.pose, layer: "back" }), out2 = R.draw(null, h.f, { reforgedPose: h.pose, layer: "front" });
@@ -156,9 +156,9 @@ test("carry placement is deterministic: two identical runs give identical object
 
 test('climbing has eight distinct stepped cels, fixed 3D bone lengths, and reversible distance timing',()=>{
  const l=FT.campus.ladders[0],f=fighter({state:'climb',ladder:0,x:(l.x0+l.x1)/2,grounded:false});
- const seq=Array.from({length:8},(_,i)=>A.celFor({...f,y:l.y1-i*3-0.01},{}).pose);
+ const seq=Array.from({length:8},(_,i)=>A.celFor({...f,y:l.y1-6-i*4.5-0.01},{}).pose);
  assert.equal(new Set(seq).size,8);
  const d=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
  for(const p of seq){const s=R.skeleton(p);for(const k of ['nl','fl']){assert.ok(Math.abs(d(s[k].r,s[k].k)-R.BONE.thigh)<1e-6);assert.ok(Math.abs(d(s[k].k,s[k].f)-R.BONE.shin)<1e-6)}for(const k of ['na','fa']){assert.ok(Math.abs(d(s[k].r,s[k].e)-R.BONE.upper)<1e-6);assert.ok(Math.abs(d(s[k].e,s[k].h)-R.BONE.fore)<1e-6)}}
- for(let i=7;i>=0;i--)assert.equal(A.celFor({...f,y:l.y1-i*3-0.01,vy:3.6},{}).pose,seq[i]);
+ for(let i=7;i>=0;i--)assert.equal(A.celFor({...f,y:l.y1-6-i*4.5-0.01,vy:3.6},{}).pose,seq[i]);
 });

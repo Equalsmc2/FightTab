@@ -27,7 +27,7 @@ const SCENES = [
         for (const [n, s] of sc.steps) for (let i = 0; i < n; i++) { w.step({ 0: bits(s) }); G.renderers.forEach(R => R.consume(w.events)); }
       }, sc);
       await p.waitForTimeout(350);
-      const box = await p.evaluate(() => { const G = FT.Game, f = G.world.fighters[0], R = G.renderers[0], s = R.cv.width / R.lr.width; return { x: (f.x / 1.5 - R.vxp) * s, y: (f.y / 1.5 - R.vyp) * s }; });
+      const box = await p.evaluate(() => { const G = FT.Game, f = G.world.fighters[0], R = G.renderers[0], s = R.scale; return { x: (f.x - R.view.x) * s, y: (f.y - R.view.y) * s }; });
       await p.screenshot({ path: path.join(out, `${name}_${tag}.png`), clip: { x: Math.max(0, box.x - 130), y: Math.max(0, box.y - 170), width: 260, height: 200 } });
     }
     console.log(tag, errs.length ? errs : "no page errors"); await p.close();

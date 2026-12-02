@@ -1,0 +1,105 @@
+{
+ "scenario": "attacks-8",
+ "rows": [
+  {
+   "frames": 0,
+   "heapMB": 6.617951393127441,
+   "tick": 0,
+   "skirt": {
+    "hits": 0,
+    "misses": 0,
+    "size": 0
+   },
+   "canvases": 1
+  },
+  {
+   "frames": 1200,
+   "heapMB": 17.0985050201416,
+   "tick": 1200,
+   "skirt": {
+    "hits": 5070,
+    "misses": 2931,
+    "size": 512
+   },
+   "canvases": 1
+  },
+  {
+   "frames": 2400,
+   "heapMB": 17.39186954498291,
+   "tick": 2399,
+   "skirt": {
+    "hits": 9543,
+    "misses": 3396,
+    "size": 512
+   },
+   "canvases": 1
+  },
+  {
+   "frames": 3600,
+   "heapMB": 17.343409538269043,
+   "tick": 3599,
+   "skirt": {
+    "hits": 12572,
+    "misses": 4335,
+    "size": 512
+   },
+   "canvases": 1
+  },
+  {
+   "frames": 4800,
+   "heapMB": 17.477903366088867,
+   "tick": 4800,
+   "skirt": {
+    "hits": 15932,
+    "misses": 4721,
+    "size": 512
+   },
+   "canvases": 1
+  },
+  {
+   "frames": 6000,
+   "heapMB": 17.410337448120117,
+   "tick": 6000,
+   "skirt": {
+    "hits": 20050,
+    "misses": 5092,
+    "size": 512
+   },
+   "canvases": 1
+  },
+  {
+   "frames": 7200,
+   "heapMB": 17.726197242736816,
+   "tick": 7200,
+   "skirt": {
+    "hits": 21933,
+    "misses": 6109,
+    "size": 512
+   },
+   "canvases": 1
+  },
+  {
+   "frames": 8400,
+   "heapMB": 17.98692226409912,
+   "tick": 8400,
+   "skirt": {
+    "hits": 25334,
+    "misses": 6304,
+    "size": 512
+   },
+   "canvases": 1
+  },
+  {
+   "frames": 9600,
+   "heapMB": 18.005038261413574,
+   "tick": 9599,
+   "skirt": {
+    "hits": 28748,
+    "misses": 6477,
+    "size": 512
+   },
+   "canvases": 1
+  }
+ ],
+ "errs": []
+}

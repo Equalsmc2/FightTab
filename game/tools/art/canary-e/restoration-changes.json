@@ -1,0 +1,436 @@
+[
+  {
+    "asset": "plates/front/side",
+    "x": 12,
+    "y": 4,
+    "before": "h",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/front/side",
+    "x": 13,
+    "y": 7,
+    "before": "H",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/front/focus",
+    "x": 12,
+    "y": 4,
+    "before": "h",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/front/focus",
+    "x": 13,
+    "y": 7,
+    "before": "H",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/front/blink",
+    "x": 12,
+    "y": 4,
+    "before": "h",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/front/blink",
+    "x": 13,
+    "y": 7,
+    "before": "H",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/front/hurt",
+    "x": 12,
+    "y": 4,
+    "before": "h",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/front/hurt",
+    "x": 13,
+    "y": 7,
+    "before": "H",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/front/smirk",
+    "x": 12,
+    "y": 4,
+    "before": "h",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/front/smirk",
+    "x": 13,
+    "y": 7,
+    "before": "H",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/front/ko",
+    "x": 12,
+    "y": 4,
+    "before": "h",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/front/ko",
+    "x": 13,
+    "y": 7,
+    "before": "H",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/quarter/side",
+    "x": 12,
+    "y": 5,
+    "before": "b",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/quarter/side",
+    "x": 17,
+    "y": 6,
+    "before": "H",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/quarter/focus",
+    "x": 12,
+    "y": 5,
+    "before": "b",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/quarter/focus",
+    "x": 17,
+    "y": 6,
+    "before": "H",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/quarter/blink",
+    "x": 12,
+    "y": 5,
+    "before": "b",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/quarter/blink",
+    "x": 17,
+    "y": 6,
+    "before": "H",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/quarter/hurt",
+    "x": 12,
+    "y": 5,
+    "before": "b",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/quarter/hurt",
+    "x": 17,
+    "y": 6,
+    "before": "H",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/quarter/smirk",
+    "x": 12,
+    "y": 5,
+    "before": "b",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/quarter/smirk",
+    "x": 17,
+    "y": 6,
+    "before": "H",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/quarter/ko",
+    "x": 12,
+    "y": 5,
+    "before": "b",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/quarter/ko",
+    "x": 17,
+    "y": 6,
+    "before": "H",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/profile/side",
+    "x": 17,
+    "y": 7,
+    "before": "h",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/profile/side",
+    "x": 26,
+    "y": 10,
+    "before": "H",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/profile/focus",
+    "x": 17,
+    "y": 7,
+    "before": "h",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/profile/focus",
+    "x": 26,
+    "y": 10,
+    "before": "H",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/profile/blink",
+    "x": 17,
+    "y": 7,
+    "before": "h",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/profile/blink",
+    "x": 26,
+    "y": 10,
+    "before": "H",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/profile/hurt",
+    "x": 17,
+    "y": 7,
+    "before": "h",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/profile/hurt",
+    "x": 26,
+    "y": 10,
+    "before": "H",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/profile/smirk",
+    "x": 17,
+    "y": 7,
+    "before": "h",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/profile/smirk",
+    "x": 26,
+    "y": 10,
+    "before": "H",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/profile/ko",
+    "x": 17,
+    "y": 7,
+    "before": "h",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/profile/ko",
+    "x": 26,
+    "y": 10,
+    "before": "H",
+    "after": "Y"
+  },
+  {
+    "asset": "plates/rear/side",
+    "x": 20,
+    "y": 23,
+    "before": "h",
+    "after": "b"
+  },
+  {
+    "asset": "plates/rear/focus",
+    "x": 20,
+    "y": 23,
+    "before": "h",
+    "after": "b"
+  },
+  {
+    "asset": "plates/rear/blink",
+    "x": 20,
+    "y": 23,
+    "before": "h",
+    "after": "b"
+  },
+  {
+    "asset": "plates/rear/hurt",
+    "x": 20,
+    "y": 23,
+    "before": "h",
+    "after": "b"
+  },
+  {
+    "asset": "plates/rear/smirk",
+    "x": 20,
+    "y": 23,
+    "before": "h",
+    "after": "b"
+  },
+  {
+    "asset": "plates/rear/ko",
+    "x": 20,
+    "y": 23,
+    "before": "h",
+    "after": "b"
+  },
+  {
+    "asset": "parts/backJacket",
+    "x": 7,
+    "y": 1,
+    "before": "v",
+    "after": "k"
+  },
+  {
+    "asset": "parts/sleeve",
+    "x": 6,
+    "y": 11,
+    "before": "k",
+    "after": "D"
+  },
+  {
+    "asset": "parts/fore",
+    "x": 4,
+    "y": 6,
+    "before": "Z",
+    "after": "T"
+  },
+  {
+    "asset": "parts/fore",
+    "x": 2,
+    "y": 7,
+    "before": "v",
+    "after": "k"
+  },
+  {
+    "asset": "parts/thigh",
+    "x": 6,
+    "y": 13,
+    "before": "s",
+    "after": "S"
+  },
+  {
+    "asset": "parts/highTop",
+    "x": 3,
+    "y": 8,
+    "before": "z",
+    "after": "k"
+  },
+  {
+    "asset": "parts/highTop",
+    "x": 4,
+    "y": 8,
+    "before": "Z",
+    "after": "k"
+  },
+  {
+    "asset": "parts/backJacket",
+    "x": 6,
+    "y": 19,
+    "before": "b",
+    "after": "D"
+  },
+  {
+    "asset": "parts/backJacket",
+    "x": 9,
+    "y": 19,
+    "before": "f",
+    "after": "D"
+  },
+  {
+    "asset": "parts/backJacket",
+    "x": 10,
+    "y": 19,
+    "before": "v",
+    "after": "k"
+  },
+  {
+    "asset": "parts/backJacket",
+    "x": 12,
+    "y": 19,
+    "before": "b",
+    "after": "D"
+  },
+  {
+    "asset": "parts/backJacket",
+    "x": 15,
+    "y": 19,
+    "before": "t",
+    "after": "k"
+  },
+  {
+    "asset": "parts/backJacket",
+    "x": 15,
+    "y": 17,
+    "before": "t",
+    "after": "D"
+  },
+  {
+    "asset": "parts/backJacket",
+    "x": 11,
+    "y": 18,
+    "before": "v",
+    "after": "D"
+  },
+  {
+    "asset": "parts/sleeve",
+    "x": 8,
+    "y": 1,
+    "before": "b",
+    "after": "D"
+  },
+  {
+    "asset": "parts/sleeve",
+    "x": 8,
+    "y": 2,
+    "before": "f",
+    "after": "D"
+  },
+  {
+    "asset": "parts/sleeve",
+    "x": 9,
+    "y": 2,
+    "before": "V",
+    "after": "D"
+  },
+  {
+    "asset": "parts/fore",
+    "x": 2,
+    "y": 9,
+    "before": "v",
+    "after": "k"
+  },
+  {
+    "asset": "parts/fore",
+    "x": 2,
+    "y": 10,
+    "before": "a",
+    "after": "k"
+  },
+  {
+    "asset": "parts/fore",
+    "x": 4,
+    "y": 12,
+    "before": "v",
+    "after": "k"
+  }
+]

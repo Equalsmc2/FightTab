@@ -37,8 +37,7 @@
         }
         if (e.type === "door") {
           const d = doorBetween(N.nodes[u], N.nodes[e.to]);
-          if (d && w.doors[d.id].state === "broken") c -= 40;
-          else if (d && w.doorBlocked(d, Math.sign(N.nodes[e.to].x - N.nodes[u].x))) c += 2500; // barricaded: find another way
+          if (d && w.doorBlocked(d, Math.sign(N.nodes[e.to].x - N.nodes[u].x))) c += 2500; // barricaded: find another way
         }
         if (dist[u] + c < dist[e.to]) { dist[e.to] = dist[u] + c; prev[e.to] = u; via[e.to] = e.type; }
       }
@@ -90,7 +89,7 @@
       if(f.hitstop>0) return f.held & B.guard;
       if(f.state==="netted") return this.pulse(f,w.tick%2?B.jump|B.light|B.medium|B.heavy:B.left|B.right|B.up|B.down);
       if(f.state==="grabbed") return this.pulse(f,B.grab);
-      if(f.state==="carried") return this.pulse(f,B.jump);
+      if(f.state==="carried") return f.sf>=90 ? this.pulse(f,B.jump) : 0;
       if(f.state==="hold") return this.pulse(f,B.heavy);
       if(FT.Fighter.inHitstun(f)) {
         if(f.combo.hits>=3 && f.escapeCd<=0 && this.rng()<.15*this.d.combo) return this.pulse(f,B.dash);
@@ -132,6 +131,9 @@
       }
       if(f.banner>=0){
         if(foe && foe.d<230 && f.stopCharge>=min && !w.stops.some(s=>s.owner===f.id))return this.pulse(f,B.ability);
+        // A pass is an ordinary throw input, not a teleport. Use a clear same-floor lane.
+        const d=sign(goal.x-f.x),receiver=w.fighters.find(o=>o.id!==f.id&&o.team===f.team&&FT.Fighter.alive(o)&&!o.frozen&&!o.heldBy&&!o.carry&&o.banner<0&&o.room===f.room&&Math.abs(o.y-f.y)<24&&(o.x-f.x)*d>100&&(o.x-f.x)*d<240);
+        if(d&&receiver&&foe&&foe.d<135&&f.grounded&&f.state==="stand"&&!w.fighters.some(o=>o.team!==f.team&&FT.Fighter.alive(o)&&o.room===f.room&&Math.abs(o.y-f.y)<70&&(o.x-f.x)*d>10&&(o.x-receiver.x)*d<55)&&!w.blockers(f,Math.min(f.x,receiver.x)+18,f.y-72,Math.max(f.x,receiver.x)-18,f.y-6,[]).length)return this.pulse(f,B.pass|(d>0?B.right:B.left));
         // Avoid throwing the objective at opponents; prioritise an escape route.
         if(goal.kind==="home"&&foe&&foe.d<65&&f.grounded&&this.rng()<.35)return this.pulse(f,B.jump|(goal.x>f.x?B.right:B.left));
         return this.navigate(w,f,goal);
@@ -157,7 +159,7 @@
         if(o.state==="grab"&&Math.abs(o.x-f.x)<70&&Math.abs(o.y-f.y)<45&&(f.x-o.x)*o.face>=-8)put({key:`g${o.id}:${o.atkSerial}:${w.tick-o.sf}`,eta:Math.max(0,4-o.sf),x:o.x,grab:true});
         if(o.state!=="attack"||o.hitAny||o.hitIds?.includes(f.id))continue;
         const m=FT.fighters[o.char].moves[o.move];if(!m)continue;
-        for(const h of m.hit){if(o.sf>h.f1)continue;const eta=Math.max(0,h.f0-o.sf);if(eta>20)continue;
+        for(const h of (FT.moveHitboxes?FT.moveHitboxes(m):m.hit)){if(o.sf>h.f1)continue;const eta=Math.max(0,h.f0-o.sf);if(eta>20)continue;
           const shift=clamp(o.vx||0,-8,8)*Math.min(eta,8), r=FT.Fighter.hitRect({...o,x:o.x+shift},h);
           if(FT.util.overlap(r,box))put({key:`a${o.id}:${o.atkSerial}`,eta,x:o.x,low:h.guard==="low"});
         }
@@ -195,9 +197,9 @@
     }
     chooseGoal(w,f){
       if(w.opt.mode!=="rivalry") {const foe=this.closestFoe(w,f);return foe?{kind:"duel",x:foe.o.x,y:foe.o.y,room:foe.o.room}:{kind:"idle",x:f.x,y:f.y,room:f.room};}
-      const my=w.banners[f.team],theirs=w.banners[1-f.team],home=C.stands[f.team],enemy=C.stands[1-f.team];
+      const my=w.banners[f.team],theirs=w.banners[1-f.team],home=C.stands[f.team],enemy=w.flagHomes[1-f.team];
       const homeGoal={kind:"home",x:home.x,y:0,room:w.roomAt(home.x,-30)};
-      const raid={kind:"raid",x:enemy.x,y:0,room:w.roomAt(enemy.x,-30)};
+      const raid={kind:"raid",x:enemy.x,y:enemy.y,room:w.roomAt(enemy.x,enemy.y-30)};
       if(theirs.carrier===f.id)return homeGoal;
       const mates=w.fighters.filter(o=>o.team===f.team&&FT.Fighter.alive(o)&&!o.heldBy&&o.banner<0);
       // Deterministic role allocation from public objectives and team positions. No shared omniscient state.
@@ -231,6 +233,8 @@
       const P=FT.fighters[f.char];
       if(o.state==="down"||o.state==="getup"||o.inv>0||o.spawnInv>0)return this.walkTo(w,f,o.x-dir*46,o.y,"walk");
       if(f.stopCharge>=P.stop.minCharge&&!w.stops.some(s=>s.owner===f.id)&&adx<160&&Math.abs(dy)<85&&(w.banners[f.team].carrier===o.id||f.hp<35||o.state==="netted"))return B.ability;
+      const instrument=w.prop(f.tromb);
+      if(instrument && FT.Fighter.canPickupProp(f,instrument) && instrument.room===f.room && instrument.grounded && !instrument.armed && Math.abs(instrument.x-f.x)<48 && Math.abs(instrument.y-f.y)<40 && !f.carry && f.banner<0 && adx>65 && !(f.held&B.interact))return B.interact;
       if(f.face!==dir)return forward;
       if(o.state==="guard"&&o.grounded&&adx<53&&Math.abs(dy)<35)return B.grab;
       if(f.grounded && adx>18 && adx<46 && Math.abs(dy)<35 && this.rng()<.12*this.d.combo)return B.up|B.light;
@@ -245,7 +249,7 @@
           const step=(m.motion||[]).reduce((sum,[a,b,v])=>sum+Math.max(0,Math.min(b,m.s)-a)*v,0);
           const tx=o.x+clamp(o.vx||0,-5,5)*Math.min(m.s,8),ty=o.y+clamp(o.vy||0,-5,5)*Math.min(m.s,7);
           const target={x0:tx-o.w/2,x1:tx+o.w/2,y0:ty-FT.Fighter.height(o),y1:ty};
-          if(!m.hit.some(h=>FT.util.overlap(FT.Fighter.hitRect({...f,x:f.x+dir*step},h),target)))continue;
+          if(!(FT.moveHitboxes?FT.moveHitboxes(m):m.hit).some(h=>FT.util.overlap(FT.Fighter.hitRect({...f,x:f.x+dir*step},h),target)))continue;
           let score= m.hit[0].dmg*.65-m.s*.28+this.rng()*3;
           if(o.state==="attack")score-=m.s*.28;
           if(FT.Fighter.inHitstun(o)||o.state==="netted"||o.frozen)score+=m.lvl*2;
@@ -258,7 +262,7 @@
         if(!f.tromb&&this.rng()<.035*this.d.aim)return B.special;
         if(this.rng()<.055*this.d.aim)return B.special|forward;
         // Pick a nearby throwable only when a rival is still outside melee range.
-        if(f.grounded&&w.props.some(p=>p.lift&&!p.dead&&!p.carrier&&!p.armed&&p.room===f.room&&(p.x-f.x)*dir>5&&(p.x-f.x)*dir<45&&Math.abs(p.y-f.y)<45)&&!w.fighters.some(a=>a!==f&&a.team===f.team&&a.room===f.room&&Math.abs(a.x-f.x)<65)&&this.rng()<.06)return B.grab;
+        if(f.grounded&&w.props.some(p=>FT.Fighter.canPickupProp(f,p)&&!p.armed&&p.room===f.room&&(p.x-f.x)*dir>5&&(p.x-f.x)*dir<45&&Math.abs(p.y-f.y)<45)&&!w.fighters.some(a=>a!==f&&a.team===f.team&&a.room===f.room&&Math.abs(a.x-f.x)<65)&&this.rng()<.06)return B.grab;
       }
       if(dy<-70&&adx<100)return f.grounded?B.jump|forward:(f.jumps>0?B.jump|forward:B.up|forward);
       if(adx>130&&f.grounded&&this.rng()<.10)return forward|B.dash;
@@ -290,7 +294,7 @@
       if (!this.plan.length || this.step >= this.plan.length) return this.walkTo(w, f, goal.x, goal.y, "walk");
       const nx = this.plan[this.step], node = N.nodes[nx.node];
       // advance when arrived
-      if (f.room === node.room && Math.abs(f.x - node.x) < 18 && Math.abs(f.y - node.y) < 40) { this.step++; return this.navigate2(w, f, goal); }
+      if (f.room === node.room && Math.abs(f.x - node.x) < (nx.type === "stair" ? 10 : 18) && Math.abs(f.y - node.y) < (nx.type === "stair" ? 3 : 40)) { this.step++; return this.navigate2(w, f, goal); }
       if (nx.type === "door" && f.room === node.room) { this.step++; return this.navigate2(w, f, goal); }
       return this.edge(w, f, nx, node);
     }
@@ -303,13 +307,18 @@
           if (!d) return this.walkTo(w, f, node.x, node.y, "walk");
           const side = sign(((d.x0 + d.x1) / 2) - f.x);
           const st = w.doors[d.id];
-          if (st.state === "broken" || st.state === "swing") return side > 0 ? B.right : B.left;
+          if (st.state === "open" || st.state === "swing") return side > 0 ? B.right : B.left;
           const standX = side > 0 ? d.x0 - 24 : d.x1 + 24;
           if (Math.abs(f.x - standX) > 22) return this.walkTo(w, f, standX, f.y, "walk");
           if (f.state === "door") return 0;
           this.tick2 = (this.tick2 || 0) + 1;
           if (w.doorBlocked(d, side) && this.tick2 % 60 === 0) { this.repath = 1; }
           return this.tick2 % 4 === 0 ? B.interact : 0;
+        }
+        case "stair": {
+          const dx=node.x-f.x, dir=dx>0?B.right:B.left;
+          // Route includes the turnaround landing; do not jump/drop through it.
+          return (Math.abs(dx)>3?dir:0) | (node.y<f.y-2?B.up:node.y>f.y+2?B.down:0);
         }
         case "drop": {
           if (Math.abs(f.x - (prev ? prev.x : node.x)) > 20 && f.y < node.y - 40) return this.walkTo(w, f, prev ? prev.x : node.x, f.y, "walk");
@@ -362,7 +371,7 @@
       this.lastX = f.x;
       if (this.stuck > 20 && f.grounded) { this.stuck = 0; bits |= B.jump; if (this.rng() < 0.3) this.repath = 1; }
       if (!f.grounded && this.stuck > 5 && f.jumps > 0 && f.vy > 0) bits |= B.jump;
-      // a long way up with nothing to stand on: try the wire
+      // a long way up with nothing to stand on: try deploying a net
       if (y < f.y - 80 && Math.abs(dx)<95 && (f.grounded||!f.lassoUsed) && !w.nets.some(n=>n.owner===f.id) && f.state!=="climb" && this.rng()<.025) bits |= B.special | B.up;
       if(y<f.y-45 && w.nets.some(n=>n.team===f.team && n.room===f.room && n.age>=6 && f.x>=n.x0-20 &&
           f.x<=n.x1+20 && f.y>=n.y0 && f.y-f.h<=n.y1))bits|=B.up;

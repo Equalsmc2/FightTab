@@ -20,9 +20,9 @@ Open **Movement lab** from the title screen, or open **FightTab-Movement-Lab.htm
 
 ## Try the aerial combo
 
-**Press W + J, release W, then tap J four more times.** The opener is Lift Palm. The next press sends Canary after the opponent with an air jab, followed by a rising knee, spinning kick and meteor kick. You can also open with J while running toward the opponent at roughly two-thirds speed. Standing neutral J keeps the four-hit ground chain. Slower walk-in J keeps the directional shin kick.
+**Press W + J, release W, then tap J four more times.** The opener is Lift Palm. The next press sends Canary after the opponent with an air jab, followed by a rising knee, spinning kick and meteor kick. As of v1.5.8, only Up + Light begins pursuit. Standing neutral J keeps the four-hit ground chain. Forward J always uses the directional shin kick, regardless of running speed.
 
-Every contact uses the regular hitbox and hurtbox checks. You can press slightly early, including during hitstop. The attacker gets a bounded velocity impulse for pursuit. A block, escape, interrupted attack, missed hit or expired window breaks the route. Medium and heavy attacks provide manual branches under the existing chain rules. Up + heavy remains the manual launcher. **Settings → Ground and aerial auto-combo assistance** switches off both forms of assistance and restores the ordinary up-light and running directional light.
+Every contact uses the regular hitbox and hurtbox checks. You can press slightly early, including during hitstop. The attacker gets a bounded velocity impulse for pursuit. A block, escape, interrupted attack, missed hit or expired window breaks the route. Medium and heavy attacks provide manual branches under the existing chain rules. Up + heavy remains the manual launcher. **Settings → Ground and aerial auto-combo assistance** switches off both forms of assistance and restores the ordinary up-light. Forward light stays directional with assistance on or off.
 
 ## Movement controls
 

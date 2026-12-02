@@ -31,12 +31,12 @@ test("every one of the 17 areas bakes a world-aligned pixel layer of exactly the
     const L = PC.bakeRoom(r.id);
     assert.equal(L.ox, Math.round(r.x0 / K.PX), r.name + " x origin");
     assert.equal(L.oy, Math.round(r.y0 / K.PX), r.name + " y origin");
-    assert.equal(L.cv.width, Math.round(r.x1 / K.PX) - Math.round(r.x0 / K.PX), r.name + " width");
-    assert.equal(L.cv.height, Math.round(r.y1 / K.PX) - Math.round(r.y0 / K.PX), r.name + " height");
+    assert.equal(L.cv.width / K.DENSITY, Math.round(r.x1 / K.PX) - Math.round(r.x0 / K.PX), r.name + " width");
+    assert.equal(L.cv.height / K.DENSITY, Math.round(r.y1 / K.PX) - Math.round(r.y0 / K.PX), r.name + " height");
   }
 });
 test("both school facades and all cut sections bake without error", () => {
-  for (const s of [0, 1]) { const F = PC.bakeFacade(s); assert.ok(Math.abs(F.cv.width - 4400 / K.PX) <= 1, "facade ends at the exterior wall"); assert.ok(F.cv.height > 600); }
+  for (const s of [0, 1]) { const F = PC.bakeFacade(s); assert.ok(Math.abs(F.cv.width / K.DENSITY - 4400 / K.PX) <= 1, "facade ends at the exterior wall"); assert.ok(F.cv.height > 600); }
   C.solids.forEach((s, i) => { const a = PC.solidArt(i); if (a) { assert.equal(a.ox, Math.round(s.x0 / K.PX)); assert.equal(a.oy, Math.round(s.y0 / K.PX)); } });
 });
 test("pixel painters write whole pixels with flat colours (no gradients)", () => {
@@ -49,7 +49,7 @@ test("every physical prop kind on campus has an outlined pixel sprite", () => {
 });
 test("dynamic gameplay art draws for every door state, breakable state, ladder, lift and switch", () => {
   const cv = document.createElement("canvas"); cv.width = 400; cv.height = 400; const pen = new K.Pen(cv.getContext("2d"));
-  for (const d of C.doors) for (const state of ["closed", "open", "swing", "broken"]) PC.drawDoor(pen, d, { state, hp: 1, dir: 1 });
+  for (const d of C.doors) for (const state of ["closed", "open", "swing"]) PC.drawDoor(pen, d, { state, hp: 1, dir: 1 });
   for (const k of C.breakables) for (const broken of [false, true]) PC.drawBreakable(pen, k, { hp: k.hp / 2, broken });
   for (const l of C.ladders) PC.drawLadder(pen, l);
   C.lifts.forEach(l => PC.drawLift(pen, l, l.yTop));

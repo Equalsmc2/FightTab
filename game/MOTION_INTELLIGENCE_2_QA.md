@@ -1,0 +1,19 @@
+# FightTab v1.14.7 — Motion Intelligence 2.0
+
+Base: exact recovered v1.14.6 Volumetric Rig. Integrated the previously separate choreography/anatomy and volumetric inspection tools, without altering the game. Existing APIs retained. No new art, no automatic live animation changes, no deployment.
+
+## Verified implementation
+- New `review_motion_complete` MCP/HTTP/CLI operation audits the original authored motion, both actual native render modes, both palettes, and returns a unified report plus optional all-tick A/B PNG atlas. Adds geometry-based timing/chamber measurements, joint-ink coverage, disconnected-alpha component checks, projected bone ratios and depth/visibility change advisories.
+- Existing `/intelligence` workshop now uses the unified operation. Same author controls and reference import, plus native synchronized playback, slow motion, scrubber, next finding, alternate yaw, palette selection, projected 3D joint views, report export and draft-invalidating export guard. `/volume` and old `review_motion`/`inspect_motion` remain compatible.
+- New CLI `complete` and `complete-all`, updated agent instructions. Original game renderer remains default, experimental mode still opt-in.
+
+## Verification
+- Final full Node test suite: **470/470 passed**, 0 failures. Five integration tests exercise six rejected double-punch fixtures (each detected once; current six fixed clips show no repeats), all 39 live attacks, all finite timing signals and exact alpha-component totals, unchanged run and carry samples, synthetic detached-alpha negative control, valid PNG atlas, report-only mode, alternate yaw motion parity and malformed input rejection. Existing 465 tests retained. The game simulation fingerprint remains 44269cd6-2314a415-ddcb3b3b, tested by the existing suite.
+- Chromium with real local HTTP endpoints and an inline browser harness: move selection, authoring, native preview, frame scrub, next finding, alternate yaw, second palette, quarter-speed playback, combined JSON download, stale-draft export prevention. No browser page errors. Screenshot inspected. No direct hosted browser deployment or Windows execution.
+- Whole-library batch: 39 moves, **0 technical errors, 19 warnings, 45 review hints** (including both palette findings, which may duplicate geometry-driven flags). Warnings are the existing 10 jerk spikes and 9 acceleration spikes; review hints include 20 end-on poses, 9 reversals, 5 support-slip hints, 4 depth crossings, 4 distal-before-proximal hints, 2 visibility steps and 1 shared-body turn timing hint. These do not prove an animation is bad; no recipes changed to silence them. Roundhouse: 0 errors, 0 warnings, 7 review hints. Exact per-tick render atlas and report included as an example.
+- Compared runtime files against the exact v1.14.6 ZIP: only index.html cache version and util.js display version changed. Wire edition retained at 1.14.6 because no gameplay/network code changed. Uploader targets 1.14.7; no upload performed.
+
+## Limits and next steps
+Physical and pixel checks are joined, not a new body physics engine. Body yaw is shared and COM/lead-lag signals are geometric proxies. Ink coverage can mistake occlusion for disconnection or miss overlapping gaps. Aggregate visible fraction cannot guarantee correct per-limb depth order. The tool does not independently understand good artistic silhouettes, muscle activation or true weight transfer. Reference video inference still has its existing optional model dependency. No automatic animation fixes; actual playback and artistic review are required. No fresh live multiplayer, Windows BAT or eight-player performance validation. Next: use the integrated findings to improve individual choreography only when visually justified.
+
+See `tools/animation/MOTION_INTELLIGENCE_2.md` for exact API and workflow.

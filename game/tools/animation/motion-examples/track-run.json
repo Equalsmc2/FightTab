@@ -1,0 +1,240 @@
+{
+  "schema": 2,
+  "name": "Canary track run — knee recovery and upright arm drive",
+  "duration": 32,
+  "loop": true,
+  "keys": [
+    {
+      "tick": 0,
+      "ease": "hold",
+      "pose": {
+        "y": 17.19841928187733,
+        "lean": 2,
+        "nl": [
+          42,
+          -16
+        ],
+        "fl": [
+          -8.5,
+          -56.75
+        ],
+        "na": [
+          -35,
+          76
+        ],
+        "fa": [
+          34,
+          87
+        ],
+        "face": "focus",
+        "yaw": 0,
+        "flare": 0,
+        "headSeat": 0.5,
+        "ground": false
+      }
+    },
+    {
+      "tick": 4,
+      "ease": "hold",
+      "pose": {
+        "y": 16.902681840749533,
+        "lean": 3,
+        "nl": [
+          47.25,
+          -68.5
+        ],
+        "fl": [
+          22,
+          -108
+        ],
+        "na": [
+          -22,
+          79
+        ],
+        "fa": [
+          23,
+          89
+        ],
+        "face": "focus",
+        "yaw": 0,
+        "flare": 0,
+        "headSeat": 0.5,
+        "ground": false
+      }
+    },
+    {
+      "tick": 8,
+      "ease": "hold",
+      "pose": {
+        "y": 17.387294930727727,
+        "lean": 4,
+        "nl": [
+          19,
+          -63.25
+        ],
+        "fl": [
+          88,
+          -110.75
+        ],
+        "na": [
+          8,
+          84
+        ],
+        "fa": [
+          -9,
+          81
+        ],
+        "face": "focus",
+        "yaw": 0,
+        "flare": 0,
+        "headSeat": 0.5,
+        "ground": false
+      }
+    },
+    {
+      "tick": 12,
+      "ease": "hold",
+      "pose": {
+        "y": 17.19841928187733,
+        "lean": 3,
+        "nl": [
+          -26,
+          -16
+        ],
+        "fl": [
+          65,
+          -56.75
+        ],
+        "na": [
+          34,
+          87
+        ],
+        "fa": [
+          -35,
+          76
+        ],
+        "face": "focus",
+        "yaw": 0,
+        "flare": 0,
+        "headSeat": 0.5,
+        "ground": false
+      }
+    },
+    {
+      "tick": 16,
+      "ease": "hold",
+      "pose": {
+        "y": 17.19841928187733,
+        "lean": 2,
+        "nl": [
+          -8.5,
+          -56.75
+        ],
+        "fl": [
+          42,
+          -16
+        ],
+        "na": [
+          34,
+          87
+        ],
+        "fa": [
+          -35,
+          76
+        ],
+        "face": "focus",
+        "yaw": 0,
+        "flare": 0,
+        "headSeat": 0.5,
+        "ground": false
+      }
+    },
+    {
+      "tick": 20,
+      "ease": "hold",
+      "pose": {
+        "y": 16.902681840749533,
+        "lean": 3,
+        "nl": [
+          22,
+          -108
+        ],
+        "fl": [
+          47.25,
+          -68.5
+        ],
+        "na": [
+          23,
+          89
+        ],
+        "fa": [
+          -22,
+          79
+        ],
+        "face": "focus",
+        "yaw": 0,
+        "flare": 0,
+        "headSeat": 0.5,
+        "ground": false
+      }
+    },
+    {
+      "tick": 24,
+      "ease": "hold",
+      "pose": {
+        "y": 17.387294930727727,
+        "lean": 4,
+        "nl": [
+          88,
+          -110.75
+        ],
+        "fl": [
+          19,
+          -63.25
+        ],
+        "na": [
+          -9,
+          81
+        ],
+        "fa": [
+          8,
+          84
+        ],
+        "face": "focus",
+        "yaw": 0,
+        "flare": 0,
+        "headSeat": 0.5,
+        "ground": false
+      }
+    },
+    {
+      "tick": 28,
+      "ease": "hold",
+      "pose": {
+        "y": 17.19841928187733,
+        "lean": 3,
+        "nl": [
+          65,
+          -56.75
+        ],
+        "fl": [
+          -26,
+          -16
+        ],
+        "na": [
+          -35,
+          76
+        ],
+        "fa": [
+          34,
+          87
+        ],
+        "face": "focus",
+        "yaw": 0,
+        "flare": 0,
+        "headSeat": 0.5,
+        "ground": false
+      }
+    }
+  ]
+}

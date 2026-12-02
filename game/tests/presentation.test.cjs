@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const FT=require('./load.cjs');require('../docs/js/char.js');require('../docs/js/char-yomi.js');require('../docs/js/sample-bank.js');
+const FT=require('./load.cjs');require('./legacy-art/char.js');require('./legacy-art/char-yomi.js');require('../docs/js/canary-anim.js');require('../docs/js/sample-bank.js');
 const base={char:'canary',x:0,y:0,face:1,grounded:true,vx:0,vy:0,sf:0,hs:18,state:'stand',team:0};
 const joints=(f,anim={})=>FT.CharYomi.joints(f,FT.Char.poseFor(f,0,anim),{anim});
 test('new locomotion and defense poses remain finite, compact and distinct',()=>{

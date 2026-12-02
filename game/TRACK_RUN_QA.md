@@ -1,0 +1,9 @@
+# FightTab 1.12.9 — Track Run
+
+Base: 1.12.8 Pose Specific Anchor. No new source imagery or artwork redesign.
+
+- Reauthored free run and jog upper-body keys: run pitch 2/3/4/3 degrees, jog 1/2/3/2; alternating bent-elbow arm drive. Run seat 0.5 rig units, jog seat 1, continuously blended to the existing walk seat. This is specific to the free gait, not a global head offset. Existing guard, ready and acting-ready pixel parity tests passed.
+- Free sprint has a higher recovering knee/heel and taller passing silhouette; support targets, phase length and planted-foot solver retained. Live passing lift is reach-clamped by the existing leg solver. Loaded run and jog, launch, braking, pivot, traversal, and attack poses preserved. Speed, acceleration, hair/cloth solver, combat and simulation unchanged.
+- The live run was already using 1.12.2 upright pitch keys; the reported hunched appearance was addressed visually, not treated as a proven code rollback.
+- Motion API audit: zero errors/warnings. Native before/after comparison renders actual rig, dynamic hair and uniform cloth, on synchronized synthetic motion states. Comparison GIF is a rig preview, not a gameplay recording. Both uniforms/facings rendered.
+- Node regression suite 416/416 passed; existing grounded-foot, bone-length, pose hash, hair/cloth tests and new mirrored track gait test. Simulation fingerprint db6a3c92-d543308a-425c9621, matches baseline. Live Chromium keyboard acceleration, walking, run, release, reversal, jump, fast fall and landing passed (182 recorded frames); all eight run phase names present; sampled full-speed accelerating run pitch 2.25–4.95 degrees. Browser used the project's inlined-page test harness. Full live multiplayer, Windows BAT execution and player-side deployment not verified. No GitHub publishing.

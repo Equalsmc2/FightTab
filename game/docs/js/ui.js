@@ -32,8 +32,7 @@
     cv.width = w * dpr; cv.height = h * dpr; ctx.scale(dpr, dpr);
     const sc = h / 84;
     ctx.save(); ctx.translate(w * 0.47, h * 1.04); ctx.scale(sc, sc);
-    const pose = FT.Char.POSES[cv.dataset.pose || "idle"];
-    FT.drawFighter(ctx, { x: 0, y: 0, face: 1, state: "stand", sf: 0, vx: 0, char: "canary", uniform: u, team: u }, { pose, t: 0, seat: 0, uniform: u, fx: false, hasTromb: true, px: 1.4 });
+    FT.drawFighter(ctx, { x: 0, y: 0, face: 1, state: "stand", sf: 0, vx: 0, char: "canary", uniform: u, team: u }, { t: 0, seat: 0, uniform: u, fx: false, hasTromb: true, px: 1.4 });
     ctx.restore();
   }
   const wordmark = () => `<div class="wordmark"><span class="w1">FIGHT</span><span class="w2">TAB</span><i></i></div>`;
@@ -68,7 +67,7 @@
       const s = G.settings;
       return `<div class="panel wide">
         <h1>School Rivalry</h1>
-        <p class="sub">Capture the other school's banner and bring it to your gym. First to three, eight minutes.</p>
+        <p class="sub">Find the enemy banner (rear gym, back roof or upper library/arts wing), then carry it back to your gym to score. First to three, eight minutes.</p>
         <div class="schools">${[0, 1].map(i => `<button class="school ${school(i).cls} ${s.school === i ? "sel" : ""}" data-act="school" data-v="${i}">
           <canvas data-portrait="${i}"></canvas><div><b>${school(i).name}</b><span>${school(i).team}</span></div></button>`).join("")}</div>
         <div class="opts">
@@ -145,9 +144,11 @@
           <label>Screen shake <input type="range" min="0" max="1" step="0.25" value="${s.shake}" data-set="shake"></label>
           <label class="chk"><input type="checkbox" data-set="flashes" ${s.flashes ? "checked" : ""}> Impact flashes</label>
           <label class="chk"><input type="checkbox" data-set="intense" ${s.intense ? "checked" : ""}> Intense effects (impact frames)</label>
+          <label class="chk"><input type="checkbox" data-set="showFPS" ${s.showFPS !== false ? "checked" : ""}> Show frame rate (FPS)</label>
+          <label class="chk"><input type="checkbox" data-set="spatialCloth" ${s.spatialCloth !== false ? "checked" : ""}> Spatial skirt and hair motion (visual only)</label>
+          <label class="chk"><input type="checkbox" data-set="volumeRig" ${s.volumeRig === true ? "checked" : ""}> Experimental spatial limb volumes (visual only)</label>
           <label class="chk"><input type="checkbox" data-set="labels" ${s.labels ? "checked" : ""}> Name tags over fighters</label>
           <label class="chk"><input type="checkbox" data-set="autoCombos" ${s.autoCombos !== false ? "checked" : ""}> Ground and aerial auto-combo assistance</label>
-          <label>Fighter art style <select data-set="style">${[["reforged", "Canary Reforged pixel (default)"], ["yomi", "YOMI-inspired pixel (1.0)"], ["pixel16", "16-bit pixel"], ["cute", "Cute vector"], ["min", "Minimal"], ["pixel", "Minimal pixel"]].map(([v, l]) => `<option value="${v}" ${(s.style || "reforged") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         </div>
         <div class="row end"><button class="btn" data-act="back">Done</button></div>
       </div>`;
@@ -160,14 +161,16 @@
         <p class="sub">Click a key to rebind it. Directions choose the version of every attack and special: neutral, forward, up, down.</p>
         <table class="keys"><tr><th>Action</th><th>Player 1</th><th>Player 2</th><th>Gamepad</th></tr>${FT.Input.ACTIONS.map(([a, l]) => row(a, l)).join("")}
         <tr><td>Campus map · pause · practice tools</td><td>M · Esc · Tab</td><td>—</td><td>Back · Start</td></tr></table>
+        <p class="sub">Stairs: hold up + movement to climb. At the turn landing reverse direction and keep holding up. Hold down + movement at the top of a return staircase to descend; reverse again at the landing. Walking without up at ground level passes underneath.</p>
         <h3>Canary</h3>
         <div class="movelist">
           <div><b>Light / Medium / Heavy</b> with no direction, forward, up or down — on the ground and in the air. Chain light → medium → heavy on hit. Up-heavy launches; jump-cancel it and follow up in the air. Down-heavy in the air is a heel drop that spikes.</div>
-          <div><b>Shift</b> dashes on the ground, air-dashes in the air (attack out of it), and with guard held rolls or dodges. After three hits, Shift breaks away from a combo (10 s cooldown).</div>
+          <div><b>Auto-combos:</b> tap the same neutral attack after a hit (J: 4, K/L: 3, air J/K/L: 3). Only Up + J begins a five-hit aerial pursuit; release direction and tap J after each hit. Holding the button does not repeat. Guarded hits and whiffs cannot advance the auto route. Directional attacks and other buttons branch manually. Toggle assistance in Settings.</div>
+          <div><b>Shift</b> dashes on the ground, air-dashes in the air (attack out of it), and with guard held rolls or dodges. After three hits, Shift breaks away from a combo (10 s cooldown). <b>Down + direction + Shift</b> slides; hold down to preserve momentum, accelerate downhill and pass under desks. Release down to stand, or jump when clear.</div>
           <div><b>U</b> guards in all directions; tapping it just before a hit parries. Crouch-guard lows, stand-guard overheads. <b>I</b> grabs (beats guard) — then a direction throws. Grab chairs, desks or a teammate to carry them.</div>
-          <div><b>O + down</b> counter stance: vulnerable windup, then a short active window; a hit during the window is cancelled and time stops for 1 s, or spends a valid bank of 2 s or more. <b>O + side</b> scatters broken LED bulbs. <b>O</b> tosses her trombone — press O again to extend or retract the slide, even on the ground. <b>O + up</b> unfolds a gym climbing net. Allies hold up/down to grab it, move in all directions and jump off. Enemies are tangled and must mash fresh inputs to escape. One net per player, 4.5 s lifetime.</div>
+          <div><b>O + down</b> counter stance: vulnerable windup, then a short active window; a hit during the window is cancelled and time stops for 1 s, or spends a valid bank of 2 s or more. <b>O + side</b> scatters explosive LED bulbs. Long windup and recovery in normal time; much faster during your own time stop. Nearby bulbs trigger delayed chain bursts, and cover or guard can protect against them. In midair, she throws them diagonally downward and recoils slightly backward and upward. <b>O</b> tosses her trombone — press O again to extend or retract the slide, even on the ground. Retrieve your own trombone using F or I; walking over it does not collect it. <b>O + up</b> unfolds a gym climbing net. Allies hold up/down to grab it, move in all directions and jump off. Enemies are tangled and must mash fresh inputs to escape. One net per player, 4.5 s lifetime.</div>
           <div><b>Hold E</b> to rev the watch (up to 5 s). Move at reduced speed. <b>Release E</b> to lock in the charge (2 s minimum; shorter revs are lost). Press E again to spend the entire bank after 3 startup frames. No topping up: once banked, the next E press activates. Getting hit interrupts revving and locks any valid charge. Striking frozen objects stacks knockback until time resumes. A frozen player sees the first stopped frame and can press E to spend a valid bank. Everyone with a running personal timer can move and fight each other without ending their stops. Contact with a frozen target or pressing E ends only your own stop. When your timer runs out, you freeze again if another stop remains. Leaving the room ends your stop.</div>
-          <div><b>F</b> picks up nearby objects or banners; otherwise uses a door. Hit someone hard into a closed door and they burst through to the next room. <b>G</b> works switches (the freight lift). <b>I</b> grabs an enemy banner or returns a dropped friendly banner. While carrying, <b>I</b>, an attack or <b>B</b> throws it; <b>↓ + I</b> drops it. <b>Q</b> pings your spot; <b>M</b> opens the map.</div>
+          <div><b>F</b> picks up nearby objects or banners, then teammates; otherwise uses a nearby lift button or door. Hit someone hard into a closed door and they burst through to the next room. <b>G</b> calls the freight lift to your floor; stand on the platform and press <b>F</b> or <b>G</b> to ride. <b>I</b> grabs an enemy banner or returns a dropped friendly banner. While carrying, <b>I</b>, an attack or <b>B</b> chucks it in the held direction; teammates can grab it in flight. Bring it to your gym to score; <b>↓ + I</b> drops it. <b>Q</b> pings your spot; <b>M</b> opens the map.</div>
         </div>
         <div class="row end"><button class="btn ghost" data-act="resetKeys">Reset keys</button><button class="btn" data-act="back">Done</button></div>
       </div>`;
