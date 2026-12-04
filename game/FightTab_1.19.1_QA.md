@@ -1,4 +1,23 @@
-# FightTab 1.19.0 — Before the Bell (The Death of the Main Menu)
+# FightTab 1.19.1 — Before the Bell (The Death of the Main Menu)
+
+(1.19.1 = 1.19.0 + the proportion rescale and the working Clubroom described under "1.19.1 changes".)
+
+## 1.19.1 changes
+- **Everything in the house is now sized against the 72-unit fighters** (1 m is about 42 units). The 1.19.0 home had been painted at about twice that scale (bed ~250 units long, wardrobe ~5 fighters tall, 2480-unit-wide house).
+  Bed 110 long / mattress 28 high, desk 70, wardrobe 56x96, nightstand 28, sofa 104, dining table 82, kitchen counter 190 long, fridge 78 tall, doors 100, floor-to-floor 240
+  (a double jump is 246 high, a single jump 168, so ceilings never block a normal hop). The house shrank from 2480 to 1460 units wide, the route got shorter (autopilot 19 s -> 16.6 s)
+  and the floor-hole shortcut/trap was removed. All furniture platforms, art, interactables, clocks, the alarm, wake hop and facade were re-laid out from one `FT.HubLayout` table.
+  A new Node test pins these proportions.
+- **Clubroom (Phase V) is real:** the Robotics Lab is dressed as the clubroom (couch, framed school map, chalkboard, cork noticeboard, bell, clipboard on the bench) and drives the *existing* lobby protocol.
+  Registration sheet / club computer: host or join (online or LAN); inside a room they open the lobby (who is here, ready state, match options). Club bell: guests toggle ready, the host starts the match.
+  Chalkboard: rules. School map: route list + shortcuts once you have made the bell. Noticeboard: split-screen versus (or the lobby when in a room). Couch: wait for the bell. Door: leave the room.
+  Verified with two Chromium pages over the local LAN server: host -> join by code -> guest rings bell (ready) -> host rings bell -> both load the same match, no errors.
+  The hub world is local-only while in a room (no snapshots are sent or applied from it); the match uses the normal network path.
+- Fixed: hub actions and the bell no longer swap campuses in the middle of a sim step; EARLY threshold is 35 s; wake hop is smaller; pause works while in a room.
+
+### Honest limits of the Clubroom
+Other players are **not** shown as avatars in the clubroom (that needs a net-protocol addition); the lobby panel shows who is in. There is no live spectating (the couch just waits for the bell).
+The school itself (hallway/classroom/gym, pre-existing match campus) keeps its original, larger-than-life proportions (halls ~516 tall, doors 124): they are shared with the match campus and changing them would change combat geometry.
 
 ## What changed
 The title/main menu is gone. Boot drops you in a bedroom on the real engine. Pick your fighter from the bed (A/D, name shown softly,
@@ -20,7 +39,7 @@ and music ("morning" mode: tempo and layers rise with urgency) is introduced at 
 | Training | gym | practice session |
 | Free practice + tools | rooftop | practice with tools panel |
 | Bot matches | courtyard | match setup → match → back to school |
-| Multiplayer | Robotics Lab sheet / club computer / noticeboard | **interim**: opens the existing online host/join and versus screens (see limits) |
+| Multiplayer | Robotics Lab clubroom (sheet, computer, bell, noticeboard, chalkboard, map, couch, door) | host/join/ready/start through the existing lobby (see 1.19.1) |
 Pause menu: Resume, Controls, Settings, Go straight to school (after one completed run), Back to bed, "I'm stuck" recovery, Classic menu.
 `?classic` restores the old menu; `?room=`/`?lan` links still boot straight into online.
 
@@ -32,7 +51,7 @@ Pause menu: Resume, Controls, Settings, Go straight to school (after one complet
 - Game.mode stays `"match"`; the hub is a practice-mode World. Match/practice/online code is untouched. Matches use the unmodified match campus.
 
 ## Testing (this build)
-- Node: `node --test tests/*.test.cjs` → 44/44 pass (41 existing + 3 new in `tests/hub-world.test.cjs`).
+- Node: `node --test tests/*.test.cjs` → 45/45 pass (41 existing + 4 new in `tests/hub-world.test.cjs`).
 - Chromium (Playwright, headless software canvas): boot, wake animation, full autopilot run to desk (19 s, "EARLY", new PB), title sequence,
   NPC students, segment streaming, all interactables above, 3 consecutive bot-match round trips (courtyard → match → back at school, x=4760,
   hub phase `free`, 1 fighter) with JS heap flat at 28 MB and zero console/page errors.
@@ -42,7 +61,6 @@ Pause menu: Resume, Controls, Settings, Go straight to school (after one complet
 - Not verified: real-GPU 60 FPS, Windows BAT execution, live online play, Firebase, CTF in the new flow beyond the bot match above.
 
 ## Known limits / remaining work
-- Phase V (synchronized Clubroom: ready bell, spectate couch, map, rules chalkboard) is **not built**; interim Robotics Lab objects open the existing online/versus UIs.
-- Upstairs floor hole acts as a slide shortcut/trap (falls to the kitchen); wake leap is long (~0.9 s); EARLY threshold 40 s may want 35 s.
+- Clubroom has no avatars for other players and no spectating (see above). Real online (Firebase) was not testable here; LAN transport was.
 - Existing school art still reads "WORTHFIELD" in places (pre-existing). Hallway/classroom set-dressing and gym/rooftop/library as richer destinations are minimal.
 - No art/technical reforging pass (Phase VI) beyond the new original assets.
