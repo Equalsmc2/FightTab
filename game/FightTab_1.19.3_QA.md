@@ -1,6 +1,14 @@
-# FightTab 1.19.2 — Before the Bell (The Death of the Main Menu)
+# FightTab 1.19.3 — Before the Bell (The Death of the Main Menu)
 
 (1.19.1 = 1.19.0 + the proportion rescale and the working Clubroom described under "1.19.1 changes".)
+
+## 1.19.3 changes (clarity pass: nothing confusing to look at or to do)
+- **Always know where to go**: during the morning run the HUD shows an objective under the clock — `◂ Classroom 114 · 146 m`, `▾ Classroom 114 is downstairs` on the upper floor, `Sit at your desk` at the door — and the first 10 s show the five controls that matter.
+- **Directory board in the Main Hall** (interactable, opens the School map): arrows to Gym, Class 114, stairs to Library / Robotics / Roof, Courtyard. The School map screen now also lists what lives where and labels the route.
+- **Stairwell**: the level "1" numeral was hidden behind a structural column — both levels are now a navy plaque with a bitmap numeral clear of the columns; the "WALK KEEP RIGHT" notice no longer sits behind the staircase.
+- **Courtyard**: the match campus's "HOME" banner pads (meaningless in the hub, and misleading next to a home route) are not drawn in the hub; the bot-match marker has an A-frame board to belong to.
+- **Distant treetops** no longer float above the horizon (they now stand on the ground line).
+- Tests 45/45; inter/match/play/lan clean. Screenshots `screenshots/aud_*.png`.
 
 ## 1.19.2 changes (environment beautification pass)
 - **Floating roof light fixed**: the school-roof "light" anchor is now a `rooflight` — a real lamp post planted on the roof deck with a gooseneck arm, shaded head and light cone. The roof also gets potted shrubs and a bench.
