@@ -1,6 +1,14 @@
-# FightTab 1.19.1 — Before the Bell (The Death of the Main Menu)
+# FightTab 1.19.2 — Before the Bell (The Death of the Main Menu)
 
 (1.19.1 = 1.19.0 + the proportion rescale and the working Clubroom described under "1.19.1 changes".)
+
+## 1.19.2 changes (environment beautification pass)
+- **Floating roof light fixed**: the school-roof "light" anchor is now a `rooflight` — a real lamp post planted on the roof deck with a gooseneck arm, shaded head and light cone. The roof also gets potted shrubs and a bench.
+- **Neighbourhood houses**: ridge caps now sit exactly on the roof apex (3 px, standable ledge matches the art); porch roofs are centred over each door with posts and a porch light; doors are fighter-height with number plates; the garage hoop is wall-mounted instead of floating; planter boxes sit on the ground.
+- **Home facade rebuilt**: brick foundation with vents, clapboard, belt course, hip roof with chimney, a cross-gable over the living room with a round attic window, a dormer over the bedroom, five windows with shutters/sills/flower boxes, lanterns, downspouts, shrubs; a porch with flagstone landing, mat, bench and pots in front of the door.
+- **Main Street**: traffic signal moved out of the dark alley onto the kerb, repainted with steel pole, hazard backplate and walk signal; street lamp no longer stands through the Laundry window.
+- **Courtyard / trees**: sign monument and tables no longer overlap; campus trees get tapered limbs, root flare and bark instead of a floating flat bar.
+- Tests 45/45, inter/match/play/lan scripts clean (0 console errors). Screenshots: `screenshots/f_*.png`, `m_*.png`.
 
 ## 1.19.1 changes
 - **Everything in the house is now sized against the 72-unit fighters** (1 m is about 42 units). The 1.19.0 home had been painted at about twice that scale (bed ~250 units long, wardrobe ~5 fighters tall, 2480-unit-wide house).
