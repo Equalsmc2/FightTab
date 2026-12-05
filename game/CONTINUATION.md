@@ -1,3 +1,7 @@
+# FightTab 1.21.1 — Vents: faster crawl, ambush drop, fluid crawl animation
+
+Design follow-up after play feedback ("it feels slow"). The crawl is now `FT.CRAWL_SPEED` 4.5 px/tick (was 2.3; closet grate to bathroom grate about 2 s, to the hall grate about 4 s total) with snappier acceleration. A vent is now a flank: dropping out of a grate starts a 50-tick **ambush window** (`FT.AMBUSH_TICKS`, `f.ambushT`) and the first hit landed in it deals x1.3 damage (`FT.AMBUSH_BONUS`), once (`ambush` event). The crawl animation is rebuilt the way the inertial run is: a continuous, distance-driven procedural gait (`CanaryAnim.crawlPose(u)`, stride `CRAWL_LEN` 72) with diagonal limb pairs, torso bob at twice the stride frequency, shoulder twist, pitch sway and a lifted head (`hd`), blended out of the rest pose by speed; no stepped cels. Tests 400/400 (+4: continuity of the gait, blend out of rest, ambush window/bonus). Map crawl labels follow the speed.
+
 # FightTab 1.21.0 — Layered World (Checkpoint D: final)
 
 Final package of the layered-world assignment (checkpoints A-D, see the 1.20.0 / 1.20.1 / 1.20.2 entries below and FightTab_1.21.0_QA.md).
