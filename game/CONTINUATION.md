@@ -6,6 +6,8 @@ Implementation: `FT.campus.vents`, `FT.Vents` (near/request/advance/transfer) in
 
 Tests 393/393 (new: `tests/vents.test.cjs` 11 tests - topology, entry rules, hoist continuity, carry denial, hit cancel, fixed crawl speed/no jump or attack, no fast travel, exit drop and hp, bot exit; `tests/crawl-anatomy.test.cjs` 5 tests - fixed bone lengths and backward knees, low silhouette inside the duct, limb alternation, distance-driven cycle, hoist track). See FightTab_1.20.2_QA.md.
 
+Map: hidden rooms and ducts are drawn behind the main campus at their true x (toggle button, vent routes with crawl times), plus an on-screen `F CLIMB` / `F DROP` prompt.
+
 # FightTab 1.20.1 — Layered World (Checkpoint B: custodial closet)
 
 A second, connected interior with a different tactical identity. The Custodial Closet sits on layer 1 directly beside the bathroom and opens through a real doorway in the shared wall (`FT.campus.passages`): no teleport, no fade; you simply walk from one room into the next on the same floor and the camera pans slowly across the doorway (per viewport). It has no hall door of its own, so it is reached only through the bathroom, whose left end (stall-free) is the route. `FT.Layers.validate()` now checks passages sit on a shared wall at one floor and that every space is reachable through portals or passages.
