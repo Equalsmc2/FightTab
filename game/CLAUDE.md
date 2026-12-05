@@ -1,3 +1,15 @@
+# Mandatory Artistic Development Protocol
+
+Before performing any character art, environment art, animation, choreography, VFX, spatial rendering, sound synchronization or visual presentation work, read `ARTISTIC_INTELLIGENCE.md` in full.
+
+This document contains the accumulated artistic knowledge, technical techniques, user preferences, historical mistakes and development workflows established throughout FightTab's development.
+
+Its principles are standing project requirements, not optional suggestions.
+
+Discover and use the existing development workshops and APIs. Perform native visual inspection and artistic review before delivering changes. Automated test success alone is insufficient.
+
+When new artistic lessons are learned through development or user feedback, update `ARTISTIC_INTELLIGENCE.md` so that future agents inherit that knowledge.
+
 # Latest checkpoint — v1.14.7 Motion Intelligence 2.0
 The previous two inspection tools are now integrated. Read `tools/animation/MOTION_INTELLIGENCE_2.md` and `MOTION_INTELLIGENCE_2_QA.md`. For every new animation candidate, call `review_motion_complete` or `node tools/animation/intelligence-cli.cjs complete MOVE_OR_RECIPE OUTPUT_DIR`; review both actual native render paths and both palettes, compare the original move and inspect flagged ticks/full playback before integration. Existing `inspect_motion`, `review_motion` and `volume_review` remain compatible. All 470 tests passed. 39 attacks audited, 0 errors / 19 existing warnings / 45 advisory hints (including palette duplicates). Keep the original renderer default. No gameplay, collision, recipe, art or network changes; wire edition stays 1.14.6. No publishing. Do not automatically modify a move to silence a geometric heuristic. Next: actual artistic choreography review, not infrastructure for its own sake.
 
