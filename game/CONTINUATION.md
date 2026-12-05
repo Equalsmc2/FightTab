@@ -1,3 +1,361 @@
+# FightTab 1.20.0 — Layered World (Checkpoint A: spatial foundation + bathroom depth traversal)
+
+Background rooms are now physically anchored layers of the school instead of free-floating teleport targets. `FT.Layers` (docs/js/campus.js) is a declarative plan: layer 0 = main combat layer (unchanged), layer 1 = interiors, layer 2 = maintenance/crawl (reserved, filled in Checkpoint C). Every interior keeps the same world x as the main-layer door it sits behind and differs only by a per-layer y offset, so a doorway is a pure depth step (dx = 0). `FT.Layers.validate()` enforces non-overlapping spaces, reachability and door depth-alignment; `toHost()` maps an interior point back onto the hall it hides behind.
+
+Traversal is continuous: F (alone) → 5-tick reach/turn → 7-tick walk into depth (fighter turns back-to-camera, scales to .88, rises, dims) → the destination room opens from the physical door leaf outward as an aperture over 14 ticks while the previous view recedes behind it; the fighter emerges at the matching door with the same unwinding pose. No fade, no cut. Slow entry is interruptible (any hit, freeze, stun, hitstop cancels it). Fast (|vx|>12), carried, thrown, knocked-back and open-door entries still transfer immediately with full momentum/carry/Harrison bank/Canary stop/Janny pair state preserved; door durability, glass, destroyed-door openings and net sync unchanged. Camera is per-viewport (split-screen verified: one player inside while the other stays in the hall).
+
+Tests: 366/366 (356 existing, none weakened — the two entry-delay tests only gained the new reach+depth constants — plus `tests/layers.test.cjs`). Real-keyboard Chromium: F in, F out, split-screen separated viewports, no page errors. See `FightTab_1.20.0_QA.md` for limits and `review/layered-world/` for captures.
+
+# FightTab 1.19.89 — Universal Doors
+
+Current checkpoint. F enters or exits background rooms; W+F deliberately carries a load through. Both door orientations use the same door art, damage, glass, swing and destruction routines; background door leaves do not block horizontal travel. Explicit upward throws can enter an aligned open door; strong eligible impacts open closed doors. Fully destroyed doors stay broken for the match. Preserve the short rig-based reach/turn, existing momentum and carry state, and synced door state. 356/356 automated tests and scripted Chromium entry/exit/knockback/split-screen checks passed. See FightTab_1.19.89_QA.md for details and remaining limitations.
+
+## 1.19.87 — Shoulder Carry
+
+Unified enemy/ally indefinite shoulder carries, fresh-edge mash escape, friendly dismount, directional momentum throws and controlled physical tumble, using existing rig and collision systems. F grabs/throws; down+F sets down; W+F enters a background doorway. 347 regression tests and scripted Chromium carry/run/jump/throw passed. See `FightTab_1.19.87_QA.md` for limitations.
+
+## 1.19.85 — Dynamic Vocals
+
+Instrumental/full-mix synchronized native playback with vocals unlocked at the second barrier (40). Preserves exclusive soundtrack routing, all three breakthroughs, animations and timing SFX. See `FightTab_1.19.85_QA.md` for validation and limitations.
+
+## 1.19.84 — Exclusive Music
+
+Removed the retired 63.7-second Harrison projection audio loop from the sound-effects bus and asset bank; the ordinary procedural score is disconnected while the MP3 owns music playback. Timing and breakthrough effects remain unchanged.
+
+## 1.19.83 — Three Breaks
+
+Harrison now has three distinct cadence breakthroughs at 26, 40 and 56 (hard cap unchanged), once per uninterrupted chain. Existing four running profiles and animation assets retained. Ordinary successful timings randomly use supplied Parry 1–3; first and second breaks use Parry Win; final uses Stagger. Native speed music exclusively owns the soundtrack while active: score gain zero and procedural scheduling suspended. See `FightTab_1.19.83_QA.md` for tests and remaining limitations.
+
+## 1.19.82 — Speed Music
+
+Harrison music now starts during active supernatural speed in offline single-player practice, endless track and CPU matches, even without a nearby rival. Online proximity remains victim-only. Trusted-input native playback priming, playback-state diagnostics and stronger score crossfade added. Same MP3, no combat or doorway changes. See `FightTab_1.19.82_QA.md` for validation and limits.
+
+## 1.19.81 — Unified Doorways
+
+Current mainline combines Audible YOmotion and Background Doorways. See FightTab_1.19.81_QA.md for integration changes and verification (340/340 tests). Use this build for future development.
+
+# Latest update — 1.19.78 Capture Cadence
+
+Q/P now captures self momentum, timed Q at the glass projection earns recursion impulse; E/semicolon releases in a direction or redirects existing overdrive. Timing clock pauses during storage and resumes on release. Prior earned chain and passage unlock persist unless interrupted. Existing residual momentum retained. 322 tests and Chromium scripted timing sequence passed. See FightTab_1.19.78_QA.md for verification and limits.
+
+## 1.19.77 — Residual Momentum
+
+Replaced independent moving action echoes with fixed normal-attack pose samples. Above accumulated speed 26: 11 live ticks (~183 ms); above 40: 22 ticks (~367 ms). A sample requires actual movement and active normal-attack geometry, not startup, recovery or Q/E activation. Each individual strike and all its snapshots share the original contact ledger; no new strike serial, future animation, autonomous follow-up, or independent bank. Residual prop contacts use normal mass-aware base impulse but do not spend the live runner’s bank. Q/P remains vector redirection; E/; and cadence remain intact. Other fighters retain ordinary harmless full-colour pose trails. Active snapshots use stronger alpha, no new distortion/filter; matching rendered frames are copied, missed presentations use stored pose geometry. See FightTab_1.19.77_QA.md.
+
+## 1.19.76 — Pose Trails
+
+Ordinary speed trails retain the exact rendered character colours and pose; only opacity fades. Existing trail budget, attacking echoes, projections and gameplay unchanged. See FightTab_1.19.76_QA.md (324 tests, six exact-pixel browser checks).
+
+## 1.19.75 — Momentum Navigation
+
+Predictive swept YOmotion and offscreen-only diagonal cut; momentum-preserving slide, manual expressed-speed regulation, navigation cues, timestamped keyboard buffers, stride-aware attack preparation and adaptive render budgeting. No obstacle course. See FightTab_1.19.75_QA.md. 321 tests pass; Chromium scripted parity/visibility/slide checks pass. Hardware FPS, multiplayer, full-school forecasts and live control feel remain unverified.
+
+## 1.19.74 — Scaled Encounter
+
+Speed-scaled predictive YOmotion, stronger precision at maximum momentum, delayed ETA-gated diagonal introduction with slower easing. See FightTab_1.19.74_QA.md. 314 tests and scripted Chromium replay pass. Human playtest and laptop FPS remain unverified.
+
+## 1.19.71 — Kinetic Choreography
+
+Harrison animation-only reconstruction of impulse and barrage families. See FightTab_1.19.71_QA.md. Preserve existing moveset stats, input, YOmotion, camera, audio and VFX. 308 tests pass; hardware FPS and live multiplayer remain unverified.
+
+## 1.19.66 — Kinetic Contact
+
+Q/P now ordinary taunt; E/; self momentum and cadence unchanged. Confirmed prop attacks redirect existing motion and transfer finite mass-aware impulse; ordinary real contact may spend up to 10% of own momentum (max 30 units) and 120 bank units once per attack. Successful normal moving-prop pickups capture linear momentum before resetting motion; normal prop and enemy throws spend up to 120 bank units, subject to 60 speed envelope. Echoes reserve up to 120 bank units at detachment, share the original hit ledger, strike props using bounded swept collision, and refund unused reserve on expiry for living owners. No additional drain from runner after echo creation. Objectives, ally toss, gear retrieval and frozen-object handling remain separate. Camera/VFX/audio files unchanged; actual live browser/hardware/multiplayer balance not verified. See FightTab_1.19.66_QA.md.
+
+## 1.19.65 Blitz Flow
+
+Single continuously scaled YOmotion travel, 60 Hz input/attack/defense updates; repeatable impulse cycles on missed capture; early attack commitment at a fixed location; authored Blitz attack poses and reverse backfist; moving action echoes; optional track diagnostics. Renderer/camera/VFX, audio, Canary Recoil and keyboard bindings retained. See FightTab_1.19.65_QA.md.
+
+## 1.19.64 Blitz Recoil
+
+Merged Canary Recoil with Harrison's Blitz Combat. See FightTab_1.19.64_QA.md. Start with PLAY_FIGHTTAB.bat.
+
+# Current checkpoint — 1.19.63 Canary Recoil
+
+Start PLAY_FIGHTTAB.bat. See FightTab_1.19.63_QA.md and review/canary-recoil for the defended and whiff recoveries, trail changes, and checks. All 261 automated tests pass.
+
+# Current checkpoint — 1.19.62 Canary Counterplay
+
+Start PLAY_FIGHTTAB.bat. See FightTab_1.19.62_QA.md for guard, grab, OTG and aerial tuning. All 260 tests pass. Confirm the resulting punish windows and positional tradeoffs in live matchup sessions.
+
+# Current checkpoint — 1.19.61 Canary Spacing
+
+Start PLAY_FIGHTTAB.bat. The spacing and whiff penalties are in moves.js and fighter.js. The revised rising air keys, trace anchors, and capture results are documented in FightTab_1.19.61_QA.md. All 258 tests pass.
+
+# Current checkpoint — 1.19.60 Canary Impact
+
+Canary Reforge and Echo Flow are merged. Keep the exact contact poses while editing the windup and follow-through keys. See FightTab_1.19.60_QA.md for the audio source manifest, visual comparison and measured checks. 255 automated tests pass.
+
+# Current checkpoint — 1.19.59 Canary Reforge
+
+Base 1.19.58 Overdrive Passage. Start PLAY_FIGHTTAB.bat. Canary uses separate move definitions and native rig keys. The 39 inherited attack IDs and eight added IDs are mapped in CANARY_MOVE_AUDIT.md. That file also records the utility mappings and fixed-step contact changes. The original production brief is included.
+
+Continue from FightTab_1.19.59_QA.md and the captures in review/canary-reforge. All 251 tests pass. The pressing items are full-speed artistic sign-off against the movement slide, closer upper-strike and aerial contact matching, directional combo branch review, paired grab/throw choreography and sustained attack-frame profiling. Keep the victim-wide OTG ledger and the original team, stop, locomotion, and pickup rules.
+# Current checkpoint — 1.19.56 Steady Cadence
+
+Includes Quiet Cruise cutoff and stable stride camera. See `FightTab_1.19.55_QA.md` and `FightTab_1.19.56_QA.md`. Preserve local timing feedback and overdrive effects; no timing-triggered camera recoil.
+
+# Current checkpoint — 1.19.45 Angular Helmet
+
+Rebuilt the eight helmet plates with a flatter base, forward chin guard and longer peak. Native palette, pivots, body, gameplay and speed effects preserved. See FightTab_1.19.45_QA.md.
+
+# Current checkpoint — 1.19.44 Helmet Refinement
+
+Reauthored all eight Woodrow helmet views to better match the Canary/Janny native palette and silhouette. See FightTab_1.19.44_QA.md. Preserve body, rig, abilities and speed effects.
+
+# Current checkpoint — 1.19.43 Flame Helmet
+
+Woodrow now uses eight original indexed helmet plates and the existing shared directional head renderer. See `FightTab_1.19.43_QA.md`. Preserve Grounded Overdrive contact solver and Pressure Front mechanics. No gameplay/name/identity-key changes.
+
+# Current checkpoint — 1.19.41 Kinetic Choreography
+
+Merged Pressure Front and Four-Stage Overdrive. See `FightTab_1.19.41_QA.md` for changes, validation and limitations. Preserve both speed barriers, cap 56, all pressure effects, original artwork and gameplay. Live browser testing remains pending.
+
+# Current checkpoint — 1.19.40 Pressure Front
+
+See `FightTab_1.19.40_QA.md`. Replaces giant viewport fractures with curved local pressure shell, continuous rear scene stretch, fine glass grains and forward camera framing. Preserve cadence physics, sound and other characters. 199 tests pass; live Chromium still blocked.
+
+# Current checkpoint: 1.19.38 Fractured Space
+See FightTab_1.19.38_QA.md for barriers, presentation, audio, tests and remaining live QA.
+
+## 1.19.34 — Kinetic Cadence
+See `FightTab_1.19.34_QA.md` for controls, anti-spam fix, rhythm mechanic, VFX/audio changes and limitations. This supersedes 1.19.33.
+
+# Latest checkpoint — 1.19.32 Kinetic Paper
+
+Continue from this archive, not the older 1.19.28 Janny-Wood UI. All cumulative 1.19.31 Woodrow specials and fixes retained. New Q/E controls, previews, character HUD, directional motion and sticky-note effects complete. See `FightTab_1.19.32_QA.md` for input rules, snapshot changes, test results and unverified live browser/FPS/audio. Next: hands-on keyboard and laptop performance review; don't change Canary's Q/E or time stop without request.
+
+# 1.19.31 — Momentum Clarity
+
+Fixed the Shift/E sprint conflict: E (or S+E) now stores own motion, W+E stores nearby moving object, guard (U)+E releases into self, grab (I)+E releases into object, interact (F)+E explicitly exchanges with nearby body. Aim release with directions. Successful self transfers retain applied velocity for six ticks (gravity still acts; hitstun preserved). No bank formula or cap changes. Bigger overhead arrow/number, explicit empty state and labeled success/failure feedback. Updated bot inputs, hub and practice instructions. Existing springboard persistence and specials retained. See `FightTab_1.19.31_QA.md`.
+
+# 1.19.30 — Lasting Spring
+
+Woodrow's Up Special recovery springboard has no lifetime timer and no impact destruction or F retrieval. The next successful deployment replaces all prior recovery pads owned by that Woodrow, including sticky-note copies; failed placement preserves them. Other players' pads and the scooter are untouched. Standard out-of-bounds and round reset cleanup still apply. The once-per-airborne-cycle recovery rule and Conservation of Motion inputs/formulas are unchanged. Updated in-game instructions teach STORE and SPEND. See `FightTab_1.19.30_QA.md`.
+
+---
+
+# 1.19.29 — Kinetic Return
+
+Current checkpoint: Woodrow neutral is Kinetic Punch (clean fighter hit spends at most 180 banked momentum); down is timed Grab Counter (close enemy strikes lead to a normal techable hold, hostile flying props are caught and thrown back after seven ticks with a bounded ballistic lead). Up recovery springboard, side scooter and E bank/vector readout remain. Host snapshot slots 78–79 store return metadata. See `FightTab_1.19.29_QA.md` for limits and validation.
+
+# 1.19.28 — Spring Vector
+
+Current checkpoint: Woodrow Up Special deploys a temporary physical springboard beneath his feet, independent of neutral gear. Preserve the scalar bank and free direction release; the bank arrow records the latest capture, gold AIM previews release. New snapshot slot 77 and matching network edition. See `FightTab_1.19.28_QA.md` for implementation, 154 passing tests, valid environment audit and browser verification limitations. No new art or deployment.
+
+---
+
+# 1.19.27 — Uniform Finish
+
+Current mainline. Woodrow: removed screen-space shoulder pads, continuous sleeve shading, 29% longer and wider physical tie, larger rounded loafers with unchanged sole support height. Original gameplay, female art, environmental art and four BAT launchers preserved. 148/148 tests pass; environment aesthetic audit valid. Actual eight-direction and five motion-pose render comparisons reviewed in both palettes. Live gameplay and hardware FPS not verified. See `FightTab_1.19.27_QA.md`. Start `PLAY_FIGHTTAB.bat`.
+
+---
+
+# 1.19.25 — Garment Contact
+
+Male-only jacket shoulder/collar coverage, shared chest/tie envelope, and rounded spatial loafers. The tie uses fixed-length segments and collision clearance against the exact piecewise-linear front envelope; existing spring state and freeze behavior remain. New shoe mesh rotates with the rig instead of using the side silhouette in frontal views. 148/148 tests pass. See `FightTab_1.19.25_QA.md`. Use `PLAY_FIGHTTAB.bat`.
+
+---
+
+# 1.19.24 — Male Uniform Pass
+
+This checkpoint refines the male school uniform upper body. The torso now follows the shoulder line more faithfully, the jacket silhouette is broader and more tailored, the tie is re-centered and enlarged for readability, and the sleeves blend into the torso more naturally so the arms no longer look detached or oddly angled. Female renders and gameplay remain unchanged. Cache/version tags refreshed for the updated renderer. Verified with the full Node test suite (147/147 pass), including all male garment and tie regressions. Start `PLAY_FIGHTTAB.bat`.
+
+---
+
+# 1.19.23 — Clean Runtime
+
+Current mainline, superseding 1.19.22. Start `PLAY_FIGHTTAB.bat` (or `PLAY_FIGHTTAB_SAFE.bat` for the separate software-rendering browser profile). GitHub publishing: `UPLOAD_FIGHTTAB.bat` (choose current ZIP or drag it onto the BAT). Firebase setup: `SETUP_ENTER_ONLINE.bat` (existing enter-f1c88 project; do not change the project or rules casually). The other five BAT shortcuts are retired, not their features. From the extracted game root use `PLAY_FIGHTTAB.bat --lan`, `PLAY_FIGHTTAB.bat --art`, `PLAY_FIGHTTAB.bat --perf` or `PLAY_FIGHTTAB.bat --perf2` as needed; art agents use `node tools/art/agent.cjs catalog` and `tools/art/AESTHETIC_QUICKSTART.md`.
+
+The game ZIP retains all current source, editable asset libraries, runtime files, tests, authoring tools and five approved art-review directories. Historical screenshots, duplicate staged/baseline snapshots, old review scripts and redundant launchers are in the separate `FightTab-1.19.22-Historical-Review-Archive.zip`; extract into the project root if historical reproduction is needed. Older documentation may refer to retired launchers or archived paths. Do not rerun historical art jobs on current assets.
+
+See `FightTab_1.19.23_QA.md` for exact renderer parity, the local CLI benchmark, release audit and remaining limits. Preserve the network edition, gameplay and visual quality. No deployment or live rule changes.
+
+---
+
+# 1.19.22 — Chromatic Uniforms (merged checkpoint)
+
+Use this as the current mainline. Merged Work Mode 1.19.21 Chromatic Reforging with the complete male torso reconstruction branch using 1.19.17 Aesthetic Intelligence as their common ancestor. No overlapping edits. All original 1.19.21 files retained; room/prop art, editable sources, tools and review receipts byte-identical. Male renderer and associated tests copied exactly from the cumulative male branch, excluding an accidental .bak file. New version and cache tags only; network edition unchanged. 145/145 Node tests pass, including 52 pixel-identical female renders, 72 male rotation/bend cases and tie freeze/length/state tests. Art release audit valid, source/output hashes match. Browser smoke test attempted but local navigation blocked by administrator; fresh live gameplay, multiplayer and physical laptop FPS remain unverified. Historical Chromatic performance numbers predate the male merge. See FightTab_1.19.22_QA.md. Start PLAY_FIGHTTAB.bat. Do not apply earlier male patches again.
+
+# 1.19.21 — Chromatic Reforging: completed checkpoint
+
+A/B/C and D shared props are finished. Preserve the bedroom, main hall, clubroom and all 27 physical variants plus shared foliage. Additional school/neighborhood architecture remains optional and unchanged. See `FightTab_1.19.21_QA.md` and `review/chromatic-props/` for 137 passing tests, exact simulation-state parity in 6/8-bot checks, source parity and measured render cost. All gameplay/stats/networking remain unchanged.
+
+Authoritative reviews: bedroom `gate` + `ceiling-cap`, hall `final-gate`, club `approved-gate`, props `approved-gate`. Use the existing gated art workflow for future changes. Keep immutable jobs/receipts; do not rerun old recipes on current art. Every milestone is cumulative and playable. Original code/assets/tools and Windows BAT launchers are included. No AI images. Whole-world architectural coverage is not claimed.
+
+# 1.19.20 — Chromatic Clubroom
+A/B/C finished. Preserve bedroom/hall/clubroom. See `FightTab_1.19.20_QA.md`; use `review/chromatic-club/approved-gate/review.json`, not older drafts. Continue with shared props through the existing gate; preserve stats, silhouettes, networking and all gameplay.
+
+# 1.19.19 — Chromatic Hall
+A/B finished and reviewed. See `FightTab_1.19.19_QA.md`. Preserve bedroom and hall; continue C then D through agent review jobs. No gameplay edits. Authoritative hall receipt: `review/chromatic-hall/final-gate/review.json`; older drafts are not release approvals.
+
+## Bedroom release verification
+137/137 regressions pass; art gate valid; 0 pixel difference from approved image after the raster-cache correction. Final measured rendering 2.809 ms baseline / 2.774 ms bedroom (software Chromium, not laptop FPS). See FightTab_1.19.18_QA.md for actual captures, timing variability and unverified hardware/network cases.
+
+# 1.19.18 — Chromatic Reforging: Bedroom
+
+Milestone A only. Original native pixel bedroom artwork published through the existing aesthetic review gate. Gameplay, network edition, room topology and all object stats remain unchanged. See `FightTab_1.19.18_QA.md` and `review/chromatic-bedroom/`.
+
+Continue with Main Hall (B), then Clubroom (C). Do not treat this as a whole-campus remaster. The bedroom uses two native surfaces (512+22 texels) plus the existing editable details; author/edit through agent jobs and reviewed receipts. `chromatic-bedroom.cjs` is a recipe for the original 1.19.17 base, followed by `jobs/bedroom-ceiling-cap.json`; do not blindly rerun either on the published result. Preserve the visible shared ceiling cap, live clock, exact bed/alarm/window anchors and all gameplay geometry.
+
+# 1.19.16 — Agent Art Workflow
+Use `tools/art/AGENT_QUICKSTART.md` for the short agent path. Agent CLI and optional local Python/Chromium preview are tested; source and shipped runtime art remain identical to 1.19.15. Example job is demonstrative and not applied. The next artistic pass should use this workflow to refine actual rooms, not build more tooling unless needed. See QA.
+
+# 1.19.11 — Paper Flick
+
+Janny can tag deployed bounce pads, wheelboards, trombones and native whoopee cushions. A compact wrist-flick animation and paper feedback accompany guided throws; controls and twin trackers remain intact. See FightTab_1.19.11_QA.md for behavior, tests and remaining limitations.
+
+---
+
+# 1.19.10 — Guided Notes
+
+Janny now uses directional soft lock-on, a gently guided note projectile, and immediate placement on contact. Tap E to throw, hold E to choose, release E to recall; a neutral hold recalls the newest pair. Both attached twins have color-coded compass trackers with actual object icons. Offscreen markers persist; nearby markers appear while holding E. See `FightTab_1.19.10_QA.md` for tests and limitations.
+
+# 1.19.9 — Awareness
+
+Time stop now reveals the stationary changed room for 0.5 seconds, with buffered defensive/ability inputs for frozen victims. Canary can stop the morning clock and school bell. Original 1.19.7 audio behavior restored. See `FightTab_1.19.9_QA.md`.
+
+# 1.19.8 — Time Skip
+
+The authoritative resume hold is now 12 ticks (0.2 seconds), down from 72. The 72-tick entry hold and actual charged stop duration are unchanged. Reverse reveal runs during the short hold; the view snaps to the live scene at unlock, followed by a cosmetic edge fade. Frozen listener sound is attenuated and combat cues suppressed; shared local audio favors an unfrozen viewport. See `FightTab_1.19.8_QA.md` for verification and limitations.
+
+# 1.19.7 — Frozen Doorways
+
+Added `FT.Supernatural.doorStopSignal` and `Renderer.drawStoppedDoorLeaf` to grade adjacent stopped-room door leaves without double-filtering the local stopped scene. `PixCampus.drawDoor` can render the leaf independently. Cached sprites are bounded to 32 per renderer; the shader-disabled setting uses a static tint. No gameplay or timing edits. 78 Node tests pass. Live visual verification remains outstanding. Future perception improvement: retain actual duration and consider shortening the separate authoritative resume hold only with explicit approval; distinguish presentation from simulated time.
+
+# 1.19.6 handoff — Sticky Flight
+
+Janny now throws notes via tap E, with directional aim; `janny.js` reserves a color in flight and uses substep projectile contact, and `sim.js` continues recalled prop travel after hits. Only attached pairs appear in the wheel and HUD. Canary's local watch spiral is restored in `char-reforged.js`; no scene-wide golden-ratio effect. `FT.localRoster` in `moves.js` drafts unique characters per school for local bot/versus play; `main.js` uses it, `ui.js` clamps local match size, and only the internal performance stress harness can request duplicate 4v4 rosters. Online roster rules unchanged. 74 automated tests pass; three mixed six-CPU runs of 3600 ticks each completed. Browser navigation blocked. See `FightTab_1.19.6_QA.md` for limitations.
+
+# 1.19.5 handoff — Janny
+
+Janny uses the approved V3 packed pixel data and loose-hair solver on the existing female rig. The host owns pair state in `docs/js/janny.js`; `sim.js` advances recall through the regular prop solver. Snapshot fields 71–72 carry selector state and `sn` carries visible notes. See `FightTab_1.19.5_QA.md` and `tests/janny.test.cjs`.
+
+## 1.19.4 handoff — Woodrow Conservation of Motion
+
+Implemented over 1.19.3. Main logic is `woodExchange` / `woodTarget` / `woodApply` in `docs/js/fighter.js`; parameters in `moves.js`; exact bank initialized in `sim.js`, snapshot slot 70 in `main.js`. Hub and match HUD, controls, effects and CPU inputs updated. Ten focused tests in `tests/conservation-motion.test.cjs`. Full 55-test suite passes. Browser navigation blocked by administrator; prioritize real keyboard and LAN testing next. See `FightTab_1.19.4_QA.md` for controls, intentional choices and limitations.
+
+# 1.19.3 Before the Bell checkpoint
+
+1.19.3 = clarity pass: HUD objective + control hint (`hud()` in hub.js), Main Hall directory (`hallArt` + `directory` interactable), `levelPlate` in pixcampus.js, hub skips banner-stand art (`C.hub`), skyline treetops grounded.
+
+# 1.19.2 notes
+
+1.19.2 = art/placement pass (see QA doc "1.19.2 changes"): `rooflight` anchor, `house:true` ridge/porch plats (RIDGE/PORCH helpers in hub-world.js), rewritten `facade()` in hub-art.js. Remaining audit candidates: shared school interior proportions, further Main Street dressing.
+
+# 1.19.1 notes
+
+Read `FightTab_1.19.0_QA.md` first. The main menu is now a playable world (bedroom → house → Linden Court → Main Street → school → Classroom 114);
+menu functions are interactables (F). Files: `hub-world.js` (campus + FT.Segments), `hub-art.js` (art), `hub.js` (FT.Hub). Game.mode stays "match";
+the hub is a practice World on the swapped hub campus (`FT.CampusSet.use('hub'|'match')`), always restored before any match/online/classic menu.
+Never swap campus/world inside a sim step (use `Hub.run`, which defers). To add a segment: add rooms in `buildHub()` (hub-world.js), a painter in `FT.HubArt.themes`,
+a `FT.Segments` entry (rooms + x-range), and interactables in `objects()` in hub.js. Home art/geometry is driven by one `FT.HubLayout` table (hub-world.js) at fighter scale (72 units); keep new furniture to human proportions (see the proportions test). The Robotics Lab is the Clubroom (CLUB table + `clubArt` + `ringClubBell` in hub.js) on the existing lobby; `main.js` guards (`!Game.hub`) keep a hub with an open room from acting as a net match. Not done: avatars/spectating in the clubroom, richer destinations, Phase VI art review of the shared school proportions.
+Tests: 45 pass. No deploy, no PR.
+
+# 1.18.24 Stillwater checkpoint
+
+See `FightTab_1.18.24_QA.md`. Six outdoor tables replace bench props; no golden scene geometry or watch envelope; simple native-display bubble over the existing grade. Preserve entry/release timings, cache invalidation, prior fixes and 60 Hz simulation. Matching network edition required.
+
+# Current checkpoint — 1.18.22 Still Hour
+
+Finalized on user request to finish. Read FightTab_1.18.22_QA.md before continuing. Baseline ZIP preserved (SHA256 E8EE9DC1B7926782C6187CC7A796458757A189E53407747CD561C2CEFFC16C31). No external repository edits or deployment.
+
+Accepted changes: exact Golden Hour environment reuse and background skip, hair/watch invariant math, retired local watch-distortion branch removal, diagnostic coverage and CPU clock fix. Preserve cache invalidation, full world-space art and live foreground. All gameplay/protocol unchanged; 30 FPS cap retains 60 Hz gameplay.
+
+625 passing Node tests, two unchanged historical diagnostic-hash failures, one skip. Standard 3,000-frame parity plus final 350-frame moving Golden Hour parity and keyboard/cadence checks passed. Matched timing batch stopped after timestop-8; split-8 partial and later scenarios outstanding. Stationary hold mean ~48% lower, moving-split mean ~15% lower with p95 ~29.6 ms. No real-display/low-power 60 FPS claim. See QA for all limitations.
+
+Development source companion preserves historical captures, tools and source. Two retired audio revisions are under archive/retired-audio. Runtime files and launch helpers are in the playable ZIP. Next steps: moving-camera cost, unfinished performance scenarios, long memory soak, startup, live networking, historical hash diagnosis. Do not silently rebaseline tests.
+
+# 1.18.22 performance checkpoint (work in progress)
+
+Baseline: original Downloads/FightTab-1.18.21-Rubberworks.zip, SHA256 E8EE9DC1B7926782C6187CC7A796458757A189E53407747CD561C2CEFFC16C31. Preserved under ../baseline. No external repository changes.
+
+Prioritize Golden Hour VFX, per user follow-up. Added environment-only compositor reuse with full dynamic signature plus exact viewport, room, world, stop, strength and dimensions; foreground always redrawn. Added missing compositor timers and hoisted invariant hair/watch geometry from texel loops. No simulation edits. Focused 350-frame Golden Hour moving split-screen parity passed before character changes. Full gates pending.
+
+Baseline full Node suite: 627 tests, 623 pass, 3 fail, 1 skip. Two historical collision diagnostic hashes mismatch; one test still expects explicitly retired watch distortion. Preserve historical hashes; do not silently rebaseline. Runtime on this Windows host: Node 24.22.2, existing Playwright 1.56 / Chromium 1194. Headless CPU is not laptop FPS.
+
+## v1.18.17 — Deadpan
+- Q now performs a 90-tick vulnerable grounded taunt; P preserves spot ping. Move or act to cancel. Original crossed-ankle 3D-rig pose and four hand-lettered purple ゴ glyphs. New replicated taunt state and input bit require matching network editions. Golden Hour VFX unchanged. 41 focused tests and actual Chromium keyboard capture passed. See `FightTab_1.18.17_QA.md`. No deployment.
+
+## v1.18.13 — Campus Tools
+- Six movable backless benches (two per courtyard and two on Maple Street) replace the old courtyard bench platforms. Standing fighters collide with the full prop; an upright, settled, unarmed bench gives slide/landing-roll clearance via `FT.underpass`. Keep the seat rideable, the bench heavy/non-liftable, and its rotated/armed collision solid. Desk clearance remains unchanged. Practice can spawn benches. Bots use ordinary input bits for obstacle approach/slide/exit, downhill movement, sustained sprint, air dash, trombone extension, cushion removal/throw, Woodrow brace, springboard deployment/retrieval and scooter follow-up. Retain existing bot combat and navigation. All 595 CJS regressions passed; real Chromium CPU-input slide and a 3,600-tick 4v4 soak passed. No claim of optimal AI, complete objective strategy or Windows/online FPS validation. Matching network edition required. See `FightTab_1.18.13_QA.md`.
+
+## v1.18.12 — Open Campus
+- Ground-level exterior now uses one canonical gameplay area (ID 8, Outside); retain physical art sector IDs 7/8/9 for courtyard/street caches, decor, signs, navigation waypoints and practice destinations. Resolve gameplay IDs with `C.areaId`, bounds/labels with `C.areas`, map regions with `C.areaList`. Roofs remain separate. Time stop covers the whole exterior. Doors forced open by attacks, launched fighters or heavy props stay open for 60 local ticks, pause during time stop, and close only when clear. Normal interaction remains 26 ticks. Preserve the prior interruptible 18-tick full-turn watch activation, distinct entry/resume poses, 72-tick entry/exit holds, hit contact reveal, and performance changes. Matching network edition required. See `FightTab_1.18.12_QA.md`.
+
+## v1.18.10 — Temporal Motion Synchronization
+- Motion context follows fixed simulation ticks and measured ground displacement, not render calls. Existing foot-plant solver and authored poses retained. Trails record actual simulation samples; effect lifetimes use tick clocks, afterimages use actual previously painted poses. First 24 ticks of the 72-tick entry tableau use a cached expanding radial refraction into the mature negative; the remaining 48 ticks hold the final image. Normal and hit-triggered exit behavior unchanged. 51 focused tests passed; actual shell/renderer virtual cadence audit at 60/30/15 FPS and irregular intervals matched positions, motion, and ribbons at shared ticks, and real split-screen keyboard tests passed. Full suite not completed. See `FightTab_1.18.10_QA.md`.
+
+## 1.18.8 — Ability Performance
+- Preserve local scene distortion and spectral attack/impact style; never reintroduce a full-screen high-resolution combined particle buffer for continuous ability distortion. The initial full stop in an otherwise active room uses `entryUntil` (snapshot stop tuple index 6), equal to 72 ticks. `roomLocked` covers entry and resume; `roomResuming` means exit only. Watch time begins after the entry hold. Later overlapping watch activation must not freeze existing personal-time users. Mini stops remain unchanged. Final contact-ended exit still shows the strike. Legacy direct `beginStop` test injection bypasses entry unless requested; real ability routes request it.
+
+## v1.18.7 — Time Tableau
+- Entry clear still up to 1.2 s; 72-tick final reveal (24-tick reverse lens + 48-tick clear hold). Hit-ended full stops retain the actual contact cel; normal exits use distinct randomized poses. Contact capture hides obstructive local player card. Active watch duration and startup unchanged. Matching network edition required. See `FightTab_1.18.7_QA.md` for tests and limitations.
+
+## v1.18.6 — Spectral Refinement
+- Refined attack ribbons using measured startup approach, actual world-space limb history, individual section fade, character-specific spectral palettes and restrained bright cores. Two-tone speed echoes preserve historical poses; stale room histories are discarded. Contact flash settles faster. No gameplay or artwork changes. All 570 Node regressions passed; actual Chromium keyboard attack/echo tests and in-browser split-screen resume passed; 18-second eight-player stress check had no crash or page error. Performance is not yet verified at 60 fps on Windows. See `FightTab_1.18.6_QA.md`.
+
+## v1.18.5 — Spectral Motion
+- Speed-triggered historical pose echoes, detached world-space attack trails, and continuous-resolution combat VFX. The character/campus pixel artwork, previous heavy side-loaded trombone revision, and simulation are retained. Actual pose snapshots are bounded and freeze with the fighter; ordinary run speed does not emit them. Vector attack/impact/fragment effects use spectral violet, cool highlights and warm impact accents. See `FightTab_1.18.5_QA.md` for tests, captures, and limitations.
+
+## v1.18.4 — Heavy Side-Loaded Trombone
+- Reauthored the existing two-handed trombone body and grip tracks to draw from behind Canary's back, coil toward her side and use a weighted hip/shoulder swing. Throw timing and physical instrument art are unchanged from 1.18.3.
+
+## v1.18.3 — Over-the-Shoulder Trombone
+- Canary now uses a two-handed overhead heave, with a rear shoulder load, hip weight transfer, overhead swing, simultaneous release and forward follow-through. One rigid shared brass instrument is bound to fixed brace contacts by fixed-length spatial arm IK. The real hand trajectory drives the existing release ribbon; no duplicate ghost limb. The new native pixel asset is shared between held, thrown, retracted, extended and tracker versions. Existing physical throw/slide timing, pickup, collision, time stop, and v1.18.2 stability work are retained. No generated images. See FightTab_1.18.3_QA.md.
+
+## v1.18.2 — Bot Match Stability
+- Bot AI must call `canPickupProp(w,f,p)` with the world argument. Preserve defensive validation, bounded campus canvas caches, lazy room baking, audio cleanup and safe launcher. Canvas2D is the default; WebGL is optional. All 567 tests passed; three seeded bot matches completed, including hard 4v4 seed 31337 (previously crashed at tick 2463). Chromium replay reached tick 3915 with no page errors. Windows browser-window closure itself remains unverified. See FightTab_1.18.2_QA.md. Preserve poses, art and mechanics.
+
+## v1.18.1 — Time Pose Ensemble
+- Canary's eleven approved screen-facing stills form one shared entry/resume pool. Choose a deterministic cosmetic pair without replacement per cast (110 ordered combinations); replicate the pair in fighter snapshots. Do not reroll on the client, consume combat RNG, alter time-stop timing, or reuse the entry pose as its exit. Preserve frozen perception and overlapping-stop behavior. Resume uses inward-moving scene distortion and restores original colors; the original 24-frame room-resume hold is retained. Fixed rig, two uniforms, airborne variants, camera-local visibility and cut-in fallback for obstructed bodies. No image generation. QA: 564/564 automated tests, three real keyboard split-screen cycles, 44 native still cases, all 110 pairs. Remote multiplayer, WebGL, Windows uploader and eight-player hardware performance unverified. No deployment. See `FightTab_1.18.1_QA.md` and `screenshots/time-pose-ensemble/`.
+
+## v1.18.0 — Supernatural Rendering
+- Permanent visual rule: ordinary combat affects the world; supernatural powers affect how its framebuffer is rendered. Use `FT.Supernatural` and explicit power-specific profiles. Preserve natural pixel art and physical-item effects. Canary uses golden spiral refraction and negative stopped-time palette; Woodrow uses directional exchange compression/rebound. HUD and camera-local visibility stay intact. No power or simulation changes. Keep shader pass bounded at native resolution; Canvas2D fallback and accessibility toggle required. Use `docs/supernatural-lab.html` or VFX Workshop link to inspect profiles. Performance Intelligence records compositor cost. See `FightTab_1.18.0_QA.md` for tests and limitations (WebGL unverified in this browser). No deployment.
+
+## v1.17.1 — Spin Depth Fix
+- Targeted visual-only patch to the Golden Spin envelope: ambiguous midline ribbon pixels near the watch are now promoted to the foreground, and the front/rear classification has a small camera-facing bias so the wrap reads cleanly over Canary's torso instead of letting parts of the dramatic front sweep slip behind her body. Protected head/hand/watch regions still block overdraw, and the far arc remains masked by the silhouette. No gameplay, timing, charge, Golden Ratio construction, inputs, items, networking or Woodrow changes. See FightTab_1.17.1_QA.md. No image generation or deployment.
+
+## v1.17.0 — Perfect Spin
+- The native watch envelope is now a continuous, charge-shaped logarithmic spiral with asymmetric bright heads, tapered tails and a tilted projected orbital plane. Front strokes intentionally cross the torso; rear strokes are occluded by the silhouette. Protect face, fists and physical watch; split carried-object rendering uses separate front/rear passes. The orbit has a camera-facing readability bias rather than a fully physical 3D volume. Do not restore the old transparent-pixels-only envelope.
+- At exact maximum, the rotating trails briefly contract and expand; a golden-rectangle construction traces outward from the watch pole, the fine guides appear later, and then the projection dissolves within about 1.2 s. Banked charge retains the rotating spiral but not the diagram. Completed full-charge pulls can echo the reveal (at least 1.65 s between echoes); activation also retriggers it. Keep the existing 0–9 rps physical rotor, slower envelope, team-neutral colors and one-shot metallic completion cue. Geometry stays near the watch with an outward readability bias. Tiny subdivisions remain pixel-limited.
+- A brief, interruptible JoJo-inspired finishing gesture adds upper-body attitude without modifying gameplay, grounded foot targets or the ripcord IK solution. No changes to simulation, controls, damage, time stop, normal attacks, Woodrow or network edition. See FightTab_1.17.0_QA.md for verification and limitations. No image generation or deployment.
+
+## v1.16.9 — Golden Ratio Awakening
+- Strengthened the asymmetric gold rotor highlight and added a slower, charge-dependent rotating visual envelope (up to 2.3 turns/sec) so rotation remains readable even when the physical rotor reaches 9 turns/sec. Preserve the permanent forearm mount, ripcord, and team-neutral palette.
+- At exact maximum charge, reveal an outward golden rectangle with eight recursively subdivided squares and joined quarter-circle arcs, with a travelling bright tracer and one-time radial snap. Its underlying geometry is phi:1; the physical rotor still uses the true logarithmic golden spiral. The projection stays while full charge is banked and clears as charge is consumed. Freeze/hitstop pause the visual clocks. The projection is deliberately screen-facing, anchored near the watch and drawn into transparent pixels; it is suppressed on front-only split passes to avoid covering carried objects.
+- Synthesized metallic completion cue latches once per full charge. No changes to combat, controls, mechanics, networking edition or base animation keys. No image generation. 553/553 automated tests passed, plus Chromium E charge/bank/activate including exact maximum-charge reveal. Both palettes reviewed in native previews (1128 frames total, no canvas-edge pixels). Hardware multiplayer/FPS, auditory quality and extreme pose projection are unverified. See FightTab_1.16.9_QA.md.
+
+## v1.16.8 — Golden Spin Polish
+- Original JoJo / Steel Ball Run-inspired artistic direction for Canary: asymmetrical silhouettes, theatrical bravado, exaggerated weight shifts and confident expressions, with continuous fluid choreography and believable fixed-bone body mechanics. Preserve her resourceful dirty-fighting identity; avoid copying existing characters, specific poses or artwork. Apply this direction to future normal and special animation passes, not just the watch.
+- Permanent forearm watch now sits at 40% of the elbow-to-wrist segment, with a more compact case and the ripcord socket on its outer crown. Dark neutral enamel and warm brass/ivory make the actual spinning spiral legible on both uniforms. True golden logarithmic spiral: radius multiplies by phi each quarter-turn, with phi-spaced rings and tapered golden spiral trails. Keep hand silhouettes visible and use local depth rather than flat overlays.
+- Reauthored watch rev anticipation and recoil: stronger torso countertwist, deeper knee load, opening chest, smirk on recovery, continuous closed loop with existing socket IK and timing. No changes to normal attacks, other specials, simulation, charge rates, inputs or wire edition. No image generation.
+- QA: 550/550 Node tests (547 CJS + 3 setup MJS), 94/94 historical native body/collision audit hashes, 1,048 candidate watch frames across both uniforms without canvas-edge pixels. Chromium live idle/charge/bank/activate passed. Visual previews use engine frames. See `FightTab_1.16.8_QA.md`. No deployment; eight-player hardware performance, live online multiplayer, Windows uploader execution and subjective visual approval unverified.
+
+## v1.16.7 — Golden Ratio Spin Refinement
+- Moved Canary's permanent spin watch higher up the forearm so it no longer crowds the hand silhouette during charge, item holds and special acting. The mount remains anatomical and follows the same right forearm through yaw/facing, but is now biased slightly back toward the elbow with a cleaner socket placement.
+- Reworked the live rotor face around the Golden Ratio / golden-angle idea: a phi-based hub/ring layout, a more deliberate logarithmic spiral, a bright golden-angle fiducial and an off-centre counterweight. The moving interior uses team-neutral warm brass / amber / ivory tones so the Spin reads cleanly on both schools instead of leaning blue. Existing time-stop gameplay, charge logic, input, timings and Woodrow's watch-free status stay unchanged.
+- Targeted QA passed: 6/6 watch/action Node tests and live Chromium charge/bank/activate screenshots. Human aesthetic approval, multiplayer and Windows uploader execution remain unverified. See FightTab_1.16.7_QA.md.
+
+## v1.16.6 — Golden Spin
+- Canary now wears a permanent anatomical forearm-mounted watch in the live renderer. Use `FT.WatchSpin` for charge-dependent phase, mount and socket; maintain one anatomical wrist through yaw, pause rotation on freeze/hitstop, and preserve the original gameplay. Gold spiral and tapered orbital trails use native pixels and local depth, not screen-space glow. Rev IK targets the socket, and the arm/torso track uses continuous cubic interpolation. No generated images. Woodrow remains watch-free. See GOLDEN_SPIN_QA.md and `tools/animation/watch-spin-review.cjs`. 549/549 Node tests; 94 legacy body/cloth hashes match excluding the new watch overlay; live Chromium charging/banking/activation test passed. Hardware performance and online play unverified.
+
+## v1.16.5 — Fluid Specials & Practice Map
+- Rebuilt all four directional/neutral Canary specials using continuous, shape-preserving cubic torso and arm tracks with foot-target interpolation, distinct anticipation, overshoot and recovery. Pop-Its include ground, air and fast stopped-time variants; a fixed-length spatial arm reaches toward the off-hand carton. The box, held trombone, bundled net, cushion and clicker are attached to the relevant hand and painted within the character layers, not as screen overlays. The held instrument and other small props are stylized placeholders. Existing watch choreography, normals and slide remain unchanged.
+- M opens the existing campus map in practice; M or Escape closes it. Personal equipment pins use the existing owner-only tracker rules. No new gameplay timing, damage, input, networking, or collision changes; wire edition remains 1.16.4.
+- 546/546 Node tests passed; all 94 historical native pixel/collision audit results matched; 476 new special-pose frames rendered across both uniforms in the added regression, checking fixed arm lengths and canvas edges. Chromium keyboard test passed for all four specials, remote trigger and practice-map toggles/pins. Subjective animation quality, live multiplayer, eight-fighter performance and Windows uploader execution remain unverified. No deployment. See FLUID_SPECIALS_QA.md.
+
+## v1.16.3 — Whoopee Cushion & Map Trackers
+- Canary down special is now a fictional sticky whoopee cushion rather than the counter. One persistent charge per Canary, remote detonation, moving prop/fighter attachment, frozen-room queue. F removes the cushion from a surface, prop or fighter; F again throws it, as do I/attack buttons. Throwing does not detonate it. Ownership never changes. Any fighter may remove or carry it, only the planter can remotely trigger it or see its tracker.
+- **Tracker convention:** all tracked personal kit uses the shared `FT.ItemMarkers.collect` provider for HUD direction badges and campus map (M) pins. Preserve ownership and offscreen snapshot privacy. Public displaced flags use existing rules. Explicit exception to owner-only retrieval: transferable hostile sticky charges are physical pickups, not equipment returned to inventory. Do not generalize this exception to Woodrow's boards or Canary's trombone.
+- Pop-Its use a provisional short snap from supplied SoundEffects.zip; no changes to their damage/physics. The cushion has a balloon-burst sample. Waveform-based selection only; actual listening still needed. Source provenance in docs/audio/sources.json.
+- Character design: show personality through visible behavior, belongings and choreography, not biography exposition. Canary is a dirty-fighting delinquent; remove explicit robotics-club affiliation, preserve the campus Robotics Lab itself. Normal attacks not remade in this release.
+- See WHOOPEE_CUSHION_QA.md. No deployment. All peers need matching game versions.
+
+# Current checkpoint — v1.15.5 Spatial Sprite Integration (opt-in)
+
+Based on user-provided v1.15.4 Performance Reforging. Read `SPATIAL_SPRITE_INTEGRATION_QA.md` before editing. The complete candidate sprite library is now available in Settings → New Canary sprite library (experimental, visual only), with eight independent group switches. Original art remains default pending real eight-player benchmark and visual approval. Preserve Claude's exact-output optimizations, simulation, motion recipes, hair and cloth solver, original sprites, physics, wire edition and regression gates. No deployment. Use Motion Intelligence → Spatial sprite library, `complete-sprites`, and `sprite_library_catalog` to review candidate materials; use the existing Performance Intelligence framework before promoting any candidates. All 493 discovered Node tests passed, 94 historical pixel/collision hashes match with art off; 2,960 enabled native frames audited across both palettes, unchanged physical/cloth geometry. Some manual variants are provisional; do not automatically force them onto live poses. Real browser performance and online play are not verified in this environment. The original asset source and PNGs are in `tools/art/canary-spatial-library/`.
+
 # Latest checkpoint — v1.15.4 Performance Reforging
 Read `PERFORMANCE_REFORGING_QA.md` and `tools/perf/PERFORMANCE_INTELLIGENCE.md`. All changes are exact-output renderer optimizations: every frame of 10 benchmark scenarios × 300 frames is pixel-identical to v1.15.3, and the 94-hash native pixel/collision audit matches. In headless Chromium, 8-fighter frame CPU is 25–39% lower; real-hardware FPS is still to be measured with `RUN_PERF_BENCHMARK.bat`. 491 tests pass. Art, animation, cloth, skirt collision, hair, simulation, hitboxes, wire edition, Firebase and settings are unchanged. Nothing has been published.
 Next steps:
@@ -162,3 +520,191 @@ See `SPATIAL_STABILITY_QA.md`. Exact-output collision broad-phase optimization; 
 
 ## v1.15.3 — Rendering Optimization
 Exact cloth cache, invariant geometry/topology and conservative broad phase; no changes to art, poses, collision accuracy, simulation or wire edition. 488 regression tests and full native pixel/collision parity passed. Eight-fighter FPS improved but remains below 60 in local smoke samples. See `RENDERING_OPTIMIZATION_QA.md`. Preserve per-fighter inertia and swept inputs in all future optimizations.
+
+
+## v1.15.6 — Watch / Menu / Tail Rig Follow-up
+- Rebuilt Canary's watch rev presentation from scratch into a multi-phase bayblade-style pull cycle (brace → set → rip → follow-through → reset).
+- Added main-menu disclaimer text: `ALL AI ASSETS ARE JUST PLACEHOLDERS AND WILL BE REPLACED ONCE ABLE`.
+- Promoted twin-tail spatial layering into an explicit renderer path (`spatialHair`) so tail depth can resolve in front of or behind the head/body using the existing native rig depth pass.
+- Regression checks run: targeted JS syntax checks, `tests/canary-e-native.test.cjs`, `tests/native-hair-flow.test.cjs`, `tests/hair-physics.test.cjs`, `tests/motion-intelligence.test.cjs`, `tests/full-locomotion.test.cjs`, and full `tests/mechanics.test.cjs`.
+- Not yet visually signed off in browser by hand in this pass: exact feel/readability of the new rev animation and menu notice positioning.
+
+
+## v1.15.7 — Visual Polish Pass
+- Polished the bayblade-style watch rev poses for clearer anticipation, stronger rip motion, and better follow-through while preserving the same mechanics and timing behavior.
+- Refined main-menu placeholder notice styling so it reads as an intentional development banner instead of a temporary debug line.
+- Kept twin-tail rig integration from v1.15.6 and preserved the explicit spatial hair render path.
+- Regression checks rerun after visual-only changes: native art, hair, Motion Intelligence, locomotion, and mechanics suites.
+
+## v1.15.8 — Action Choreography
+See ACTION_CHOREOGRAPHY_QA.md. New dash/guard/dodge/rev tracks; shared rev phase for audio; depth-tested ripcord and restored authoring spatial-hair compatibility. Preserve approved attack pixels and gameplay. Final focused tests passed; full final browser and eight-player verification pending.
+
+
+## v1.15.9 — Sprint and Practice Controls
+Hold Shift + direction for the existing dash peak; tap dash and guard/slide/jump behavior retained. Dedicated forward-leaning sprint cycle and continuous speed blend. Practice HUD uses live keyboard bindings and can be hidden in Tab tools. See SPRINT_QA.md for 501 tests, 94 visual hash comparisons, browser test and limitations.
+
+## v1.16.0 — Woodrow / shared male rig
+Second selectable fighter `dummy` (Woodrow). Reuses Canary normal move table and physical rig, but has `powers:false`; input and special/ability entry guards prevent ability use. Male native material rows and dummy heads are in `docs/js/canary-art.js` (`FT.MaleArt`), originals under `tools/male-uniform-source`. Male-specific body render in `char-reforged.js`, separate cel cache identity; no skirt or hair solver. Keep Canary path unchanged. Character selection flows through local/practice/versus/online start and snapshot; edition bumped. See WOODROW_QA.md and tests/woodrow.test.cjs, tests/browser-woodrow.py. Future male characters should share this body and use distinct head/hair assets. All 507 tests and 94 historical visual hashes passed; actual remote multiplayer and 8-player performance not verified.
+
+## v1.16.1 — Woodrow Momentum Exchange
+Woodrow (`dummy`) now has `momentum:true` and his own kit, while `powers:false` remains the guard for Canary-specific watch/trombone/net mechanics. E performs bounded mass-aware momentum exchange. Neutral/side/down/up specials deploy a springboard, ride a scooter, brace and launch, respectively. Six new simulation states are encoded in network snapshots; deployed equipment owner and lifespan also replicate. Both old and new character art remain intact. New native poses and props use current renderer; no new hair/skirt solver. See WOODROW_MOMENTUM_QA.md, tests/woodrow-momentum.test.cjs and tests/browser-woodrow-momentum.py. No deployment. Maintain historic deterministic replay, native pixel/collision audit and host authority. Balance in human mixed-team matches remains to be tested. All online clients must use matching edition.
+
+## v1.16.2 — Pop-Its & Equipment Trackers (current checkpoint)
+- Canary's LED side special is now called Pop-it scatter. Only projectile art, particle effects, UI text and audio changed. Keep internal `led` identifiers and all timing, physics, chain, freeze and damage behavior unchanged.
+- **Permanent character equipment convention:** persistent deployable or recoverable personal kit (e.g. trombone, springboard, scooter) gets an owner-only, per-viewport directional badge with the actual item icon using `FT.ItemMarkers`. Track the persistent deployer (`kitOwner` or equivalent), never the last attacker. Retain owner-visible positions beyond guest view rooms; do not reveal others' equipment. Remove the marker when recovered/destroyed/expired. Public flags keep their existing displaced-only rules. Do not add trackers to disposable projectiles.
+- Personal kit should be retrievable with the normal interact binding (F by default) when nearby, settled, reachable, owned, unfrozen and unoccupied. Never delete an occupied board or another player's gear. Woodrow's original special retrieval remains as an alternate. Reuse the same eligibility predicate rather than duplicating rules.
+- 524/524 Node tests and 94/94 historical Canary pixel/collision hashes passed. Actual Chromium keyboard pickup of both boards, pop-it throw/impact and tracker rendering passed. Real remote multiplayer, hardware FPS, subjective audio quality and Windows uploader remain unverified. No deployment.
+
+## v1.18.9 — Performance Intelligence 2.0
+- Optional `?perf2` dashboard and `RUN_PERFORMANCE_INTELLIGENCE.bat`: live CPU/rAF recording, exclusive timers, ability-associated samples, lag history, resource trends and JSON export. Preserve ordinary play opt-out, reversible wrappers, bounded histories and old virtual/pixel-parity CLI. New stress scenarios and report gate are documented in `tools/perf/PERFORMANCE_INTELLIGENCE_2.md`. Use these for future optimization; do not treat rAF as GPU execution or growth flags as proof of leaks. Existing time-tableau timing and art/gameplay remain unchanged. No deployment.
+
+
+## v1.18.11 — Exact Performance
+Conservative cloth broad-phase, depth capsule, scanline and canvas context optimization. Existing simulation, authored animation, abilities and rendering quality unchanged. Baseline v1.18.10; four paired workload comparisons showed exact sampled pixels/ticks/state, 9.6–11.6% lower mean CPU frame cost and 20.9% lower mixed-ability p95. 128 cloth poses exactly matched geometry/contact stats. Live tableau and bot stress passed; dense rendering remains expensive. Use the new parity tests in future optimization passes. See `FightTab_1.18.11_QA.md`.
+
+## v1.18.14 — Slide Tools
+- Carry objects/cushions/flags while sliding; retain mass penalties and cargo-sensitive clearance. Do not enable ally piggyback slides. Low carry grips and folded flag cloth preserve existing locomotion and flag ownership.
+- Canary slide rev uses simulation-tick progress and the existing single-rev bank semantics; continue charging on exit with E held. Preserve banked charge on interruption, no topping up. Cargo grips take precedence over the two-handed ripcord animation. Snapshot transmits slideRev and flag angle. Bots use cargo-aware slide routes and safe slide charging.
+- 606/606 full tests before final refinements, 128/128 final focused tests, live Chromium renderer/controller checks. See FightTab_1.18.14_QA.md.
+
+## v1.18.15 — Render Cap
+Optional persistent Settings → Frame rate → 30 FPS mode gates only canvas drawing, not input, 60 Hz simulation, motion/effects sampling, audio or networking. Default display refresh unchanged; same wire edition as 1.18.14. FPS display counts actual draws; Performance Intelligence distinguishes draw FPS from callback rate. Keep this local presentation preference out of gameplay/snapshots. No art or mechanics removed. 615 unique tests passed; deterministic Chromium parity (240 ticks, 240 vs 120 draws) and real keyboard smoke test passed. Low-power hardware and online performance unverified. See FightTab_1.18.15_QA.md.
+
+## v1.18.16 — Golden Hour
+User-selected Golden Fracture recipe: legacy palette including Canary, exact screen-aligned golden square shutters and luminous dark-edged gold engraving, stylized construction lines, no time-stop particles. Ripple Glass replaced by bounded previous-image Temporal Feedback during entry and release. Live stopped scene is regraded each redraw; only the gold overlay and genuinely immutable tableau are cached. No gameplay, animation, simulation, wire edition or render-cap changes. See `FightTab_1.18.16_QA.md` and browser golden-hour tests. Never reintroduce stale full-screen live caches or continuous high-resolution feedback for this effect.
+
+## v1.18.18 — World Refraction
+World-aligned room-sized golden optical seams and temporal feedback rendered behind live fighters; preserve palette, no particles, unchanged simulation and protocol. See FightTab_1.18.18_QA.md for tests and performance limitations.
+
+## 1.18.21 Rubberworks
+See FightTab_1.18.21_QA.md for the latest changes and verified test scope.
+
+## 1.18.23 — Second Wind
+Runtime patch on 1.18.22. See FightTab_1.18.23_QA.md and tests/second-wind.test.cjs. Preserve respawn timing and cushion identity.
+
+## 1.19.12 — Environment Art Studio
+Keep the render-only boundary. 29 editable assets in `tools/art/prop-library.json`; generated bank and browser source produced by `node tools/art/studio.cjs build`. Do not alter KINDS, collision geometry or abilities while editing art. Browser studio and real read-only room inspector, `OPEN_ART_STUDIO.bat`. 102 passing tests, isolated renderer/UI checks. Full in-game play and Windows launcher unverified. Next: broader room/town visual redesign, actual room placement authoring, parallax/perspective workflow; preserve original pixels and no image generation. See QA and tools/art/README.md.
+
+## 1.19.13 Art Direction
+See `FightTab_1.19.13_QA.md` and `tools/art/README.md`. Studio II introduces actual room decoration placement export/import, layered cached renderer overlays, material tiles, shared pixel authoring and art diagnostics. Bedroom, Main Hall and hub Robotics Lab/clubroom are first visual benchmarks. Preserve all physics definitions and prior mechanics. Use `OPEN_ART_STUDIO.bat`, then Art Direction / Room Editor. Next: refine benchmark compositions at live gameplay zoom with character scale, expand all campus rooms, add real parallax authoring and automated contact sheets, more material variations and advanced perspective/lighting tools. Do not rerun the room source generator over manual changes unless intended.
+
+## 1.19.14 — Spatial Reforging
+Use `FightTab_1.19.14_QA.md` as current checkpoint. Exact 1.19.13 base. New `docs/js/spatial-art-core.js` contains shared projection/height-normal/clock/occlusion helpers, `room-art.js` integrates cached lighting and bounded dynamic accents. `tools/art/room-library.json` is editable scene source; regenerate with `node tools/art/art-direction.cjs build`. Editor exports/imports room JSON and relief maps. Preserve fixed physical trophy case, all collision/prop stats and existing time stop/network systems. 114/114 Node tests, isolated Chromium room/editor checks. Do not claim live normal shading, full spatial meshes, all-room remake or hardware FPS. Next: better authored room architecture and dynamic real-fixture lighting, editable occluder placement, camera-aware foreground cutaways and real gameplay visual/performance verification. No deployment.
+
+## 1.19.15 — Spatial Construction
+Current checkpoint: `FightTab_1.19.15_QA.md`. Shared box/recess/floor geometry and editable scene volume in `tools/art/room-library.json`; rebuild with `node tools/art/art-direction.cjs build`. Actual room bake draws volume under existing furniture. Foreground columns use a bounded cel cache, camera shift and proximity alpha; no collision. 119/119 tests and isolated Chromium editor/render checks. Retain all physics/stats/abilities and time-stop lighting. Next: improve art at gameplay camera scale, extend authored geometry to remaining rooms, add genuinely textured mesh faces and physically motivated lighting only with measured render cost, test actual gameplay and low-power performance. No generated art or deployment.
+
+## 1.19.17 Aesthetic Intelligence
+Authoring-only checkpoint. Read `tools/art/AESTHETIC_QUICKSTART.md`. The CLI publishing gate requires an actual proposed render review with approval, hashes and per-change regression diagnostics. Color/shape authoring, profile import, preference records, grayscale/heatmaps and proportional guides are available. Baselines of three existing rooms are measured; reference-game screenshot files were unavailable. No external targets or user preference pairs invented. Next: import comparable real references, calibrate, then do the actual Chromatic Reforging pass with art review and preserve simulation. All runtime files unchanged. See QA for limits.
+
+## 2026-12-04 — v1.19.26 arm / jacket integration
+- Reworked the male upper-sleeve geometry so the jacket sleeve reads as a sewn garment rather than a detached cylinder.
+- Added a restrained shoulder-cap overlay for male arms to cover the shoulder root and improve continuity with the torso jacket in front / 3-4 / side headings.
+- Bumped runtime version strings to `1.19.26-arm-jacket-integration`.
+- QA: `node --test tests/male-garment.test.cjs tests/male-tie.test.cjs tests/cleanup-render.test.cjs` -> pass.
+
+
+## 1.19.35 — Endless Track
+Solo analytic floor speed lab; see FightTab_1.19.35_QA.md. Latest cumulative build; 185/185 tests passed.
+
+## 1.19.37 — Spectral Overdrive
+Continuous projection audio/optical fade, speed-driven camera pressure, exact diegetic cadence cue, HUD cleanup. See FightTab_1.19.37_QA.md. No mechanics changes.
+
+## 1.19.42 — Grounded Overdrive
+See `FightTab_1.19.42_QA.md`. Wood's stance uses true surface-relative travel and exact touchdown/release phase, with yaw projection compensation; swing arc and less-horizontal posture reauthored. 207 passing tests. Real contact at 56 is shorter than one simulation tick, so offline sub-frame preview demonstrates contact; hardware and live-game visual verification remain outstanding. No gameplay or VFX changes.
+
+## 1.19.46 — Helmet Mastercraft
+See FightTab_1.19.46_QA.md. Editable art source: tools/art/author-wood-helmet.py. Shared paint map and unchanged angular silhouettes; no runtime geometry or effects added. 210 tests pass.
+
+## 1.19.47 — Rear Vent Refinement
+See FightTab_1.19.47_QA.md. Revised rear and mirrored rear-quarter exhaust louvers in tools/art/author-wood-helmet.py. Other directional plates, palette, contours, neck pivots and gameplay unchanged.
+
+## 1.19.48 — Front Intake
+See FightTab_1.19.48_QA.md. Local chin intake refinement in tools/art/author-wood-helmet.py; generated indexed art in docs/js/canary-art.js. Rear vent, contours, palette, neck pivots and mechanics unchanged. 210/210 tests passed.
+
+## 1.19.49 — Optics Perspective
+See FightTab_1.19.49_QA.md. Shared curved visor and intake projection, front/quarter/profile and mirrors. Rear views, silhouette, pivots and mechanics retained. 211 tests passed; live browser verification pending.
+
+## 1.19.50 — Projected Stride
+Harrison replaces Woodrow as display name; stable internal IDs remain. Perfect input cue is a local copy of the actual cel at the end-of-age-17 predicted root; exact age-18 event fractures it. Existing acceptance window and speed mechanics preserved. See FightTab_1.19.50_QA.md; 214 tests pass. Browser renderer exercised via inline harness, not full live game.
+
+## 1.19.53 — Breakthrough Cadence
+See `FightTab_1.19.53_QA.md`. Harrison now has tiered barrier fractures, animation-clock-driven projection pose estimates, adaptive camera framing and imperfect-timing collapse. Restores 1.19.51 glass polish lost in the 1.19.52 branch. 217 tests pass, actual Chromium track capture reached 56 and kept both target/runner visible on 458/458 approach frames. Preserve the unchanged gameplay/timing logic. Next priority: low-power hardware profiling and optimizing zoomed-out scene composition without reducing native pixel detail. The snapshot refraction is not a live shader.
+
+## 1.19.54 — Clean Runtime
+See `FightTab_1.19.54_QA.md` and `review/runtime-cleanup/benchmark.json`. Preserve the original art resolution, the pressure shell and 24-strip wake, all projection cues, barrier shatters and sound bank. 219 tests pass; short browser game-shell and track checks passed, with modest slow-frame improvement overall but no guaranteed hardware FPS gain. Further work should target eight-fighter time stop and split-screen performance; verify on the actual low-power Lenovo. Do not remove workshop assets solely because they are not used by the runtime.
+
+## 1.19.55 — Quiet Cruise
+See FightTab_1.19.55_QA.md. Sustained Harrison VFX now gate above the ordinary sprint cap; timing projection and discrete glass feedback remain. 222/222 tests passed. Live visuals and hardware FPS pending.
+
+## 1.19.57 — YOmotion / Momentum Echo
+First playable local pair clock and ordinary attack persistence. Read FightTab_1.19.57_QA.md for exact behavior, controls, test results and limitations. Lab: docs/yomotion-lab.html. Preserve Steady Cadence comfort fixes; next priority real 6–8 player matches, third-party collisions, network latency and low-power laptop FPS. Do not silently treat the new prototype as production-balanced.
+
+## 1.19.58 — Overdrive Passage
+Harrison above 26 can traverse loose props and smash ordinary doors open without a momentum penalty. See FightTab_1.19.58_QA.md (233/233 tests).
+
+
+
+
+
+
+
+## 1.19.59 — Echo Flow
+See FightTab_1.19.59_Echo_Flow_QA.md. Buffered reverse inputs, widened directional tolerance, earlier YOmotion approach detection and bounded reversal linger. Use docs/yomotion-lab.html to practice.
+
+
+## 1.19.60 — Reversal Cadence
+During active cadence opposite direction + E/semicolon preserves speed and beat age outside the timing window; valid beats redirect and accelerate together. First perfect barrier break sets a replicated passage latch, cleared by cadence loss or respawn. Passage now requires the actual unlock and persists through speed dips and room changes. Neutral E during ordinary cadence banks and stops; early non-reverse input retains the prior swap penalty. P aliases Q, H replaces default team ping, P2 heavy retains Numpad 3. Camera uses a centered bidirectional reserve after reversals; no visual asset reductions. See QA.
+
+## 1.19.61 — Momentum Recursion
+See FightTab_1.19.61_QA_Blitz.md for impulse profile, predictive YOmotion, track opponent tools, echo drill and keyboard alias fix. 248 tests pass.
+
+## 1.19.62 — Blitz Combat
+See `FightTab_1.19.62_QA_Blitz.md` for changes, tests and known limits. Preserve full-rate defender counterplay, momentum-preserving strikes, bounded echoes, and camera/visual quality.
+
+## 1.19.67 Action Separation
+See FightTab_1.19.67_QA.md. Q/P is deliberate echo separation, E/; remains self momentum. YOmotion contact slow rate is now adaptive; cap self release to 56. Prioritize real manual playtesting of Q chords, full animation reconstruction for reversals, and two-fight combo positioning. No camera or VFX changes requested.
+
+## 1.19.68 Vector Encounter
+See `FightTab_1.19.68_QA.md` for the new Q/P vector redirection, quiet missed timing, predictive encounter split screen, validation and open sound-asset/performance work.
+
+## 1.19.69 Combat Flow
+Use this as the new mainline. See `FightTab_1.19.69_QA.md` for the absolute precision cap, one-time diagonal introduction, shared camera, parry recovery, perfect timing MP3 and two-sided lab replay. Start PLAY_FIGHTTAB.bat. All peers require matching edition. Live human feel, audio audition, school hallway and target hardware still need validation.
+
+## 1.19.70 Kinetic Martial Arts
+Use this as the latest checkpoint. Read FightTab_1.19.70_QA.md. New Harrison independent normal/auto data is at end of moves.js, kineticCel in canary-anim.js, per-pulse contact keys and bounded impulse launch in fighter.js. Preserve existing E/Q controls, Combat Flow, and other fighters. Next: live playtest and polish each move, combo routing and spacing, tune multi-hit hitstun/escape, inspect echoes in CTF and measure 60 FPS on target hardware.
+
+## 1.19.72 — Athletic Combat
+Latest checkpoint. See FightTab_1.19.72_QA.md. Independent Harrison choreography, kick-led mediums, live gait entry and recovery blending. 308/308 tests pass. Prioritize testing max-speed and reversal transitions in actual play.
+
+## 1.19.73 — Combat Clarity
+Preserve context-sensitive rendering, no mechanics or animation changes. See QA and benchmark; hardware FPS and live multiplayer outstanding.
+
+## 1.19.79 — YOmotion Rock
+User supplied Kickstart My Heart (Mötley Crüe). Streaming proximity music in `docs/music/harrison-yomotion.mp3`, separate from decoded SFX bank. Retains existing YOmotion eligibility and fades, ducks standard score, keeps playback across 1.25s encounter gaps and resets outside match. 322/322 tests pass; isolated Chromium real MP3 playback check passes. See QA notes for verification limitations. Commercial recording; do not publicly distribute without appropriate rights.
+
+## 1.19.80 — Audible YOmotion
+
+Fix for reported missing Kickstart My Heart. The MP3 was present in 1.19.79. Native media element output now avoids the MediaElementSource routing path, resolves its URL relative to the document and omits the query string for file launches. The Node launcher supports streamed MP3 GET/HEAD and byte ranges. The score ducks only while media is playing. The active authoritative encounter is enough to retain the cue during braking/crossing. Offline single-player Harrison monitors the threatened target's cue; multiplayer keeps victim-only sound. No movement or combat changes. See the QA report for verification limitations.
+
+## 1.19.86 — Spatial Stress / Audible Vocals
+
+See FightTab_1.19.86_QA.md for the consolidated VFX, three distinct breaks, verse-entry music correction, validation and limitations. Continue from this build.
+
+
+# FightTab 1.19.88 — Weighted Choreography
+Base: 1.19.87 Shoulder Carry. No combat or physics values changed.
+
+- Rider pelvis and abdomen align to the live carrier shoulder skeleton, with bent hanging legs, lowered head and asymmetric arm placement. Both grip targets are derived from rider anatomy and solved through the existing fixed-length arm IK. The renderer shares one evaluated pose between carrier layers and draws the rider in a complete articulated layer. This is a presentation anchor; existing simulation collision positions remain unchanged.
+- Lifting blends from a standing rider into the load pose and adds knee compression for a stationary grounded carrier. Movement keeps distance-driven gait, continuous interpolation, slope-aware foot targets and original run/slide/air pose logic. Rider sway and struggle are bounded; no new movement stats or art.
+- Directional throw uses an interpolated heave/follow-through/recovery track; release remains immediate at the same gameplay frame. Dismount mechanics unchanged.
+- Removed two matching decorative foreground pillars in main hall and clubroom through the existing reviewed agent art pipeline. Legitimate walls, shafts, railings and stair supports retained. All 33 match and hub room instances rendered as static audit thumbnails, zero authored foreground pillars; full before/after and diagnostic maps for the two changed room scenes. The art preview passes packed JSON as script source to avoid slow Playwright nested argument serialization. No approval gate bypass.
+- 348/348 Node regression tests passed; Chromium grab/lift/run/jump/throw with Canary carrying Janny passed, no runtime errors. Inspected held pose and room thumbnails. See review/shoulder-carry and review/remove-foreground-pillars.
+- Not verified: every pairing/facing and slide/landing/throw animation at human play speed, live multiplayer, hardware FPS, Windows BAT, exhaustive interactive room traversal. Rider pose is not a full physical ragdoll.
+
+## Layered world — working notes for the next session
+- Roadmap: A (done) bathroom depth traversal + plan/validation; B second connected interior with a different tactical identity (add an entry to `FT.Layers.defs`, a builder like `bathroom()`, art via tools/art + aesthetic gate, an interior↔interior portal); C layer-2 ventilation with choreographed crawl, standing↔crawl transitions, carry limits, no fast-travel; D bots across layers, camera/perf polish, final package.
+- Portal rule: a.x must equal b.x. If a new space needs lateral offset, add a depth-walk lateral segment rather than breaking the rule.
+- Entry timing constants: FT.DEPTH_REACH=5, FT.DEPTH_WALK=7, FT.DEPTH_TICKS=14 (aperture). Tests reference them.
+- Pose: canary-anim.js depth block (yaw 82 → −78 walk-away, unwinds on emerge). Presentation: render.js beginDepth/drawDepth/depthPresence.
+- QA scripts used this checkpoint live in review/layered-world/qa/ (Playwright; serve docs/ on :8766).
