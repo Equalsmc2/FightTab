@@ -77,3 +77,6 @@ Each door can override any shared door rule or be Locked (`door.<set>.<id>.<fiel
 
 ## 1.30.1 — padlock art on locked doors
 Hand-placed pixel padlock (steel shackle, brass body, keyhole, contact shadow) under the handle of closed locked doors; checked in 5× captures from the real renderer on wood and burgundy doors, absent when unlocked or open. Tests 447/447. Art not yet reviewed by a person.
+
+## 1.31.0 — Creator Engine: per-ladder settings
+Each ladder or rope can have its own climb speed, grab distance (≥ 12), jump-off height and push (`ladder.<set>.<i>.<field>`, `FT.climbRule`), mirrored to its twin; grey rows show inherited shared values. No overrides = identical simulation (bot-match hash unchanged). Tests 449/449; Chromium script incl. live 2× climb, save/reload/reset; earlier scripts pass. Hub ladders not browser-tested. No human playtest.
