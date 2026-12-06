@@ -1,3 +1,12 @@
+## 1.46.0 — Rules (visual scripting)
+
+**Rules**: make the game react to what happens in a match without writing code. Each rule is a card with three blocks:
+- **WHEN**: a fighter is hit, KO'd, blocks, parries, lands, jumps, dashes, hits a wall, is knocked down, techs, throws; the flag is taken or captured; a fighter respawns; glass/wood shatters; attacks clash; every N seconds; the match starts.
+- **IF**: which character (anyone, Harrison, Canary or Janny), the one it happened to or the one who caused it, a minimum damage or speed, a chance %, and a wait between firings.
+- **THEN**: heal, hurt (never KOs), launch upward, push away, freeze, spawn an object above, play an effect, play a sound or show text, for that fighter, the other one, everyone or their opponents.
+
+Start from **＋ New rule** or an example (Lifesteal, Bouncy KOs, Book rain, Heavy landings, Parry praise). **▶ Test** runs a rule's action on your fighter at once, and the card glows each time its rule fires in play. Rules are saved like every other value (undo, A/B, Keep, Versions). They change the game, so online players need the same saved file.
+
 ## 1.45.0 — Audio Workshop
 
 The **Sounds** tab is now the **Audio Workshop**. Play, and every sound the game makes shows up under **Just heard**. Click one to edit it: volume, pitch, and **pitch variation** (how much each play differs; 0 = identical every time). ▶ on any of 70 game events (combat, movement, objects, specials, momentum, flag) plays exactly what the game plays and tells you which sound that was. A selected sound lists each recorded variant with its own ▶, length and placeholder source. **Project mix** sets the level of all effects, the music and the built-in synthesized sounds. Audio is presentation only: online players don't need to match it.
@@ -96,6 +105,7 @@ The bar under the tabs shows the selection with shortcuts (Character, Attack, Po
 - **Sprint look**: Harrison's four run profiles (lean, hip height, stride, arm swing…).
 - **World**: click platforms and walls to change their geometry; collision overlay; jump to any room.
 - **Physics**: object gravity/friction, material strength, breakable surfaces, drop/throw test bench.
+- **Rules**: visual scripting cards, WHEN event → IF conditions → THEN action, with example rules, ▶ Test, on/off and a live fire counter.
 - **VFX Workshop**: preview any event's effects on your fighter; amount/speed/size/shake/text multipliers for all effects and per event.
 - **Objects**: the selected object's **Placement** (start spot, mirror, duplicate, delete, back to the code default spot), deleted level objects with Restore, **＋ Add** for the chosen kind, then every kind of physical object (weight, durability, bounciness, friction) with how many are in the match.
 - **Doors & ladders**: the selected door's live state (Open it / Repair) and its own values (This door only, Locked), the selected ladder's or rope's own values, doors / ladders with their own values, shared door rules, climbing rules.

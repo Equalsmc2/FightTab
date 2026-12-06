@@ -1,3 +1,38 @@
+# FightTab 1.46.0 | Rules (visual scripting)
+
+## Completed
+- New `docs/js/script.js` (`FT.Script`), loaded after sim.js and in `tests/load.cjs`.
+  - Rules are `script.<rN>.<field>` numbers: on, when, who, side, min, chance, every, cool, do, amt, to, kind, fx, snd, msg. Tables: `WHEN` (18 triggers), `DO` (10 actions), `FX`, `MSG`.
+  - `World.step` ends with `FT.Script?.run(this)`. It returns at once unless a rule is on.
+  - Rules react only to events the game produced on that tick (never to `script:true` events, so no loops).
+  - Chance is a hash of seed, tick, rule number and event index (never `World.rng` or Math.random), so matches stay reproducible and online peers agree. Cooldowns live on the World (`w.scriptLast`).
+  - "Hurt" never KOs (hp ≥ 1); heal caps at the character's max hp.
+  - Effects use real event types marked `script:true`. Text is a new `scripttext` event (render.js pop) and sound is `scriptsound` (audio.js plays the sample key).
+- Tuning root `script` (also accepted by `tools/serve.mjs`). Rules are created on first access by `FT.Script.ensure` (ids `r1..r999` only; unknown fields are rejected). Reset returns a field to its default; a rule with every field reset is inactive and disappears from the tab.
+- **Rules** tab: cards with WHEN (purple), IF (green) and THEN (orange) blocks.
+  - Each control is a dropdown or number writing one path through setExp. Creating and deleting a rule are single undo steps (`setMany`).
+  - Five examples, on/off, ▶ Test (`FT.Script.test` on your fighter; its presentation events go straight to the renderer and audio), and a live "fired N×" counter that glows on fire.
+- Changes → Open jumps to Rules for script paths.
+
+## Verification (Linux, Node 22, headless Chromium)
+- 501/501 tests. New `tests/creator-script.test.cjs` (6 tests):
+  - path creation and validation, reset to inactive;
+  - lifesteal conditions (min damage, character, side) and the heal cap;
+  - hurt never KOs, freeze;
+  - no loops on a rule's own events; deterministic chance (same seed, same result, 0 < chance-50 count < all); cooldown;
+  - an inactive rule leaves the simulation identical;
+  - spawn creates the chosen object; text emits `scripttext`.
+- Pose, live-pose and sim hashes are unchanged; simhash now loads script.js.
+- Bot match (4 hard bots, seed 4, 6000 ticks) with Lifesteal (Harrison), a KO text rule and a 50% heavy-landing slam: they fired 6, 1 and 14 times, and two runs are identical.
+- `creator-browser.mjs` passes, extended with: Lifesteal example, amount 4, ▶ Test fires, and the rule is present after save and reload.
+- Playwright: a Book rain timer rule set to every 1 s spawned 4 books in 2.3 s with the counter showing "fired 4×". ▶ Test of a text rule popped "COMBO!". Undo, toggle and delete work. Capture `rules_tab.png`.
+
+## Limitations (honest)
+- One action per rule. Chain effects with several rules on the same WHEN.
+- Fixed lists: the text messages (8), effects (8) and targets. No variables, counters or custom text yet (the tuning file holds numbers only).
+- Cooldowns (`w.scriptLast`) reset each match.
+- Gameplay rules change matches: keep them off (or remove them) before online play unless every player has the same file.
+
 # FightTab 1.45.0 | Audio Workshop
 
 ## Completed

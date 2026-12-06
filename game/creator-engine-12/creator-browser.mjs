@@ -137,11 +137,21 @@ try {
   await js('(()=>{const x=document.querySelector('+JSON.stringify(vsel2)+');x.value=0;x.dispatchEvent(new Event("input",{bubbles:true}));})()');
   await js('(()=>{const x=document.querySelector(\'.ce-row[data-path="audiomix.sfx"] input[type=number]\');x.value=0.8;x.dispatchEvent(new Event("input",{bubbles:true}));})()');
   assert.equal(await js('FT.SoundTuning.block.vary'),0);assert.equal(await js('FT.AudioMix.sfx'),0.8);
+  // Rules (visual scripting): add the Lifesteal example, test it on the live fighter, change its amount.
+  await click('[data-tab="rules"]');
+  await click('[data-a="rulerecipe"][data-i="0"]');
+  await until(()=>js('!!document.querySelector(\'.ce-rule[data-rule="r1"]\')'),'rule card');
+  assert.equal(await js('FT.Script.RULES.r1.on'),1);
+  await js('(()=>{const x=document.querySelector(\'[data-rp="script.r1.amt"]\');x.value=4;x.dispatchEvent(new Event("change",{bubbles:true}));})()');
+  assert.equal(await js('FT.Script.RULES.r1.amt'),4);
+  await js('(()=>{const f=FT.Game.world.fighters.find(q=>q.id===FT.Game.me?.()?.id)||FT.Game.world.fighters[0];f.hp=40;})()');
+  await click('[data-a="ruletest"][data-id="r1"]');
+  assert.ok(await js('FT.Script.fired.r1?.n>=1'),'rule fired');
   await button('save');const file=path.join(serverDir,'docs','data','tuning.js');
   await until(async()=>(await readFile(file,'utf8')).includes(p),'persisted tuning');
   const oldLoads=loads;await cmd('Page.reload',{ignoreCache:true});await until(()=>loads>oldLoads,'new document');await until(()=>js('globalThis.FT?.Tuning?.get('+JSON.stringify(p)+')===37'),'fresh runtime');
-  assert.deepEqual(await group(),[37,37]);assert.equal(await js('FT.Tuning.get("anim.actionExtra.janny.5L.r0.pose.lean")'),41);assert.equal(await js('FT.Tuning.get("anim.actionExtra.dummy.5H.w0.pose.lean")'),43);assert.equal(await js('FT.Tuning.get("anim.lib.RUN_CYCLE.3.lean")'),48);assert.equal(await js('FT.CampusSet.match.plats[FT.CampusSet.match.plats.findIndex(q=>q.kind==="trophy")].y0'),-210);assert.equal(await js('FT.PHYS.gravity'),0.45);assert.equal(await js('FT.VFXTuning.shatter.amount'),3);assert.equal(await js('FT.AudioMix.sfx'),0.8);assert.equal(await js('FT.SoundTuning.block.vary'),0);assert.equal(await js('FT.MaleArt.palettes.northfield.T'),'#2e8b57');assert.deepEqual(errors,[]);
-  console.log('PASS: real Chromium practice, five added keys, duplicate, copy, multi-paste, undo/redo, A/B, attack, Actions tab library pose edit on the live renderer, Look colour edit, Assets thumbnails, World platform edit with mirrored twin, Physics gravity + drop test bench, VFX Workshop preview + particle multiplier, Audio Workshop event preview + variation + project mix, disk save, fresh reload. No uncaught page errors.');
+  assert.deepEqual(await group(),[37,37]);assert.equal(await js('FT.Tuning.get("anim.actionExtra.janny.5L.r0.pose.lean")'),41);assert.equal(await js('FT.Tuning.get("anim.actionExtra.dummy.5H.w0.pose.lean")'),43);assert.equal(await js('FT.Tuning.get("anim.lib.RUN_CYCLE.3.lean")'),48);assert.equal(await js('FT.CampusSet.match.plats[FT.CampusSet.match.plats.findIndex(q=>q.kind==="trophy")].y0'),-210);assert.equal(await js('FT.PHYS.gravity'),0.45);assert.equal(await js('FT.VFXTuning.shatter.amount'),3);assert.equal(await js('FT.AudioMix.sfx'),0.8);assert.equal(await js('FT.Script.RULES.r1.on'),1);assert.equal(await js('FT.Script.RULES.r1.amt'),4);assert.equal(await js('FT.SoundTuning.block.vary'),0);assert.equal(await js('FT.MaleArt.palettes.northfield.T'),'#2e8b57');assert.deepEqual(errors,[]);
+  console.log('PASS: real Chromium practice, five added keys, duplicate, copy, multi-paste, undo/redo, A/B, attack, Actions tab library pose edit on the live renderer, Look colour edit, Assets thumbnails, World platform edit with mirrored twin, Physics gravity + drop test bench, VFX Workshop preview + particle multiplier, Audio Workshop event preview + variation + project mix, Rules example rule added, edited and test-fired, disk save, fresh reload. No uncaught page errors.');
 }catch(error){console.error('Page errors:',errors);throw error;}finally{
   socket?.close();
   for(const child of children.reverse())if(child.exitCode===null){const exited=once(child,'exit');child.kill();await Promise.race([exited,delay(3000)]);}
