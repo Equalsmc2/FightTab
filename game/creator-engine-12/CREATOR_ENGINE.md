@@ -1,3 +1,7 @@
+## 1.43.0 — Physics
+
+**Physics**: how loose objects fall and slide (gravity, maximum fall speed, floor friction, grip on spills), how hard an impact must be to damage each material, and to break windows, skylights and floors. Try values with the **test bench**: Drop or Throw any object next to your fighter (test objects are never saved).
+
 ## 1.42.0 — World: level geometry
 
 Open **World** and click a platform or a wall in the game. Change where its ends are with the sliders. Fighters, objects and bots stand on the new surface at once, and the mirrored twin on the other school follows. **Show collision geometry** draws every surface (yellow) and block (blue). **Rooms → Go there** moves your fighter to any room. Most platform art is room decoration and stays put: the overlay shows the real surface.
@@ -83,6 +87,7 @@ The bar under the tabs shows the selection with shortcuts (Character, Attack, Po
 - **Assets**: catalogue of object/character/room art and sounds, with links to the editing tools.
 - **Sprint look**: Harrison's four run profiles (lean, hip height, stride, arm swing…).
 - **World**: click platforms and walls to change their geometry; collision overlay; jump to any room.
+- **Physics**: object gravity/friction, material strength, breakable surfaces, drop/throw test bench.
 - **Objects**: the selected object's **Placement** (start spot, mirror, duplicate, delete, back to the code default spot), deleted level objects with Restore, **＋ Add** for the chosen kind, then every kind of physical object (weight, durability, bounciness, friction) with how many are in the match.
 - **Doors & ladders**: the selected door's live state (Open it / Repair) and its own values (This door only, Locked), the selected ladder's or rope's own values, doors / ladders with their own values, shared door rules, climbing rules.
 - **Sounds**: volume and pitch per sound, with a ▶ preview.

@@ -106,11 +106,19 @@ try {
   await js('(()=>{const x=document.querySelector('+JSON.stringify(gsel)+');x.value='+(py-60)+';x.dispatchEvent(new Event("input",{bubbles:true}));})()');
   assert.equal(await js('FT.Game.world.staticPlats['+pi+'].y0'),py-60);
   assert.ok(await js('Object.keys(FT.Creator.state.exp).filter(p=>p.startsWith("plat.match.")).length===2'),'twin platform edited');
+  // Physics tab: object gravity edit and the drop test bench.
+  await click('[data-tab="physics"]');
+  const gsel2='.ce-row[data-path="physics.gravity"] input[type=number]';
+  await until(()=>js('!!document.querySelector('+JSON.stringify(gsel2)+')'),'physics row');
+  await js('(()=>{const x=document.querySelector('+JSON.stringify(gsel2)+');x.value=0.45;x.dispatchEvent(new Event("input",{bubbles:true}));})()');
+  assert.equal(await js('FT.PHYS.gravity'),0.45);
+  await button('tdrop');assert.equal(await js('FT.Game.world.props.filter(p=>p.editorTest).length'),1);
+  await button('tclear');assert.equal(await js('FT.Game.world.props.filter(p=>p.editorTest).length'),0);
   await button('save');const file=path.join(serverDir,'docs','data','tuning.js');
   await until(async()=>(await readFile(file,'utf8')).includes(p),'persisted tuning');
   const oldLoads=loads;await cmd('Page.reload',{ignoreCache:true});await until(()=>loads>oldLoads,'new document');await until(()=>js('globalThis.FT?.Tuning?.get('+JSON.stringify(p)+')===37'),'fresh runtime');
-  assert.deepEqual(await group(),[37,37]);assert.equal(await js('FT.Tuning.get("anim.actionExtra.janny.5L.r0.pose.lean")'),41);assert.equal(await js('FT.Tuning.get("anim.actionExtra.dummy.5H.w0.pose.lean")'),43);assert.equal(await js('FT.Tuning.get("anim.lib.RUN_CYCLE.3.lean")'),48);assert.equal(await js('FT.CampusSet.match.plats[FT.CampusSet.match.plats.findIndex(q=>q.kind==="trophy")].y0'),-210);assert.equal(await js('FT.MaleArt.palettes.northfield.T'),'#2e8b57');assert.deepEqual(errors,[]);
-  console.log('PASS: real Chromium practice, five added keys, duplicate, copy, multi-paste, undo/redo, A/B, attack, Actions tab library pose edit on the live renderer, Look colour edit, Assets thumbnails, World platform edit with mirrored twin, disk save, fresh reload. No uncaught page errors.');
+  assert.deepEqual(await group(),[37,37]);assert.equal(await js('FT.Tuning.get("anim.actionExtra.janny.5L.r0.pose.lean")'),41);assert.equal(await js('FT.Tuning.get("anim.actionExtra.dummy.5H.w0.pose.lean")'),43);assert.equal(await js('FT.Tuning.get("anim.lib.RUN_CYCLE.3.lean")'),48);assert.equal(await js('FT.CampusSet.match.plats[FT.CampusSet.match.plats.findIndex(q=>q.kind==="trophy")].y0'),-210);assert.equal(await js('FT.PHYS.gravity'),0.45);assert.equal(await js('FT.MaleArt.palettes.northfield.T'),'#2e8b57');assert.deepEqual(errors,[]);
+  console.log('PASS: real Chromium practice, five added keys, duplicate, copy, multi-paste, undo/redo, A/B, attack, Actions tab library pose edit on the live renderer, Look colour edit, Assets thumbnails, World platform edit with mirrored twin, Physics gravity + drop test bench, disk save, fresh reload. No uncaught page errors.');
 }catch(error){console.error('Page errors:',errors);throw error;}finally{
   socket?.close();
   for(const child of children.reverse())if(child.exitCode===null){const exited=once(child,'exit');child.kill();await Promise.race([exited,delay(3000)]);}

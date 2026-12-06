@@ -1,3 +1,29 @@
+# FightTab 1.43.0 | Physics authoring
+
+## Completed
+- `sim.js`: loose-object motion literals moved into `FT.PHYS` = { gravity .6, ledGravity .42, maxFall 16, slide .5, slideBase .02, spillGrip .15 }, with the same numbers. `STRENGTH` (per-material damage threshold) and `BREAK_STR` (window/skylight/floor) are exported as `FT.STRENGTH` / `FT.BREAK_STR`.
+- New tuning roots, accepted by `tools/serve.mjs`: `physics.<field>`, `material.<mat>`, `breakable.<window|skylight|floor>`.
+- **Physics** tab:
+  - Object motion, material strength and breakable surfaces as sliders, with links to Objects (per-kind mass/durability/bounce/friction) and Character (fighter gravity/jumps).
+  - **Test bench**: pick any object kind, then **Drop** it 300 px above your fighter or **Throw** it forward at a chosen speed. Test objects exist only in the running match and are never saved; **Clear test objects** removes them.
+- The value help now names the source table for every new root: anim.lib, look, plat/solid, physics, material and breakable.
+
+## Verification (Linux, Node 22, headless Chromium)
+- 488/488 tests. New `tests/creator-physics.test.cjs`:
+  - paths read the simulation tables;
+  - lowering object gravity makes a dropped book fall more than 1.5× longer, and reset gives the exact original landing tick;
+  - material threshold set/reset.
+- **Simulation equivalence:** new `simhash` (scratch tool) hashes fighters plus every object's position, velocity, angle, hp and dead flag every 5 ticks over 3 seeded 4-bot rivalry matches × 4000 ticks. Pristine 1.39.0 and this build both give `764a3360b45385497f1568ee4c368741593ecb40bf695a3501c095bf3fb6576d`. Pose hashes are also unchanged.
+- `creator-browser.mjs` passes, extended with:
+  - gravity edit, drop test object, clear;
+  - gravity saved and present after reload.
+- Playwright: a dropped book lands in 28 ticks at default gravity and 58 at 0.15. Clear and undo work. Capture `physics_tab.png`.
+
+## Limitations (honest)
+- Fighter knockback and hitstun formulas, wall-bounce, the momentum (wood) system's internal constants, and the carry/throw release speeds are still in code. Per-character values in the Character tab cover the common ones.
+- Physics values change the simulation: online players need identical `docs/data/tuning.js`, as with every gameplay value.
+- Breakable-floor and skylight strengths apply when an impact is checked; already-broken surfaces stay broken until the match restarts.
+
 # FightTab 1.42.0 | World construction: level geometry editing
 
 ## Completed
