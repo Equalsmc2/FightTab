@@ -71,3 +71,6 @@ Drag placed objects to a new start spot (rests on floors, platforms, desk tops);
 
 ## 1.29.0 — Creator Engine: doors and ladders
 Doors, ladders and ropes are clickable; new Doors & ladders tab (live door state, Open it / Repair, door rules `doors.*`, climbing rules `climb.*` + per-fighter climb speed). Constants hoisted to FT.DOOR / FT.CLIMB with identical simulation (4 bot matches × 9000 frames hash-equal, doors and ladders exercised). Tests 444/444; Chromium script incl. save/reload; earlier scripts still pass. Moving/adding doors or ladders not supported. No human playtest.
+
+## 1.30.0 — Creator Engine: per-door settings
+Each door can override any shared door rule or be Locked (`door.<set>.<id>.<field>`, `FT.doorRule`); mirrored to the twin door; grey rows show inherited shared values. Locked: hand opening shows LOCKED, slams/hits still break it, bots break through. No overrides = identical simulation (bot-match hash unchanged). Tests 447/447; Chromium script incl. save/reload/unlock; earlier scripts pass. No padlock art. No human playtest.
