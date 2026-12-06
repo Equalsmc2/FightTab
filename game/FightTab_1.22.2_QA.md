@@ -74,3 +74,6 @@ Doors, ladders and ropes are clickable; new Doors & ladders tab (live door state
 
 ## 1.30.0 — Creator Engine: per-door settings
 Each door can override any shared door rule or be Locked (`door.<set>.<id>.<field>`, `FT.doorRule`); mirrored to the twin door; grey rows show inherited shared values. Locked: hand opening shows LOCKED, slams/hits still break it, bots break through. No overrides = identical simulation (bot-match hash unchanged). Tests 447/447; Chromium script incl. save/reload/unlock; earlier scripts pass. No padlock art. No human playtest.
+
+## 1.30.1 — padlock art on locked doors
+Hand-placed pixel padlock (steel shackle, brass body, keyhole, contact shadow) under the handle of closed locked doors; checked in 5× captures from the real renderer on wood and burgundy doors, absent when unlocked or open. Tests 447/447. Art not yet reviewed by a person.
