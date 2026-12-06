@@ -53,3 +53,6 @@ Driven by two owner screen recordings (hub walk + Athletics track; Practice-mode
 
 ## 1.23.0 — Creator Engine, Milestone 1 (Quick Edit)
 Play-first tuning dock (`?creator=1` / `CREATOR_ENGINE.bat`), canonical `docs/data/tuning.js`, protected values locked and enforced by tests. Tests 433/433. Browser acceptance by Playwright in Chromium (live run speed 6→9, A/B, 5L knockback on all 12 pulses, try it, undo/redo, sound, protect, variant, save→reload, history). Normal game loads with no editor code and no page errors. Not done: pose/keyframe editing, viewport click-select, props/environment; no human playtest; Windows BAT not run. Docs and screenshots: `game/creator-engine-1/`.
+
+## 1.24.0 — Creator Engine, Milestone 2 (Pose editing)
+Harrison's attack key poses are data (`HARRISON_KEYS`, path `anim.harrison.*`), output proven identical over 7,052 frames. Poses tab: freeze on any key/frame in the real game, live magnifier, timeline/loop/step, sculpt sliders, IK reach warning, shared-style notice. Tests 437/437. Chromium acceptance by script (see CONTINUATION). Not done: onion skin, limb drag handles, key timing, Canary/specials. No human playtest.
