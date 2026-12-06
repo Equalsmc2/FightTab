@@ -68,3 +68,6 @@ Drag placed objects to a new start spot (rests on floors, platforms, desk tops);
 
 ## 1.28.0 — Creator Engine: add, duplicate and delete objects
 ＋ Add in front of you, Ctrl+D duplicate, Delete key, Restore list; mirrored on the other school; paths `place.<set>.<i>.off` and `place.<set>.new.<kind>.<variant>.<n>.<x|y>`. Tests 441/441. Chromium script: delete/undo/redo/restore, add + drag + duplicate + delete, A/B, save -> reload keeps additions and deletions, removing everything + save -> empty file; no page errors. Hub not browser-tested. No human playtest.
+
+## 1.29.0 — Creator Engine: doors and ladders
+Doors, ladders and ropes are clickable; new Doors & ladders tab (live door state, Open it / Repair, door rules `doors.*`, climbing rules `climb.*` + per-fighter climb speed). Constants hoisted to FT.DOOR / FT.CLIMB with identical simulation (4 bot matches × 9000 frames hash-equal, doors and ladders exercised). Tests 444/444; Chromium script incl. save/reload; earlier scripts still pass. Moving/adding doors or ladders not supported. No human playtest.
