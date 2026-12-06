@@ -1,0 +1,102 @@
+# FightTab Creator Engine — Quick Edit + Pose editing (Milestones 1–2)
+
+The Creator Engine is the real game with an editor dock attached. You play, pause, change a value, and feel the change immediately, without reloading. Changes start as **experiments**; nothing touches your project until you press **Save**.
+
+## Quick start (5 minutes)
+
+1. Double-click **`CREATOR_ENGINE.bat`** (needs Node 18+, same as `PLAY_FIGHTTAB.bat`). Your browser opens the game with the dock on the right.
+   - Without the BAT: `node tools/serve.mjs --open --creator`, or open `docs/index.html?creator=1` (opening the file directly works, but **Save** then downloads a file instead of writing the project).
+2. Click **Practice (Harrison)** in the dock. Run around and attack.
+3. Open the **Character** tab, find **Run speed**, drag the slider. Keep running: the new speed is live.
+4. Press **F8** to flip between **A** (saved values) and **B** (your experiment). The badge bottom-left says which one you're feeling.
+5. Do an attack (for example 5L). The dock shows **Last attack: 5L**; click it to jump to that attack's values. Change **Knockback**, press **▶ Try it**.
+6. Don't like it? **Ctrl+Z** (undo), **↺** (back to saved), **⌂** (back to the code default) or **Discard**. Like it? **Ctrl+S** / **Save**.
+
+## Keys
+
+| Key | What it does |
+|---|---|
+| F2 | Show / hide the dock |
+| F6 | Pause / resume the match |
+| F7 | Advance one frame (while paused) |
+| F8 | A/B: saved values vs your experiment |
+| Ctrl+Z / Ctrl+Y | Undo / redo value changes |
+| Ctrl+S | Save experiments to the project |
+| Enter / Esc | Leave a number box (game keys work again) |
+
+The speed menu (1×, ½×, ¼×, 2×…) slows the match for close inspection.
+
+## What the colours mean
+
+- **Amber stripe**: an unsaved experiment.
+- **Blue stripe**: a saved project value (differs from the code default).
+- **Grey + 🔒**: protected. You must click **Unlock** before it can change.
+- Header: “All saved” or “N unsaved experiments”.
+
+## Tabs
+
+- **Character**: movement, jumping/air, dashes and dodge, body (mass, health), and Harrison's momentum system.
+- **Attacks**: pick an attack; timing (startup/active/recovery/level), on-hit (damage, hitstun, blockstun, knockback) and hitbox. For barrages, one slider moves every pulse by the same amount, keeping their differences.
+- **Poses** (Milestone 2): Harrison's attack key poses. See below.
+- **Sprint look**: Harrison's four run profiles (lean, hip height, stride, arm swing…).
+- **Sounds**: volume and pitch per sound, with a ▶ preview.
+- **Changes**: everything that differs from code defaults, experiments first, with tags.
+- **Versions**: variants you kept with **★ Keep variant**, and the automatic history of saves. **Load as experiment** brings an old version back without overwriting anything.
+- **?**: this guide in short.
+
+## Pose editing (Harrison's attacks)
+
+Every Harrison attack is built from five hand-authored key poses: **1 Load** (wind-up), **2 Chamber**, **3 Contact**, **4 Follow-through**, **5 Recovery**. The game blends between them with uneven timing (fast strike, held contact).
+
+1. Start Practice, do an attack, open **Poses**, click **Last attack** (or pick one from the list).
+2. Harrison freezes on the **Contact** key in the real game (the game pauses). The **magnifier** at the top of the tab shows him enlarged, pixel for pixel; pick 2×–6×.
+3. Click another key, drag the **timeline** (or ◀ ▶ / F7) to see any in-between frame, or **⟳ Loop** to watch the motion at ¼×, ½× or 1×.
+4. **Drag the joints** in the magnifier: the **square** is the pelvis (height and weight shift), the **diamond** is the chest (spine lean), the **circles** are the hands and feet. The pose is solved so the joint lands under your cursor; limbs never stretch, so a hand stops when the arm is fully straight. One drag is one undo step.
+   **Onion skin** shows the previous key in **blue** and the next key in **orange** behind Harrison, taken from the real game render (Harrison flickers for a moment in the main view while they are captured). Handles and onion skin each have an on/off box above the magnifier.
+5. Fine-tune with the sliders: **Body** (pelvis height and shift, spine lean, body turn, shoulder turn, head), **Arms**, **Legs**, **Foot targets**. Limb angles: 0 hangs straight down, 90 points forward, 180 points up, negative goes behind the body.
+6. **▶ Try it** performs the attack for real. **F8** compares with the saved poses. Save as usual.
+
+Things to know:
+- Several attacks share one set of poses (for example the punch “drive” poses are used by 6L, 5H, 6H, jH, acL3, acH3, j6L and j6H). The tab lists them: an edit changes all of them.
+- Barrages (5L, 2L, 5M…) mirror the keys on alternate pulses and add a high/low pattern automatically.
+- **⚠ foot can't reach its target**: the leg is too short for that foot position, so the foot will slide. Bring the target closer or lower the pelvis.
+- The tab only shows values that can change the pose you are editing: on the ground the legs follow the foot targets (IK), so leg angles appear only for kicks used in the air; air punches tuck the legs; barrage strikes lock the striking arm straight on the contact and follow-through keys.
+- Leaving the tab, pressing **Stop holding** or unpausing puts Harrison back exactly as he was.
+
+## Tags and protection
+
+Every changed value can carry a tag: Manually authored, AI-assisted, Experimental, Intentional (keep even if odd), **Protected**, Under investigation, Known destructive bug. Protected values are pinned in the saved file (`lock`) and the project tests fail if anyone — including an AI agent — changes one without you unlocking it in the editor.
+
+## Where your work lives
+
+- Saved values: **`docs/data/tuning.js`** (plain, readable, committed with the game). The normal game loads it too, so saved changes ship.
+- Every save also writes a copy to `docs/data/history/` (last 60 saves).
+- Unsaved experiments are kept in the browser only as crash recovery; on the next launch you're asked whether to restore them. Save to keep them.
+
+## Supported workflows (verified in a real browser)
+
+- Change movement/jump/dash values during play and feel them without reloading.
+- Inspect the last attack used and change its frame data, damage, stun, knockback and hitbox; replay it with ▶ Try it.
+- Change Harrison's sprint look while running.
+- Change a sound's volume/pitch and preview it.
+- Freeze Harrison on any key or frame of an attack, magnified, sculpt the key and see it immediately; loop, step, try it; save and reload with the pose kept.
+- Drag the pelvis, chest, hands and feet in the magnifier with onion skin of the neighbouring keys; undo a drag in one step.
+- A/B between saved and experiment; undo/redo; reset to saved or code default.
+- Save to the project file; reload and keep the values; save history and load an old save as an experiment; keep named variants.
+- Tag values; protect values against later changes.
+- Pause, frame-step and slow motion.
+
+## Known limitations
+
+- Pose editing covers Harrison's attack keys only. Canary's attacks, Harrison's specials/momentum moves, locomotion other than the sprint profiles, and key **timing** (when each key happens) are still code.
+- Handles appear only on an exact key (not on in-between frames or while looping). Elbows and knees have no handles of their own: they follow the hand/foot (two-bone solve) or their sliders.
+- Onion skin ghosts are captured when you pick a key or change the zoom; they are hidden while looping.
+- You can't add or remove keys; each attack has the five authored ones.
+- The magnifier copies the screen, so it shows what the camera sees (it follows your fighter).
+- You select things through the dock (fighter, attack list, last-attack chip), not by clicking fighters or objects in the scene.
+- Props, environment objects, stages and visual scripting are not editable yet.
+- Canary's hitboxes come from her animation, so the Hitbox group is hidden for her attacks.
+- The dock covers the right side of the screen (drag its left edge to resize, F2 to hide).
+- Online play: both players need the same `docs/data/tuning.js` or the simulation will differ.
+- `CREATOR_ENGINE.bat` was written for Windows but tested only from Linux (`node tools/serve.mjs --creator`).
+- Nothing here has been human-playtested yet; values were verified by script in Chromium.

@@ -56,3 +56,6 @@ Play-first tuning dock (`?creator=1` / `CREATOR_ENGINE.bat`), canonical `docs/da
 
 ## 1.24.0 — Creator Engine, Milestone 2 (Pose editing)
 Harrison's attack key poses are data (`HARRISON_KEYS`, path `anim.harrison.*`), output proven identical over 7,052 frames. Poses tab: freeze on any key/frame in the real game, live magnifier, timeline/loop/step, sculpt sliders, IK reach warning, shared-style notice. Tests 437/437. Chromium acceptance by script (see CONTINUATION). Not done: onion skin, limb drag handles, key timing, Canary/specials. No human playtest.
+
+## 1.25.0 — Creator Engine: onion skin + drag joints
+Onion skin (prev key blue / next key orange) captured from the real renderer; drag pelvis/chest/hands/feet in the magnifier (solver through the real pose pipeline, one undo step per drag). Fixed Milestone 2 sliders that had no effect (punch/ground-kick leg angles, barrage contact elbow, air-only round kick feet); a test now proves every exposed pose value is live. Tests 438/438. Chromium script: drags land within ~2 magnifier px (hand stops at full arm reach), undo/redo batch, air kick drag, onion on all 5 keys, no page errors. No human playtest.
