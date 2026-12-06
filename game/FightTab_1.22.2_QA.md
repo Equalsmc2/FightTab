@@ -62,3 +62,6 @@ Onion skin (prev key blue / next key orange) captured from the real renderer; dr
 
 ## 1.26.0 — Creator Engine: click to select in the game
 Hover outlines fighters and physical objects; click opens the attack in progress, the character's values, or the new Objects tab (`props.<kind>.<mass|hp|bounce|friction>`, applied to objects already in the room). Tests 439/439. Chromium script: opponent -> Canary Character; trash can -> Objects, weight 5 -> 25 on the live object, A/B and undo restore 5; paused Harrison 5H -> Attacks 5H -> Pose shortcut holds the key; empty click clears; normal and creator smoke without page errors. Not done: doors/ladders/rooms, object size/placement, exact sprite outlines. No human playtest.
+
+## 1.27.0 — Creator Engine: drag objects in the game
+Drag placed objects to a new start spot (rests on floors, platforms, desk tops); `place.<match|hub>.<i>.<x|y>`, mirrored twin on the other school by default; undo/A-B/Save/reload/reset verified in Chromium by script. Fixed: saving Object values (`props.*`) failed with HTTP 400 in 1.26.0 (server path whitelist); now tested. Tests 440/440. Hub placement not browser-tested. No human playtest.
