@@ -1,3 +1,30 @@
+## 1.48.0 — Integration and testing
+
+All nine roadmap areas now have a working first version in one editor. This version checks they work together and adds one QA command.
+
+**Map of the Creator Engine** (all values live in `docs/data/tuning.js`; every tab shares undo/redo, A/B, Keep, Versions, Changes → Open and Save):
+
+| Tab | Data paths | Source | Changes the game? |
+|---|---|---|---|
+| Character, Attacks | `fighters.<c>.*`, `fighters.<c>.moves.*` | moves.js | yes |
+| Poses | `anim.harrison/canary/attack.*`, `anim.*Time/Ease/Extra/Original.*` | canary-anim.js | look only |
+| Actions | `anim.lib.*` | canary-anim.js POSE_LIBRARY | look only |
+| Look | `look.*` | canary-art.js, new-girl-art.js | look only |
+| Sprint look | `anim.harrisonRun.*` | canary-anim.js | look only |
+| World | `plat.*`, `solid.*` | campus.js, hub-world.js | yes |
+| Objects | `props.*`, `place.*` | sim.js KINDS, layouts | yes |
+| Physics | `physics.*`, `material.*`, `breakable.*` | sim.js | yes |
+| Doors & ladders | `doors.*`, `door.*`, `climb.*`, `ladder.*` | util.js, layouts | yes |
+| Audio Workshop | `sound.*`, `audiomix.*` | audio.js | no |
+| VFX Workshop | `effects.*`, `vfx.*` (lenses) | render.js, supernatural.js | no |
+| Rules | `script.*` | script.js | yes |
+| Abilities | `fighters.canary.stop.*`, `fighters.canary.specials.*`, `fighters.dummy.wood.*` | moves.js | yes |
+| Assets | (catalogue, links to Art Studio and the other tools) | | |
+
+"Changes the game" values must match for online play (everyone needs the same `docs/data/tuning.js`); look-only and audio/VFX values don't.
+
+**One QA command**, from the FightTab folder: `bash tools/qa/creator-all.sh` runs all unit tests, three equivalence hashes (authored poses, live poses, simulation, which must not change while values are at their defaults), checks the data file, and runs the real-browser test. `SKIP_BROWSER=1` skips the browser part.
+
 ## 1.47.0 — Abilities (supernatural powers)
 
 **Abilities**: every supernatural power and special in one tab, with sliders:

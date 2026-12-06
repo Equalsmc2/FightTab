@@ -153,11 +153,32 @@ try {
   await until(()=>js('!!document.querySelector('+JSON.stringify(asel)+')'),'ability row');
   await js('(()=>{const x=document.querySelector('+JSON.stringify(asel)+');x.value=15;x.dispatchEvent(new Event("input",{bubbles:true}));})()');
   assert.equal(await js('FT.fighters.dummy.specials.counter.w'),15);
+  // Integration sweep: every tab renders without page errors, and one value per tuning root goes through
+  // set, A/B, Changes, undo and redo exactly; everything is undone again before saving.
+  for(const t of await js('[...new Set([...document.querySelectorAll("[data-tab]")].map(b=>b.dataset.tab))]')){
+    const before=errors.length;await click('[data-tab="'+t+'"]');
+    assert.ok(await js('document.querySelector(".ce-body").textContent.trim().length>0'),'tab '+t+' empty');assert.equal(errors.length,before,'errors on tab '+t);
+  }
+  const roots=['fighters.dummy.jump','anim.lib.RUN_CYCLE.2.lean','look.harrison.suncrest.T','plat.match.3.y0','physics.slide','material.glass','breakable.floor','effects.hit.amount','sound.parry.gain','audiomix.music','script.r9.on','fighters.canary.specials.led.dmg','props.book.mass','doors.hp'];
+  const sweep=await js(`(()=>{const C=FT.Creator,T=FT.Tuning,ps=${JSON.stringify(roots)},d=ps.map(q=>T.get(q)),v=ps.map((q,i)=>q.startsWith('look.')?0x123456:q.startsWith('script.')?1:+(d[i]*1.1+1).toFixed(3));
+    const now=()=>ps.map(q=>T.get(q)),same=(a,b)=>a.every((x,i)=>Math.abs(x-b[i])<1e-6),n0=C.state.undo.length;
+    ps.forEach((q,i)=>C.setExp(q,v[i]));const r={set:same(now(),v)};
+    return {...r,d,v,n:C.state.undo.length-n0};})()`);
+  assert.ok(sweep.set,'all roots set');assert.equal(sweep.n,roots.length,'one undo step per root');
+  await button('ab');assert.ok(await js(`(${JSON.stringify(roots)}).every(q=>{const C=FT.Creator.state,want=q in C.saved.values?C.saved.values[q]:FT.Tuning.original(q);return Math.abs(FT.Tuning.get(q)-want)<1e-6;})`),'view A = saved or code values');
+  await button('ab');
+  await click('[data-tab="changes"]');assert.ok(await js(`(${JSON.stringify(roots)}).every(q=>document.querySelector('[data-a="goto"][data-p="'+q+'"]'))`),'Changes lists every root');
+  for(const q of roots){await click('[data-tab="changes"]');await click('[data-a="goto"][data-p="'+q+'"]');assert.ok(await js(`!!document.querySelector('.ce-row[data-path="${q}"], [data-rp="${q}"]')`),'Open '+q);}
+  for(const _ of roots)await button('undo');
+  assert.ok(await js(`(${JSON.stringify(roots)}).every((q,i)=>Math.abs(FT.Tuning.get(q)-${JSON.stringify(sweep.d)}[i])<1e-6)`),'undo restores every root');
+  for(const _ of roots)await button('redo');
+  assert.ok(await js(`(${JSON.stringify(roots)}).every((q,i)=>Math.abs(FT.Tuning.get(q)-${JSON.stringify(sweep.v)}[i])<1e-6)`),'redo reapplies every root');
+  for(const _ of roots)await button('undo');
   await button('save');const file=path.join(serverDir,'docs','data','tuning.js');
   await until(async()=>(await readFile(file,'utf8')).includes(p),'persisted tuning');
   const oldLoads=loads;await cmd('Page.reload',{ignoreCache:true});await until(()=>loads>oldLoads,'new document');await until(()=>js('globalThis.FT?.Tuning?.get('+JSON.stringify(p)+')===37'),'fresh runtime');
   assert.deepEqual(await group(),[37,37]);assert.equal(await js('FT.Tuning.get("anim.actionExtra.janny.5L.r0.pose.lean")'),41);assert.equal(await js('FT.Tuning.get("anim.actionExtra.dummy.5H.w0.pose.lean")'),43);assert.equal(await js('FT.Tuning.get("anim.lib.RUN_CYCLE.3.lean")'),48);assert.equal(await js('FT.CampusSet.match.plats[FT.CampusSet.match.plats.findIndex(q=>q.kind==="trophy")].y0'),-210);assert.equal(await js('FT.PHYS.gravity'),0.45);assert.equal(await js('FT.VFXTuning.shatter.amount'),3);assert.equal(await js('FT.AudioMix.sfx'),0.8);assert.equal(await js('FT.Script.RULES.r1.on'),1);assert.equal(await js('FT.Script.RULES.r1.amt'),4);assert.equal(await js('FT.fighters.canary.specials.counter.w'),15);assert.equal(await js('FT.SoundTuning.block.vary'),0);assert.equal(await js('FT.MaleArt.palettes.northfield.T'),'#2e8b57');assert.deepEqual(errors,[]);
-  console.log('PASS: real Chromium practice, five added keys, duplicate, copy, multi-paste, undo/redo, A/B, attack, Actions tab library pose edit on the live renderer, Look colour edit, Assets thumbnails, World platform edit with mirrored twin, Physics gravity + drop test bench, VFX Workshop preview + particle multiplier, Audio Workshop event preview + variation + project mix, Rules example rule added, edited and test-fired, Abilities shared special edit, disk save, fresh reload. No uncaught page errors.');
+  console.log('PASS: real Chromium practice, five added keys, duplicate, copy, multi-paste, undo/redo, A/B, attack, Actions tab library pose edit on the live renderer, Look colour edit, Assets thumbnails, World platform edit with mirrored twin, Physics gravity + drop test bench, VFX Workshop preview + particle multiplier, Audio Workshop event preview + variation + project mix, Rules example rule added, edited and test-fired, Abilities shared special edit, integration sweep (every tab, 14 roots through set/A-B/Changes/Open/undo/redo), disk save, fresh reload. No uncaught page errors.');
 }catch(error){console.error('Page errors:',errors);throw error;}finally{
   socket?.close();
   for(const child of children.reverse())if(child.exitCode===null){const exited=once(child,'exit');child.kill();await Promise.race([exited,delay(3000)]);}

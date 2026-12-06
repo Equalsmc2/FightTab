@@ -1,3 +1,37 @@
+# FightTab 1.48.0 | Unified integration and testing
+
+## Completed
+- **Integration sweep** (Playwright, then added to `creator-browser.mjs`):
+  - all 18 tabs render with no page or console errors from the menu and in Practice as Harrison, Canary and Janny;
+  - search works on every tab;
+  - 16 paths (one per root: fighters, anim.lib, look, plat, physics, material, breakable, effects, sound, sound.vary, audiomix, script, specials, props, doors, vfx lens) go through set, one undo step each, A/B (A = saved or code value), Changes listing, Changes → Open landing on the row, undo all (exact defaults), redo all (exact values) and Discard.
+- Fixed: Changes → Open on a platform/solid path now selects that geometry in World (it previously opened the tab without the row).
+- `tools/qa/creator-all.sh`: one command for unit tests, the three equivalence hashes against recorded values, a data-file check and the browser test.
+  - The hash tools moved from scratch into the repo as `tools/qa/creator-live-pose-hash.cjs` and `tools/qa/creator-sim-hash.cjs`.
+- `CREATOR_ENGINE.md` has a map of every tab → data paths → source → whether it changes the game.
+
+## Verification
+- `CHROME_PATH=… bash tools/qa/creator-all.sh` → ALL PASSED: 506/506 unit tests; authored/live/sim hashes ok; data file empty; browser test PASS including the new sweep (every tab, 14 roots through set/A-B/Changes/Open/undo/redo, undone again before saving).
+
+## State of the roadmap (first usable versions, breadth before depth)
+1. Animation authoring: Poses, Actions, Sprint look (1.32–1.40).
+2. Character construction and assets: Look, Assets (1.41).
+3. World construction: World tab (1.42), plus Objects and Doors & ladders from earlier.
+4. Physics: Physics tab (1.43).
+5. VFX Workshop (1.44).
+6. Audio Workshop (1.45).
+7. Visual scripting: Rules (1.46).
+8. Supernatural abilities: Abilities (1.47).
+9. Integration and testing (1.48).
+
+## Suggested next (refinement, in the user's order)
+- Animation: timeline/keyframe editing for library cycles (currently per-frame sliders).
+- Characters: new character slots and palettes beyond colours; a sample/asset import flow.
+- World: add/remove platforms, and move decorative art with geometry.
+- Rules: multiple actions per rule, counters/variables, custom text.
+- Abilities: hoist Janny's sticky constants; new input bindings for custom powers.
+- Do not start the aesthetic overhaul until asked.
+
 # FightTab 1.47.0 | Abilities (supernatural ability authoring)
 
 ## Completed
