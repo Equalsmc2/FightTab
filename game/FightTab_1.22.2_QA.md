@@ -83,3 +83,6 @@ Each ladder or rope can have its own climb speed, grab distance (≥ 12), jump-o
 
 ## 1.31.1 — own-value lists update instantly
 The doors / ladders "with their own values" lists redraw as soon as any door or ladder value changes (typing, ⌂, undo/redo, A/B, discard, loading a version) without rebuilding the panel. Verified in Chromium; tests 449/449; earlier scripts pass.
+
+## 1.32.0 — Creator Engine: poses for Canary and Janny
+Poses tab now edits Canary's own attack keys (`anim.canary.*`, 231 keys) and the shared attack pose sets Janny uses (`anim.attack.*`, also used by a few Harrison attacks; the tab lists every attack an edit reaches). Every attack pose of all three characters hashes identical before/after the data hoist. Same magnifier, onion skin, drag handles, sliders, Try it, save/reload as Harrison. Fixed: removing a saved value that has a code default no longer fails to save. Tests 455/455; Chromium scripts for Canary, Janny and Harrison pass. No human review of edited poses.
