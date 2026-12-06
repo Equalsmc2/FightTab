@@ -65,3 +65,6 @@ Hover outlines fighters and physical objects; click opens the attack in progress
 
 ## 1.27.0 — Creator Engine: drag objects in the game
 Drag placed objects to a new start spot (rests on floors, platforms, desk tops); `place.<match|hub>.<i>.<x|y>`, mirrored twin on the other school by default; undo/A-B/Save/reload/reset verified in Chromium by script. Fixed: saving Object values (`props.*`) failed with HTTP 400 in 1.26.0 (server path whitelist); now tested. Tests 440/440. Hub placement not browser-tested. No human playtest.
+
+## 1.28.0 — Creator Engine: add, duplicate and delete objects
+＋ Add in front of you, Ctrl+D duplicate, Delete key, Restore list; mirrored on the other school; paths `place.<set>.<i>.off` and `place.<set>.new.<kind>.<variant>.<n>.<x|y>`. Tests 441/441. Chromium script: delete/undo/redo/restore, add + drag + duplicate + delete, A/B, save -> reload keeps additions and deletions, removing everything + save -> empty file; no page errors. Hub not browser-tested. No human playtest.
