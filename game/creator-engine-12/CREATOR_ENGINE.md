@@ -1,3 +1,7 @@
+## 1.44.0 — VFX Workshop
+
+**VFX Workshop**: every effect the game draws for an event (hits, blocks, parries, KOs, breaking glass and wood, landings, dashes, specials, flag events, 58 in all) in categories, each with **▶** to play it on your fighter during Practice. **All effects** scales every effect's particle amount, particle speed, ring size, screen shake and popup text; select an event to scale it on top. Values are presentation only: they never change the fight, so online players don't need to match them.
+
 ## 1.43.0 — Physics
 
 **Physics**: how loose objects fall and slide (gravity, maximum fall speed, floor friction, grip on spills), how hard an impact must be to damage each material, and to break windows, skylights and floors. Try values with the **test bench**: Drop or Throw any object next to your fighter (test objects are never saved).
@@ -88,6 +92,7 @@ The bar under the tabs shows the selection with shortcuts (Character, Attack, Po
 - **Sprint look**: Harrison's four run profiles (lean, hip height, stride, arm swing…).
 - **World**: click platforms and walls to change their geometry; collision overlay; jump to any room.
 - **Physics**: object gravity/friction, material strength, breakable surfaces, drop/throw test bench.
+- **VFX Workshop**: preview any event's effects on your fighter; amount/speed/size/shake/text multipliers for all effects and per event.
 - **Objects**: the selected object's **Placement** (start spot, mirror, duplicate, delete, back to the code default spot), deleted level objects with Restore, **＋ Add** for the chosen kind, then every kind of physical object (weight, durability, bounciness, friction) with how many are in the match.
 - **Doors & ladders**: the selected door's live state (Open it / Repair) and its own values (This door only, Locked), the selected ladder's or rope's own values, doors / ladders with their own values, shared door rules, climbing rules.
 - **Sounds**: volume and pitch per sound, with a ▶ preview.

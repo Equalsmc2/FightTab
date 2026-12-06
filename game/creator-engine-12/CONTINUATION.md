@@ -1,3 +1,27 @@
+# FightTab 1.44.0 | VFX Workshop
+
+## Completed
+- `render.js`: `FT.VFXTuning` = { all, <event>… } each { amount, speed, size, shake, text } = 1, plus `EVENTS` (58 event types that draw something; `throw` and `woodbeat` draw nothing and are left out). `consume()` records the current event; `burst`/`dust` scale the particle count (amount) and velocity (speed), `ring` scales the radius (size), `shake` scales camera shake, `pop` scales the text (0 hides it). At 1 every path returns the original value untouched.
+- New tuning root `effects.<all|event>.<amount|speed|size|shake|text>`, accepted by `tools/serve.mjs`.
+- **VFX Workshop** tab:
+  - All-effects multipliers at the top.
+  - Events in categories (Combat, Momentum (Harrison), Objects & level, Specials, Movement, Flag & messages) with ▶ to play the event on your fighter in the running match and a select button that opens its multipliers with its own ▶ Preview.
+  - Lenses (custom effects such as momentum folds and LED glow that only follow Shake/Text) are explained in the note.
+- Presentation only: never changes the simulation; online play doesn't need matching values.
+
+## Verification (Linux, Node 22, headless Chromium)
+- 491/491 tests. New `tests/creator-vfx.test.cjs`:
+  - every event × key exists and defaults to 1;
+  - multipliers at 1 give byte-identical effect output (seeded random), shatter amount ×2 adds particles without touching slam, and reset restores exact output;
+  - all.amount 0 removes particles; shake and text multipliers scale shake and hide popups.
+- Pose hash, live-pose hash and simhash are all unchanged from 1.39.0.
+- `creator-browser.mjs` passes, extended with: select shatter, ▶ preview draws particles, amount 3 more than doubles them, and the value is present after save and reload.
+- Playwright sweep clicking every ▶ in the tab: all 58 events draw something (time stop draws its own overlay). Shatter: 18 particles by default, 54 at ×3. Capture `vfx_workshop.png`.
+
+## Limitations (honest)
+- Multipliers scale existing effects; colours, particle shapes and lifetimes are still code. Custom drawn effects (impact cels, momentum folds, paper seals, LED glows) follow only Shake and Text.
+- Previews use a generic event payload (glass material, power 60 for impact), so material-dependent effects show their glass version.
+
 # FightTab 1.43.0 | Physics authoring
 
 ## Completed
