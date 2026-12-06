@@ -86,3 +86,6 @@ The doors / ladders "with their own values" lists redraw as soon as any door or 
 
 ## 1.32.0 — Creator Engine: poses for Canary and Janny
 Poses tab now edits Canary's own attack keys (`anim.canary.*`, 231 keys) and the shared attack pose sets Janny uses (`anim.attack.*`, also used by a few Harrison attacks; the tab lists every attack an edit reaches). Every attack pose of all three characters hashes identical before/after the data hoist. Same magnifier, onion skin, drag handles, sliders, Try it, save/reload as Harrison. Fixed: removing a saved value that has a code default no longer fails to save. Tests 455/455; Chromium scripts for Canary, Janny and Harrison pass. No human review of edited poses.
+
+## 1.33.0 — Creator Engine: key timing
+When each key happens is now editable for Harrison (load / chamber / recovery shares per pose style, strings separately), Canary (time of every in-between key, kept in order) and Janny's shared pose sets (relative key lengths). Key buttons show their frame; the held fighter follows. All-character attack pose hash and bot-match hash unchanged at default values. Tests 459/459; Chromium timing script for all three characters incl. clamping, undo, save/reload/reset; earlier scripts pass. Easing curves still code. No human review of retimed attacks.
