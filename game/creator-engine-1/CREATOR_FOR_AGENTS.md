@@ -1,0 +1,48 @@
+# Creator Engine — rules and data format for AI agents
+
+Humans tune FightTab in the Creator Engine (`?creator=1`, see CREATOR_ENGINE.md). You and they share one file: **`docs/data/tuning.js`**. Read this before changing gameplay numbers.
+
+## Rules
+
+1. **Never change a value whose `meta[path].tag` is `"protected"`.** Its `lock` must equal `values[path]`; `tests/creator-tuning.test.cjs` fails otherwise. Only the owner unlocks it, in the editor. Ask instead.
+2. Treat `"intentional"` values as deliberate design, even if they look odd. Don't "fix" them toward convention.
+3. When you change a value here, set `meta[path] = { "tag": "ai", "by": "agent", "at": "<ISO time>" }` (keep an existing `protected`/`intentional` tag — and see rule 1).
+4. Prefer tuning values here over editing code defaults; a code edit to a value that has an entry here is overridden by the file.
+5. Don't delete `variants` or files in `docs/data/history/`; they are the owner's versions.
+6. Keep the file in exactly this format (the server and tests parse it): header comment, then `window.FT=window.FT||{};FT.TUNING=`, then JSON, then `;`.
+
+## Format
+
+```js
+window.FT=window.FT||{};FT.TUNING=
+{
+ "version": 1,
+ "values":   { "fighters.dummy.run": 7 },
+ "meta":     { "fighters.dummy.run": { "tag": "protected", "by": "owner", "at": "2026-12-06T00:24:55Z", "lock": 7 } },
+ "variants": { "fast floaty": { "values": { ... }, "note": "", "at": "..." } }
+};
+```
+
+`values` holds only differences from the code defaults. Applied at load by `docs/js/tuning.js` (after all game modules).
+
+## Path grammar
+
+| Path | Meaning |
+|---|---|
+| `fighters.<char>.<prop>[.<sub>]` | profile value, e.g. `fighters.dummy.run`, `fighters.dummy.dash.speed`, `fighters.dummy.wood.counterWindow` |
+| `fighters.<char>.moves.<id>.<s\|a\|r\|lvl>` | startup / active / recovery / level |
+| `fighters.<char>.moves.<id>.hit.<i\|*>.<field>[.<j>]` | hit data: `dmg hs bs kb.0 kb.1 x0 y0 x1 y1`. `*` = every pulse, value is the **first pulse's** new value and the others move by the same offset |
+| `anim.harrisonRun.<0-3>.<field>` | Harrison's sprint profiles (`WOOD_PROFILES` in canary-anim.js) |
+| `sound.<key>.<gain\|pitch>` | per-sound multipliers (default 1) |
+
+Char ids: `dummy` = Harrison, `canary` = Canary. Unknown paths are ignored with a console warning. Canary's hitboxes are baked from animation (`bakedHit`), so `hit.*.x0..y1` has no effect for her.
+
+To expose another value in the editor, add an entry to `docs/js/creator/registry.js` (name, plain-language help, unit, slider range). FT.Tuning reaches anything the path grammar can address.
+
+## Runtime API (browser console)
+
+`FT.Tuning.get(path)`, `.set(path, v)`, `.reset(path)`, `.original(path)` (code default), `.exists(path)`. In the editor: `FT.Creator.setExp(path, v)`, `FT.Creator.save()`.
+
+## Verifying
+
+`node --test tests/*.test.cjs`. For feel changes, also check in the browser (`node tools/serve.mjs --creator`) and say which checks were technical, visual, simulated or human.
