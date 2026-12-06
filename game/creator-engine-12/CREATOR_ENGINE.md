@@ -1,3 +1,7 @@
+## 1.45.0 — Audio Workshop
+
+The **Sounds** tab is now the **Audio Workshop**. Play, and every sound the game makes shows up under **Just heard**. Click one to edit it: volume, pitch, and **pitch variation** (how much each play differs; 0 = identical every time). ▶ on any of 70 game events (combat, movement, objects, specials, momentum, flag) plays exactly what the game plays and tells you which sound that was. A selected sound lists each recorded variant with its own ▶, length and placeholder source. **Project mix** sets the level of all effects, the music and the built-in synthesized sounds. Audio is presentation only: online players don't need to match it.
+
 ## 1.44.0 — VFX Workshop
 
 **VFX Workshop**: every effect the game draws for an event (hits, blocks, parries, KOs, breaking glass and wood, landings, dashes, specials, flag events, 58 in all) in categories, each with **▶** to play it on your fighter during Practice. **All effects** scales every effect's particle amount, particle speed, ring size, screen shake and popup text; select an event to scale it on top. Values are presentation only: they never change the fight, so online players don't need to match them.
@@ -95,7 +99,7 @@ The bar under the tabs shows the selection with shortcuts (Character, Attack, Po
 - **VFX Workshop**: preview any event's effects on your fighter; amount/speed/size/shake/text multipliers for all effects and per event.
 - **Objects**: the selected object's **Placement** (start spot, mirror, duplicate, delete, back to the code default spot), deleted level objects with Restore, **＋ Add** for the chosen kind, then every kind of physical object (weight, durability, bounciness, friction) with how many are in the match.
 - **Doors & ladders**: the selected door's live state (Open it / Repair) and its own values (This door only, Locked), the selected ladder's or rope's own values, doors / ladders with their own values, shared door rules, climbing rules.
-- **Sounds**: volume and pitch per sound, with a ▶ preview.
+- **Audio Workshop** (was Sounds): *Just heard* list of the sounds the game just played (click one to edit it), ▶ for every game event through the real audio code, each sound's recorded variants with their source, volume / pitch / pitch variation per sound, and the project mix (effects, music, synthesized sounds).
 - **Changes**: everything that differs from code defaults, experiments first, with tags.
 - **Versions**: variants you kept with **★ Keep variant**, and the automatic history of saves. **Load as experiment** brings an old version back without overwriting anything.
 - **?**: this guide in short.

@@ -1,3 +1,37 @@
+# FightTab 1.45.0 | Audio Workshop
+
+## Completed
+- `audio.js`:
+  - `FT.AudioMix` = { sfx, music, synth } = 1 multiplies the SFX bus, the music bus, the streamed music track, and the peaks of synthesized tone/noise on the SFX bus.
+  - New per-sound `vary` (random pitch spread multiplier; at 1 the original `.965 + random*.07` expression runs unchanged).
+  - `FT.Audio.heard`: the last 40 sounds played ({seq, key, file, synth, event}). Synth-only events are logged under their event name.
+  - `previewSample(key, vol, index)` can play a specific variant; `FT.Audio.mix()` re-applies the mix; `FT.Audio.loaded(file)`.
+- New tuning root `audiomix.<sfx|music|synth>` (also accepted by `tools/serve.mjs`), plus `sound.<key>.vary`.
+- **Audio Workshop** tab (replaces Sounds, same `data-tab="sounds"`):
+  - **Just heard** updates live (4×/s) while you play. Clicking a sample selects it; clicking a synth entry replays it and explains that it follows the synth mix.
+  - The selected sound's variants each have their own ▶, plus length and placeholder source from `docs/audio/sources.json`. Volume, pitch and variation sliders.
+  - **Project mix** sliders.
+  - 70 events in 6 categories, each ▶ runs `FT.Audio.consume` with a generic payload and reports which sound played.
+  - The full sound bank list.
+- Changes tab **Open** now jumps correctly for the newer roots: effects, audiomix, physics, material, breakable, plat, solid, look and anim.lib. Value help names the source file for effects, audiomix and sound.
+
+## Verification (Linux, Node 22, headless Chromium)
+- 495/495 tests. New `tests/creator-audio.test.cjs` uses a fake Web Audio context:
+  - paths and neutral defaults;
+  - the default playback rate and gain are byte-identical to the original formula; vary 0 gives exactly 1, vary 2 doubles the spread, and reset restores it;
+  - audiomix.sfx scales the SFX bus and reset restores it exactly;
+  - heard log entries for samples and synth events;
+  - synth 0 silences synthesized peaks, and reset returns the same peak.
+- Pose, live-pose and sim hashes are unchanged.
+- `creator-browser.mjs` passes, extended with: event ▶ (block heard when audio is running), select block, vary 0, project SFX 0.8, both present after save and reload.
+- Playwright sweep with audio running (92/92 samples loaded): every one of the 70 event buttons produced a logged sound. Most are samples; crack, cushion click, sticky ×4, net break, counter ready, flag ×4, ping and match end are synthesized. Clicking a Just heard entry selects the sound. Capture `audio_workshop.png`.
+
+## Limitations (honest)
+- Event previews use a generic payload (glass material, level 2, move 5M), so a material- or move-specific variant plays only its glass / mid-level version.
+- Synthesized sounds (tones/noise in audio.js) can only be scaled as a group (synth mix). Their shapes are still code.
+- No sample import yet: new recorded files still go into `docs/audio/` and `docs/js/sample-bank.js` by hand. The Assets tab links to the tools.
+- Generative menu/match music is not editable beyond the music mix level.
+
 # FightTab 1.44.0 | VFX Workshop
 
 ## Completed
