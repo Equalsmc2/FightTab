@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>Harrison – Grounded Overdrive review</title><style>body{background:#19202a;color:#e5e8ec;font:16px system-ui;text-align:center}canvas{width:min(960px,95vw);image-rendering:pixelated;border:1px solid #40505c}input{width:260px}</style>
+<h2>Harrison · Grounded Overdrive</h2><canvas id="stage" width="480" height="240"></canvas><p>Speed <input type="range" id="speed" min="4.5" max="56" step=".1" value="56"> <span id="readout"></span> · <button id="pause">Pause</button> <button id="beat">Preview successful beat</button> <label><input id="contacts" type="checkbox" style="width:auto"> Contact / pelvis guides (green = locked)</label></p>
+<script src="js/config.js"></script><script src="js/util.js?v=1.19.83-three-breaks"></script><script src="js/moves.js"></script><script src="js/campus.js"></script><script src="js/char.js"></script><script src="js/canary-art.js?v=1.19.49-optics-perspective"></script><script src="js/canary-spatial-art.js"></script><script src="js/hair-physics.js"></script><script src="js/new-girl-art.js"></script><script src="js/char-reforged.js?v=1.19.83-three-breaks"></script><script src="js/anim-core.js?v=1.19.49-optics-perspective"></script><script src="js/canary-anim.js?v=1.19.83-three-breaks"></script>
+<script>
+const cv=document.getElementById('stage'),ctx=cv.getContext('2d'),R=FT.CharReforged;
+let a={},cloth=FT.UniformCloth.create(),frame=0,dist=0,paused=false,beatAge=-1;
+function reset(){a={};cloth=FT.UniformCloth.create();frame=0;dist=0;}
+function draw(speed,advance=1){
+ const f={id:1,char:'dummy',state:'stand',grounded:true,face:1,vx:speed,vy:0,held:FT.util.B.right,woodChain:6,woodFlow:28,woodBeatAge:beatAge,sf:frame,banner:-1,uniform:0,team:0,x:dist,y:0};
+ for(let j=0;j<advance;j++){f.woodBeatAge=beatAge;FT.AnimCore.track(a,f,1/60,speed);if(beatAge>=0)beatAge=beatAge<20?beatAge+1:-1;dist+=speed;f.x=dist;frame++;}
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#202936';ctx.fillRect(0,0,480,240);
+ ctx.fillStyle='#303e4b';ctx.fillRect(0,144,480,15);ctx.fillStyle='#121b25';ctx.fillRect(0,159,480,81);
+ ctx.fillStyle='#66717a';ctx.fillRect(0,144,480,2);ctx.fillStyle='#46545d';for(let x=-100;x<580;x+=100){const off=x-(dist*2.5%100);ctx.fillRect(off,188,46,3);}
+ ctx.fillStyle='#8998a6';ctx.font='11px monospace';ctx.fillText('FIGHTTAB / MOTION REVIEW',14,19);ctx.fillText('WOODROW  /  '+speed.toFixed(1)+' PX/TICK',14,33);
+ ctx.save();ctx.translate(231,144);ctx.scale(2.5,2.5);ctx.imageSmoothingEnabled=false;
+ // Camera-relative preview: tracking uses actual traveled distance, draw at the camera origin.
+ const info=R.draw(ctx,{...f,x:0},{anim:a,t:frame/60,hairTime:frame/60,hairDt:advance/60,clothState:cloth,spatialCloth:true,volume:false,spriteArt:10});if(document.getElementById('contacts').checked&&info.pose.woodContacts){const s=R.skeleton(R.preparePose(info.pose));ctx.lineWidth=.6;for(const n of ['nl','fl']){const [x,y,z]=s[n].f;ctx.strokeStyle=info.pose.woodContacts[n]?'#a9eb9c':'#f2bb78';const xx=(x*Math.cos((info.pose.yaw||0)*Math.PI/180)-z*Math.sin((info.pose.yaw||0)*Math.PI/180))*R.PX;ctx.beginPath();ctx.moveTo(xx,-y*R.PX);ctx.lineTo(xx,0);ctx.stroke();ctx.strokeRect(xx-1,-y*R.PX-1,2,2);if(info.pose.woodContacts[n]){ctx.fillStyle="#a9eb9c";ctx.fillRect(xx-2,0,4,1);}}ctx.fillStyle='#e6b9ff';ctx.fillRect(s.hip[0]*R.PX-1,-s.hip[1]*R.PX-1,2,2);}ctx.restore();
+ document.getElementById('readout').textContent=speed.toFixed(1);return {name:FT.CanaryAnim.celFor(f,{anim:a}).name,lean:info.pose.lean,u:a.gaitPhysics?.u,pose:info.pose};
+}
+window.preview={draw,reset,stop:()=>paused=true};document.getElementById('pause').onclick=()=>paused=!paused;document.getElementById('beat').onclick=()=>beatAge=0;
+let last=0;function tick(now){if(!paused&&now-last>=1000/60){draw(+document.getElementById('speed').value);last=now;}requestAnimationFrame(tick);}requestAnimationFrame(tick);
+</script>

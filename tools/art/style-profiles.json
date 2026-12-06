@@ -1,0 +1,301 @@
+{
+  "description": "Style samples are local statistical profiles, not source art. Import cropped comparable screenshots; no default measured external profile claimed.",
+  "referenceCandidates": {
+    "River City Girls": "https://store.steampowered.com/app/1049320/",
+    "Touhou Luna Nights": "https://store.steampowered.com/app/851100/",
+    "Eastward": "https://store.steampowered.com/app/977880/",
+    "The friends of Ringo Ishikawa": "https://store.steampowered.com/app/846110/"
+  },
+  "profiles": {
+    "current-bedroom": {
+      "category": "bedroom",
+      "source": "FightTab 1.19.16 baseline, actual cached room",
+      "sampleCount": 1,
+      "ranges": {
+        "valueSpan": [
+          0.28754,
+          0.28754,
+          0.28754
+        ],
+        "valueStd": [
+          0.1332,
+          0.1332,
+          0.1332
+        ],
+        "chromaMean": [
+          0.03511,
+          0.03511,
+          0.03511
+        ],
+        "chromaP90": [
+          0.06131,
+          0.06131,
+          0.06131
+        ],
+        "edgeDensity": [
+          0.10796,
+          0.10796,
+          0.10796
+        ],
+        "edgeMean": [
+          0.02269,
+          0.02269,
+          0.02269
+        ],
+        "valueEntropy": [
+          0.58403,
+          0.58403,
+          0.58403
+        ],
+        "isolatedRatio": [
+          0.00101,
+          0.00101,
+          0.00101
+        ],
+        "repetitionPeak": [
+          0.67063,
+          0.67063,
+          0.67063
+        ],
+        "detailBoxDimension": [
+          1.38961,
+          1.38961,
+          1.38961
+        ]
+      },
+      "samples": [
+        {
+          "name": "Agent-Art-Bedroom.png",
+          "size": [
+            534,
+            292
+          ],
+          "imageSha256": "105f6bb367f6d98a5ef3f2622a7888a2b4dd7201400040e8ae3c81b04e4e855c",
+          "metrics": {
+            "valueSpan": 0.28754,
+            "valueStd": 0.1332,
+            "chromaMean": 0.03511,
+            "chromaP90": 0.06131,
+            "edgeDensity": 0.10796,
+            "edgeMean": 0.02269,
+            "valueEntropy": 0.58403,
+            "isolatedRatio": 0.00101,
+            "repetitionPeak": 0.67063,
+            "detailBoxDimension": 1.38961,
+            "opaqueFraction": 1
+          },
+          "hueHistogram": [
+            0.007,
+            0.23215,
+            0.63729,
+            0.03182,
+            0.0083,
+            0.01771,
+            0,
+            0.04596,
+            0.01796,
+            0.00182,
+            0,
+            0
+          ]
+        }
+      ],
+      "role": "baseline"
+    },
+    "current-hall": {
+      "category": "main-hall",
+      "source": "FightTab 1.19.16 baseline, actual cached room",
+      "sampleCount": 1,
+      "ranges": {
+        "valueSpan": [
+          0.40861,
+          0.40861,
+          0.40861
+        ],
+        "valueStd": [
+          0.15317,
+          0.15317,
+          0.15317
+        ],
+        "chromaMean": [
+          0.03344,
+          0.03344,
+          0.03344
+        ],
+        "chromaP90": [
+          0.09418,
+          0.09418,
+          0.09418
+        ],
+        "edgeDensity": [
+          0.0811,
+          0.0811,
+          0.0811
+        ],
+        "edgeMean": [
+          0.01636,
+          0.01636,
+          0.01636
+        ],
+        "valueEntropy": [
+          0.63479,
+          0.63479,
+          0.63479
+        ],
+        "isolatedRatio": [
+          0.00069,
+          0.00069,
+          0.00069
+        ],
+        "repetitionPeak": [
+          0.80469,
+          0.80469,
+          0.80469
+        ],
+        "detailBoxDimension": [
+          1.31343,
+          1.31343,
+          1.31343
+        ]
+      },
+      "samples": [
+        {
+          "name": "hall.png",
+          "size": [
+            1494,
+            688
+          ],
+          "imageSha256": "f79a877f75891ba9aa91517e88f342b8e8267590223ff4f2176ca546b7d03458",
+          "metrics": {
+            "valueSpan": 0.40861,
+            "valueStd": 0.15317,
+            "chromaMean": 0.03344,
+            "chromaP90": 0.09418,
+            "edgeDensity": 0.0811,
+            "edgeMean": 0.01636,
+            "valueEntropy": 0.63479,
+            "isolatedRatio": 0.00069,
+            "repetitionPeak": 0.80469,
+            "detailBoxDimension": 1.31343,
+            "opaqueFraction": 0.95269
+          },
+          "hueHistogram": [
+            0.00291,
+            0.0755,
+            0.11814,
+            0.00739,
+            0.00533,
+            0,
+            0,
+            0.0013,
+            0.78899,
+            0,
+            0,
+            0.00043
+          ]
+        }
+      ],
+      "role": "baseline"
+    },
+    "current-clubroom": {
+      "category": "clubroom",
+      "source": "FightTab 1.19.16 baseline, actual cached room",
+      "sampleCount": 1,
+      "ranges": {
+        "valueSpan": [
+          0.27011,
+          0.27011,
+          0.27011
+        ],
+        "valueStd": [
+          0.12779,
+          0.12779,
+          0.12779
+        ],
+        "chromaMean": [
+          0.0289,
+          0.0289,
+          0.0289
+        ],
+        "chromaP90": [
+          0.05632,
+          0.05632,
+          0.05632
+        ],
+        "edgeDensity": [
+          0.07234,
+          0.07234,
+          0.07234
+        ],
+        "edgeMean": [
+          0.01645,
+          0.01645,
+          0.01645
+        ],
+        "valueEntropy": [
+          0.66639,
+          0.66639,
+          0.66639
+        ],
+        "isolatedRatio": [
+          0.00102,
+          0.00102,
+          0.00102
+        ],
+        "repetitionPeak": [
+          0.71641,
+          0.71641,
+          0.71641
+        ],
+        "detailBoxDimension": [
+          1.27174,
+          1.27174,
+          1.27174
+        ]
+      },
+      "samples": [
+        {
+          "name": "club.png",
+          "size": [
+            1494,
+            688
+          ],
+          "imageSha256": "45c01e8523ccc1b5b9f31a008e761d28cfca42f938d55ad438309858f34e6eda",
+          "metrics": {
+            "valueSpan": 0.27011,
+            "valueStd": 0.12779,
+            "chromaMean": 0.0289,
+            "chromaP90": 0.05632,
+            "edgeDensity": 0.07234,
+            "edgeMean": 0.01645,
+            "valueEntropy": 0.66639,
+            "isolatedRatio": 0.00102,
+            "repetitionPeak": 0.71641,
+            "detailBoxDimension": 1.27174,
+            "opaqueFraction": 1
+          },
+          "hueHistogram": [
+            0.04052,
+            0.0568,
+            0.59282,
+            0.07563,
+            0.00751,
+            0.00669,
+            0,
+            0,
+            0.22003,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "role": "baseline"
+    }
+  },
+  "preferences": [],
+  "qualitativeDirection": {
+    "userFeedback": "Current world feels dull; reference games visually pop more. Stronger material color, depth, and atmosphere desired.",
+    "calibration": "No preferred/rejected screenshot pairs confirmed yet. Use prefer only on genuine user decisions."
+  }
+}

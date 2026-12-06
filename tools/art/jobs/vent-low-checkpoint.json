@@ -1,0 +1,1098 @@
+{
+  "ops": [
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "vent-duct-low",
+      "w": 200,
+      "h": 40
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        0,
+        8,
+        200,
+        26
+      ],
+      "color": "#7d8b92"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        0,
+        8,
+        2,
+        26
+      ],
+      "color": "#46535a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        2,
+        8,
+        1,
+        26
+      ],
+      "color": "#a9b8bf"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        8,
+        10,
+        1,
+        22
+      ],
+      "color": "#8896a0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        15,
+        10,
+        1,
+        22
+      ],
+      "color": "#8896a0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        22,
+        10,
+        1,
+        22
+      ],
+      "color": "#8896a0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        29,
+        10,
+        1,
+        22
+      ],
+      "color": "#8896a0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        36,
+        10,
+        1,
+        22
+      ],
+      "color": "#8896a0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        43,
+        10,
+        1,
+        22
+      ],
+      "color": "#8896a0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        50,
+        10,
+        1,
+        22
+      ],
+      "color": "#8896a0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        57,
+        10,
+        1,
+        22
+      ],
+      "color": "#8896a0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        64,
+        10,
+        1,
+        22
+      ],
+      "color": "#8896a0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        71,
+        10,
+        1,
+        22
+      ],
+      "color": "#8896a0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        78,
+        10,
+        1,
+        22
+      ],
+      "color": "#8896a0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        85,
+        10,
+        1,
+        22
+      ],
+      "color": "#8896a0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        92,
+        10,
+        1,
+        22
+      ],
+      "color": "#8896a0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        3,
+        15,
+        96,
+        3
+      ],
+      "color": "#a7b5bb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        3,
+        18,
+        96,
+        1
+      ],
+      "color": "#56646b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        3,
+        26,
+        96,
+        2
+      ],
+      "color": "#5b686f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        3,
+        28,
+        96,
+        1
+      ],
+      "color": "#9aa8ae"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        6,
+        10,
+        2,
+        2
+      ],
+      "color": "#3f4a50"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        6,
+        10,
+        1,
+        1
+      ],
+      "color": "#c9d5da"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        94,
+        10,
+        2,
+        2
+      ],
+      "color": "#3f4a50"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        94,
+        10,
+        1,
+        1
+      ],
+      "color": "#c9d5da"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        6,
+        30,
+        2,
+        2
+      ],
+      "color": "#3f4a50"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        6,
+        30,
+        1,
+        1
+      ],
+      "color": "#c9d5da"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        94,
+        30,
+        2,
+        2
+      ],
+      "color": "#3f4a50"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        94,
+        30,
+        1,
+        1
+      ],
+      "color": "#c9d5da"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        100,
+        8,
+        2,
+        26
+      ],
+      "color": "#46535a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        102,
+        8,
+        1,
+        26
+      ],
+      "color": "#a9b8bf"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        108,
+        10,
+        1,
+        22
+      ],
+      "color": "#84929a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        115,
+        10,
+        1,
+        22
+      ],
+      "color": "#84929a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        122,
+        10,
+        1,
+        22
+      ],
+      "color": "#84929a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        129,
+        10,
+        1,
+        22
+      ],
+      "color": "#84929a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        136,
+        10,
+        1,
+        22
+      ],
+      "color": "#84929a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        143,
+        10,
+        1,
+        22
+      ],
+      "color": "#84929a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        150,
+        10,
+        1,
+        22
+      ],
+      "color": "#84929a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        157,
+        10,
+        1,
+        22
+      ],
+      "color": "#84929a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        164,
+        10,
+        1,
+        22
+      ],
+      "color": "#84929a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        171,
+        10,
+        1,
+        22
+      ],
+      "color": "#84929a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        178,
+        10,
+        1,
+        22
+      ],
+      "color": "#84929a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        185,
+        10,
+        1,
+        22
+      ],
+      "color": "#84929a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        192,
+        10,
+        1,
+        22
+      ],
+      "color": "#84929a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        103,
+        15,
+        96,
+        3
+      ],
+      "color": "#a7b5bb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        103,
+        18,
+        96,
+        1
+      ],
+      "color": "#56646b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        103,
+        26,
+        96,
+        2
+      ],
+      "color": "#5b686f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        103,
+        28,
+        96,
+        1
+      ],
+      "color": "#9aa8ae"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        106,
+        10,
+        2,
+        2
+      ],
+      "color": "#3f4a50"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        106,
+        10,
+        1,
+        1
+      ],
+      "color": "#c9d5da"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        194,
+        10,
+        2,
+        2
+      ],
+      "color": "#3f4a50"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        194,
+        10,
+        1,
+        1
+      ],
+      "color": "#c9d5da"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        106,
+        30,
+        2,
+        2
+      ],
+      "color": "#3f4a50"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        106,
+        30,
+        1,
+        1
+      ],
+      "color": "#c9d5da"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        194,
+        30,
+        2,
+        2
+      ],
+      "color": "#3f4a50"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        194,
+        30,
+        1,
+        1
+      ],
+      "color": "#c9d5da"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        30,
+        19,
+        3,
+        6
+      ],
+      "color": "#8a6a4a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        30,
+        25,
+        2,
+        3
+      ],
+      "color": "#6f553b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        128,
+        20,
+        10,
+        4
+      ],
+      "color": "#6f8b92"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        131,
+        24,
+        4,
+        2
+      ],
+      "color": "#6f8b92"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        150,
+        19,
+        2,
+        5
+      ],
+      "color": "#cbc27a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        152,
+        20,
+        2,
+        3
+      ],
+      "color": "#cbc27a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        154,
+        21,
+        2,
+        1
+      ],
+      "color": "#cbc27a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        156,
+        19,
+        2,
+        5
+      ],
+      "color": "#cbc27a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        158,
+        20,
+        2,
+        3
+      ],
+      "color": "#cbc27a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        160,
+        21,
+        2,
+        1
+      ],
+      "color": "#cbc27a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        162,
+        19,
+        2,
+        5
+      ],
+      "color": "#cbc27a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        164,
+        20,
+        2,
+        3
+      ],
+      "color": "#cbc27a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-duct-low",
+      "args": [
+        166,
+        21,
+        2,
+        1
+      ],
+      "color": "#cbc27a"
+    },
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "w": 40,
+      "h": 6
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        0,
+        0,
+        40,
+        6
+      ],
+      "color": "#6a767d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        1,
+        1,
+        38,
+        4
+      ],
+      "color": "#f1e7b0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        3,
+        1,
+        2,
+        4
+      ],
+      "color": "#6a767d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        4,
+        1,
+        1,
+        4
+      ],
+      "color": "#a8b4ba"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        7,
+        1,
+        2,
+        4
+      ],
+      "color": "#6a767d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        8,
+        1,
+        1,
+        4
+      ],
+      "color": "#a8b4ba"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        11,
+        1,
+        2,
+        4
+      ],
+      "color": "#6a767d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        12,
+        1,
+        1,
+        4
+      ],
+      "color": "#a8b4ba"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        15,
+        1,
+        2,
+        4
+      ],
+      "color": "#6a767d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        16,
+        1,
+        1,
+        4
+      ],
+      "color": "#a8b4ba"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        19,
+        1,
+        2,
+        4
+      ],
+      "color": "#6a767d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        20,
+        1,
+        1,
+        4
+      ],
+      "color": "#a8b4ba"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        23,
+        1,
+        2,
+        4
+      ],
+      "color": "#6a767d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        24,
+        1,
+        1,
+        4
+      ],
+      "color": "#a8b4ba"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        27,
+        1,
+        2,
+        4
+      ],
+      "color": "#6a767d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        28,
+        1,
+        1,
+        4
+      ],
+      "color": "#a8b4ba"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        31,
+        1,
+        2,
+        4
+      ],
+      "color": "#6a767d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        32,
+        1,
+        1,
+        4
+      ],
+      "color": "#a8b4ba"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        35,
+        1,
+        2,
+        4
+      ],
+      "color": "#6a767d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        36,
+        1,
+        1,
+        4
+      ],
+      "color": "#a8b4ba"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        0,
+        0,
+        40,
+        1
+      ],
+      "color": "#c2cfd5"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "vent-grate-lit-low",
+      "args": [
+        0,
+        5,
+        40,
+        1
+      ],
+      "color": "#47525a"
+    }
+  ]
+}

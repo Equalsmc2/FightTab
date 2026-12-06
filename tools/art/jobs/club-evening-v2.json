@@ -1,0 +1,10725 @@
+{
+  "ops": [
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "club-plane-0-0",
+      "w": 498,
+      "h": 344
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        74,
+        498,
+        270
+      ],
+      "color": "#84a18a",
+      "library": "room",
+      "key": "club-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        74,
+        498,
+        114
+      ],
+      "color": "#234552",
+      "library": "room",
+      "key": "club-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        188,
+        498,
+        4
+      ],
+      "color": "#d5bc84",
+      "library": "room",
+      "key": "club-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        192,
+        498,
+        3
+      ],
+      "color": "#52736f",
+      "library": "room",
+      "key": "club-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        28,
+        74,
+        7,
+        270
+      ],
+      "color": "#5b8077",
+      "library": "room",
+      "key": "club-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        30,
+        76,
+        2,
+        268
+      ],
+      "color": "#acc0a2",
+      "library": "room",
+      "key": "club-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        310,
+        74,
+        7,
+        270
+      ],
+      "color": "#5b8077",
+      "library": "room",
+      "key": "club-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        312,
+        76,
+        2,
+        268
+      ],
+      "color": "#acc0a2",
+      "library": "room",
+      "key": "club-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        47,
+        338,
+        15,
+        1
+      ],
+      "color": "#789485",
+      "library": "room",
+      "key": "club-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        75,
+        340,
+        6,
+        1
+      ],
+      "color": "#789485",
+      "library": "room",
+      "key": "club-plane-0-0"
+    },
+    {
+      "op": "item.add",
+      "room": "clubroom",
+      "id": "club-plane-0-0",
+      "set": {
+        "asset": "club-plane-0-0",
+        "x": 0,
+        "y": 0,
+        "w": 249,
+        "h": 172,
+        "layer": "back"
+      }
+    },
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "club-plane-1-0",
+      "w": 498,
+      "h": 344
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        74,
+        498,
+        270
+      ],
+      "color": "#84a18a",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        74,
+        498,
+        114
+      ],
+      "color": "#234552",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        188,
+        498,
+        4
+      ],
+      "color": "#d5bc84",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        192,
+        498,
+        3
+      ],
+      "color": "#52736f",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        292,
+        74,
+        7,
+        270
+      ],
+      "color": "#5b8077",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        294,
+        76,
+        2,
+        268
+      ],
+      "color": "#acc0a2",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        437,
+        224,
+        17,
+        1
+      ],
+      "color": "#789485",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        318,
+        240,
+        180,
+        104
+      ],
+      "color": "#3a5555",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        320,
+        242,
+        178,
+        102
+      ],
+      "color": "#d6ad73",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        324,
+        246,
+        174,
+        98
+      ],
+      "color": "#335b56",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        326,
+        248,
+        172,
+        2
+      ],
+      "color": "#62877a",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        343,
+        262,
+        104,
+        2
+      ],
+      "color": "#e7d9b0",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        343,
+        267,
+        72,
+        2
+      ],
+      "color": "#a6bfa2",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        343,
+        293,
+        56,
+        2
+      ],
+      "color": "#c4d3ae",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        343,
+        314,
+        89,
+        2
+      ],
+      "color": "#c4d3ae",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        343,
+        335,
+        75,
+        2
+      ],
+      "color": "#c4d3ae",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        334,
+        294,
+        4,
+        4
+      ],
+      "color": "#d5bd80",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        334,
+        315,
+        4,
+        4
+      ],
+      "color": "#d5bd80",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        334,
+        336,
+        4,
+        4
+      ],
+      "color": "#d5bd80",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "line",
+      "args": [
+        486,
+        298,
+        517,
+        279
+      ],
+      "color": "#e0c282",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "line",
+      "args": [
+        486,
+        298,
+        504,
+        340
+      ],
+      "color": "#9ebba6",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        484,
+        296,
+        5,
+        5
+      ],
+      "color": "#d8d7ac",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        485,
+        297,
+        3,
+        3
+      ],
+      "color": "#56766a",
+      "library": "room",
+      "key": "club-plane-1-0"
+    },
+    {
+      "op": "item.add",
+      "room": "clubroom",
+      "id": "club-plane-1-0",
+      "set": {
+        "asset": "club-plane-1-0",
+        "x": 249,
+        "y": 0,
+        "w": 249,
+        "h": 172,
+        "layer": "back"
+      }
+    },
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "club-plane-2-0",
+      "w": 498,
+      "h": 344
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        74,
+        498,
+        270
+      ],
+      "color": "#84a18a",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        74,
+        498,
+        114
+      ],
+      "color": "#234552",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        188,
+        498,
+        4
+      ],
+      "color": "#d5bc84",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        192,
+        498,
+        3
+      ],
+      "color": "#52736f",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        476,
+        74,
+        7,
+        270
+      ],
+      "color": "#5b8077",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        478,
+        76,
+        2,
+        268
+      ],
+      "color": "#acc0a2",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        424,
+        209,
+        8,
+        1
+      ],
+      "color": "#789485",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        240,
+        150,
+        104
+      ],
+      "color": "#3a5555",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        242,
+        148,
+        102
+      ],
+      "color": "#d6ad73",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        246,
+        144,
+        98
+      ],
+      "color": "#335b56",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        248,
+        142,
+        2
+      ],
+      "color": "#62877a",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "line",
+      "args": [
+        -12,
+        298,
+        19,
+        279
+      ],
+      "color": "#e0c282",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "line",
+      "args": [
+        19,
+        279,
+        56,
+        307
+      ],
+      "color": "#e0c282",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "line",
+      "args": [
+        56,
+        307,
+        98,
+        286
+      ],
+      "color": "#e0c282",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "line",
+      "args": [
+        -12,
+        298,
+        6,
+        340
+      ],
+      "color": "#9ebba6",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "line",
+      "args": [
+        6,
+        340,
+        57,
+        352
+      ],
+      "color": "#9ebba6",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "line",
+      "args": [
+        57,
+        352,
+        98,
+        327
+      ],
+      "color": "#9ebba6",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        17,
+        277,
+        5,
+        5
+      ],
+      "color": "#d8d7ac",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        18,
+        278,
+        3,
+        3
+      ],
+      "color": "#56766a",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        54,
+        305,
+        5,
+        5
+      ],
+      "color": "#d8d7ac",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        55,
+        306,
+        3,
+        3
+      ],
+      "color": "#56766a",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        96,
+        284,
+        5,
+        5
+      ],
+      "color": "#d8d7ac",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        97,
+        285,
+        3,
+        3
+      ],
+      "color": "#56766a",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        4,
+        338,
+        5,
+        5
+      ],
+      "color": "#d8d7ac",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        5,
+        339,
+        3,
+        3
+      ],
+      "color": "#56766a",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        96,
+        325,
+        5,
+        5
+      ],
+      "color": "#d8d7ac",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        97,
+        326,
+        3,
+        3
+      ],
+      "color": "#56766a",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        204,
+        74,
+        168,
+        270
+      ],
+      "color": "#29434d",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        204,
+        74,
+        5,
+        270
+      ],
+      "color": "#8ca49a",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        367,
+        74,
+        5,
+        270
+      ],
+      "color": "#293e49",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        91,
+        158,
+        2
+      ],
+      "color": "#2e454e",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        93,
+        158,
+        1
+      ],
+      "color": "#5d7778",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        135,
+        158,
+        2
+      ],
+      "color": "#2e454e",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        137,
+        158,
+        1
+      ],
+      "color": "#5d7778",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        179,
+        158,
+        2
+      ],
+      "color": "#2e454e",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        181,
+        158,
+        1
+      ],
+      "color": "#5d7778",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        223,
+        158,
+        2
+      ],
+      "color": "#2e454e",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        225,
+        158,
+        1
+      ],
+      "color": "#5d7778",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        267,
+        158,
+        2
+      ],
+      "color": "#2e454e",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        269,
+        158,
+        1
+      ],
+      "color": "#5d7778",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        311,
+        158,
+        2
+      ],
+      "color": "#2e454e",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        313,
+        158,
+        1
+      ],
+      "color": "#5d7778",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        219,
+        77,
+        2,
+        267
+      ],
+      "color": "#4d696c",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        282,
+        77,
+        2,
+        267
+      ],
+      "color": "#4d696c",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        347,
+        77,
+        2,
+        267
+      ],
+      "color": "#4d696c",
+      "library": "room",
+      "key": "club-plane-2-0"
+    },
+    {
+      "op": "item.add",
+      "room": "clubroom",
+      "id": "club-plane-2-0",
+      "set": {
+        "asset": "club-plane-2-0",
+        "x": 498,
+        "y": 0,
+        "w": 249,
+        "h": 172,
+        "layer": "back"
+      }
+    },
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "club-plane-0-1",
+      "w": 498,
+      "h": 344
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        0,
+        498,
+        344
+      ],
+      "color": "#84a18a",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        202,
+        498,
+        78
+      ],
+      "color": "#6f503f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        202,
+        498,
+        3
+      ],
+      "color": "#edc58a",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        205,
+        498,
+        2
+      ],
+      "color": "#4e4c43",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        15,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        15,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        15,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        63,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        19,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        79,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        79,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        79,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        127,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        83,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        143,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        143,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        143,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        191,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        147,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        207,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        207,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        207,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        255,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        211,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        271,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        271,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        271,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        319,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        275,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        335,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        335,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        335,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        383,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        339,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        399,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        399,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        399,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        447,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        403,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        463,
+        212,
+        35,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        463,
+        212,
+        35,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        463,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        467,
+        269,
+        31,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        28,
+        0,
+        7,
+        202
+      ],
+      "color": "#5b8077",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        30,
+        0,
+        2,
+        202
+      ],
+      "color": "#acc0a2",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        310,
+        0,
+        7,
+        202
+      ],
+      "color": "#5b8077",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        312,
+        0,
+        2,
+        202
+      ],
+      "color": "#acc0a2",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        334,
+        17,
+        16,
+        1
+      ],
+      "color": "#789485",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        323,
+        498,
+        21
+      ],
+      "color": "#af7c47",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        323,
+        498,
+        1
+      ],
+      "color": "#5e4d43",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        324,
+        498,
+        1
+      ],
+      "color": "#d0a774",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        36,
+        323,
+        0,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        45,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        49,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        84,
+        323,
+        48,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        93,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        97,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        132,
+        323,
+        96,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        141,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        145,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        180,
+        323,
+        144,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        189,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        193,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        228,
+        323,
+        192,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        237,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        241,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        276,
+        323,
+        240,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        285,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        289,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        324,
+        323,
+        288,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        333,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        337,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        372,
+        323,
+        336,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        381,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        385,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        420,
+        323,
+        384,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        429,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        433,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        468,
+        323,
+        432,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        477,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        481,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        516,
+        323,
+        480,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        302,
+        498,
+        21
+      ],
+      "color": "#c39252",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        302,
+        498,
+        1
+      ],
+      "color": "#5e4d43",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        303,
+        498,
+        1
+      ],
+      "color": "#d0a774",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        48,
+        302,
+        12,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        57,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        61,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        96,
+        302,
+        60,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        105,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        109,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        144,
+        302,
+        108,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        153,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        157,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        192,
+        302,
+        156,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        201,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        205,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        240,
+        302,
+        204,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        249,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        253,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        288,
+        302,
+        252,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        297,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        301,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        336,
+        302,
+        300,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        345,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        349,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        384,
+        302,
+        348,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        393,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        397,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        432,
+        302,
+        396,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        441,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        445,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        480,
+        302,
+        444,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        489,
+        310,
+        9,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        493,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        528,
+        302,
+        492,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        282,
+        498,
+        20
+      ],
+      "color": "#8b6144",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        282,
+        498,
+        1
+      ],
+      "color": "#5e4d43",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        283,
+        498,
+        1
+      ],
+      "color": "#d0a774",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        19,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        23,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        58,
+        282,
+        24,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        67,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        71,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        106,
+        282,
+        72,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        115,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        119,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        154,
+        282,
+        120,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        163,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        167,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        202,
+        282,
+        168,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        211,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        215,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        250,
+        282,
+        216,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        259,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        263,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        298,
+        282,
+        264,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        307,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        311,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        346,
+        282,
+        312,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        355,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        359,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        394,
+        282,
+        360,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        403,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        407,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        442,
+        282,
+        408,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        451,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        455,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        490,
+        282,
+        456,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        280,
+        498,
+        2
+      ],
+      "color": "#3e5551",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        282,
+        498,
+        1
+      ],
+      "color": "#d9b97b",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        341,
+        498,
+        3
+      ],
+      "color": "#4a443d",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        98,
+        58,
+        400,
+        164
+      ],
+      "color": "#3d5654",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        100,
+        60,
+        398,
+        160
+      ],
+      "color": "#b78b57",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        102,
+        62,
+        396,
+        2
+      ],
+      "color": "#e5bf81",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        114,
+        74,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        142,
+        74,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        170,
+        74,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        198,
+        74,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        226,
+        74,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        254,
+        74,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        282,
+        74,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        310,
+        74,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        338,
+        74,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        366,
+        74,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        394,
+        74,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        422,
+        74,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        450,
+        74,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        478,
+        74,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        114,
+        94,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        142,
+        94,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        170,
+        94,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        198,
+        94,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        226,
+        94,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        254,
+        94,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        282,
+        94,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        310,
+        94,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        338,
+        94,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        366,
+        94,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        394,
+        94,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        422,
+        94,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        450,
+        94,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        478,
+        94,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        114,
+        114,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        142,
+        114,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        170,
+        114,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        198,
+        114,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        226,
+        114,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        254,
+        114,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        282,
+        114,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        310,
+        114,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        338,
+        114,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        366,
+        114,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        394,
+        114,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        422,
+        114,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        450,
+        114,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        478,
+        114,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        114,
+        134,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        142,
+        134,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        170,
+        134,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        198,
+        134,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        226,
+        134,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        254,
+        134,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        282,
+        134,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        310,
+        134,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        338,
+        134,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        366,
+        134,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        394,
+        134,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        422,
+        134,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        450,
+        134,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        478,
+        134,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        114,
+        154,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        142,
+        154,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        170,
+        154,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        198,
+        154,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        226,
+        154,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        254,
+        154,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        282,
+        154,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        310,
+        154,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        338,
+        154,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        366,
+        154,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        394,
+        154,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        422,
+        154,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        450,
+        154,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        478,
+        154,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        114,
+        174,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        142,
+        174,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        170,
+        174,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        198,
+        174,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        226,
+        174,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        254,
+        174,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        282,
+        174,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        310,
+        174,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        338,
+        174,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        366,
+        174,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        394,
+        174,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        422,
+        174,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        450,
+        174,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        478,
+        174,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        114,
+        194,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        142,
+        194,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        170,
+        194,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        198,
+        194,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        226,
+        194,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        254,
+        194,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        282,
+        194,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        310,
+        194,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        338,
+        194,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        366,
+        194,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        394,
+        194,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        422,
+        194,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        450,
+        194,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        478,
+        194,
+        2,
+        2
+      ],
+      "color": "#9d784c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        120,
+        77,
+        5,
+        36
+      ],
+      "color": "#52675e",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        119,
+        78,
+        7,
+        12
+      ],
+      "color": "#b75f47",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        115,
+        113,
+        15,
+        6
+      ],
+      "color": "#b75f47",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        116,
+        114,
+        12,
+        1
+      ],
+      "color": "#e2c58a",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        181,
+        77,
+        5,
+        52
+      ],
+      "color": "#52675e",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        180,
+        78,
+        7,
+        12
+      ],
+      "color": "#547e8a",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        176,
+        129,
+        15,
+        6
+      ],
+      "color": "#547e8a",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        177,
+        130,
+        12,
+        1
+      ],
+      "color": "#e2c58a",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        240,
+        77,
+        5,
+        36
+      ],
+      "color": "#52675e",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        239,
+        78,
+        7,
+        12
+      ],
+      "color": "#d2b261",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        235,
+        113,
+        15,
+        6
+      ],
+      "color": "#d2b261",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        236,
+        114,
+        12,
+        1
+      ],
+      "color": "#e2c58a",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        300,
+        77,
+        5,
+        60
+      ],
+      "color": "#52675e",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        299,
+        78,
+        7,
+        12
+      ],
+      "color": "#6d9480",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        295,
+        137,
+        15,
+        6
+      ],
+      "color": "#6d9480",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        296,
+        138,
+        12,
+        1
+      ],
+      "color": "#e2c58a",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        361,
+        77,
+        5,
+        42
+      ],
+      "color": "#52675e",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        360,
+        78,
+        7,
+        12
+      ],
+      "color": "#b66f57",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        356,
+        119,
+        15,
+        6
+      ],
+      "color": "#b66f57",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        357,
+        120,
+        12,
+        1
+      ],
+      "color": "#e2c58a",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        423,
+        114,
+        34,
+        2
+      ],
+      "color": "#836246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        423,
+        138,
+        34,
+        2
+      ],
+      "color": "#d8b675",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        423,
+        116,
+        423,
+        137
+      ],
+      "color": "#d8b675",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        456,
+        116,
+        456,
+        137
+      ],
+      "color": "#836246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        426,
+        117,
+        28,
+        2
+      ],
+      "color": "#836246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        426,
+        135,
+        28,
+        2
+      ],
+      "color": "#d8b675",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        426,
+        119,
+        426,
+        134
+      ],
+      "color": "#d8b675",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        453,
+        119,
+        453,
+        134
+      ],
+      "color": "#836246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        429,
+        120,
+        22,
+        2
+      ],
+      "color": "#836246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        429,
+        132,
+        22,
+        2
+      ],
+      "color": "#d8b675",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        429,
+        122,
+        429,
+        131
+      ],
+      "color": "#d8b675",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        450,
+        122,
+        450,
+        131
+      ],
+      "color": "#836246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        432,
+        123,
+        16,
+        2
+      ],
+      "color": "#836246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        432,
+        129,
+        16,
+        2
+      ],
+      "color": "#d8b675",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        432,
+        125,
+        432,
+        128
+      ],
+      "color": "#d8b675",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        447,
+        125,
+        447,
+        128
+      ],
+      "color": "#836246",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        122,
+        192,
+        31,
+        21
+      ],
+      "color": "#426b74",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        126,
+        196,
+        23,
+        5
+      ],
+      "color": "#e9d6a5",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        127,
+        198,
+        15,
+        1
+      ],
+      "color": "#7b795d",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        159,
+        192,
+        31,
+        21
+      ],
+      "color": "#ae6651",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        163,
+        196,
+        23,
+        5
+      ],
+      "color": "#e9d6a5",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        164,
+        198,
+        15,
+        1
+      ],
+      "color": "#7b795d",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        196,
+        192,
+        31,
+        21
+      ],
+      "color": "#bb9b60",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        200,
+        196,
+        23,
+        5
+      ],
+      "color": "#e9d6a5",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        201,
+        198,
+        15,
+        1
+      ],
+      "color": "#7b795d",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        233,
+        192,
+        31,
+        21
+      ],
+      "color": "#607d6e",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        237,
+        196,
+        23,
+        5
+      ],
+      "color": "#e9d6a5",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        238,
+        198,
+        15,
+        1
+      ],
+      "color": "#7b795d",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "polygon",
+      "points": [
+        [
+          374,
+          224
+        ],
+        [
+          386,
+          216
+        ],
+        [
+          678,
+          216
+        ],
+        [
+          666,
+          224
+        ]
+      ],
+      "color": "#deb57c",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        374,
+        224,
+        124,
+        7
+      ],
+      "color": "#b58453",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        374,
+        224,
+        124,
+        2
+      ],
+      "color": "#f0cc91",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        374,
+        231,
+        124,
+        3
+      ],
+      "color": "#4c4c44",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        382,
+        234,
+        6,
+        86
+      ],
+      "color": "#4c6362",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        382,
+        234,
+        2,
+        84
+      ],
+      "color": "#9ab0a0",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        387,
+        296,
+        650,
+        296
+      ],
+      "color": "#6d8578",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        414,
+        206,
+        51,
+        17
+      ],
+      "color": "#3e646e",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        416,
+        207,
+        47,
+        2
+      ],
+      "color": "#8db3ab",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        430,
+        207,
+        15,
+        6
+      ],
+      "color": "#e6c37e",
+      "library": "room",
+      "key": "club-plane-0-1"
+    },
+    {
+      "op": "item.add",
+      "room": "clubroom",
+      "id": "club-plane-0-1",
+      "set": {
+        "asset": "club-plane-0-1",
+        "x": 0,
+        "y": 172,
+        "w": 249,
+        "h": 172,
+        "layer": "back"
+      }
+    },
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "club-plane-1-1",
+      "w": 498,
+      "h": 344
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        0,
+        498,
+        344
+      ],
+      "color": "#84a18a",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        202,
+        498,
+        78
+      ],
+      "color": "#6f503f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        202,
+        498,
+        3
+      ],
+      "color": "#edc58a",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        205,
+        498,
+        2
+      ],
+      "color": "#4e4c43",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        212,
+        15,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        212,
+        15,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        13,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        269,
+        13,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        29,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        29,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        29,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        77,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        33,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        93,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        93,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        93,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        141,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        97,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        157,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        157,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        157,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        205,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        161,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        221,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        221,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        221,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        269,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        225,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        285,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        285,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        285,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        333,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        289,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        349,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        349,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        349,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        397,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        353,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        413,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        413,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        413,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        461,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        417,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        477,
+        212,
+        21,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        477,
+        212,
+        21,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        477,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        481,
+        269,
+        17,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        292,
+        0,
+        7,
+        202
+      ],
+      "color": "#5b8077",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        294,
+        0,
+        2,
+        202
+      ],
+      "color": "#acc0a2",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        234,
+        48,
+        12,
+        1
+      ],
+      "color": "#789485",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        323,
+        498,
+        21
+      ],
+      "color": "#af7c47",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        323,
+        498,
+        1
+      ],
+      "color": "#5e4d43",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        324,
+        498,
+        1
+      ],
+      "color": "#d0a774",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        18,
+        323,
+        -18,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        27,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        31,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        66,
+        323,
+        30,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        75,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        79,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        114,
+        323,
+        78,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        123,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        127,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        162,
+        323,
+        126,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        171,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        175,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        210,
+        323,
+        174,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        219,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        223,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        258,
+        323,
+        222,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        267,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        271,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        306,
+        323,
+        270,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        315,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        319,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        354,
+        323,
+        318,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        363,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        367,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        402,
+        323,
+        366,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        411,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        415,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        450,
+        323,
+        414,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        459,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        463,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        498,
+        323,
+        462,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        302,
+        498,
+        21
+      ],
+      "color": "#c39252",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        302,
+        498,
+        1
+      ],
+      "color": "#5e4d43",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        303,
+        498,
+        1
+      ],
+      "color": "#d0a774",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        310,
+        3,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        30,
+        302,
+        -6,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        39,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        43,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        78,
+        302,
+        42,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        87,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        91,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        126,
+        302,
+        90,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        135,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        139,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        174,
+        302,
+        138,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        183,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        187,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        222,
+        302,
+        186,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        231,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        235,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        270,
+        302,
+        234,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        279,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        283,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        318,
+        302,
+        282,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        327,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        331,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        366,
+        302,
+        330,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        375,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        379,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        414,
+        302,
+        378,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        423,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        427,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        462,
+        302,
+        426,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        471,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        475,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        510,
+        302,
+        474,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        282,
+        498,
+        20
+      ],
+      "color": "#8b6144",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        282,
+        498,
+        1
+      ],
+      "color": "#5e4d43",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        283,
+        498,
+        1
+      ],
+      "color": "#d0a774",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        1,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        5,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        40,
+        282,
+        6,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        49,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        53,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        88,
+        282,
+        54,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        97,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        101,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        136,
+        282,
+        102,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        145,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        149,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        184,
+        282,
+        150,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        193,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        197,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        232,
+        282,
+        198,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        241,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        245,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        280,
+        282,
+        246,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        289,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        293,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        328,
+        282,
+        294,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        337,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        341,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        376,
+        282,
+        342,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        385,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        389,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        424,
+        282,
+        390,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        433,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        437,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        472,
+        282,
+        438,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        481,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        485,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        520,
+        282,
+        486,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        280,
+        498,
+        2
+      ],
+      "color": "#3e5551",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        282,
+        498,
+        1
+      ],
+      "color": "#d9b97b",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        341,
+        498,
+        3
+      ],
+      "color": "#4a443d",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        58,
+        6,
+        164
+      ],
+      "color": "#3d5654",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        60,
+        2,
+        160
+      ],
+      "color": "#b78b57",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "polygon",
+      "points": [
+        [
+          -124,
+          224
+        ],
+        [
+          -112,
+          216
+        ],
+        [
+          180,
+          216
+        ],
+        [
+          168,
+          224
+        ]
+      ],
+      "color": "#deb57c",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        224,
+        168,
+        7
+      ],
+      "color": "#b58453",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        224,
+        168,
+        2
+      ],
+      "color": "#f0cc91",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        231,
+        168,
+        3
+      ],
+      "color": "#4c4c44",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        152,
+        234,
+        6,
+        86
+      ],
+      "color": "#4c6362",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        152,
+        234,
+        2,
+        84
+      ],
+      "color": "#9ab0a0",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        -111,
+        296,
+        152,
+        296
+      ],
+      "color": "#6d8578",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        36,
+        188,
+        42,
+        32
+      ],
+      "color": "#4c5f62",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        38,
+        190,
+        38,
+        26
+      ],
+      "color": "#e8d6ab",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        42,
+        193,
+        29,
+        19
+      ],
+      "color": "#335567",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        44,
+        195,
+        25,
+        1
+      ],
+      "color": "#80aaa7",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        54,
+        216,
+        13,
+        4
+      ],
+      "color": "#bdac89",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "polygon",
+      "points": [
+        [
+          162,
+          264
+        ],
+        [
+          181,
+          253
+        ],
+        [
+          301,
+          253
+        ],
+        [
+          282,
+          264
+        ]
+      ],
+      "color": "#bbc4aa",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "polygon",
+      "points": [
+        [
+          282,
+          264
+        ],
+        [
+          301,
+          253
+        ],
+        [
+          301,
+          293
+        ],
+        [
+          282,
+          304
+        ]
+      ],
+      "color": "#50686b",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        162,
+        264,
+        120,
+        40
+      ],
+      "color": "#849a91",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        162,
+        264,
+        120,
+        2
+      ],
+      "color": "#d1d2b3",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        174,
+        228,
+        60,
+        36
+      ],
+      "color": "#345566",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        180,
+        234,
+        16,
+        12
+      ],
+      "color": "#e6bd6e",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        170,
+        300,
+        12,
+        12
+      ],
+      "color": "#35464c",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        172,
+        298,
+        8,
+        16
+      ],
+      "color": "#35464c",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        174,
+        302,
+        4,
+        5
+      ],
+      "color": "#798c83",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        262,
+        300,
+        12,
+        12
+      ],
+      "color": "#35464c",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        264,
+        298,
+        8,
+        16
+      ],
+      "color": "#35464c",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        266,
+        302,
+        4,
+        5
+      ],
+      "color": "#798c83",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        318,
+        0,
+        180,
+        64
+      ],
+      "color": "#3a5555",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        320,
+        0,
+        178,
+        62
+      ],
+      "color": "#d6ad73",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        324,
+        0,
+        174,
+        54
+      ],
+      "color": "#335b56",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        318,
+        60,
+        180,
+        4
+      ],
+      "color": "#a17a50",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        343,
+        12,
+        100,
+        2
+      ],
+      "color": "#c4d3ae",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        334,
+        13,
+        4,
+        4
+      ],
+      "color": "#d5bd80",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        436,
+        80,
+        32,
+        24
+      ],
+      "color": "#507f8b",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        437,
+        80,
+        30,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        441,
+        85,
+        22,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        444,
+        96,
+        16,
+        2
+      ],
+      "color": "#455e5b",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        472,
+        80,
+        26,
+        24
+      ],
+      "color": "#507f8b",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        473,
+        80,
+        25,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        477,
+        85,
+        21,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        480,
+        96,
+        16,
+        2
+      ],
+      "color": "#455e5b",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        436,
+        108,
+        32,
+        24
+      ],
+      "color": "#b36957",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        437,
+        108,
+        30,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        441,
+        113,
+        22,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        444,
+        124,
+        16,
+        2
+      ],
+      "color": "#455e5b",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        472,
+        108,
+        26,
+        24
+      ],
+      "color": "#b36957",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        473,
+        108,
+        25,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        477,
+        113,
+        21,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        480,
+        124,
+        16,
+        2
+      ],
+      "color": "#455e5b",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        436,
+        136,
+        32,
+        24
+      ],
+      "color": "#b59a60",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        437,
+        136,
+        30,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        441,
+        141,
+        22,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        444,
+        152,
+        16,
+        2
+      ],
+      "color": "#455e5b",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        472,
+        136,
+        26,
+        24
+      ],
+      "color": "#b59a60",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        473,
+        136,
+        25,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        477,
+        141,
+        21,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        480,
+        152,
+        16,
+        2
+      ],
+      "color": "#455e5b",
+      "library": "room",
+      "key": "club-plane-1-1"
+    },
+    {
+      "op": "item.add",
+      "room": "clubroom",
+      "id": "club-plane-1-1",
+      "set": {
+        "asset": "club-plane-1-1",
+        "x": 249,
+        "y": 172,
+        "w": 249,
+        "h": 172,
+        "layer": "back"
+      }
+    },
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "club-plane-2-1",
+      "w": 498,
+      "h": 344
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        0,
+        498,
+        344
+      ],
+      "color": "#84a18a",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        202,
+        498,
+        78
+      ],
+      "color": "#6f503f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        202,
+        498,
+        3
+      ],
+      "color": "#edc58a",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        205,
+        498,
+        2
+      ],
+      "color": "#4e4c43",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        212,
+        29,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        212,
+        29,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        27,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        269,
+        27,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        43,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        43,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        43,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        91,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        47,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        107,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        107,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        107,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        155,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        111,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        171,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        171,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        171,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        219,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        175,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        235,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        235,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        235,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        283,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        239,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        299,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        299,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        299,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        347,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        303,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        363,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        363,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        363,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        411,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        367,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        427,
+        212,
+        50,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        427,
+        212,
+        50,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        427,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        475,
+        214,
+        2,
+        56
+      ],
+      "color": "#624e40",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        431,
+        269,
+        44,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        491,
+        212,
+        7,
+        60
+      ],
+      "color": "#b1834f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        491,
+        212,
+        7,
+        2
+      ],
+      "color": "#b99161",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        491,
+        214,
+        2,
+        56
+      ],
+      "color": "#bd9564",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        495,
+        269,
+        3,
+        2
+      ],
+      "color": "#71523f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        476,
+        0,
+        7,
+        202
+      ],
+      "color": "#5b8077",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        478,
+        0,
+        2,
+        202
+      ],
+      "color": "#acc0a2",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        380,
+        14,
+        12,
+        1
+      ],
+      "color": "#789485",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        323,
+        498,
+        21
+      ],
+      "color": "#af7c47",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        323,
+        498,
+        1
+      ],
+      "color": "#5e4d43",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        324,
+        498,
+        1
+      ],
+      "color": "#d0a774",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        0,
+        323,
+        -36,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        9,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        13,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        48,
+        323,
+        12,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        57,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        61,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        96,
+        323,
+        60,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        105,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        109,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        144,
+        323,
+        108,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        153,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        157,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        192,
+        323,
+        156,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        201,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        205,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        240,
+        323,
+        204,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        249,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        253,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        288,
+        323,
+        252,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        297,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        301,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        336,
+        323,
+        300,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        345,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        349,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        384,
+        323,
+        348,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        393,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        397,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        432,
+        323,
+        396,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        441,
+        331,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        445,
+        334,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        480,
+        323,
+        444,
+        344
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        302,
+        498,
+        21
+      ],
+      "color": "#c39252",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        302,
+        498,
+        1
+      ],
+      "color": "#5e4d43",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        303,
+        498,
+        1
+      ],
+      "color": "#d0a774",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        12,
+        302,
+        -24,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        21,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        25,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        60,
+        302,
+        24,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        69,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        73,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        108,
+        302,
+        72,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        117,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        121,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        156,
+        302,
+        120,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        165,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        169,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        204,
+        302,
+        168,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        213,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        217,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        252,
+        302,
+        216,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        261,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        265,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        300,
+        302,
+        264,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        309,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        313,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        348,
+        302,
+        312,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        357,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        361,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        396,
+        302,
+        360,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        405,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        409,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        444,
+        302,
+        408,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        453,
+        310,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        457,
+        313,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        492,
+        302,
+        456,
+        323
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        282,
+        498,
+        20
+      ],
+      "color": "#8b6144",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        282,
+        498,
+        1
+      ],
+      "color": "#5e4d43",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        283,
+        498,
+        1
+      ],
+      "color": "#d0a774",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        22,
+        282,
+        -12,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        31,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        35,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        70,
+        282,
+        36,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        79,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        83,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        118,
+        282,
+        84,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        127,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        131,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        166,
+        282,
+        132,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        175,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        179,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        214,
+        282,
+        180,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        223,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        227,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        262,
+        282,
+        228,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        271,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        275,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        310,
+        282,
+        276,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        319,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        323,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        358,
+        282,
+        324,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        367,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        371,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        406,
+        282,
+        372,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        415,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        419,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        454,
+        282,
+        420,
+        302
+      ],
+      "color": "#75543f",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        463,
+        290,
+        12,
+        1
+      ],
+      "color": "#be9460",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        467,
+        293,
+        5,
+        1
+      ],
+      "color": "#896246",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        280,
+        498,
+        2
+      ],
+      "color": "#3e5551",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        282,
+        498,
+        1
+      ],
+      "color": "#d9b97b",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        341,
+        498,
+        3
+      ],
+      "color": "#4a443d",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        0,
+        150,
+        64
+      ],
+      "color": "#3a5555",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        0,
+        148,
+        62
+      ],
+      "color": "#d6ad73",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        0,
+        144,
+        54
+      ],
+      "color": "#335b56",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        60,
+        154,
+        4
+      ],
+      "color": "#a17a50",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        6,
+        -4,
+        57,
+        8
+      ],
+      "color": "#9ebba6",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        57,
+        8,
+        98,
+        -17
+      ],
+      "color": "#9ebba6",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        55,
+        6,
+        5,
+        5
+      ],
+      "color": "#d8d7ac",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        56,
+        7,
+        3,
+        3
+      ],
+      "color": "#56766a",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        80,
+        6,
+        24
+      ],
+      "color": "#507f8b",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        80,
+        5,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        85,
+        1,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        10,
+        80,
+        32,
+        24
+      ],
+      "color": "#507f8b",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        11,
+        80,
+        30,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        15,
+        85,
+        22,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        18,
+        96,
+        16,
+        2
+      ],
+      "color": "#455e5b",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        46,
+        80,
+        32,
+        24
+      ],
+      "color": "#507f8b",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        47,
+        80,
+        30,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        51,
+        85,
+        22,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        54,
+        96,
+        16,
+        2
+      ],
+      "color": "#455e5b",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        82,
+        80,
+        32,
+        24
+      ],
+      "color": "#507f8b",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        83,
+        80,
+        30,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        87,
+        85,
+        22,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        90,
+        96,
+        16,
+        2
+      ],
+      "color": "#455e5b",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        118,
+        80,
+        32,
+        24
+      ],
+      "color": "#507f8b",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        119,
+        80,
+        30,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        123,
+        85,
+        22,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        126,
+        96,
+        16,
+        2
+      ],
+      "color": "#455e5b",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        108,
+        6,
+        24
+      ],
+      "color": "#b36957",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        108,
+        5,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        113,
+        1,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        10,
+        108,
+        32,
+        24
+      ],
+      "color": "#b36957",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        11,
+        108,
+        30,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        15,
+        113,
+        22,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        18,
+        124,
+        16,
+        2
+      ],
+      "color": "#455e5b",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        46,
+        108,
+        32,
+        24
+      ],
+      "color": "#b36957",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        47,
+        108,
+        30,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        51,
+        113,
+        22,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        54,
+        124,
+        16,
+        2
+      ],
+      "color": "#455e5b",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        82,
+        108,
+        32,
+        24
+      ],
+      "color": "#b36957",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        83,
+        108,
+        30,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        87,
+        113,
+        22,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        90,
+        124,
+        16,
+        2
+      ],
+      "color": "#455e5b",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        118,
+        108,
+        32,
+        24
+      ],
+      "color": "#b36957",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        119,
+        108,
+        30,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        123,
+        113,
+        22,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        126,
+        124,
+        16,
+        2
+      ],
+      "color": "#455e5b",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        136,
+        6,
+        24
+      ],
+      "color": "#b59a60",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        136,
+        5,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        141,
+        1,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        10,
+        136,
+        32,
+        24
+      ],
+      "color": "#b59a60",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        11,
+        136,
+        30,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        15,
+        141,
+        22,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        18,
+        152,
+        16,
+        2
+      ],
+      "color": "#455e5b",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        46,
+        136,
+        32,
+        24
+      ],
+      "color": "#b59a60",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        47,
+        136,
+        30,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        51,
+        141,
+        22,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        54,
+        152,
+        16,
+        2
+      ],
+      "color": "#455e5b",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        82,
+        136,
+        32,
+        24
+      ],
+      "color": "#b59a60",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        83,
+        136,
+        30,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        87,
+        141,
+        22,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        90,
+        152,
+        16,
+        2
+      ],
+      "color": "#455e5b",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        118,
+        136,
+        32,
+        24
+      ],
+      "color": "#b59a60",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        119,
+        136,
+        30,
+        2
+      ],
+      "color": "#d8c69a",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        123,
+        141,
+        22,
+        7
+      ],
+      "color": "#ece0b7",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        126,
+        152,
+        16,
+        2
+      ],
+      "color": "#455e5b",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        204,
+        0,
+        168,
+        344
+      ],
+      "color": "#29434d",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        204,
+        0,
+        5,
+        344
+      ],
+      "color": "#8ca49a",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        367,
+        0,
+        5,
+        344
+      ],
+      "color": "#293e49",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        11,
+        158,
+        2
+      ],
+      "color": "#2e454e",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        13,
+        158,
+        1
+      ],
+      "color": "#5d7778",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        55,
+        158,
+        2
+      ],
+      "color": "#2e454e",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        57,
+        158,
+        1
+      ],
+      "color": "#5d7778",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        99,
+        158,
+        2
+      ],
+      "color": "#2e454e",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        101,
+        158,
+        1
+      ],
+      "color": "#5d7778",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        143,
+        158,
+        2
+      ],
+      "color": "#2e454e",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        145,
+        158,
+        1
+      ],
+      "color": "#5d7778",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        187,
+        158,
+        2
+      ],
+      "color": "#2e454e",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        189,
+        158,
+        1
+      ],
+      "color": "#5d7778",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        231,
+        158,
+        2
+      ],
+      "color": "#2e454e",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        233,
+        158,
+        1
+      ],
+      "color": "#5d7778",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        275,
+        158,
+        2
+      ],
+      "color": "#2e454e",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        277,
+        158,
+        1
+      ],
+      "color": "#5d7778",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        319,
+        158,
+        2
+      ],
+      "color": "#2e454e",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        321,
+        158,
+        1
+      ],
+      "color": "#5d7778",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        219,
+        0,
+        2,
+        336
+      ],
+      "color": "#4d696c",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        282,
+        0,
+        2,
+        336
+      ],
+      "color": "#4d696c",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        347,
+        0,
+        2,
+        336
+      ],
+      "color": "#4d696c",
+      "library": "room",
+      "key": "club-plane-2-1"
+    },
+    {
+      "op": "item.add",
+      "room": "clubroom",
+      "id": "club-plane-2-1",
+      "set": {
+        "asset": "club-plane-2-1",
+        "x": 498,
+        "y": 172,
+        "w": 249,
+        "h": 172,
+        "layer": "back"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "room",
+      "key": "light-fixture",
+      "colors": {
+        "#777e78": "#425a5b",
+        "#7e8984": "#6e8981",
+        "#c5c9b2": "#d3c69a",
+        "#f4e8ba": "#fff0be",
+        "#a3a795": "#a1b096"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "room",
+      "key": "shelf-club",
+      "colors": {
+        "#9c9977": "#b99863",
+        "#d6c2a3": "#eed1a0",
+        "#a68576": "#b86e56",
+        "#797f8e": "#557d8d",
+        "#c4b395": "#c9b777",
+        "#9c8b73": "#93805a",
+        "#b7a88b": "#c4b58a",
+        "#716f65": "#405e5a",
+        "#bd9c77": "#d0a16b",
+        "#7a6050": "#654d42"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "room",
+      "key": "crt-station",
+      "colors": {
+        "#5e6064": "#3b5259",
+        "#a6a7a0": "#d9d2ac",
+        "#4c625d": "#294d4e",
+        "#91a79b": "#93bda2",
+        "#718f84": "#568c79",
+        "#777b78": "#8b9b89",
+        "#a8b992": "#d5e5a7",
+        "#858a83": "#617c72",
+        "#a9a798": "#c5c19d",
+        "#877568": "#a57950",
+        "#b29b7c": "#e0b576",
+        "#554f51": "#344851",
+        "#776b63": "#6c5e49",
+        "#947f6b": "#b48c5c",
+        "#6f6259": "#4d5249"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "room",
+      "key": "cable",
+      "colors": {
+        "#797674": "#355159",
+        "#6b6260": "#283d47",
+        "#8b7b6c": "#a18a63",
+        "#74706d": "#537571"
+      }
+    },
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "club-after-school",
+      "w": 200,
+      "h": 50
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "club-after-school",
+      "args": [
+        0,
+        0,
+        200,
+        44
+      ],
+      "color": "#315c62"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "club-after-school",
+      "args": [
+        1,
+        1,
+        198,
+        2
+      ],
+      "color": "#ebc88d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "club-after-school",
+      "args": [
+        0,
+        44,
+        200,
+        3
+      ],
+      "color": "#203f4a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "club-after-school",
+      "args": [
+        4,
+        4,
+        2,
+        36
+      ],
+      "color": "#749c91"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "club-after-school",
+      "args": [
+        194,
+        4,
+        4,
+        36
+      ],
+      "color": "#234b55"
+    },
+    {
+      "op": "cluster",
+      "library": "room",
+      "key": "club-after-school",
+      "x": 29,
+      "y": 15,
+      "pattern": [
+        "...XXX......XXXXXXXXX...XXXXXXXXX...XXXXXXXXX...XXXXXX..................XXXXXXXXX...XXXXXXXXX...XXX...XXX...XXXXXXXXX...XXXXXXXXX...XXX......",
+        "...XXX......XXXXXXXXX...XXXXXXXXX...XXXXXXXXX...XXXXXX..................XXXXXXXXX...XXXXXXXXX...XXX...XXX...XXXXXXXXX...XXXXXXXXX...XXX......",
+        "...XXX......XXXXXXXXX...XXXXXXXXX...XXXXXXXXX...XXXXXX..................XXXXXXXXX...XXXXXXXXX...XXX...XXX...XXXXXXXXX...XXXXXXXXX...XXX......",
+        "XXX...XXX...XXX............XXX......XXX.........XXX...XXX...............XXX.........XXX.........XXX...XXX...XXX...XXX...XXX...XXX...XXX......",
+        "XXX...XXX...XXX............XXX......XXX.........XXX...XXX...............XXX.........XXX.........XXX...XXX...XXX...XXX...XXX...XXX...XXX......",
+        "XXX...XXX...XXX............XXX......XXX.........XXX...XXX...............XXX.........XXX.........XXX...XXX...XXX...XXX...XXX...XXX...XXX......",
+        "XXXXXXXXX...XXXXXX.........XXX......XXXXXX......XXXXXX..................XXXXXXXXX...XXX.........XXXXXXXXX...XXX...XXX...XXX...XXX...XXX......",
+        "XXXXXXXXX...XXXXXX.........XXX......XXXXXX......XXXXXX..................XXXXXXXXX...XXX.........XXXXXXXXX...XXX...XXX...XXX...XXX...XXX......",
+        "XXXXXXXXX...XXXXXX.........XXX......XXXXXX......XXXXXX..................XXXXXXXXX...XXX.........XXXXXXXXX...XXX...XXX...XXX...XXX...XXX......",
+        "XXX...XXX...XXX............XXX......XXX.........XXX...XXX.....................XXX...XXX.........XXX...XXX...XXX...XXX...XXX...XXX...XXX......",
+        "XXX...XXX...XXX............XXX......XXX.........XXX...XXX.....................XXX...XXX.........XXX...XXX...XXX...XXX...XXX...XXX...XXX......",
+        "XXX...XXX...XXX............XXX......XXX.........XXX...XXX.....................XXX...XXX.........XXX...XXX...XXX...XXX...XXX...XXX...XXX......",
+        "XXX...XXX...XXX............XXX......XXXXXXXXX...XXX...XXX...............XXXXXXXXX...XXXXXXXXX...XXX...XXX...XXXXXXXXX...XXXXXXXXX...XXXXXXXXX",
+        "XXX...XXX...XXX............XXX......XXXXXXXXX...XXX...XXX...............XXXXXXXXX...XXXXXXXXX...XXX...XXX...XXXXXXXXX...XXXXXXXXX...XXXXXXXXX",
+        "XXX...XXX...XXX............XXX......XXXXXXXXX...XXX...XXX...............XXXXXXXXX...XXXXXXXXX...XXX...XXX...XXXXXXXXX...XXXXXXXXX...XXXXXXXXX"
+      ],
+      "colors": {
+        "X": "#f5d798"
+      }
+    },
+    {
+      "op": "item.set",
+      "room": "clubroom",
+      "id": "banner",
+      "set": {
+        "asset": "club-after-school"
+      }
+    },
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "club-photos",
+      "w": 114,
+      "h": 64
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "club-photos",
+      "args": [
+        2,
+        3,
+        33,
+        58
+      ],
+      "color": "#49675f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "club-photos",
+      "args": [
+        0,
+        0,
+        33,
+        58
+      ],
+      "color": "#f0dcb0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "club-photos",
+      "args": [
+        3,
+        3,
+        27,
+        39
+      ],
+      "color": "#85ada7"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "club-photos",
+      "args": [
+        3,
+        42,
+        27,
+        1
+      ],
+      "color": "#d0bb90"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "club-photos",
+      "points": [
+        [
+          3,
+          31
+        ],
+        [
+          13,
+          19
+        ],
+        [
+          22,
+          27
+        ],
+        [
+          30,
+          19
+        ],
+        [
+          30,
+          42
+        ],
+        [
+          3,
+          42
+        ]
+      ],
+      "color": "#487d6b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "club-photos",
+      "args": [
+        40,
+        3,
+        33,
+        58
+      ],
+      "color": "#49675f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "club-photos",
+      "args": [
+        38,
+        0,
+        33,
+        58
+      ],
+      "color": "#f0dcb0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "club-photos",
+      "args": [
+        41,
+        3,
+        27,
+        39
+      ],
+      "color": "#8a929d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "club-photos",
+      "args": [
+        41,
+        42,
+        27,
+        1
+      ],
+      "color": "#d0bb90"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "club-photos",
+      "points": [
+        [
+          41,
+          31
+        ],
+        [
+          51,
+          23
+        ],
+        [
+          60,
+          27
+        ],
+        [
+          68,
+          19
+        ],
+        [
+          68,
+          42
+        ],
+        [
+          41,
+          42
+        ]
+      ],
+      "color": "#4d6979"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "club-photos",
+      "args": [
+        78,
+        3,
+        33,
+        58
+      ],
+      "color": "#49675f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "club-photos",
+      "args": [
+        76,
+        0,
+        33,
+        58
+      ],
+      "color": "#f0dcb0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "club-photos",
+      "args": [
+        79,
+        3,
+        27,
+        39
+      ],
+      "color": "#c49b6b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "club-photos",
+      "args": [
+        79,
+        42,
+        27,
+        1
+      ],
+      "color": "#d0bb90"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "club-photos",
+      "points": [
+        [
+          79,
+          31
+        ],
+        [
+          89,
+          27
+        ],
+        [
+          98,
+          27
+        ],
+        [
+          106,
+          19
+        ],
+        [
+          106,
+          42
+        ],
+        [
+          79,
+          42
+        ]
+      ],
+      "color": "#8a6855"
+    },
+    {
+      "op": "item.set",
+      "room": "clubroom",
+      "id": "club-photos",
+      "set": {
+        "asset": "club-photos",
+        "x": 30,
+        "y": 88,
+        "w": 57,
+        "h": 32,
+        "depth": 0
+      }
+    }
+  ],
+  "expect": "42f5adb2e2f2649f"
+}

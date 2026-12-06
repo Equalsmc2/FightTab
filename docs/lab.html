@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canary Animation Lab</title>
+<style>
+  :root { --bg: #1d2029; --panel: #282c38; --ink: #ece9e4; --mute: #a8adbd; --acc: #efd078; --hit: #e5a64c; --sm: #b7b4d5; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 18px; margin: 4px 0 2px; } p { color: var(--mute); margin: 0 0 10px; }
+  canvas { width: 100%; image-rendering: pixelated; background: #303849; border-radius: 6px; display: block; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; }
+  button, select { background: var(--panel); color: var(--ink); border: 1px solid #4c5163; border-radius: 5px; padding: 7px 10px; font: inherit; }
+  label { color: var(--mute); display: inline-flex; gap: 4px; align-items: center; }
+  #strip { display: flex; gap: 2px; height: 18px; margin: 8px 0; }
+  #strip div { min-width: 2px; border-radius: 2px; cursor: pointer; }
+  #info { font-family: ui-monospace, monospace; color: var(--acc); min-height: 20px; }
+  small { color: var(--mute); }
+</style>
+</head>
+<body><p style="padding:10px 16px"><a style="color:#efd078" href="art-studio.html">Open Environment Art Studio</a></p>
+<main>
+  <h1>Canary Animation Lab</h1>
+  <p>Real game modules: the same renderer, keyframes, frame data and carry profiles the game uses. The timeline runs at 60 Hz; only the pose is stepped.</p>
+  <canvas id="stage" width="960" height="480"></canvas>
+  <div class="bar">
+    <select id="clip"></select>
+    <button id="play">Pause</button><button id="prev">◀ Cel</button><button id="next">Cel ▶</button><button id="replay">Replay</button>
+    <select id="rate"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option><option value="0.1">0.1×</option></select>
+    <label><input type="checkbox" id="stepped" checked> Stepped</label>
+    <label><input type="checkbox" id="hair" checked> Hair physics</label>
+    <label><input type="checkbox" id="boxes"> Hitboxes</label>
+    <label><input type="checkbox" id="mirror"> Face left</label>
+    <select id="school"><option value="0">Northfield</option><option value="1">Suncrest</option></select>
+    <select id="carry"><option value="">No object</option></select>
+  </div>
+  <input type="range" id="time" min="0" value="0" style="width:100%">
+  <div id="strip"></div>
+  <div id="info"></div>
+  <small>Orange = contact (active frames), lilac = smear, grey-blue = anticipation/recovery. Hitboxes come from moves.js.</small>
+</main>
+<script src="js/util.js?v=1.19.83-three-breaks"></script><script src="js/campus.js?v=1.18.23-second-wind"></script><script src="js/moves.js?v=1.19.83-three-breaks"></script><script src="js/sim.js?v=1.18.23-second-wind"></script>
+<script src="js/pixkit.js?v=1.18.23-second-wind"></script><script src="js/art-studio-core.js?v=1.19.12"></script><script src="js/art-studio-assets.js?v=1.19.21-chromatic-materials"></script><script src="js/art-direction-core.js?v=1.19.15"></script><script src="js/room-art-assets.js?v=1.19.21-chromatic-materials"></script><script src="js/spatial-art-core.js?v=1.19.15"></script><script src="js/room-art.js?v=1.19.23-clean-runtime"></script><script src="js/pixcampus.js?v=1.19.56-steady-cadence"></script><script src="js/char.js?v=1.18.23-second-wind"></script>
+<script src="js/canary-art.js?v=1.19.49-optics-perspective"></script><script src="js/canary-spatial-art.js?v=1.18.23-second-wind"></script><script src="js/hair-physics.js?v=1.18.23-second-wind"></script><script src="js/char-reforged.js?v=1.19.83-three-breaks"></script><script src="js/anim-core.js?v=1.19.49-optics-perspective"></script><script src="js/canary-anim.js?v=1.19.83-three-breaks"></script><script src="js/carry.js?v=1.19.60-canary-impact"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), R = FT.CharReforged, A = FT.CanaryAnim, PX = 1.5;
+const prof = FT.fighters.canary, M = prof.moves, S = prof.specials;
+const lr = document.createElement("canvas"); lr.width = 240; lr.height = 120; const lx = lr.getContext("2d");
+const view = $("stage").getContext("2d");
+// ---- clips: each is a function of the tick returning a fighter-like state, plus a length
+const clips = {};
+for (const id of Object.keys(M)) { const m = M[id]; clips[`${id} · ${m.name}`] = { n: m.s + m.a + m.r + 10, move: id, at: t => t < m.s + m.a + m.r ? { state: "attack", move: id, sf: t, grounded: !m.air } : { state: m.air ? "air" : "stand", sf: t, vy: 3, grounded: !m.air } }; }
+const loco = {
+  "Idle": [180, t => ({ state: "stand", sf: t })],
+  "Run": [112, t => ({ state: "stand", vx: 6.3, sf: t, dist: t * 6.3 })],
+  "Walk / rev pace": [84, t => ({ state: "stand", vx: 2.8, sf: t, dist: t * 2.8 })],
+  "Brake": [20, t => ({ state: "stand", vx: -5, sf: t })],
+  "Turn": [20, t => ({ state: "stand", sf: t, turnT: t < 6 ? 1 : 0 })],
+  "Jump · land": [60, t => t < 3 ? { state: "squat", sf: t } : t < 42 ? { state: "air", vy: -13.4 + 0.68 * (t - 3), sf: t, grounded: false } : { state: "land", sf: t - 42, lag: 6 }],
+  "Air jump flip": [40, t => ({ state: "air", vy: -6 + t * 0.4, sf: t, grounded: false, flipT: Math.max(0, 14 - t) })],
+  "Dash": [24, t => ({ state: "dash", sf: t, vx: 9 })],
+  "Air dash": [16, t => ({ state: "airdash", sf: t, grounded: false })],
+  "Guard high / low": [60, t => ({ state: t < 30 ? "guard" : "guard", crouch: t >= 30, sf: t })],
+  "Block stun": [16, t => ({ state: "gstun", sf: t, hs: 14 })],
+  "Hit": [30, t => ({ state: "hit", sf: t, hs: 22 })],
+  "Air hit · tumble": [40, t => t < 12 ? { state: "hit", sf: t, grounded: false } : { state: "tumble", sf: t - 12, grounded: false }],
+  "Wall splat": [20, t => ({ state: "hit", sf: t, grounded: false, wallPose: 3 })],
+  "Down · get up": [60, t => t < 30 ? { state: "down", sf: t } : { state: "getup", sf: t - 30 }],
+  "KO": [40, t => ({ state: "ko", sf: t })],
+  "Dodge roll": [24, t => ({ state: "dodge", roll: true, sf: t })],
+  "Air dodge": [20, t => ({ state: "adodge", sf: t, grounded: false })],
+  "Grab": [28, t => ({ state: "grab", sf: t })],
+  "Throw forward / up / down": [36, t => ({ state: "attack", move: "5M", chain: ["throw"], sf: 12, throwDir: t < 12 ? "forward" : t < 24 ? "up" : "down" })],
+  "Counter": [52, t => ({ state: "counter", sf: t })],
+  "Pop-it scatter": [36, t => ({ state: "led", sf: t })],
+  "Trombone toss": [36, t => ({ state: "toss", sf: t })],
+  "Time stop (manual)": [24, t => ({ state: "stopcast", sf: t })],
+  "Watch rev": [72, t => ({ state: "stopwind", stopCharge: t * 2, sf: t })],
+  "Climbing net cast": [18, t => ({ state: "lasso", sf: t })],
+  "Netted": [30, t => ({ state:"netted",sf:t })],
+  "Ladder climb up": [60, t => ({ state: "climb", sf: t, climb: t, vy: -3.6, grounded:false })],
+  "Ladder climb down": [60, t => ({ state: "climb", sf: t, climb: 60-t, vy: 3.6, grounded:false })],
+  "Door": [20, t => ({ state: "door", sf: t })]
+};
+for (const [k, [n, at]] of Object.entries(loco)) clips[k] = { n, at };
+for (const k of Object.keys(clips)) $("clip").add(new Option(k, k));
+$("clip").value = Object.keys(clips).find(k => k.startsWith("5H"));
+for (const k of Object.keys(FT.Carry.PROFILES)) $("carry").add(new Option("Carry: " + k, k));
+$("carry").add(new Option("Carry: ally (piggyback)", "ally"));
+// ---- timeline of distinct cels for the strip and cel stepping
+let clip, cels = [], t = 0, playing = true, last = performance.now();
+function fighterAt(tick) {
+  const s = clip.at(Math.max(0, Math.min(clip.n - 1, Math.floor(tick))));
+  const f = Object.assign({ x: 0, y: 0, vx: 0, vy: 0, face: 1, char: "canary", grounded: true, sf: 0 }, s);
+  return f;
+}
+function celOf(tick) { const f = fighterAt(tick); return A.celFor(f, { anim: { dist: f.dist, turnT: f.turnT, flipT: f.flipT, climb: f.climb, wallPose: f.wallPose, throwDir: f.throwDir }, t: tick / 60 }); }
+function build() {
+  clip = clips[$("clip").value]; cels = []; let prev = null;
+  for (let i = 0; i < clip.n; i++) { const c = celOf(i); if (!prev || c.pose !== prev.pose) { cels.push({ start: i, n: 1, c }); prev = c; } else cels[cels.length - 1].n++; }
+  const strip = $("strip"); strip.replaceChildren();
+  for (const e of cels) { const d = document.createElement("div"); d.style.flex = e.n; d.style.background = e.c.phase === "contact" || e.c.phase === "hold" ? "var(--hit)" : e.c.phase === "smear" ? "var(--sm)" : "#60718c"; d.title = e.c.name + " · " + e.n + " ticks"; d.onclick = () => { t = e.start; pause(); }; strip.appendChild(d); }
+  $("time").max = clip.n - 1; t = 0;
+}
+function pause() { playing = false; $("play").textContent = "Play"; }
+const lerp = (a, b, k) => a + (b - a) * k;
+function blendPose(a, b, k) { const o = Object.assign({}, a); for (const key of ["y", "lean", "yaw"]) o[key] = lerp(a[key] || 0, b[key] || 0, k); for (const key of ["nl", "fl", "na", "fa"]) o[key] = [lerp(a[key][0], b[key][0], k), lerp(a[key][1], b[key][1], k)]; delete o.smear; return o; }
+// ---- carry: a one-object world for the profile under test
+function carryWorld(f, kind) {
+  if (!kind) return null;
+  if (kind === "banner") { const b={kind:"banner",team:1-f.team,state:"carried",face:f.face,h:72,w:16,mass:3,ang:0,carrier:1}; const tg=FT.Carry.target(b,f); b.x=f.x+tg.dx;b.y=f.y+tg.dy;b.cdx=tg.dx;b.cdy=tg.dy;f.banner=b.team;const banners=[];banners[b.team]=b;return {banners,p:b,prop:()=>null,fighter:()=>null}; }
+  if (kind === "ally") { const r = { id: 2, x: f.x - f.face * 6, y: f.y - 54, face: f.face, state: "carried", sf: 0, char: "canary", uniform: +$("school").value, team: 0, heldBy: 1 }; f.carry = { type: "fighter", id: 2 }; return { prop: () => null, fighter: id => id === 2 ? r : null, rider: r }; }
+  const K = FT.KINDS[kind]; const p = { id: 9, kind, w: K[0], h: K[1], mass: K[2], ang: 0, x: 0, y: 0, carrier: 1, school: +$("school").value, variant: "" };
+  const tg = FT.Carry.target(p, f); p.cdx = tg.dx; p.cdy = tg.dy; p.ang = tg.ang; p.flip = FT.Carry.profile(p).flip && f.face < 0 ? 1 : 0; p.x = f.x + p.cdx; p.y = f.y + p.cdy;
+  f.carry = { type: "prop", id: 9, mass: p.mass };
+  return { prop: id => id === 9 ? p : null, fighter: () => null, p };
+}
+function drawProp(ctx, p) {
+  if(p.kind==="banner"){const pen=new FT.PixKit.Pen(lx,0,0);lx.save();lx.setTransform(1,0,0,1,0,0);FT.PixCampus.drawBannerFlag(pen,p,t/60,true);lx.restore();return;}
+  const spr = FT.PixCampus.propSprite(p); if (!spr) return;
+  const w = (spr.w + spr.pad * 2) * PX, h = (spr.h + spr.pad * 2) * PX;
+  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(Math.round(p.x / PX) * PX, Math.round((p.y - p.h / 2) / PX) * PX); ctx.rotate(p.ang || 0); if (p.flip) ctx.scale(-1, 1); ctx.drawImage(spr.cv, -w / 2, -h / 2, w, h); ctx.restore();
+}
+// Reconstruct the cosmetic chain history on scrubs, so slow motion and cel stepping are reproducible.
+let labHairState=FT.HairPhysics.create(),labHairKey='',labHairTick=-1,labX=0,labY=0;
+function labHair(f,pose){
+  if(!$('hair').checked)return null;
+  const tick=Math.floor(t),key=[$('clip').value,$('mirror').checked,$('carry').value,$('school').value,$('stepped').checked].join('|');
+  if(key!==labHairKey||tick<labHairTick){FT.HairPhysics.reset(labHairState);labHairKey=key;labHairTick=-1;labX=0;labY=0;}
+  let result;
+  for(let j=labHairTick+1;j<=tick;j++){
+    const q=fighterAt(j);q.face=f.face;q.x=f.x;q.y=f.y;q.team=f.team;q.uniform=f.uniform;q.id=f.id;
+    const w=carryWorld(q,$('carry').value);
+    const pp=j===tick?pose:A.pose(q,{world:w,anim:{dist:q.dist,turnT:q.turnT,flipT:q.flipT,climb:q.climb,wallPose:q.wallPose,throwDir:q.throwDir},t:j/60});
+    if(j>0){labX+=q.vx||0;labY+=q.vy||0;}
+    result=R.hairFor({...q,x:q.x+labX,y:q.y+labY},pp,{hairState:labHairState,hairTime:j/60,hairDt:1/60});
+  }
+  labHairTick=tick;
+  return result||R.hairFor({...f,x:f.x+labX,y:f.y+labY},pose,{hairState:labHairState,hairTime:tick/60,hairDt:0});
+}
+function render() {
+  const f = fighterAt(t); f.face = $("mirror").checked ? -1 : 1; f.x = 120 * PX; f.y = 96 * PX; f.uniform = +$("school").value; f.team = f.uniform; f.id = 1;
+  const anim = { dist: f.dist, turnT: f.turnT, flipT: f.flipT, climb: f.climb, wallPose: f.wallPose, throwDir: f.throwDir };
+  lx.setTransform(1, 0, 0, 1, 0, 0); lx.fillStyle = "#303849"; lx.fillRect(0, 0, 240, 120);
+  lx.fillStyle = "#3c465a"; for (let x = 8; x < 240; x += 44) lx.fillRect(x, 20, 34, 48);
+  if(f.state === "climb") { const pen=new FT.PixKit.Pen(lx,0,0); const shift=Math.floor((f.climb||0)*3.6/PX)%8; FT.PixCampus.drawLadder(pen,{x0:108*PX,x1:132*PX,y0:-20*PX,y1:(120+shift)*PX}); }
+  lx.fillStyle = "#5b5962"; lx.fillRect(0, 97, 240, 23); lx.fillStyle = "#8a7d7b"; lx.fillRect(0, 96, 240, 1);
+  lx.setTransform(1 / PX, 0, 0, 1 / PX, 0, 0);
+  const world = carryWorld(f, $("carry").value);
+  const opt = { anim, t: t / 60, world, seat: 0 };
+  let pose = A.pose(f, opt);
+  if (!$("stepped").checked) { const i = cels.findIndex(e => t >= e.start && t < e.start + e.n), e = cels[i], nx = cels[i + 1]; if (e && nx) { const pn = A.pose(Object.assign(fighterAt(nx.start), { face: f.face, x: f.x, y: f.y, id: 1, uniform: f.uniform, team: f.team, carry: f.carry, banner:f.banner }), Object.assign({}, opt, { anim: Object.assign({}, anim) })); pose = blendPose(pose, pn, (t - e.start) / e.n); } }
+  if (world && world.rider) R.draw(lx, world.rider, { reforgedPose: A.pose(world.rider, { world }), layer: "back" });
+  const hair=labHair(f,pose);
+  const behind = world && world.p && FT.Carry.profile(world.p).behind;
+  if (behind) drawProp(lx, world.p);
+  R.draw(lx, f, { reforgedPose: pose, hairOverride:hair, layer: world ? "back" : undefined, seat: 0 });
+  if (world && world.p && !behind) drawProp(lx, world.p);
+  if (world && world.rider) R.draw(lx, world.rider, { reforgedPose: A.pose(world.rider, { world }), layer: "front" });
+  if (world) R.draw(lx, f, { reforgedPose: pose, hairOverride:hair, layer: "front", seat: 0 });
+  if ($("boxes").checked) {
+    lx.lineWidth = 1.5; lx.strokeStyle = "rgba(120,220,255,.8)"; lx.strokeRect(f.x - 14, f.y - 72, 28, 72);
+    const m = f.state === "attack" && M[f.move];
+    if (m) for (const b of m.hit) if (f.sf >= b.f0 && f.sf <= b.f1) { lx.fillStyle = "rgba(255,80,80,.45)"; const x0 = f.face > 0 ? f.x + b.x0 : f.x - b.x1; lx.fillRect(x0, f.y + b.y0, b.x1 - b.x0, b.y1 - b.y0); }
+  }
+  view.imageSmoothingEnabled = false; view.drawImage(lr, 0, 0, 960, 480);
+  const i = cels.findIndex(e => t >= e.start && t < e.start + e.n), e = cels[i] || cels[0];
+  $("info").textContent = `${e.c.name} · cel ${i + 1}/${cels.length} · ${e.n}-tick hold · tick ${Math.floor(t)} / ${clip.n - 1}` + (clip.move ? ` · startup ${M[clip.move].s} active ${M[clip.move].a} recovery ${M[clip.move].r}` : "");
+  $("time").value = Math.floor(t);
+  Array.from($("strip").children).forEach((d, j) => d.style.opacity = j === i ? "1" : ".45");
+}
+function tick(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (playing) t = (t + dt * 60 * +$("rate").value) % clip.n; render(); requestAnimationFrame(tick); }
+$("clip").onchange = build; $("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "Pause" : "Play"; };
+$("replay").onclick = () => { t = 0; playing = true; $("play").textContent = "Pause"; };
+$("next").onclick = () => { const i = cels.findIndex(e => t >= e.start && t < e.start + e.n); t = cels[(i + 1) % cels.length].start; pause(); };
+$("prev").onclick = () => { const i = cels.findIndex(e => t >= e.start && t < e.start + e.n); t = cels[(i - 1 + cels.length) % cels.length].start; pause(); };
+$("time").oninput = e => { t = +e.target.value; pause(); };
+build(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

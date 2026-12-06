@@ -10,25 +10,50 @@
 </head>
 <body>
 <canvas id="game" aria-label="FightTab game view"></canvas>
+<div id="fps-display" hidden aria-hidden="true">— FPS</div>
 <div id="ui" role="dialog" aria-live="polite"></div>
-<script src="js/config.js"></script>
-<script src="js/util.js"></script>
-<script src="js/campus.js"></script>
-<script src="js/moves.js"></script>
-<script src="js/sim.js"></script>
-<script src="js/fighter.js"></script>
-<script src="js/bot.js"></script>
-<script src="js/char.js"></script>
-<script src="js/char-min.js"></script>
-<script src="js/pixel.js"></script>
-<script src="js/env.js"></script>
-<script src="js/render.js"></script>
-<script src="js/hud.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/input.js"></script>
-<script src="js/relay.js"></script>
-<script src="js/net.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/main.js"></script>
+<script src="js/perf-intelligence.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/config.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/util.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/campus.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/moves.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/sim.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/script.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/janny.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/fighter.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/bot.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/char.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/canary-art.js?v=1.53.0-noncannon-sine"></script><script src="js/canary-spatial-art.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/hair-physics.js?v=1.53.0-noncannon-sine"></script><script src="js/new-girl-art.js?v=1.53.0-noncannon-sine"></script><script src="js/char-reforged.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/anim-core.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/canary-anim.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/carry.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/env.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/pixkit.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/art-studio-core.js?v=1.53.0-noncannon-sine"></script><script src="js/art-studio-assets.js?v=1.53.0-noncannon-sine"></script><script src="js/art-direction-core.js?v=1.53.0-noncannon-sine"></script><script src="js/room-art-assets.js?v=1.53.0-noncannon-sine"></script><script src="js/spatial-art-core.js?v=1.53.0-noncannon-sine"></script><script src="js/room-art.js?v=1.53.0-noncannon-sine"></script><script src="js/interior-art.js?v=1.53.0-noncannon-sine"></script><script src="js/pixcampus.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/flag-cloth.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/supernatural.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/render.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/item-markers.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/hud.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/sample-bank.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/audio.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/input.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/relay.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/net.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/hub-world.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/hub-art.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/hub.js?v=1.53.0-noncannon-sine"></script>
+<script src="data/release-notes.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/feedback.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/noncannon-gl.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/noncannon.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/ui.js?v=1.53.0-noncannon-sine"></script>
+<script src="data/tuning.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/tuning.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/main.js?v=1.53.0-noncannon-sine"></script>
+<script>/* Creator Engine editor: only with ?creator=1 (CREATOR_ENGINE.bat); the normal game never loads it. */if(/[?&]creator=1\b/.test(location.search))document.write('<link rel="stylesheet" href="js/creator/creator.css?v=1.53.0-noncannon-sine"><script src="js/creator/registry.js?v=1.53.0-noncannon-sine"><\/script><script src="js/creator/pose-usage.js?v=1.53.0-noncannon-sine"><\/script><script src="js/creator/quick-edit.js?v=1.53.0-noncannon-sine"><\/script>');</script>
+<script src="js/perf-diagnostics.js?v=1.53.0-noncannon-sine"></script>
+<script src="js/perf-dashboard.js?v=1.53.0-noncannon-sine"></script>
 </body>
 </html>

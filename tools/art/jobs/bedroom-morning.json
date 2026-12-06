@@ -1,0 +1,6537 @@
+{
+  "ops": [
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "bedroom-morning",
+      "w": 512,
+      "h": 292
+    },
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "w": 22,
+      "h": 292
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        0,
+        0,
+        534,
+        292
+      ],
+      "color": "#477b7c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -512,
+        0,
+        534,
+        292
+      ],
+      "color": "#477b7c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        12,
+        23,
+        508,
+        231
+      ],
+      "color": "#5a9690"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -500,
+        23,
+        508,
+        231
+      ],
+      "color": "#5a9690"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          12,
+          23
+        ],
+        [
+          520,
+          23
+        ],
+        [
+          520,
+          54
+        ],
+        [
+          176,
+          54
+        ],
+        [
+          176,
+          91
+        ],
+        [
+          12,
+          91
+        ]
+      ],
+      "color": "#4b8382"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "points": [
+        [
+          -500,
+          23
+        ],
+        [
+          8,
+          23
+        ],
+        [
+          8,
+          54
+        ],
+        [
+          -336,
+          54
+        ],
+        [
+          -336,
+          91
+        ],
+        [
+          -500,
+          91
+        ]
+      ],
+      "color": "#4b8382"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        12,
+        24,
+        10,
+        230
+      ],
+      "color": "#3e6c70"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        508,
+        24,
+        12,
+        230
+      ],
+      "color": "#427b76"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -4,
+        24,
+        12,
+        230
+      ],
+      "color": "#427b76"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        0,
+        0,
+        534,
+        12
+      ],
+      "color": "#364c50"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -512,
+        0,
+        534,
+        12
+      ],
+      "color": "#364c50"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        0,
+        1,
+        534,
+        2
+      ],
+      "color": "#a8b3a0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -512,
+        1,
+        534,
+        2
+      ],
+      "color": "#a8b3a0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        0,
+        12,
+        534,
+        6
+      ],
+      "color": "#4a6463"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -512,
+        12,
+        534,
+        6
+      ],
+      "color": "#4a6463"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        0,
+        18,
+        534,
+        3
+      ],
+      "color": "#d4d2b1"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -512,
+        18,
+        534,
+        3
+      ],
+      "color": "#d4d2b1"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        0,
+        21,
+        534,
+        3
+      ],
+      "color": "#8eab98"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -512,
+        21,
+        534,
+        3
+      ],
+      "color": "#8eab98"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          26,
+          1
+        ],
+        [
+          38,
+          1
+        ],
+        [
+          45,
+          12
+        ],
+        [
+          33,
+          12
+        ]
+      ],
+      "color": "#728881"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        26,
+        1,
+        3,
+        12
+      ],
+      "color": "#c0c5a8"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          190,
+          1
+        ],
+        [
+          202,
+          1
+        ],
+        [
+          209,
+          12
+        ],
+        [
+          197,
+          12
+        ]
+      ],
+      "color": "#728881"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        190,
+        1,
+        3,
+        12
+      ],
+      "color": "#c0c5a8"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          354,
+          1
+        ],
+        [
+          366,
+          1
+        ],
+        [
+          373,
+          12
+        ],
+        [
+          361,
+          12
+        ]
+      ],
+      "color": "#728881"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        354,
+        1,
+        3,
+        12
+      ],
+      "color": "#c0c5a8"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          518,
+          1
+        ],
+        [
+          530,
+          1
+        ],
+        [
+          537,
+          12
+        ],
+        [
+          525,
+          12
+        ]
+      ],
+      "color": "#728881"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "points": [
+        [
+          6,
+          1
+        ],
+        [
+          18,
+          1
+        ],
+        [
+          25,
+          12
+        ],
+        [
+          13,
+          12
+        ]
+      ],
+      "color": "#728881"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        518,
+        1,
+        3,
+        12
+      ],
+      "color": "#c0c5a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        6,
+        1,
+        3,
+        12
+      ],
+      "color": "#c0c5a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        0,
+        24,
+        12,
+        268
+      ],
+      "color": "#3c5659"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        12,
+        24,
+        5,
+        268
+      ],
+      "color": "#d0cfad"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        17,
+        24,
+        3,
+        268
+      ],
+      "color": "#9cb39e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        520,
+        24,
+        14,
+        268
+      ],
+      "color": "#385457"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        8,
+        24,
+        14,
+        268
+      ],
+      "color": "#385457"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        518,
+        24,
+        3,
+        268
+      ],
+      "color": "#e0d4aa"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        6,
+        24,
+        3,
+        268
+      ],
+      "color": "#e0d4aa"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        514,
+        24,
+        4,
+        268
+      ],
+      "color": "#a8b79d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        2,
+        24,
+        4,
+        268
+      ],
+      "color": "#a8b79d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        108,
+        37,
+        14,
+        1
+      ],
+      "color": "#518b83"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        118,
+        40,
+        6,
+        1
+      ],
+      "color": "#518b83"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        232,
+        45,
+        9,
+        1
+      ],
+      "color": "#518b83"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        346,
+        158,
+        13,
+        1
+      ],
+      "color": "#518b83"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        349,
+        161,
+        5,
+        1
+      ],
+      "color": "#518b83"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        282,
+        182,
+        8,
+        1
+      ],
+      "color": "#518b83"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        47,
+        122,
+        12,
+        1
+      ],
+      "color": "#518b83"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        459,
+        183,
+        10,
+        1
+      ],
+      "color": "#518b83"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        473,
+        48,
+        9,
+        1
+      ],
+      "color": "#518b83"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        244,
+        49,
+        96,
+        85
+      ],
+      "color": "#3c6465"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        242,
+        46,
+        96,
+        85
+      ],
+      "color": "#b39162"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        243,
+        47,
+        93,
+        82
+      ],
+      "color": "#e2bd80"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        245,
+        49,
+        89,
+        78
+      ],
+      "color": "#a47850"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        249,
+        54,
+        12,
+        1
+      ],
+      "color": "#bc9362"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        318,
+        60,
+        8,
+        1
+      ],
+      "color": "#bc9362"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        251,
+        127,
+        18,
+        1
+      ],
+      "color": "#bc9362"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        327,
+        97,
+        5,
+        1
+      ],
+      "color": "#bc9362"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        301,
+        120,
+        13,
+        1
+      ],
+      "color": "#bc9362"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        408,
+        48,
+        78,
+        57
+      ],
+      "color": "#38575e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        406,
+        46,
+        78,
+        57
+      ],
+      "color": "#dbb67a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        408,
+        48,
+        74,
+        53
+      ],
+      "color": "#f1ddaf"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        412,
+        52,
+        66,
+        45
+      ],
+      "color": "#d77e57"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        412,
+        52,
+        66,
+        10
+      ],
+      "color": "#ebaa6c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        412,
+        62,
+        66,
+        8
+      ],
+      "color": "#df8e5d"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          446,
+          55
+        ],
+        [
+          452,
+          55
+        ],
+        [
+          456,
+          59
+        ],
+        [
+          456,
+          64
+        ],
+        [
+          452,
+          68
+        ],
+        [
+          446,
+          68
+        ],
+        [
+          442,
+          64
+        ],
+        [
+          442,
+          59
+        ]
+      ],
+      "color": "#ffe1a0"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          412,
+          82
+        ],
+        [
+          419,
+          77
+        ],
+        [
+          426,
+          78
+        ],
+        [
+          439,
+          69
+        ],
+        [
+          445,
+          76
+        ],
+        [
+          450,
+          73
+        ],
+        [
+          462,
+          80
+        ],
+        [
+          472,
+          74
+        ],
+        [
+          478,
+          77
+        ],
+        [
+          478,
+          97
+        ],
+        [
+          412,
+          97
+        ]
+      ],
+      "color": "#6c7b86"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          412,
+          92
+        ],
+        [
+          423,
+          85
+        ],
+        [
+          436,
+          88
+        ],
+        [
+          443,
+          83
+        ],
+        [
+          451,
+          89
+        ],
+        [
+          466,
+          80
+        ],
+        [
+          478,
+          85
+        ],
+        [
+          478,
+          97
+        ],
+        [
+          412,
+          97
+        ]
+      ],
+      "color": "#3f6473"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        416,
+        70,
+        416,
+        95
+      ],
+      "color": "#2c505d"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          416,
+          70
+        ],
+        [
+          412,
+          78
+        ],
+        [
+          414,
+          78
+        ],
+        [
+          410,
+          86
+        ],
+        [
+          414,
+          85
+        ],
+        [
+          409,
+          94
+        ],
+        [
+          422,
+          94
+        ],
+        [
+          418,
+          85
+        ],
+        [
+          421,
+          86
+        ],
+        [
+          418,
+          78
+        ],
+        [
+          420,
+          78
+        ]
+      ],
+      "color": "#305563"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        427,
+        80,
+        427,
+        96
+      ],
+      "color": "#2c505d"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          427,
+          80
+        ],
+        [
+          423,
+          88
+        ],
+        [
+          425,
+          88
+        ],
+        [
+          421,
+          96
+        ],
+        [
+          425,
+          95
+        ],
+        [
+          420,
+          95
+        ],
+        [
+          433,
+          95
+        ],
+        [
+          429,
+          95
+        ],
+        [
+          432,
+          96
+        ],
+        [
+          429,
+          88
+        ],
+        [
+          431,
+          88
+        ]
+      ],
+      "color": "#305563"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        468,
+        73,
+        468,
+        96
+      ],
+      "color": "#2c505d"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          468,
+          73
+        ],
+        [
+          464,
+          81
+        ],
+        [
+          466,
+          81
+        ],
+        [
+          462,
+          89
+        ],
+        [
+          466,
+          88
+        ],
+        [
+          461,
+          95
+        ],
+        [
+          474,
+          95
+        ],
+        [
+          470,
+          88
+        ],
+        [
+          473,
+          89
+        ],
+        [
+          470,
+          81
+        ],
+        [
+          472,
+          81
+        ]
+      ],
+      "color": "#305563"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        433,
+        94,
+        458,
+        94
+      ],
+      "color": "#b3b88e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        414,
+        99,
+        62,
+        1
+      ],
+      "color": "#9c865f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        20,
+        235,
+        494,
+        18
+      ],
+      "color": "#49776e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -492,
+        235,
+        494,
+        18
+      ],
+      "color": "#49776e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        20,
+        232,
+        494,
+        2
+      ],
+      "color": "#d1c6a0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -492,
+        232,
+        494,
+        2
+      ],
+      "color": "#d1c6a0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        20,
+        234,
+        494,
+        2
+      ],
+      "color": "#375b57"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -492,
+        234,
+        494,
+        2
+      ],
+      "color": "#375b57"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        30,
+        239,
+        36,
+        11
+      ],
+      "color": "#548478"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        30,
+        239,
+        1,
+        11
+      ],
+      "color": "#6e9b87"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        30,
+        249,
+        36,
+        1
+      ],
+      "color": "#365b56"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        78,
+        239,
+        36,
+        11
+      ],
+      "color": "#548478"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        78,
+        239,
+        1,
+        11
+      ],
+      "color": "#6e9b87"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        78,
+        249,
+        36,
+        1
+      ],
+      "color": "#365b56"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        126,
+        239,
+        36,
+        11
+      ],
+      "color": "#548478"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        126,
+        239,
+        1,
+        11
+      ],
+      "color": "#6e9b87"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        126,
+        249,
+        36,
+        1
+      ],
+      "color": "#365b56"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        174,
+        239,
+        36,
+        11
+      ],
+      "color": "#548478"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        174,
+        239,
+        1,
+        11
+      ],
+      "color": "#6e9b87"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        174,
+        249,
+        36,
+        1
+      ],
+      "color": "#365b56"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        222,
+        239,
+        36,
+        11
+      ],
+      "color": "#548478"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        222,
+        239,
+        1,
+        11
+      ],
+      "color": "#6e9b87"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        222,
+        249,
+        36,
+        1
+      ],
+      "color": "#365b56"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        270,
+        239,
+        36,
+        11
+      ],
+      "color": "#548478"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        270,
+        239,
+        1,
+        11
+      ],
+      "color": "#6e9b87"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        270,
+        249,
+        36,
+        1
+      ],
+      "color": "#365b56"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        318,
+        239,
+        36,
+        11
+      ],
+      "color": "#548478"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        318,
+        239,
+        1,
+        11
+      ],
+      "color": "#6e9b87"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        318,
+        249,
+        36,
+        1
+      ],
+      "color": "#365b56"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        366,
+        239,
+        36,
+        11
+      ],
+      "color": "#548478"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        366,
+        239,
+        1,
+        11
+      ],
+      "color": "#6e9b87"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        366,
+        249,
+        36,
+        1
+      ],
+      "color": "#365b56"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        414,
+        239,
+        36,
+        11
+      ],
+      "color": "#548478"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        414,
+        239,
+        1,
+        11
+      ],
+      "color": "#6e9b87"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        414,
+        249,
+        36,
+        1
+      ],
+      "color": "#365b56"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        462,
+        239,
+        36,
+        11
+      ],
+      "color": "#548478"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        462,
+        239,
+        1,
+        11
+      ],
+      "color": "#6e9b87"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        462,
+        249,
+        36,
+        1
+      ],
+      "color": "#365b56"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        20,
+        253,
+        494,
+        39
+      ],
+      "color": "#a47a50"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -492,
+        253,
+        494,
+        39
+      ],
+      "color": "#a47a50"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        20,
+        281,
+        494,
+        11
+      ],
+      "color": "#9c754e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -492,
+        281,
+        494,
+        11
+      ],
+      "color": "#9c754e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        20,
+        281,
+        494,
+        1
+      ],
+      "color": "#5c4840"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -492,
+        281,
+        494,
+        1
+      ],
+      "color": "#5c4840"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        20,
+        282,
+        494,
+        1
+      ],
+      "color": "#c29b64"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -492,
+        282,
+        494,
+        1
+      ],
+      "color": "#c29b64"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        59,
+        281,
+        40,
+        292
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        65,
+        285,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        68,
+        287,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        99,
+        281,
+        80,
+        292
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        105,
+        285,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        108,
+        287,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        139,
+        281,
+        120,
+        292
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        145,
+        285,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        148,
+        287,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        179,
+        281,
+        160,
+        292
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        185,
+        285,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        188,
+        287,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        219,
+        281,
+        200,
+        292
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        225,
+        285,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        228,
+        287,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        259,
+        281,
+        240,
+        292
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        265,
+        285,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        268,
+        287,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        299,
+        281,
+        280,
+        292
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        305,
+        285,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        308,
+        287,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        339,
+        281,
+        320,
+        292
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        345,
+        285,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        348,
+        287,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        379,
+        281,
+        360,
+        292
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        385,
+        285,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        388,
+        287,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        419,
+        281,
+        400,
+        292
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        425,
+        285,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        428,
+        287,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        459,
+        281,
+        440,
+        292
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        465,
+        285,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        468,
+        287,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        499,
+        281,
+        480,
+        292
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        20,
+        269,
+        494,
+        12
+      ],
+      "color": "#b68b57"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -492,
+        269,
+        494,
+        12
+      ],
+      "color": "#b68b57"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        20,
+        269,
+        494,
+        1
+      ],
+      "color": "#5c4840"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -492,
+        269,
+        494,
+        1
+      ],
+      "color": "#5c4840"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        20,
+        270,
+        494,
+        1
+      ],
+      "color": "#c29b64"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -492,
+        270,
+        494,
+        1
+      ],
+      "color": "#c29b64"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        59,
+        269,
+        39,
+        281
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        65,
+        273,
+        13,
+        1
+      ],
+      "color": "#c59c63"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        68,
+        275,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        99,
+        269,
+        79,
+        281
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        105,
+        273,
+        13,
+        1
+      ],
+      "color": "#c59c63"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        108,
+        275,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        139,
+        269,
+        119,
+        281
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        145,
+        273,
+        13,
+        1
+      ],
+      "color": "#c59c63"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        148,
+        275,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        179,
+        269,
+        159,
+        281
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        185,
+        273,
+        13,
+        1
+      ],
+      "color": "#c59c63"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        188,
+        275,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        219,
+        269,
+        199,
+        281
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        225,
+        273,
+        13,
+        1
+      ],
+      "color": "#c59c63"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        228,
+        275,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        259,
+        269,
+        239,
+        281
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        265,
+        273,
+        13,
+        1
+      ],
+      "color": "#c59c63"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        268,
+        275,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        299,
+        269,
+        279,
+        281
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        305,
+        273,
+        13,
+        1
+      ],
+      "color": "#c59c63"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        308,
+        275,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        339,
+        269,
+        319,
+        281
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        345,
+        273,
+        13,
+        1
+      ],
+      "color": "#c59c63"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        348,
+        275,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        379,
+        269,
+        359,
+        281
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        385,
+        273,
+        13,
+        1
+      ],
+      "color": "#c59c63"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        388,
+        275,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        419,
+        269,
+        399,
+        281
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        425,
+        273,
+        13,
+        1
+      ],
+      "color": "#c59c63"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        428,
+        275,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        459,
+        269,
+        439,
+        281
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        465,
+        273,
+        13,
+        1
+      ],
+      "color": "#c59c63"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        468,
+        275,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        499,
+        269,
+        479,
+        281
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        20,
+        258,
+        494,
+        11
+      ],
+      "color": "#896047"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -492,
+        258,
+        494,
+        11
+      ],
+      "color": "#896047"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        20,
+        258,
+        494,
+        1
+      ],
+      "color": "#5c4840"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -492,
+        258,
+        494,
+        1
+      ],
+      "color": "#5c4840"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        20,
+        259,
+        494,
+        1
+      ],
+      "color": "#c29b64"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -492,
+        259,
+        494,
+        1
+      ],
+      "color": "#c29b64"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        58,
+        258,
+        39,
+        269
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        64,
+        262,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        67,
+        264,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        98,
+        258,
+        79,
+        269
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        104,
+        262,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        107,
+        264,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        138,
+        258,
+        119,
+        269
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        144,
+        262,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        147,
+        264,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        178,
+        258,
+        159,
+        269
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        184,
+        262,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        187,
+        264,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        218,
+        258,
+        199,
+        269
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        224,
+        262,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        227,
+        264,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        258,
+        258,
+        239,
+        269
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        264,
+        262,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        267,
+        264,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        298,
+        258,
+        279,
+        269
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        304,
+        262,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        307,
+        264,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        338,
+        258,
+        319,
+        269
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        344,
+        262,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        347,
+        264,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        378,
+        258,
+        359,
+        269
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        384,
+        262,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        387,
+        264,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        418,
+        258,
+        399,
+        269
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        424,
+        262,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        427,
+        264,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        458,
+        258,
+        439,
+        269
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        464,
+        262,
+        13,
+        1
+      ],
+      "color": "#ae8656"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        467,
+        264,
+        6,
+        1
+      ],
+      "color": "#8d6748"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        498,
+        258,
+        479,
+        269
+      ],
+      "color": "#75513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        20,
+        251,
+        494,
+        2
+      ],
+      "color": "#314d4d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -492,
+        251,
+        494,
+        2
+      ],
+      "color": "#314d4d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        20,
+        252,
+        494,
+        1
+      ],
+      "color": "#e0c88c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -492,
+        252,
+        494,
+        1
+      ],
+      "color": "#e0c88c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        20,
+        290,
+        494,
+        2
+      ],
+      "color": "#513e38"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -492,
+        290,
+        494,
+        2
+      ],
+      "color": "#513e38"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        166,
+        153,
+        86,
+        94
+      ],
+      "color": "#426465"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        168,
+        153,
+        80,
+        3
+      ],
+      "color": "#bdc6ac"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          168,
+          157
+        ],
+        [
+          244,
+          157
+        ],
+        [
+          240,
+          164
+        ],
+        [
+          174,
+          164
+        ]
+      ],
+      "color": "#2f4b54"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          240,
+          164
+        ],
+        [
+          248,
+          157
+        ],
+        [
+          248,
+          239
+        ],
+        [
+          240,
+          238
+        ]
+      ],
+      "color": "#a0b6a2"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        174,
+        164,
+        66,
+        74
+      ],
+      "color": "#f9e2a9"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        190,
+        164,
+        34,
+        16
+      ],
+      "color": "#ffedc1"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        190,
+        180,
+        34,
+        15
+      ],
+      "color": "#b9d6c5"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          190,
+          198
+        ],
+        [
+          196,
+          191
+        ],
+        [
+          204,
+          196
+        ],
+        [
+          211,
+          187
+        ],
+        [
+          221,
+          193
+        ],
+        [
+          224,
+          190
+        ],
+        [
+          224,
+          226
+        ],
+        [
+          190,
+          226
+        ]
+      ],
+      "color": "#96b2b6"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          190,
+          211
+        ],
+        [
+          199,
+          204
+        ],
+        [
+          206,
+          204
+        ],
+        [
+          211,
+          210
+        ],
+        [
+          222,
+          201
+        ],
+        [
+          224,
+          204
+        ],
+        [
+          224,
+          233
+        ],
+        [
+          190,
+          233
+        ]
+      ],
+      "color": "#708e98"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        197,
+        213,
+        18,
+        18
+      ],
+      "color": "#d5b58e"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          193,
+          214
+        ],
+        [
+          205,
+          204
+        ],
+        [
+          219,
+          214
+        ]
+      ],
+      "color": "#626a80"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        205,
+        216,
+        3,
+        7
+      ],
+      "color": "#9bc1b4"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          190,
+          228
+        ],
+        [
+          194,
+          222
+        ],
+        [
+          202,
+          224
+        ],
+        [
+          208,
+          219
+        ],
+        [
+          214,
+          224
+        ],
+        [
+          224,
+          219
+        ],
+        [
+          224,
+          238
+        ],
+        [
+          190,
+          238
+        ]
+      ],
+      "color": "#3b7167"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        207,
+        164,
+        2,
+        74
+      ],
+      "color": "#d8ddbd"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        209,
+        164,
+        1,
+        74
+      ],
+      "color": "#8aa39a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        190,
+        202,
+        34,
+        2
+      ],
+      "color": "#d4ddc5"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        192,
+        170,
+        201,
+        180
+      ],
+      "color": "#fff4cf"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        193,
+        170,
+        202,
+        180
+      ],
+      "color": "#f2efce"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        170,
+        238,
+        77,
+        4
+      ],
+      "color": "#eee0b3"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          170,
+          242
+        ],
+        [
+          247,
+          242
+        ],
+        [
+          252,
+          246
+        ],
+        [
+          174,
+          246
+        ]
+      ],
+      "color": "#b6ad87"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        174,
+        246,
+        77,
+        2
+      ],
+      "color": "#527367"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        169,
+        155,
+        80,
+        3
+      ],
+      "color": "#4c5053"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        167,
+        154,
+        85,
+        1
+      ],
+      "color": "#ded0a5"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          172,
+          158
+        ],
+        [
+          190,
+          158
+        ],
+        [
+          190,
+          181
+        ],
+        [
+          187,
+          202
+        ],
+        [
+          182,
+          221
+        ],
+        [
+          183,
+          236
+        ],
+        [
+          172,
+          238
+        ]
+      ],
+      "color": "#cebd91"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          173,
+          159
+        ],
+        [
+          180,
+          159
+        ],
+        [
+          181,
+          198
+        ],
+        [
+          177,
+          220
+        ],
+        [
+          179,
+          234
+        ],
+        [
+          174,
+          235
+        ]
+      ],
+      "color": "#f4e1ad"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          183,
+          160
+        ],
+        [
+          188,
+          160
+        ],
+        [
+          185,
+          198
+        ],
+        [
+          180,
+          220
+        ],
+        [
+          180,
+          232
+        ],
+        [
+          178,
+          230
+        ]
+      ],
+      "color": "#b7ad86"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          224,
+          158
+        ],
+        [
+          242,
+          158
+        ],
+        [
+          242,
+          238
+        ],
+        [
+          231,
+          236
+        ],
+        [
+          232,
+          221
+        ],
+        [
+          227,
+          202
+        ],
+        [
+          224,
+          181
+        ]
+      ],
+      "color": "#b1b49a"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          227,
+          159
+        ],
+        [
+          233,
+          159
+        ],
+        [
+          234,
+          191
+        ],
+        [
+          238,
+          216
+        ],
+        [
+          239,
+          235
+        ],
+        [
+          235,
+          233
+        ],
+        [
+          230,
+          211
+        ]
+      ],
+      "color": "#e9d8a8"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        173,
+        220,
+        183,
+        219
+      ],
+      "color": "#bf8a50"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        231,
+        219,
+        241,
+        220
+      ],
+      "color": "#bf8a50"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          190,
+          238
+        ],
+        [
+          207,
+          238
+        ],
+        [
+          242,
+          290
+        ],
+        [
+          225,
+          290
+        ]
+      ],
+      "color": "#d2ae6d"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          209,
+          238
+        ],
+        [
+          224,
+          238
+        ],
+        [
+          259,
+          290
+        ],
+        [
+          244,
+          290
+        ]
+      ],
+      "color": "#dfbd79"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        225,
+        288,
+        241,
+        288
+      ],
+      "color": "#f0d18d"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        244,
+        277,
+        251,
+        277
+      ],
+      "color": "#f4d998"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          114,
+          164
+        ],
+        [
+          123,
+          159
+        ],
+        [
+          123,
+          283
+        ],
+        [
+          114,
+          288
+        ]
+      ],
+      "color": "#413f45"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          40,
+          164
+        ],
+        [
+          49,
+          159
+        ],
+        [
+          123,
+          159
+        ],
+        [
+          114,
+          164
+        ]
+      ],
+      "color": "#d4a567"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        40,
+        164,
+        74,
+        124
+      ],
+      "color": "#674c3c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        40,
+        164,
+        74,
+        3
+      ],
+      "color": "#eed09a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        42,
+        167,
+        70,
+        118
+      ],
+      "color": "#b57f49"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        41,
+        285,
+        72,
+        3
+      ],
+      "color": "#3f3e42"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        45,
+        170,
+        2,
+        112
+      ],
+      "color": "#dab176"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        108,
+        170,
+        3,
+        113
+      ],
+      "color": "#77513c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        76,
+        168,
+        2,
+        115
+      ],
+      "color": "#4b3e3b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        48,
+        174,
+        24,
+        44
+      ],
+      "color": "#704c3c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        50,
+        176,
+        20,
+        40
+      ],
+      "color": "#bd8b52"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        50,
+        176,
+        20,
+        2
+      ],
+      "color": "#e2b779"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        50,
+        178,
+        2,
+        37
+      ],
+      "color": "#d3a268"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        67,
+        178,
+        2,
+        37
+      ],
+      "color": "#896040"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        52,
+        214,
+        16,
+        2
+      ],
+      "color": "#91623e"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        56,
+        182,
+        56,
+        209
+      ],
+      "color": "#ac7b49"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        59,
+        186,
+        59,
+        198
+      ],
+      "color": "#c8965c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        48,
+        234,
+        24,
+        45
+      ],
+      "color": "#704c3c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        50,
+        236,
+        20,
+        41
+      ],
+      "color": "#bd8b52"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        50,
+        236,
+        20,
+        2
+      ],
+      "color": "#e2b779"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        50,
+        238,
+        2,
+        38
+      ],
+      "color": "#d3a268"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        67,
+        238,
+        2,
+        38
+      ],
+      "color": "#896040"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        52,
+        275,
+        16,
+        2
+      ],
+      "color": "#91623e"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        56,
+        242,
+        56,
+        270
+      ],
+      "color": "#ac7b49"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        59,
+        246,
+        59,
+        258
+      ],
+      "color": "#c8965c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        82,
+        174,
+        24,
+        44
+      ],
+      "color": "#704c3c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        84,
+        176,
+        20,
+        40
+      ],
+      "color": "#bd8b52"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        84,
+        176,
+        20,
+        2
+      ],
+      "color": "#e2b779"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        84,
+        178,
+        2,
+        37
+      ],
+      "color": "#d3a268"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        101,
+        178,
+        2,
+        37
+      ],
+      "color": "#896040"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        86,
+        214,
+        16,
+        2
+      ],
+      "color": "#91623e"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        90,
+        182,
+        90,
+        209
+      ],
+      "color": "#ac7b49"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        93,
+        186,
+        93,
+        198
+      ],
+      "color": "#c8965c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        82,
+        234,
+        24,
+        45
+      ],
+      "color": "#704c3c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        84,
+        236,
+        20,
+        41
+      ],
+      "color": "#bd8b52"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        84,
+        236,
+        20,
+        2
+      ],
+      "color": "#e2b779"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        84,
+        238,
+        2,
+        38
+      ],
+      "color": "#d3a268"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        101,
+        238,
+        2,
+        38
+      ],
+      "color": "#896040"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        86,
+        275,
+        16,
+        2
+      ],
+      "color": "#91623e"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        90,
+        242,
+        90,
+        270
+      ],
+      "color": "#ac7b49"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        93,
+        246,
+        93,
+        258
+      ],
+      "color": "#c8965c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        69,
+        226,
+        3,
+        9
+      ],
+      "color": "#423d3c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        80,
+        226,
+        3,
+        9
+      ],
+      "color": "#423d3c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        69,
+        225,
+        2,
+        8
+      ],
+      "color": "#f3d493"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        80,
+        225,
+        2,
+        8
+      ],
+      "color": "#e3ba6d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        44,
+        288,
+        7,
+        4
+      ],
+      "color": "#384548"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        103,
+        288,
+        7,
+        4
+      ],
+      "color": "#384548"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          66,
+          153
+        ],
+        [
+          69,
+          152
+        ],
+        [
+          69,
+          162
+        ],
+        [
+          66,
+          163
+        ]
+      ],
+      "color": "#6e8a85"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          47,
+          153
+        ],
+        [
+          50,
+          152
+        ],
+        [
+          69,
+          152
+        ],
+        [
+          66,
+          153
+        ]
+      ],
+      "color": "#ece1bd"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        47,
+        153,
+        19,
+        10
+      ],
+      "color": "#c2c3b0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        46,
+        152,
+        21,
+        2
+      ],
+      "color": "#e8d9b1"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        53,
+        157,
+        7,
+        3
+      ],
+      "color": "#e6dec0"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          252,
+          244
+        ],
+        [
+          260,
+          240
+        ],
+        [
+          260,
+          245
+        ],
+        [
+          252,
+          249
+        ]
+      ],
+      "color": "#634838"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          158,
+          244
+        ],
+        [
+          166,
+          240
+        ],
+        [
+          260,
+          240
+        ],
+        [
+          252,
+          244
+        ]
+      ],
+      "color": "#e0b574"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        158,
+        244,
+        94,
+        5
+      ],
+      "color": "#9b663e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        158,
+        244,
+        94,
+        1
+      ],
+      "color": "#f2cf8a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        158,
+        248,
+        94,
+        2
+      ],
+      "color": "#423b39"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        161,
+        250,
+        5,
+        40
+      ],
+      "color": "#674839"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        161,
+        250,
+        2,
+        38
+      ],
+      "color": "#b58552"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        220,
+        250,
+        30,
+        40
+      ],
+      "color": "#65483c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        222,
+        252,
+        25,
+        16
+      ],
+      "color": "#ae7746"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        222,
+        272,
+        25,
+        15
+      ],
+      "color": "#a46d42"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        223,
+        252,
+        23,
+        1
+      ],
+      "color": "#d8aa6a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        224,
+        254,
+        1,
+        12
+      ],
+      "color": "#c08c52"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        231,
+        259,
+        8,
+        2
+      ],
+      "color": "#473e3c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        232,
+        258,
+        6,
+        1
+      ],
+      "color": "#efca86"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        223,
+        272,
+        23,
+        1
+      ],
+      "color": "#d8aa6a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        224,
+        274,
+        1,
+        12
+      ],
+      "color": "#c08c52"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        231,
+        279,
+        8,
+        2
+      ],
+      "color": "#473e3c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        232,
+        278,
+        6,
+        1
+      ],
+      "color": "#efca86"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        173,
+        260,
+        22,
+        30
+      ],
+      "color": "#c3c0a5"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        173,
+        260,
+        22,
+        2
+      ],
+      "color": "#f3e4bc"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        176,
+        266,
+        16,
+        3
+      ],
+      "color": "#657c7c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        176,
+        272,
+        16,
+        1
+      ],
+      "color": "#8e9a8b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        190,
+        282,
+        2,
+        2
+      ],
+      "color": "#9de2ac"
+    },
+    {
+      "op": "stamp",
+      "library": "room",
+      "key": "bedroom-morning",
+      "x": 186,
+      "y": 216,
+      "source": "decor:crt",
+      "sourceLibrary": "prop"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        184,
+        243,
+        41,
+        3
+      ],
+      "color": "#b7b9a0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        186,
+        243,
+        37,
+        1
+      ],
+      "color": "#f0e4c0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        188,
+        244,
+        2,
+        1
+      ],
+      "color": "#5d7775"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        192,
+        244,
+        2,
+        1
+      ],
+      "color": "#5d7775"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        196,
+        244,
+        2,
+        1
+      ],
+      "color": "#5d7775"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        200,
+        244,
+        2,
+        1
+      ],
+      "color": "#5d7775"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        204,
+        244,
+        2,
+        1
+      ],
+      "color": "#5d7775"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        208,
+        244,
+        2,
+        1
+      ],
+      "color": "#5d7775"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        212,
+        244,
+        2,
+        1
+      ],
+      "color": "#5d7775"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        216,
+        244,
+        2,
+        1
+      ],
+      "color": "#5d7775"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        220,
+        244,
+        2,
+        1
+      ],
+      "color": "#5d7775"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        160,
+        238,
+        18,
+        6
+      ],
+      "color": "#ccaa61"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        160,
+        237,
+        18,
+        1
+      ],
+      "color": "#f5d994"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        161,
+        239,
+        16,
+        1
+      ],
+      "color": "#f2d9a1"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        164,
+        236,
+        174,
+        236
+      ],
+      "color": "#a74e43"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        239,
+        225,
+        2,
+        17
+      ],
+      "color": "#35464f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        234,
+        240,
+        11,
+        3
+      ],
+      "color": "#3e535a"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          232,
+          215
+        ],
+        [
+          244,
+          215
+        ],
+        [
+          249,
+          222
+        ],
+        [
+          230,
+          222
+        ]
+      ],
+      "color": "#3c7886"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        232,
+        215,
+        243,
+        215
+      ],
+      "color": "#a9d6cd"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        231,
+        222,
+        17,
+        2
+      ],
+      "color": "#314851"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        142,
+        247,
+        4,
+        25
+      ],
+      "color": "#375568"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        142,
+        247,
+        4,
+        2
+      ],
+      "color": "#83b3bc"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        142,
+        270,
+        22,
+        4
+      ],
+      "color": "#3d7180"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        142,
+        269,
+        22,
+        1
+      ],
+      "color": "#9bbfba"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        145,
+        274,
+        3,
+        18
+      ],
+      "color": "#38494e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        159,
+        274,
+        3,
+        18
+      ],
+      "color": "#38494e"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        147,
+        285,
+        159,
+        285
+      ],
+      "color": "#68878a"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          338,
+          252
+        ],
+        [
+          343,
+          250
+        ],
+        [
+          343,
+          288
+        ],
+        [
+          338,
+          290
+        ]
+      ],
+      "color": "#4a4244"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          300,
+          252
+        ],
+        [
+          305,
+          250
+        ],
+        [
+          343,
+          250
+        ],
+        [
+          338,
+          252
+        ]
+      ],
+      "color": "#deb171"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        300,
+        252,
+        38,
+        38
+      ],
+      "color": "#76503c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        300,
+        252,
+        38,
+        2
+      ],
+      "color": "#f0c584"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        303,
+        258,
+        32,
+        13
+      ],
+      "color": "#ac7547"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        303,
+        258,
+        32,
+        1
+      ],
+      "color": "#d4a261"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        304,
+        260,
+        1,
+        9
+      ],
+      "color": "#c29055"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        315,
+        263,
+        7,
+        2
+      ],
+      "color": "#e7bd79"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        303,
+        276,
+        32,
+        13
+      ],
+      "color": "#ac7547"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        303,
+        276,
+        32,
+        1
+      ],
+      "color": "#d4a261"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        304,
+        278,
+        1,
+        9
+      ],
+      "color": "#c29055"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        315,
+        281,
+        7,
+        2
+      ],
+      "color": "#e7bd79"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        307,
+        236,
+        24,
+        16
+      ],
+      "color": "#b94a44"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        307,
+        236,
+        24,
+        2
+      ],
+      "color": "#ee8870"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        309,
+        238,
+        20,
+        10
+      ],
+      "color": "#283d43"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        309,
+        249,
+        4,
+        3
+      ],
+      "color": "#303a3e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        325,
+        249,
+        4,
+        3
+      ],
+      "color": "#303a3e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        305,
+        232,
+        6,
+        5
+      ],
+      "color": "#e0b569"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        327,
+        232,
+        6,
+        5
+      ],
+      "color": "#e0b569"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        374,
+        282,
+        146,
+        5
+      ],
+      "color": "#573f39"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -138,
+        282,
+        146,
+        5
+      ],
+      "color": "#573f39"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        374,
+        281,
+        146,
+        2
+      ],
+      "color": "#ad7549"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -138,
+        281,
+        146,
+        2
+      ],
+      "color": "#ad7549"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        377,
+        287,
+        6,
+        5
+      ],
+      "color": "#30494a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        510,
+        287,
+        6,
+        5
+      ],
+      "color": "#30494a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -2,
+        287,
+        6,
+        5
+      ],
+      "color": "#30494a"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          510,
+          254
+        ],
+        [
+          518,
+          250
+        ],
+        [
+          518,
+          264
+        ],
+        [
+          510,
+          268
+        ]
+      ],
+      "color": "#829b96"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "points": [
+        [
+          -2,
+          254
+        ],
+        [
+          6,
+          250
+        ],
+        [
+          6,
+          264
+        ],
+        [
+          -2,
+          268
+        ]
+      ],
+      "color": "#829b96"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          380,
+          254
+        ],
+        [
+          388,
+          250
+        ],
+        [
+          518,
+          250
+        ],
+        [
+          510,
+          254
+        ]
+      ],
+      "color": "#f4e8c3"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "points": [
+        [
+          -132,
+          254
+        ],
+        [
+          -124,
+          250
+        ],
+        [
+          6,
+          250
+        ],
+        [
+          -2,
+          254
+        ]
+      ],
+      "color": "#f4e8c3"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        380,
+        254,
+        130,
+        14
+      ],
+      "color": "#c4c9b2"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        380,
+        254,
+        130,
+        2
+      ],
+      "color": "#fff0ca"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        380,
+        266,
+        130,
+        2
+      ],
+      "color": "#94aaa1"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        510,
+        228,
+        10,
+        54
+      ],
+      "color": "#70513e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -2,
+        228,
+        10,
+        54
+      ],
+      "color": "#70513e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        510,
+        228,
+        10,
+        2
+      ],
+      "color": "#dfad6a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -2,
+        228,
+        10,
+        2
+      ],
+      "color": "#dfad6a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        510,
+        230,
+        2,
+        50
+      ],
+      "color": "#b98854"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        -2,
+        230,
+        2,
+        50
+      ],
+      "color": "#b98854"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        513,
+        238,
+        6,
+        2
+      ],
+      "color": "#463f3f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        1,
+        238,
+        6,
+        2
+      ],
+      "color": "#463f3f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        513,
+        248,
+        6,
+        2
+      ],
+      "color": "#463f3f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        1,
+        248,
+        6,
+        2
+      ],
+      "color": "#463f3f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        513,
+        258,
+        6,
+        2
+      ],
+      "color": "#463f3f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        1,
+        258,
+        6,
+        2
+      ],
+      "color": "#463f3f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        513,
+        268,
+        6,
+        2
+      ],
+      "color": "#463f3f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning-return",
+      "args": [
+        1,
+        268,
+        6,
+        2
+      ],
+      "color": "#463f3f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        374,
+        264,
+        6,
+        18
+      ],
+      "color": "#8b603f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        374,
+        264,
+        6,
+        2
+      ],
+      "color": "#e1b376"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        376,
+        267,
+        1,
+        12
+      ],
+      "color": "#b78953"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          254,
+          281
+        ],
+        [
+          358,
+          281
+        ],
+        [
+          378,
+          290
+        ],
+        [
+          274,
+          290
+        ]
+      ],
+      "color": "#345960"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        257,
+        282,
+        358,
+        282
+      ],
+      "color": "#d4af74"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        274,
+        288,
+        374,
+        288
+      ],
+      "color": "#83a799"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          274,
+          284
+        ],
+        [
+          278,
+          282
+        ],
+        [
+          283,
+          284
+        ],
+        [
+          279,
+          287
+        ]
+      ],
+      "color": "#b77f57"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          294,
+          284
+        ],
+        [
+          298,
+          282
+        ],
+        [
+          303,
+          284
+        ],
+        [
+          299,
+          287
+        ]
+      ],
+      "color": "#b77f57"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          314,
+          284
+        ],
+        [
+          318,
+          282
+        ],
+        [
+          323,
+          284
+        ],
+        [
+          319,
+          287
+        ]
+      ],
+      "color": "#b77f57"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          334,
+          284
+        ],
+        [
+          338,
+          282
+        ],
+        [
+          343,
+          284
+        ],
+        [
+          339,
+          287
+        ]
+      ],
+      "color": "#b77f57"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        399,
+        132,
+        110,
+        4
+      ],
+      "color": "#403f3f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        399,
+        132,
+        110,
+        1
+      ],
+      "color": "#e0b475"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        404,
+        136,
+        3,
+        5
+      ],
+      "color": "#5a4a40"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        500,
+        136,
+        3,
+        5
+      ],
+      "color": "#5a4a40"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        406,
+        117,
+        4,
+        15
+      ],
+      "color": "#bc6650"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        407,
+        119,
+        2,
+        1
+      ],
+      "color": "#e5d3a6"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        411,
+        114,
+        5,
+        18
+      ],
+      "color": "#d9b16d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        412,
+        116,
+        3,
+        1
+      ],
+      "color": "#e5d3a6"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        417,
+        120,
+        4,
+        12
+      ],
+      "color": "#4d7e89"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        418,
+        122,
+        2,
+        1
+      ],
+      "color": "#e5d3a6"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        422,
+        115,
+        5,
+        17
+      ],
+      "color": "#6a9290"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        423,
+        117,
+        3,
+        1
+      ],
+      "color": "#e5d3a6"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        428,
+        117,
+        4,
+        15
+      ],
+      "color": "#a16061"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        429,
+        119,
+        2,
+        1
+      ],
+      "color": "#e5d3a6"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        451,
+        121,
+        12,
+        11
+      ],
+      "color": "#b36d4c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        449,
+        120,
+        16,
+        2
+      ],
+      "color": "#e2a570"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        452,
+        130,
+        10,
+        2
+      ],
+      "color": "#714b3b"
+    },
+    {
+      "op": "line",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        457,
+        122,
+        456,
+        107
+      ],
+      "color": "#3e6e5e"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          456,
+          114
+        ],
+        [
+          450,
+          109
+        ],
+        [
+          448,
+          104
+        ],
+        [
+          454,
+          106
+        ]
+      ],
+      "color": "#3c7768"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          457,
+          111
+        ],
+        [
+          461,
+          103
+        ],
+        [
+          466,
+          102
+        ],
+        [
+          463,
+          108
+        ]
+      ],
+      "color": "#5e9d7e"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          501,
+          121
+        ],
+        [
+          503,
+          120
+        ],
+        [
+          503,
+          131
+        ],
+        [
+          501,
+          132
+        ]
+      ],
+      "color": "#344e5c"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "bedroom-morning",
+      "points": [
+        [
+          478,
+          121
+        ],
+        [
+          480,
+          120
+        ],
+        [
+          503,
+          120
+        ],
+        [
+          501,
+          121
+        ]
+      ],
+      "color": "#9bbdb5"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        478,
+        121,
+        23,
+        11
+      ],
+      "color": "#4f8190"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        480,
+        124,
+        8,
+        6
+      ],
+      "color": "#304c5a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        481,
+        125,
+        6,
+        1
+      ],
+      "color": "#789b9d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        481,
+        127,
+        6,
+        1
+      ],
+      "color": "#789b9d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        481,
+        129,
+        6,
+        1
+      ],
+      "color": "#789b9d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        493,
+        124,
+        5,
+        4
+      ],
+      "color": "#d3c69e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        127,
+        34,
+        36,
+        14
+      ],
+      "color": "#4e7372"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        129,
+        36,
+        32,
+        10
+      ],
+      "color": "#9bb49d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        133,
+        38,
+        24,
+        1
+      ],
+      "color": "#587e79"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        133,
+        41,
+        24,
+        1
+      ],
+      "color": "#587e79"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bedroom-morning",
+      "args": [
+        133,
+        44,
+        24,
+        1
+      ],
+      "color": "#587e79"
+    },
+    {
+      "op": "item.remove",
+      "room": "bedroom",
+      "id": "cornice"
+    },
+    {
+      "op": "item.remove",
+      "room": "bedroom",
+      "id": "left-return"
+    },
+    {
+      "op": "item.remove",
+      "room": "bedroom",
+      "id": "right-return"
+    },
+    {
+      "op": "item.remove",
+      "room": "bedroom",
+      "id": "desk-things"
+    },
+    {
+      "op": "item.remove",
+      "room": "bedroom",
+      "id": "rug-perspective"
+    },
+    {
+      "op": "item.remove",
+      "room": "bedroom",
+      "id": "bed-shadow"
+    },
+    {
+      "op": "item.add",
+      "room": "bedroom",
+      "id": "morning-architecture",
+      "set": {
+        "asset": "bedroom-morning",
+        "x": 686,
+        "y": 14,
+        "w": 256,
+        "h": 146,
+        "layer": "back"
+      }
+    },
+    {
+      "op": "item.add",
+      "room": "bedroom",
+      "id": "morning-return",
+      "set": {
+        "asset": "bedroom-morning-return",
+        "x": 942,
+        "y": 14,
+        "w": 11,
+        "h": 146,
+        "layer": "back"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "room",
+      "key": "wall-print",
+      "colors": {
+        "#7b6552": "#344d56",
+        "#c3aa83": "#ddb779",
+        "#e8dfc9": "#f5e0b0",
+        "#9db8ba": "#8dc2c2",
+        "#e0d5aa": "#f5c975",
+        "#6f8b86": "#427a7a",
+        "#a2ac85": "#6f9e86"
+      }
+    },
+    {
+      "op": "item.set",
+      "room": "bedroom",
+      "id": "wall-print",
+      "set": {
+        "x": 759,
+        "y": 40,
+        "w": 38,
+        "h": 33,
+        "topColor": "#e7ca90",
+        "sideColor": "#456260",
+        "depth": 2
+      }
+    },
+    {
+      "op": "item.set",
+      "room": "bedroom",
+      "id": "calendar",
+      "set": {
+        "x": 811,
+        "y": 54,
+        "topColor": "#ddc99c",
+        "sideColor": "#4a6966",
+        "depth": 2
+      }
+    },
+    {
+      "op": "item.set",
+      "room": "bedroom",
+      "id": "pinned-note",
+      "set": {
+        "x": 835,
+        "y": 40
+      }
+    }
+  ],
+  "expect": "bc43ca3e31f7147b"
+}

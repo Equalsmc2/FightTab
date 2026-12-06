@@ -1,0 +1,19 @@
+{
+  "ops": [
+    {
+      "op": "item.add",
+      "room": "bedroom",
+      "id": "cornice",
+      "set": {
+        "asset": "ceiling",
+        "x": 686,
+        "y": 14,
+        "w": 267,
+        "h": 1,
+        "layer": "detail",
+        "alpha": 1,
+        "tile": true
+      }
+    }
+  ]
+}

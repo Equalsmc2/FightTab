@@ -1,0 +1,776 @@
+{
+  "ops": [
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "trashcan",
+      "layer": 1,
+      "colors": {
+        "#d8e0d8": "#f8f1e5",
+        "#9baab0": "#b6b0a5",
+        "#41434e": "#2e3f46",
+        "#646e78": "#5d6f77"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "trashcan",
+      "layer": 2,
+      "colors": {
+        "#41434e": "#2e3f46",
+        "#9baab0": "#b6b0a5",
+        "#a2acac": "#b9b3a8"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "vending:0",
+      "layer": 1,
+      "colors": {
+        "#e07b72": "#f6786b",
+        "#a64247": "#b02f46",
+        "#68343f": "#66273a",
+        "#ead7ab": "#ffe9b8",
+        "#748b98": "#71909e",
+        "#b35b4d": "#c0523f",
+        "#ebdbc5": "#ffeed8",
+        "#6898a7": "#60a0af",
+        "#d7b268": "#ecbc5b",
+        "#7c986a": "#7f9f63",
+        "#3c4852": "#314249",
+        "#d5c9ae": "#e8d9b6",
+        "#9baab0": "#b6b0a4",
+        "#a9d4b3": "#b2e6bb",
+        "#41434e": "#2f4047",
+        "#819097": "#83969e",
+        "#d8e0d8": "#f7f0e4"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "vending:0",
+      "layer": 2,
+      "colors": {
+        "#a8babb": "#c7c1b5",
+        "#66818b": "#61848f"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "vending:1",
+      "layer": 1,
+      "colors": {
+        "#e2a15e": "#f9a74d",
+        "#a9663b": "#b46124",
+        "#674230": "#673826",
+        "#ead7ab": "#ffe9b8",
+        "#748b98": "#71909e",
+        "#b35b4d": "#c0523f",
+        "#ebdbc5": "#ffeed8",
+        "#6898a7": "#60a0af",
+        "#d7b268": "#ecbc5b",
+        "#7c986a": "#7f9f63",
+        "#3c4852": "#314249",
+        "#d5c9ae": "#e8d9b6",
+        "#9baab0": "#b6b0a4",
+        "#a9d4b3": "#b2e6bb",
+        "#41434e": "#2f4047",
+        "#819097": "#83969e",
+        "#d8e0d8": "#f7f0e4"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "vending:1",
+      "layer": 2,
+      "colors": {
+        "#a8babb": "#c7c1b5",
+        "#66818b": "#61848f"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "chair:default",
+      "layer": 1,
+      "colors": {
+        "#456b91": "#396a99",
+        "#41434e": "#2f4047",
+        "#9baab0": "#b6b0a4",
+        "#7f9db5": "#7ca6c1"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "chair:default",
+      "layer": 2,
+      "colors": {
+        "#7f9db5": "#7ca6c1"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "chair:lawn",
+      "layer": 1,
+      "colors": {
+        "#567b60": "#4b7d5e",
+        "#41434e": "#2f4047",
+        "#9baab0": "#b6b0a4",
+        "#8caa82": "#91b480"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "chair:lawn",
+      "layer": 2,
+      "colors": {
+        "#8caa82": "#91b480"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "desk:default",
+      "layer": 1,
+      "colors": {
+        "#dbad76": "#f2b76d",
+        "#a8794e": "#b5783d",
+        "#646e78": "#5d6f77",
+        "#41434e": "#2e3f46",
+        "#9baab0": "#b6b0a4"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "desk:default",
+      "layer": 2,
+      "colors": {
+        "#edc28b": "#ffd39a"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "desk:lunch",
+      "layer": 1,
+      "colors": {
+        "#e1e4dd": "#fef8eb",
+        "#a9b5b6": "#c4beb2",
+        "#41434e": "#2e3f46",
+        "#9baab0": "#b6b0a4"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "desk:lunch",
+      "layer": 2,
+      "colors": {
+        "#f0eee1": "#ffffff"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "desk:table",
+      "layer": 1,
+      "colors": {
+        "#dbad76": "#f2b76d",
+        "#a8794e": "#b5783d",
+        "#41434e": "#2e3f46",
+        "#9baab0": "#b6b0a4"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "desk:table",
+      "layer": 2,
+      "colors": {
+        "#edc28b": "#ffd39a"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "locker",
+      "layer": 1,
+      "colors": {
+        "#9aafbb": "#9abeb5",
+        "#526c81": "#3d7e88",
+        "#344b60": "#2d5667",
+        "#a1b5bb": "#abd0c0",
+        "#637e91": "#548f96",
+        "#425c71": "#326c7b",
+        "#344958": "#294e5e",
+        "#8da4af": "#7eadaf",
+        "#dad7bd": "#eed9aa",
+        "#777a70": "#526d6b",
+        "#9baab0": "#87b0ae"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "locker",
+      "layer": 2,
+      "colors": {
+        "#c0c6c0": "#d2d7b6"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "cart:default",
+      "layer": 1,
+      "colors": {
+        "#bd7848": "#c9793d",
+        "#41434e": "#2e3f46",
+        "#9baab0": "#b6b0a5",
+        "#d8e0d8": "#f8f1e5",
+        "#627b86": "#5e7d87",
+        "#646e78": "#5d6f77"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "cart:default",
+      "layer": 2,
+      "colors": {
+        "#664431": "#643a2b"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "cart:food",
+      "layer": 1,
+      "colors": {
+        "#41434e": "#2e3f46",
+        "#9baab0": "#b6b0a5",
+        "#d8e0d8": "#f8f1e5",
+        "#8f9c9f": "#91a4ac",
+        "#646e78": "#5d6f77"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "toolbox",
+      "layer": 1,
+      "colors": {
+        "#646e78": "#5d6f77",
+        "#dd8170": "#f38068",
+        "#a34d4a": "#ad4048",
+        "#69383c": "#682c37",
+        "#41434e": "#2f4047",
+        "#d8e0d8": "#f7f0e4",
+        "#7e3e41": "#80313d"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "toolbox",
+      "layer": 2,
+      "colors": {
+        "#e0a48c": "#f6ac8c"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "toolbox:case",
+      "layer": 1,
+      "colors": {
+        "#646e78": "#5d6f77",
+        "#909ca3": "#91a5ad",
+        "#4c535e": "#3f5058",
+        "#41434e": "#2f4047",
+        "#d8e0d8": "#f7f0e4"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "toolbox:case",
+      "layer": 2,
+      "colors": {
+        "#9baab0": "#b6b0a4"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "bookcart",
+      "layer": 1,
+      "colors": {
+        "#a8794e": "#b5783d",
+        "#dbad76": "#f2b76d",
+        "#7d484a": "#813d41",
+        "#637d93": "#5a809a",
+        "#a88b56": "#b58f47",
+        "#607d68": "#5c7f63",
+        "#41434e": "#2e3f46",
+        "#d9cbb0": "#eedcb9",
+        "#9baab0": "#b6b0a4"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "bookcart",
+      "layer": 2,
+      "colors": {
+        "#dbad76": "#f2b76d"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "cone",
+      "layer": 1,
+      "colors": {
+        "#f3a460": "#ffac63",
+        "#c36b32": "#cc6922",
+        "#e7dfca": "#f6edd5",
+        "#6a5550": "#69524c",
+        "#aa8168": "#b18366"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "cone:wet",
+      "layer": 1,
+      "colors": {
+        "#d4ad47": "#e1b43b",
+        "#e9cb68": "#f9d663",
+        "#41434e": "#3c3e4a"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "cone:wet",
+      "layer": 2,
+      "colors": {
+        "#41434e": "#3c3e4a"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "paint",
+      "layer": 1,
+      "colors": {
+        "#41434e": "#2e3f46",
+        "#d8e0d8": "#f8f1e5",
+        "#899397": "#879aa2",
+        "#505b67": "#475960",
+        "#c58b50": "#d39047",
+        "#e9c991": "#ffda99",
+        "#876344": "#866337"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "paint",
+      "layer": 2,
+      "colors": {
+        "#41434e": "#2e3f46",
+        "#d8e0d8": "#f8f1e5"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "can",
+      "layer": 1,
+      "colors": {
+        "#e2ddd0": "#f8f2e5",
+        "#9baab0": "#b6b0a5",
+        "#b64f49": "#bf473c",
+        "#76343c": "#73273b",
+        "#e38272": "#f6856e",
+        "#e6d0b7": "#fce2c5"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "book",
+      "layer": 1,
+      "colors": {
+        "#637f96": "#61809c",
+        "#3e556a": "#37526b",
+        "#5b7891": "#587897",
+        "#344b60": "#2c4760",
+        "#e4d9bf": "#f1e4c5",
+        "#b7a995": "#bfaf97",
+        "#415b72": "#3a5974"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "book:0",
+      "layer": 1,
+      "colors": {
+        "#a9645d": "#b16058",
+        "#704344": "#713d40",
+        "#a35b59": "#aa5654",
+        "#64414b": "#633b48",
+        "#e4d9bf": "#f1e4c5",
+        "#b7a995": "#bfaf97",
+        "#794344": "#7b3c40"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "book:2",
+      "layer": 1,
+      "colors": {
+        "#72937a": "#719779",
+        "#405d4d": "#385b4a",
+        "#64846e": "#61866c",
+        "#3d534c": "#365049",
+        "#e4d9bf": "#f1e4c5",
+        "#b7a995": "#bfaf97",
+        "#476855": "#3f6852"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "book:3",
+      "layer": 1,
+      "colors": {
+        "#bda063": "#c7a45a",
+        "#80603d": "#845d34",
+        "#b09159": "#b89350",
+        "#6b533b": "#6c4f34",
+        "#e4d9bf": "#f1e4c5",
+        "#b7a995": "#bfaf97",
+        "#8f7044": "#946f3a"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "can:1",
+      "layer": 1,
+      "colors": {
+        "#e2ddd0": "#f8f2e5",
+        "#9baab0": "#b6b0a5",
+        "#547da4": "#4482a9",
+        "#3e597c": "#34547d",
+        "#82a9cb": "#7eb6d7",
+        "#e6d0b7": "#fce2c5"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "can:2",
+      "layer": 1,
+      "colors": {
+        "#e2ddd0": "#f8f2e5",
+        "#9baab0": "#b6b0a5",
+        "#5c8968": "#5c8c63",
+        "#3d604f": "#315d4c",
+        "#91b28b": "#9abd8d",
+        "#e6d0b7": "#fce2c5"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "paint:1",
+      "layer": 1,
+      "colors": {
+        "#41434e": "#2e3f46",
+        "#d8e0d8": "#f8f1e5",
+        "#899397": "#879aa2",
+        "#505b67": "#475960",
+        "#6487a3": "#5b8da8",
+        "#a3bac5": "#abc8d2",
+        "#49647e": "#41617f"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "paint:1",
+      "layer": 2,
+      "colors": {
+        "#41434e": "#2e3f46",
+        "#d8e0d8": "#f8f1e5"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "paint:2",
+      "layer": 1,
+      "colors": {
+        "#41434e": "#2e3f46",
+        "#d8e0d8": "#f8f1e5",
+        "#899397": "#879aa2",
+        "#505b67": "#475960",
+        "#995f71": "#a05b6d",
+        "#c9959d": "#d99ca2",
+        "#754653": "#723e53"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "paint:2",
+      "layer": 2,
+      "colors": {
+        "#41434e": "#2e3f46",
+        "#d8e0d8": "#f8f1e5"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "bookcart:supply",
+      "layer": 1,
+      "colors": {
+        "#64836a": "#608765",
+        "#a7b99a": "#b1c79e",
+        "#7d484a": "#813d41",
+        "#637d93": "#5a809a",
+        "#a88b56": "#b58f47",
+        "#607d68": "#5c7f63",
+        "#41434e": "#2e3f46",
+        "#d9cbb0": "#eedcb9",
+        "#9baab0": "#b6b0a4"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "prop",
+      "key": "bookcart:supply",
+      "layer": 2,
+      "colors": {
+        "#a7b99a": "#b1c79e"
+      }
+    },
+    {
+      "op": "pixel",
+      "library": "prop",
+      "key": "trashcan",
+      "layer": 2,
+      "args": [
+        14,
+        15
+      ],
+      "color": "#bfd3c9"
+    },
+    {
+      "op": "pixel",
+      "library": "prop",
+      "key": "trashcan",
+      "layer": 2,
+      "args": [
+        14,
+        16
+      ],
+      "color": "#bfd3c9"
+    },
+    {
+      "op": "pixel",
+      "library": "prop",
+      "key": "trashcan",
+      "layer": 2,
+      "args": [
+        14,
+        17
+      ],
+      "color": "#bfd3c9"
+    },
+    {
+      "op": "pixel",
+      "library": "prop",
+      "key": "trashcan",
+      "layer": 2,
+      "args": [
+        14,
+        18
+      ],
+      "color": "#bfd3c9"
+    },
+    {
+      "op": "pixel",
+      "library": "prop",
+      "key": "trashcan",
+      "layer": 2,
+      "args": [
+        14,
+        21
+      ],
+      "color": "#bfd3c9"
+    },
+    {
+      "op": "pixel",
+      "library": "prop",
+      "key": "trashcan",
+      "layer": 2,
+      "args": [
+        14,
+        22
+      ],
+      "color": "#bfd3c9"
+    },
+    {
+      "op": "pixel",
+      "library": "prop",
+      "key": "trashcan",
+      "layer": 2,
+      "args": [
+        14,
+        23
+      ],
+      "color": "#bfd3c9"
+    },
+    {
+      "op": "pixel",
+      "library": "prop",
+      "key": "vending:0",
+      "layer": 2,
+      "args": [
+        7,
+        18
+      ],
+      "color": "#d9ab8c"
+    },
+    {
+      "op": "pixel",
+      "library": "prop",
+      "key": "vending:0",
+      "layer": 2,
+      "args": [
+        7,
+        19
+      ],
+      "color": "#d9ab8c"
+    },
+    {
+      "op": "pixel",
+      "library": "prop",
+      "key": "vending:0",
+      "layer": 2,
+      "args": [
+        7,
+        20
+      ],
+      "color": "#d9ab8c"
+    },
+    {
+      "op": "pixel",
+      "library": "prop",
+      "key": "vending:0",
+      "layer": 2,
+      "args": [
+        7,
+        24
+      ],
+      "color": "#d9ab8c"
+    },
+    {
+      "op": "pixel",
+      "library": "prop",
+      "key": "vending:0",
+      "layer": 2,
+      "args": [
+        7,
+        25
+      ],
+      "color": "#d9ab8c"
+    },
+    {
+      "op": "pixel",
+      "library": "prop",
+      "key": "vending:1",
+      "layer": 2,
+      "args": [
+        7,
+        18
+      ],
+      "color": "#d9ab8c"
+    },
+    {
+      "op": "pixel",
+      "library": "prop",
+      "key": "vending:1",
+      "layer": 2,
+      "args": [
+        7,
+        19
+      ],
+      "color": "#d9ab8c"
+    },
+    {
+      "op": "pixel",
+      "library": "prop",
+      "key": "vending:1",
+      "layer": 2,
+      "args": [
+        7,
+        20
+      ],
+      "color": "#d9ab8c"
+    },
+    {
+      "op": "pixel",
+      "library": "prop",
+      "key": "vending:1",
+      "layer": 2,
+      "args": [
+        7,
+        24
+      ],
+      "color": "#d9ab8c"
+    },
+    {
+      "op": "pixel",
+      "library": "prop",
+      "key": "vending:1",
+      "layer": 2,
+      "args": [
+        7,
+        25
+      ],
+      "color": "#d9ab8c"
+    },
+    {
+      "op": "palette.map",
+      "library": "room",
+      "key": "plant",
+      "colors": {
+        "#718b74": "#3f8062",
+        "#9bab85": "#94b96d",
+        "#68806b": "#2e6153",
+        "#b69474": "#c28c58",
+        "#9a7760": "#835841",
+        "#c3a084": "#e4b47a"
+      }
+    }
+  ],
+  "expect": "05ebac93f9ac28d7"
+}

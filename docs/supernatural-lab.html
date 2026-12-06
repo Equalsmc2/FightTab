@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FightTab | Supernatural Rendering Lab</title><style>
+*{box-sizing:border-box}body{margin:0;background:#171b24;color:#efe9dc;font:14px system-ui}main{max-width:1100px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:16px}h1{font-size:23px;margin:0}p{color:#b3bac4;line-height:1.5}a{color:#e5c777}canvas{display:block;width:100%;aspect-ratio:16/9;border:1px solid #46505d;image-rendering:pixelated;background:#222}section{background:#222935;padding:16px;border:1px solid #404b58;margin-top:14px}.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}label{display:flex;gap:6px;align-items:center}button,select{background:#151a22;border:1px solid #69717a;color:#efe9dc;padding:8px;border-radius:4px}button{cursor:pointer}input{accent-color:#d5ae51}small{color:#adb7c4}#status{color:#e5c777;font-variant-numeric:tabular-nums}</style></head><body><main><header><h1>Supernatural Rendering Lab</h1><a href="index.html">FightTab</a></header><p>Live native campus renderer · development preview only. Inspect the same framebuffer effects used in matches.</p><canvas id="view" width="960" height="540"></canvas><section><div class="controls"><label>Profile <select id="profile"><option value="spin">Canary · Golden Spin</option><option value="stop">Canary · stopped time</option><option value="exchange">Harrison · Momentum Exchange</option><option value="resume">Time resume</option></select></label><label>Uniform <select id="uniform"><option value="0">Northfield</option><option value="1">Suncrest</option></select></label><label>Progress <input id="progress" type="range" min="0" max="100" value="65"><output id="amount">65%</output></label><button id="play">Play loop</button><label><input type="checkbox" id="enabled" checked> Framebuffer effects</label><label><input type="checkbox" id="rich" checked> Full intensity</label></div><p id="status" role="status"></p><small>Progress controls charge in Spin, transition age in stopped time, and event age in exchange/resume. No live match or simulation is modified.</small></section></main><script src="js/util.js?v=1.19.83-three-breaks"></script>
+<script src="js/campus.js?v=1.18.23-second-wind"></script>
+<script src="js/moves.js?v=1.19.83-three-breaks"></script>
+<script src="js/sim.js?v=1.18.23-second-wind"></script>
+<script src="js/fighter.js?v=1.19.83-three-breaks"></script>
+<script src="js/bot.js?v=1.19.32-kinetic-paper"></script>
+<script src="js/char.js?v=1.18.23-second-wind"></script>
+<script src="js/canary-art.js?v=1.19.49-optics-perspective"></script>
+<script src="js/canary-spatial-art.js?v=1.18.23-second-wind"></script>
+<script src="js/hair-physics.js?v=1.18.23-second-wind"></script>
+<script src="js/char-reforged.js?v=1.19.83-three-breaks"></script>
+<script src="js/anim-core.js?v=1.19.49-optics-perspective"></script>
+<script src="js/canary-anim.js?v=1.19.83-three-breaks"></script>
+<script src="js/carry.js?v=1.19.60-canary-impact"></script>
+<script src="js/env.js?v=1.18.23-second-wind"></script>
+<script src="js/pixkit.js?v=1.18.23-second-wind"></script>
+<script src="js/pixcampus.js?v=1.19.56-steady-cadence"></script>
+<script src="js/flag-cloth.js?v=1.18.23-second-wind"></script>
+<script src="js/supernatural.js?v=1.19.56-steady-cadence"></script>
+<script src="js/render.js?v=1.19.83-three-breaks"></script><script src="js/supernatural-lab.js"></script></body></html>

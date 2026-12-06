@@ -1,0 +1,7285 @@
+{
+  "ops": [
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "w": 300,
+      "h": 240
+    },
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "w": 300,
+      "h": 240
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        0,
+        300,
+        240
+      ],
+      "color": "#b9c9c3"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        0,
+        300,
+        240
+      ],
+      "color": "#b9c9c3"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        0,
+        300,
+        13
+      ],
+      "color": "#526764"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        0,
+        300,
+        13
+      ],
+      "color": "#526764"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        13,
+        300,
+        3
+      ],
+      "color": "#e9e9cf"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        13,
+        300,
+        3
+      ],
+      "color": "#e9e9cf"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        105,
+        300,
+        118
+      ],
+      "color": "#67928b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        105,
+        300,
+        118
+      ],
+      "color": "#67928b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        20,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        2,
+        22,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        34,
+        20,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        36,
+        22,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        68,
+        20,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        70,
+        22,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        102,
+        20,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        104,
+        22,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        136,
+        20,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        138,
+        22,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        170,
+        20,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        172,
+        22,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        204,
+        20,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        206,
+        22,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        238,
+        20,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        240,
+        22,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        272,
+        20,
+        28,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        20,
+        5,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        274,
+        22,
+        26,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        22,
+        3,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        6,
+        20,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        8,
+        22,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        40,
+        20,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        42,
+        22,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        74,
+        20,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        76,
+        22,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        108,
+        20,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        110,
+        22,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        142,
+        20,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        144,
+        22,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        176,
+        20,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        178,
+        22,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        210,
+        20,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        212,
+        22,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        244,
+        20,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        246,
+        22,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        278,
+        20,
+        22,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        280,
+        22,
+        20,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        37,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        2,
+        39,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        34,
+        37,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        36,
+        39,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        68,
+        37,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        70,
+        39,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        102,
+        37,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        104,
+        39,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        136,
+        37,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        138,
+        39,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        170,
+        37,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        172,
+        39,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        204,
+        37,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        206,
+        39,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        238,
+        37,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        240,
+        39,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        272,
+        37,
+        28,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        37,
+        5,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        274,
+        39,
+        26,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        39,
+        3,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        6,
+        37,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        8,
+        39,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        40,
+        37,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        42,
+        39,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        74,
+        37,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        76,
+        39,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        108,
+        37,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        110,
+        39,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        142,
+        37,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        144,
+        39,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        176,
+        37,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        178,
+        39,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        210,
+        37,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        212,
+        39,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        244,
+        37,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        246,
+        39,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        278,
+        37,
+        22,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        280,
+        39,
+        20,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        54,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        2,
+        56,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        34,
+        54,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        36,
+        56,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        68,
+        54,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        70,
+        56,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        102,
+        54,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        104,
+        56,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        136,
+        54,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        138,
+        56,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        170,
+        54,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        172,
+        56,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        204,
+        54,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        206,
+        56,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        238,
+        54,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        240,
+        56,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        272,
+        54,
+        28,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        54,
+        5,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        274,
+        56,
+        26,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        56,
+        3,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        6,
+        54,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        8,
+        56,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        40,
+        54,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        42,
+        56,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        74,
+        54,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        76,
+        56,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        108,
+        54,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        110,
+        56,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        142,
+        54,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        144,
+        56,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        176,
+        54,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        178,
+        56,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        210,
+        54,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        212,
+        56,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        244,
+        54,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        246,
+        56,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        278,
+        54,
+        22,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        280,
+        56,
+        20,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        71,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        2,
+        73,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        34,
+        71,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        36,
+        73,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        68,
+        71,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        70,
+        73,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        102,
+        71,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        104,
+        73,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        136,
+        71,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        138,
+        73,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        170,
+        71,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        172,
+        73,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        204,
+        71,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        206,
+        73,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        238,
+        71,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        240,
+        73,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        272,
+        71,
+        28,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        71,
+        5,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        274,
+        73,
+        26,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        73,
+        3,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        6,
+        71,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        8,
+        73,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        40,
+        71,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        42,
+        73,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        74,
+        71,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        76,
+        73,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        108,
+        71,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        110,
+        73,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        142,
+        71,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        144,
+        73,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        176,
+        71,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        178,
+        73,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        210,
+        71,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        212,
+        73,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        244,
+        71,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        246,
+        73,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        278,
+        71,
+        22,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        280,
+        73,
+        20,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        88,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        2,
+        90,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        34,
+        88,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        36,
+        90,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        68,
+        88,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        70,
+        90,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        102,
+        88,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        104,
+        90,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        136,
+        88,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        138,
+        90,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        170,
+        88,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        172,
+        90,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        204,
+        88,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        206,
+        90,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        238,
+        88,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        240,
+        90,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        272,
+        88,
+        28,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        88,
+        5,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        274,
+        90,
+        26,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        90,
+        3,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        6,
+        88,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        8,
+        90,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        40,
+        88,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        42,
+        90,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        74,
+        88,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        76,
+        90,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        108,
+        88,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        110,
+        90,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        142,
+        88,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        144,
+        90,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        176,
+        88,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        178,
+        90,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        210,
+        88,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        212,
+        90,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        244,
+        88,
+        33,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        246,
+        90,
+        29,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        278,
+        88,
+        22,
+        16
+      ],
+      "color": "#cbd6cb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        280,
+        90,
+        20,
+        1
+      ],
+      "color": "#e1e4d4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        105,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        2,
+        107,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        34,
+        105,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        36,
+        107,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        68,
+        105,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        70,
+        107,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        102,
+        105,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        104,
+        107,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        136,
+        105,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        138,
+        107,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        170,
+        105,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        172,
+        107,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        204,
+        105,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        206,
+        107,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        238,
+        105,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        240,
+        107,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        272,
+        105,
+        28,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        105,
+        5,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        274,
+        107,
+        26,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        107,
+        3,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        6,
+        105,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        8,
+        107,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        40,
+        105,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        42,
+        107,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        74,
+        105,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        76,
+        107,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        108,
+        105,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        110,
+        107,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        142,
+        105,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        144,
+        107,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        176,
+        105,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        178,
+        107,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        210,
+        105,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        212,
+        107,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        244,
+        105,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        246,
+        107,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        278,
+        105,
+        22,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        280,
+        107,
+        20,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        122,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        2,
+        124,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        34,
+        122,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        36,
+        124,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        68,
+        122,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        70,
+        124,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        102,
+        122,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        104,
+        124,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        136,
+        122,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        138,
+        124,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        170,
+        122,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        172,
+        124,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        204,
+        122,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        206,
+        124,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        238,
+        122,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        240,
+        124,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        272,
+        122,
+        28,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        122,
+        5,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        274,
+        124,
+        26,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        124,
+        3,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        6,
+        122,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        8,
+        124,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        40,
+        122,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        42,
+        124,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        74,
+        122,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        76,
+        124,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        108,
+        122,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        110,
+        124,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        142,
+        122,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        144,
+        124,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        176,
+        122,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        178,
+        124,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        210,
+        122,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        212,
+        124,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        244,
+        122,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        246,
+        124,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        278,
+        122,
+        22,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        280,
+        124,
+        20,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        139,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        2,
+        141,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        34,
+        139,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        36,
+        141,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        68,
+        139,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        70,
+        141,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        102,
+        139,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        104,
+        141,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        136,
+        139,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        138,
+        141,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        170,
+        139,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        172,
+        141,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        204,
+        139,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        206,
+        141,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        238,
+        139,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        240,
+        141,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        272,
+        139,
+        28,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        139,
+        5,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        274,
+        141,
+        26,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        141,
+        3,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        6,
+        139,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        8,
+        141,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        40,
+        139,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        42,
+        141,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        74,
+        139,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        76,
+        141,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        108,
+        139,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        110,
+        141,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        142,
+        139,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        144,
+        141,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        176,
+        139,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        178,
+        141,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        210,
+        139,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        212,
+        141,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        244,
+        139,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        246,
+        141,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        278,
+        139,
+        22,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        280,
+        141,
+        20,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        156,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        2,
+        158,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        34,
+        156,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        36,
+        158,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        68,
+        156,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        70,
+        158,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        102,
+        156,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        104,
+        158,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        136,
+        156,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        138,
+        158,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        170,
+        156,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        172,
+        158,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        204,
+        156,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        206,
+        158,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        238,
+        156,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        240,
+        158,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        272,
+        156,
+        28,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        156,
+        5,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        274,
+        158,
+        26,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        158,
+        3,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        6,
+        156,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        8,
+        158,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        40,
+        156,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        42,
+        158,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        74,
+        156,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        76,
+        158,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        108,
+        156,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        110,
+        158,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        142,
+        156,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        144,
+        158,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        176,
+        156,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        178,
+        158,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        210,
+        156,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        212,
+        158,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        244,
+        156,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        246,
+        158,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        278,
+        156,
+        22,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        280,
+        158,
+        20,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        173,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        2,
+        175,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        34,
+        173,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        36,
+        175,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        68,
+        173,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        70,
+        175,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        102,
+        173,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        104,
+        175,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        136,
+        173,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        138,
+        175,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        170,
+        173,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        172,
+        175,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        204,
+        173,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        206,
+        175,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        238,
+        173,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        240,
+        175,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        272,
+        173,
+        28,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        173,
+        5,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        274,
+        175,
+        26,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        175,
+        3,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        6,
+        173,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        8,
+        175,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        40,
+        173,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        42,
+        175,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        74,
+        173,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        76,
+        175,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        108,
+        173,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        110,
+        175,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        142,
+        173,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        144,
+        175,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        176,
+        173,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        178,
+        175,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        210,
+        173,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        212,
+        175,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        244,
+        173,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        246,
+        175,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        278,
+        173,
+        22,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        280,
+        175,
+        20,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        190,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        2,
+        192,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        34,
+        190,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        36,
+        192,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        68,
+        190,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        70,
+        192,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        102,
+        190,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        104,
+        192,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        136,
+        190,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        138,
+        192,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        170,
+        190,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        172,
+        192,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        204,
+        190,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        206,
+        192,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        238,
+        190,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        240,
+        192,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        272,
+        190,
+        28,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        190,
+        5,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        274,
+        192,
+        26,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        192,
+        3,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        6,
+        190,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        8,
+        192,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        40,
+        190,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        42,
+        192,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        74,
+        190,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        76,
+        192,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        108,
+        190,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        110,
+        192,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        142,
+        190,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        144,
+        192,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        176,
+        190,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        178,
+        192,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        210,
+        190,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        212,
+        192,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        244,
+        190,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        246,
+        192,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        278,
+        190,
+        22,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        280,
+        192,
+        20,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        207,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        2,
+        209,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        34,
+        207,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        36,
+        209,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        68,
+        207,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        70,
+        209,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        102,
+        207,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        104,
+        209,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        136,
+        207,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        138,
+        209,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        170,
+        207,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        172,
+        209,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        204,
+        207,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        206,
+        209,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        238,
+        207,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        240,
+        209,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        272,
+        207,
+        28,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        207,
+        5,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        274,
+        209,
+        26,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        209,
+        3,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        6,
+        207,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        8,
+        209,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        40,
+        207,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        42,
+        209,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        74,
+        207,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        76,
+        209,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        108,
+        207,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        110,
+        209,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        142,
+        207,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        144,
+        209,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        176,
+        207,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        178,
+        209,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        210,
+        207,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        212,
+        209,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        244,
+        207,
+        33,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        246,
+        209,
+        29,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        278,
+        207,
+        22,
+        16
+      ],
+      "color": "#7ba49a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        280,
+        209,
+        20,
+        1
+      ],
+      "color": "#95b7a8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        103,
+        300,
+        5
+      ],
+      "color": "#315650"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        103,
+        300,
+        5
+      ],
+      "color": "#315650"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        108,
+        300,
+        2
+      ],
+      "color": "#c3d2b6"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        108,
+        300,
+        2
+      ],
+      "color": "#c3d2b6"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        222,
+        300,
+        18
+      ],
+      "color": "#536b68"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        222,
+        300,
+        18
+      ],
+      "color": "#536b68"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        0,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        8,
+        232,
+        28,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        30,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        38,
+        232,
+        28,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        60,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        68,
+        232,
+        28,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        90,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        98,
+        232,
+        28,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        120,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        128,
+        232,
+        28,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        150,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        158,
+        232,
+        28,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        180,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        188,
+        232,
+        28,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        210,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        218,
+        232,
+        28,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        240,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        248,
+        232,
+        28,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        270,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        278,
+        232,
+        22,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        232,
+        6,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        8,
+        232,
+        28,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        30,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        38,
+        232,
+        28,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        60,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        68,
+        232,
+        28,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        90,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        98,
+        232,
+        28,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        120,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        128,
+        232,
+        28,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        150,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        158,
+        232,
+        28,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        180,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        188,
+        232,
+        28,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        210,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        218,
+        232,
+        28,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        240,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        248,
+        232,
+        28,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        270,
+        224,
+        28,
+        6
+      ],
+      "color": "#8b9e8f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        278,
+        232,
+        22,
+        7
+      ],
+      "color": "#71897e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        25,
+        30,
+        145,
+        35
+      ],
+      "color": "#465f63"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        28,
+        33,
+        139,
+        28
+      ],
+      "color": "#a5c8c2"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        30,
+        35,
+        135,
+        2
+      ],
+      "color": "#e2eee0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        25,
+        33,
+        2,
+        28
+      ],
+      "color": "#718f8a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        60,
+        33,
+        2,
+        28
+      ],
+      "color": "#718f8a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        95,
+        33,
+        2,
+        28
+      ],
+      "color": "#718f8a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        130,
+        33,
+        2,
+        28
+      ],
+      "color": "#718f8a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        227,
+        30,
+        73,
+        35
+      ],
+      "color": "#465f63"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        30,
+        72,
+        35
+      ],
+      "color": "#465f63"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        230,
+        33,
+        70,
+        28
+      ],
+      "color": "#a5c8c2"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        33,
+        69,
+        28
+      ],
+      "color": "#a5c8c2"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        232,
+        35,
+        68,
+        2
+      ],
+      "color": "#e2eee0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        35,
+        67,
+        2
+      ],
+      "color": "#e2eee0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        227,
+        33,
+        2,
+        28
+      ],
+      "color": "#718f8a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        262,
+        33,
+        2,
+        28
+      ],
+      "color": "#718f8a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        297,
+        33,
+        2,
+        28
+      ],
+      "color": "#718f8a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        32,
+        33,
+        2,
+        28
+      ],
+      "color": "#718f8a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        130,
+        30,
+        145,
+        35
+      ],
+      "color": "#465f63"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        133,
+        33,
+        139,
+        28
+      ],
+      "color": "#a5c8c2"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        135,
+        35,
+        135,
+        2
+      ],
+      "color": "#e2eee0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        130,
+        33,
+        2,
+        28
+      ],
+      "color": "#718f8a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        165,
+        33,
+        2,
+        28
+      ],
+      "color": "#718f8a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        200,
+        33,
+        2,
+        28
+      ],
+      "color": "#718f8a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        235,
+        33,
+        2,
+        28
+      ],
+      "color": "#718f8a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        190,
+        17,
+        90,
+        7
+      ],
+      "color": "#60736c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        192,
+        18,
+        85,
+        3
+      ],
+      "color": "#fff4ce"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        110,
+        17,
+        90,
+        7
+      ],
+      "color": "#60736c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        112,
+        18,
+        85,
+        3
+      ],
+      "color": "#fff4ce"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        216,
+        115,
+        62,
+        64
+      ],
+      "color": "#3d5b60"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        219,
+        118,
+        56,
+        57
+      ],
+      "color": "#b6d5ce"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        222,
+        120,
+        2,
+        50
+      ],
+      "color": "#e7f2df"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        228,
+        125,
+        35,
+        2
+      ],
+      "color": "#cedfd7"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        265,
+        133,
+        3,
+        28
+      ],
+      "color": "#c8e3d8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        241,
+        198,
+        5,
+        23
+      ],
+      "color": "#465e62"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        244,
+        216,
+        13,
+        4
+      ],
+      "color": "#a6bdb4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        211,
+        186,
+        71,
+        10
+      ],
+      "color": "#405958"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        212,
+        183,
+        70,
+        7
+      ],
+      "color": "#f0ead6"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        217,
+        187,
+        60,
+        4
+      ],
+      "color": "#b5c9ba"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        237,
+        179,
+        4,
+        6
+      ],
+      "color": "#e1e6d8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        237,
+        177,
+        13,
+        3
+      ],
+      "color": "#647d7d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        239,
+        190,
+        3,
+        2
+      ],
+      "color": "#526f6b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        286,
+        115,
+        14,
+        64
+      ],
+      "color": "#3d5b60"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        115,
+        48,
+        64
+      ],
+      "color": "#3d5b60"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        289,
+        118,
+        11,
+        57
+      ],
+      "color": "#b6d5ce"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        118,
+        45,
+        57
+      ],
+      "color": "#b6d5ce"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        292,
+        120,
+        2,
+        50
+      ],
+      "color": "#e7f2df"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        298,
+        125,
+        2,
+        2
+      ],
+      "color": "#cedfd7"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        125,
+        33,
+        2
+      ],
+      "color": "#cedfd7"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        35,
+        133,
+        3,
+        28
+      ],
+      "color": "#c8e3d8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        11,
+        198,
+        5,
+        23
+      ],
+      "color": "#465e62"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        14,
+        216,
+        13,
+        4
+      ],
+      "color": "#a6bdb4"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        281,
+        186,
+        19,
+        10
+      ],
+      "color": "#405958"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        186,
+        52,
+        10
+      ],
+      "color": "#405958"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        282,
+        183,
+        18,
+        7
+      ],
+      "color": "#f0ead6"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        183,
+        52,
+        7
+      ],
+      "color": "#f0ead6"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-0",
+      "args": [
+        287,
+        187,
+        13,
+        4
+      ],
+      "color": "#b5c9ba"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        0,
+        187,
+        47,
+        4
+      ],
+      "color": "#b5c9ba"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        7,
+        179,
+        4,
+        6
+      ],
+      "color": "#e1e6d8"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        7,
+        177,
+        13,
+        3
+      ],
+      "color": "#647d7d"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        9,
+        190,
+        3,
+        2
+      ],
+      "color": "#526f6b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        106,
+        118,
+        78,
+        105
+      ],
+      "color": "#3d5c59"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        112,
+        122,
+        66,
+        94
+      ],
+      "color": "#76958b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        130,
+        178,
+        33,
+        20
+      ],
+      "color": "#e5e4ce"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        134,
+        197,
+        25,
+        18
+      ],
+      "color": "#b5c9bb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        138,
+        215,
+        18,
+        6
+      ],
+      "color": "#e0dfca"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        126,
+        176,
+        40,
+        5
+      ],
+      "color": "#f2efdb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        153,
+        161,
+        10,
+        15
+      ],
+      "color": "#d3ded0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        106,
+        115,
+        80,
+        4
+      ],
+      "color": "#bbccba"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        193,
+        118,
+        78,
+        105
+      ],
+      "color": "#3d5c59"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        199,
+        122,
+        66,
+        94
+      ],
+      "color": "#76958b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        217,
+        178,
+        33,
+        20
+      ],
+      "color": "#e5e4ce"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        221,
+        197,
+        25,
+        18
+      ],
+      "color": "#b5c9bb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        225,
+        215,
+        18,
+        6
+      ],
+      "color": "#e0dfca"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        213,
+        176,
+        40,
+        5
+      ],
+      "color": "#f2efdb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        240,
+        161,
+        10,
+        15
+      ],
+      "color": "#d3ded0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        193,
+        115,
+        80,
+        4
+      ],
+      "color": "#bbccba"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        63,
+        144,
+        22,
+        29
+      ],
+      "color": "#405759"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        65,
+        146,
+        18,
+        23
+      ],
+      "color": "#d4dcd0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        68,
+        164,
+        12,
+        2
+      ],
+      "color": "#54736e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "bathroom-checkpoint-1",
+      "args": [
+        71,
+        166,
+        7,
+        11
+      ],
+      "color": "#f1eedc"
+    },
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "background-bathroom-door",
+      "w": 64,
+      "h": 110
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "background-bathroom-door",
+      "args": [
+        0,
+        0,
+        64,
+        110
+      ],
+      "color": "#31464a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "background-bathroom-door",
+      "args": [
+        2,
+        2,
+        60,
+        107
+      ],
+      "color": "#a5b7aa"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "background-bathroom-door",
+      "args": [
+        5,
+        5,
+        54,
+        104
+      ],
+      "color": "#1f343a"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "background-bathroom-door",
+      "args": [
+        9,
+        7,
+        47,
+        100
+      ],
+      "color": "#456c6c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "background-bathroom-door",
+      "args": [
+        10,
+        8,
+        2,
+        97
+      ],
+      "color": "#8bac9e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "background-bathroom-door",
+      "args": [
+        14,
+        17,
+        33,
+        23
+      ],
+      "color": "#243f48"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "background-bathroom-door",
+      "args": [
+        16,
+        19,
+        29,
+        18
+      ],
+      "color": "#b5cfc5"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "background-bathroom-door",
+      "args": [
+        18,
+        21,
+        25,
+        2
+      ],
+      "color": "#e1e9d5"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "background-bathroom-door",
+      "args": [
+        14,
+        48,
+        33,
+        41
+      ],
+      "color": "#365c60"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "background-bathroom-door",
+      "args": [
+        15,
+        49,
+        30,
+        1
+      ],
+      "color": "#6c9690"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "background-bathroom-door",
+      "args": [
+        44,
+        56,
+        4,
+        11
+      ],
+      "color": "#bbcec0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "background-bathroom-door",
+      "args": [
+        42,
+        60,
+        8,
+        3
+      ],
+      "color": "#ece9ce"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "background-bathroom-door",
+      "args": [
+        10,
+        97,
+        45,
+        8
+      ],
+      "color": "#9fae9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "background-bathroom-door",
+      "args": [
+        12,
+        98,
+        41,
+        1
+      ],
+      "color": "#d4d8c1"
+    }
+  ]
+}

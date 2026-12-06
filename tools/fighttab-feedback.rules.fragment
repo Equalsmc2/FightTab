@@ -1,0 +1,19 @@
+// Add INSIDE match /databases/{database}/documents in Firestore rules.
+// Replace OWNER_AUTH_UID with the UID of your non-anonymous Firebase Auth account.
+// Review existing wildcard rules: Firestore allow rules are ORed; broad rules must not grant access here.
+match /fighttab_feedback_v1/{id} {
+  allow create: if request.auth != null
+    && request.auth.token.firebase.sign_in_provider == 'anonymous'
+    && request.resource.data.keys().hasAll(['text','version','uid','createdAt'])
+    && request.resource.data.keys().hasOnly(['text','version','uid','createdAt'])
+    && request.resource.data.uid == request.auth.uid
+    && request.resource.data.text is string
+    && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000
+    && request.resource.data.version is string && request.resource.data.version.size() <= 120
+    && request.resource.data.createdAt is timestamp
+    && request.resource.data.createdAt > request.time - duration.value(5,'m')
+    && request.resource.data.createdAt < request.time + duration.value(1,'m');
+  allow get, list: if request.auth != null && request.auth.uid == 'OWNER_AUTH_UID'
+    && request.auth.token.firebase.sign_in_provider != 'anonymous';
+  allow update, delete: if false;
+}

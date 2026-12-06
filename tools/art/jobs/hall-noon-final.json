@@ -1,0 +1,9566 @@
+{
+  "ops": [
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "hall-plane-0-0",
+      "w": 498,
+      "h": 344
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        42,
+        1494,
+        582
+      ],
+      "color": "#a9c1b4",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        42,
+        1494,
+        146
+      ],
+      "color": "#729496",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        178,
+        1494,
+        5
+      ],
+      "color": "#e4d9b1",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        183,
+        1494,
+        3
+      ],
+      "color": "#7b9691",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        186,
+        1494,
+        302
+      ],
+      "color": "#b8c9ae",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        47,
+        230,
+        14,
+        1
+      ],
+      "color": "#b9c3a9",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        85,
+        234,
+        7,
+        1
+      ],
+      "color": "#b9c3a9",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        329,
+        308,
+        18,
+        1
+      ],
+      "color": "#b9c3a9",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        366,
+        311,
+        8,
+        1
+      ],
+      "color": "#b9c3a9",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        25,
+        43,
+        10,
+        579
+      ],
+      "color": "#829f98",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        27,
+        44,
+        5,
+        578
+      ],
+      "color": "#e0d9b6",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        32,
+        44,
+        2,
+        578
+      ],
+      "color": "#a6b6a2",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        22,
+        45,
+        16,
+        5
+      ],
+      "color": "#e8dbb4",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        312,
+        43,
+        10,
+        579
+      ],
+      "color": "#829f98",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        314,
+        44,
+        5,
+        578
+      ],
+      "color": "#e0d9b6",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        319,
+        44,
+        2,
+        578
+      ],
+      "color": "#a6b6a2",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        309,
+        45,
+        16,
+        5
+      ],
+      "color": "#e8dbb4",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        50,
+        168,
+        162,
+        5
+      ],
+      "color": "#6c8b87",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        54,
+        168,
+        152,
+        2
+      ],
+      "color": "#e9dbad",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        52,
+        172,
+        158,
+        3
+      ],
+      "color": "#abc1ae",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        410,
+        168,
+        162,
+        5
+      ],
+      "color": "#6c8b87",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        414,
+        168,
+        152,
+        2
+      ],
+      "color": "#e9dbad",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        412,
+        172,
+        158,
+        3
+      ],
+      "color": "#abc1ae",
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        41,
+        39,
+        180,
+        129
+      ],
+      "color": null,
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        401,
+        39,
+        180,
+        129
+      ],
+      "color": null,
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        244,
+        0,
+        55,
+        82
+      ],
+      "color": null,
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        0,
+        1494,
+        43
+      ],
+      "color": null,
+      "library": "room",
+      "key": "hall-plane-0-0"
+    },
+    {
+      "op": "item.add",
+      "room": "main-hall",
+      "id": "hall-plane-0-0",
+      "set": {
+        "asset": "hall-plane-0-0",
+        "x": 0,
+        "y": 0,
+        "w": 249,
+        "h": 172,
+        "layer": "back"
+      }
+    },
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "hall-plane-1-0",
+      "w": 498,
+      "h": 344
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        42,
+        1494,
+        582
+      ],
+      "color": "#a9c1b4",
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        42,
+        1494,
+        146
+      ],
+      "color": "#729496",
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        178,
+        1494,
+        5
+      ],
+      "color": "#e4d9b1",
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        183,
+        1494,
+        3
+      ],
+      "color": "#7b9691",
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        186,
+        1494,
+        302
+      ],
+      "color": "#b8c9ae",
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        74,
+        216,
+        13,
+        1
+      ],
+      "color": "#b9c3a9",
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        382,
+        238,
+        16,
+        1
+      ],
+      "color": "#b9c3a9",
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        174,
+        43,
+        10,
+        579
+      ],
+      "color": "#829f98",
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        176,
+        44,
+        5,
+        578
+      ],
+      "color": "#e0d9b6",
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        181,
+        44,
+        2,
+        578
+      ],
+      "color": "#a6b6a2",
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        171,
+        45,
+        16,
+        5
+      ],
+      "color": "#e8dbb4",
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -88,
+        168,
+        162,
+        5
+      ],
+      "color": "#6c8b87",
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -84,
+        168,
+        152,
+        2
+      ],
+      "color": "#e9dbad",
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -86,
+        172,
+        158,
+        3
+      ],
+      "color": "#abc1ae",
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        272,
+        168,
+        162,
+        5
+      ],
+      "color": "#6c8b87",
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        276,
+        168,
+        152,
+        2
+      ],
+      "color": "#e9dbad",
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        274,
+        172,
+        158,
+        3
+      ],
+      "color": "#abc1ae",
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -97,
+        39,
+        180,
+        129
+      ],
+      "color": null,
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        263,
+        39,
+        180,
+        129
+      ],
+      "color": null,
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        226,
+        0,
+        55,
+        82
+      ],
+      "color": null,
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        234,
+        179,
+        246,
+        43
+      ],
+      "color": null,
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        222,
+        258,
+        188,
+        19
+      ],
+      "color": null,
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        412,
+        280,
+        178,
+        65
+      ],
+      "color": null,
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        0,
+        1494,
+        43
+      ],
+      "color": null,
+      "library": "room",
+      "key": "hall-plane-1-0"
+    },
+    {
+      "op": "item.add",
+      "room": "main-hall",
+      "id": "hall-plane-1-0",
+      "set": {
+        "asset": "hall-plane-1-0",
+        "x": 249,
+        "y": 0,
+        "w": 249,
+        "h": 172,
+        "layer": "back"
+      }
+    },
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "hall-plane-2-0",
+      "w": 498,
+      "h": 344
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        42,
+        1494,
+        582
+      ],
+      "color": "#a9c1b4",
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        42,
+        1494,
+        146
+      ],
+      "color": "#729496",
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        178,
+        1494,
+        5
+      ],
+      "color": "#e4d9b1",
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        183,
+        1494,
+        3
+      ],
+      "color": "#7b9691",
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        186,
+        1494,
+        302
+      ],
+      "color": "#b8c9ae",
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        244,
+        282,
+        19,
+        1
+      ],
+      "color": "#b9c3a9",
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        285,
+        285,
+        7,
+        1
+      ],
+      "color": "#b9c3a9",
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        402,
+        210,
+        12,
+        1
+      ],
+      "color": "#b9c3a9",
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        36,
+        43,
+        10,
+        579
+      ],
+      "color": "#829f98",
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        38,
+        44,
+        5,
+        578
+      ],
+      "color": "#e0d9b6",
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        43,
+        44,
+        2,
+        578
+      ],
+      "color": "#a6b6a2",
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        33,
+        45,
+        16,
+        5
+      ],
+      "color": "#e8dbb4",
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        476,
+        43,
+        10,
+        579
+      ],
+      "color": "#829f98",
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        478,
+        44,
+        5,
+        578
+      ],
+      "color": "#e0d9b6",
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        483,
+        44,
+        2,
+        578
+      ],
+      "color": "#a6b6a2",
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        473,
+        45,
+        16,
+        5
+      ],
+      "color": "#e8dbb4",
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        134,
+        168,
+        162,
+        5
+      ],
+      "color": "#6c8b87",
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        138,
+        168,
+        152,
+        2
+      ],
+      "color": "#e9dbad",
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        136,
+        172,
+        158,
+        3
+      ],
+      "color": "#abc1ae",
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        125,
+        39,
+        180,
+        129
+      ],
+      "color": null,
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        208,
+        0,
+        55,
+        82
+      ],
+      "color": null,
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -86,
+        280,
+        178,
+        65
+      ],
+      "color": null,
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        0,
+        1494,
+        43
+      ],
+      "color": null,
+      "library": "room",
+      "key": "hall-plane-2-0"
+    },
+    {
+      "op": "item.add",
+      "room": "main-hall",
+      "id": "hall-plane-2-0",
+      "set": {
+        "asset": "hall-plane-2-0",
+        "x": 498,
+        "y": 0,
+        "w": 249,
+        "h": 172,
+        "layer": "back"
+      }
+    },
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "hall-plane-0-1",
+      "w": 498,
+      "h": 344
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        -302,
+        1494,
+        582
+      ],
+      "color": "#a9c1b4",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        -158,
+        1494,
+        302
+      ],
+      "color": "#b8c9ae",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        144,
+        1494,
+        134
+      ],
+      "color": "#336a7d",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        140,
+        1494,
+        3
+      ],
+      "color": "#e5bd76",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        143,
+        1494,
+        3
+      ],
+      "color": "#2e5362",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        161,
+        1494,
+        1
+      ],
+      "color": "#325b68",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        18,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        19,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        90,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        91,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        162,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        163,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        234,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        235,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        306,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        307,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        378,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        379,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        450,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        451,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        190,
+        1494,
+        1
+      ],
+      "color": "#325b68",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        54,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        55,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        126,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        127,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        198,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        199,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        270,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        271,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        342,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        343,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        414,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        415,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        486,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        487,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        219,
+        1494,
+        1
+      ],
+      "color": "#325b68",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        18,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        19,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        90,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        91,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        162,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        163,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        234,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        235,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        306,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        307,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        378,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        379,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        450,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        451,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        248,
+        1494,
+        1
+      ],
+      "color": "#325b68",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        54,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        55,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        126,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        127,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        198,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        199,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        270,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        271,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        342,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        343,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        414,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        415,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        486,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        487,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        25,
+        -301,
+        10,
+        579
+      ],
+      "color": "#829f98",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        27,
+        -300,
+        5,
+        578
+      ],
+      "color": "#e0d9b6",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        32,
+        -300,
+        2,
+        578
+      ],
+      "color": "#a6b6a2",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        312,
+        -301,
+        10,
+        579
+      ],
+      "color": "#829f98",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        314,
+        -300,
+        5,
+        578
+      ],
+      "color": "#e0d9b6",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        319,
+        -300,
+        2,
+        578
+      ],
+      "color": "#a6b6a2",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        278,
+        1494,
+        66
+      ],
+      "color": "#b9bba2",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        322,
+        1494,
+        22
+      ],
+      "color": "#b9b99e",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        322,
+        1494,
+        1
+      ],
+      "color": "#7b9690",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        37,
+        322,
+        0,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        49,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        53,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        101,
+        322,
+        64,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        113,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        117,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        165,
+        322,
+        128,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        177,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        181,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        229,
+        322,
+        192,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        241,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        245,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        293,
+        322,
+        256,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        305,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        309,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        357,
+        322,
+        320,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        369,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        373,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        421,
+        322,
+        384,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        433,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        437,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        485,
+        322,
+        448,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        497,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        301,
+        1494,
+        21
+      ],
+      "color": "#c5c5a9",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        301,
+        1494,
+        1
+      ],
+      "color": "#7b9690",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        41,
+        301,
+        5,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        53,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        57,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        105,
+        301,
+        69,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        117,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        121,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        169,
+        301,
+        133,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        181,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        185,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        233,
+        301,
+        197,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        245,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        249,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        297,
+        301,
+        261,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        309,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        313,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        361,
+        301,
+        325,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        373,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        377,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        425,
+        301,
+        389,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        437,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        441,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        489,
+        301,
+        453,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        279,
+        1494,
+        22
+      ],
+      "color": "#aaaF9b",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        279,
+        1494,
+        1
+      ],
+      "color": "#7b9690",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        46,
+        279,
+        9,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        58,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        62,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        110,
+        279,
+        73,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        122,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        126,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        174,
+        279,
+        137,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        186,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        190,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        238,
+        279,
+        201,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        250,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        254,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        302,
+        279,
+        265,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        314,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        318,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        366,
+        279,
+        329,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        378,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        382,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        430,
+        279,
+        393,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        442,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        446,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        494,
+        279,
+        457,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        278,
+        1494,
+        3
+      ],
+      "color": "#284f5d",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        281,
+        1494,
+        2
+      ],
+      "color": "#e4c388",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        335,
+        1494,
+        4
+      ],
+      "color": "#366371",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        339,
+        1494,
+        2
+      ],
+      "color": "#e4bd79",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        0,
+        342,
+        1494,
+        2
+      ],
+      "color": "#294956",
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        11,
+        117,
+        43,
+        23
+      ],
+      "color": null,
+      "library": "room",
+      "key": "hall-plane-0-1"
+    },
+    {
+      "op": "item.add",
+      "room": "main-hall",
+      "id": "hall-plane-0-1",
+      "set": {
+        "asset": "hall-plane-0-1",
+        "x": 0,
+        "y": 172,
+        "w": 249,
+        "h": 172,
+        "layer": "back"
+      }
+    },
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "hall-plane-1-1",
+      "w": 498,
+      "h": 344
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        -302,
+        1494,
+        582
+      ],
+      "color": "#a9c1b4",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        -158,
+        1494,
+        302
+      ],
+      "color": "#b8c9ae",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        144,
+        1494,
+        134
+      ],
+      "color": "#336a7d",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        140,
+        1494,
+        3
+      ],
+      "color": "#e5bd76",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        143,
+        1494,
+        3
+      ],
+      "color": "#2e5362",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        161,
+        1494,
+        1
+      ],
+      "color": "#325b68",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        24,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        25,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        96,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        97,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        168,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        169,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        240,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        241,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        312,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        313,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        384,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        385,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        456,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        457,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        190,
+        1494,
+        1
+      ],
+      "color": "#325b68",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        60,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        61,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        132,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        133,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        204,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        205,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        276,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        277,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        348,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        349,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        420,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        421,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        492,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        493,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        219,
+        1494,
+        1
+      ],
+      "color": "#325b68",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        24,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        25,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        96,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        97,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        168,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        169,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        240,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        241,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        312,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        313,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        384,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        385,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        456,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        457,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        248,
+        1494,
+        1
+      ],
+      "color": "#325b68",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        60,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        61,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        132,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        133,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        204,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        205,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        276,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        277,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        348,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        349,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        420,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        421,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        492,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        493,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        126,
+        46,
+        12,
+        1
+      ],
+      "color": "#b9c3a9",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        174,
+        -301,
+        10,
+        579
+      ],
+      "color": "#829f98",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        176,
+        -300,
+        5,
+        578
+      ],
+      "color": "#e0d9b6",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        181,
+        -300,
+        2,
+        578
+      ],
+      "color": "#a6b6a2",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        278,
+        1494,
+        66
+      ],
+      "color": "#b9bba2",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        322,
+        1494,
+        22
+      ],
+      "color": "#b9b99e",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        322,
+        1494,
+        1
+      ],
+      "color": "#7b9690",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -1,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        3,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        51,
+        322,
+        14,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        63,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        67,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        115,
+        322,
+        78,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        127,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        131,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        179,
+        322,
+        142,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        191,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        195,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        243,
+        322,
+        206,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        255,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        259,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        307,
+        322,
+        270,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        319,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        323,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        371,
+        322,
+        334,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        383,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        387,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        435,
+        322,
+        398,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        447,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        451,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        499,
+        322,
+        462,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        301,
+        1494,
+        21
+      ],
+      "color": "#c5c5a9",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        301,
+        1494,
+        1
+      ],
+      "color": "#7b9690",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        3,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        7,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        55,
+        301,
+        19,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        67,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        71,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        119,
+        301,
+        83,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        131,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        135,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        183,
+        301,
+        147,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        195,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        199,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        247,
+        301,
+        211,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        259,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        263,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        311,
+        301,
+        275,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        323,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        327,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        375,
+        301,
+        339,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        387,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        391,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        439,
+        301,
+        403,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        451,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        455,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        503,
+        301,
+        467,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        279,
+        1494,
+        22
+      ],
+      "color": "#aaaF9b",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        279,
+        1494,
+        1
+      ],
+      "color": "#7b9690",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        8,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        12,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        60,
+        279,
+        23,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        72,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        76,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        124,
+        279,
+        87,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        136,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        140,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        188,
+        279,
+        151,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        200,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        204,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        252,
+        279,
+        215,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        264,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        268,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        316,
+        279,
+        279,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        328,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        332,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        380,
+        279,
+        343,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        392,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        396,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        444,
+        279,
+        407,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        456,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        460,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        508,
+        279,
+        471,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        278,
+        1494,
+        3
+      ],
+      "color": "#284f5d",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        281,
+        1494,
+        2
+      ],
+      "color": "#e4c388",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        335,
+        1494,
+        4
+      ],
+      "color": "#366371",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        339,
+        1494,
+        2
+      ],
+      "color": "#e4bd79",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -498,
+        342,
+        1494,
+        2
+      ],
+      "color": "#294956",
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        412,
+        -64,
+        178,
+        65
+      ],
+      "color": null,
+      "library": "room",
+      "key": "hall-plane-1-1"
+    },
+    {
+      "op": "item.add",
+      "room": "main-hall",
+      "id": "hall-plane-1-1",
+      "set": {
+        "asset": "hall-plane-1-1",
+        "x": 249,
+        "y": 172,
+        "w": 249,
+        "h": 172,
+        "layer": "back"
+      }
+    },
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "hall-plane-2-1",
+      "w": 498,
+      "h": 344
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        -302,
+        1494,
+        582
+      ],
+      "color": "#a9c1b4",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        -158,
+        1494,
+        302
+      ],
+      "color": "#b8c9ae",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        144,
+        1494,
+        134
+      ],
+      "color": "#336a7d",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        140,
+        1494,
+        3
+      ],
+      "color": "#e5bd76",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        143,
+        1494,
+        3
+      ],
+      "color": "#2e5362",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        161,
+        1494,
+        1
+      ],
+      "color": "#325b68",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        30,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        31,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        102,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        103,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        174,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        175,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        246,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        247,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        318,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        319,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        390,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        391,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        462,
+        146,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        463,
+        147,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        190,
+        1494,
+        1
+      ],
+      "color": "#325b68",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        66,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        67,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        138,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        139,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        210,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        211,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        282,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        283,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        354,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        355,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        426,
+        175,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        427,
+        176,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        219,
+        1494,
+        1
+      ],
+      "color": "#325b68",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        30,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        31,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        102,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        103,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        174,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        175,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        246,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        247,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        318,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        319,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        390,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        391,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        462,
+        204,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        463,
+        205,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        248,
+        1494,
+        1
+      ],
+      "color": "#325b68",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        66,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        67,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        138,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        139,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        210,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        211,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        282,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        283,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        354,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        355,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        426,
+        233,
+        1,
+        15
+      ],
+      "color": "#36616e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        427,
+        234,
+        1,
+        14
+      ],
+      "color": "#4f8290",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        98,
+        37,
+        11,
+        1
+      ],
+      "color": "#b9c3a9",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        36,
+        -301,
+        10,
+        579
+      ],
+      "color": "#829f98",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        38,
+        -300,
+        5,
+        578
+      ],
+      "color": "#e0d9b6",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        43,
+        -300,
+        2,
+        578
+      ],
+      "color": "#a6b6a2",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        476,
+        -301,
+        10,
+        579
+      ],
+      "color": "#829f98",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        478,
+        -300,
+        5,
+        578
+      ],
+      "color": "#e0d9b6",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        483,
+        -300,
+        2,
+        578
+      ],
+      "color": "#a6b6a2",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        278,
+        1494,
+        66
+      ],
+      "color": "#b9bba2",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        322,
+        1494,
+        22
+      ],
+      "color": "#b9b99e",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        322,
+        1494,
+        1
+      ],
+      "color": "#7b9690",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        1,
+        322,
+        -36,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        13,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        17,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        65,
+        322,
+        28,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        77,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        81,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        129,
+        322,
+        92,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        141,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        145,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        193,
+        322,
+        156,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        205,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        257,
+        322,
+        220,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        269,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        273,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        321,
+        322,
+        284,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        333,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        337,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        385,
+        322,
+        348,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        397,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        401,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        449,
+        322,
+        412,
+        344
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        461,
+        331,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        465,
+        334,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        301,
+        1494,
+        21
+      ],
+      "color": "#c5c5a9",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        301,
+        1494,
+        1
+      ],
+      "color": "#7b9690",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        5,
+        301,
+        -31,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        17,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        21,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        69,
+        301,
+        33,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        81,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        85,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        133,
+        301,
+        97,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        145,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        149,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        197,
+        301,
+        161,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        209,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        213,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        261,
+        301,
+        225,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        273,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        277,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        325,
+        301,
+        289,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        337,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        341,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        389,
+        301,
+        353,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        401,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        405,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        453,
+        301,
+        417,
+        322
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        465,
+        310,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        469,
+        313,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        279,
+        1494,
+        22
+      ],
+      "color": "#aaaF9b",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        279,
+        1494,
+        1
+      ],
+      "color": "#7b9690",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        10,
+        279,
+        -27,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        22,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        26,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        74,
+        279,
+        37,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        86,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        90,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        138,
+        279,
+        101,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        150,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        154,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        202,
+        279,
+        165,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        214,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        218,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        266,
+        279,
+        229,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        278,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        282,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        330,
+        279,
+        293,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        342,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        346,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        394,
+        279,
+        357,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        406,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        410,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "line",
+      "args": [
+        458,
+        279,
+        421,
+        301
+      ],
+      "color": "#8d9f92",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        470,
+        288,
+        3,
+        1
+      ],
+      "color": "#dad5b3",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        474,
+        291,
+        2,
+        1
+      ],
+      "color": "#9ea996",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        278,
+        1494,
+        3
+      ],
+      "color": "#284f5d",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        281,
+        1494,
+        2
+      ],
+      "color": "#e4c388",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        335,
+        1494,
+        4
+      ],
+      "color": "#366371",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        339,
+        1494,
+        2
+      ],
+      "color": "#e4bd79",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -996,
+        342,
+        1494,
+        2
+      ],
+      "color": "#294956",
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        -86,
+        -64,
+        178,
+        65
+      ],
+      "color": null,
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "rect",
+      "args": [
+        442,
+        117,
+        47,
+        23
+      ],
+      "color": null,
+      "library": "room",
+      "key": "hall-plane-2-1"
+    },
+    {
+      "op": "item.add",
+      "room": "main-hall",
+      "id": "hall-plane-2-1",
+      "set": {
+        "asset": "hall-plane-2-1",
+        "x": 498,
+        "y": 172,
+        "w": 249,
+        "h": 172,
+        "layer": "back"
+      }
+    },
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "w": 478,
+      "h": 158
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "points": [
+        [
+          0,
+          14
+        ],
+        [
+          18,
+          2
+        ],
+        [
+          478,
+          2
+        ],
+        [
+          460,
+          14
+        ]
+      ],
+      "color": "#6aadb0"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "points": [
+        [
+          460,
+          14
+        ],
+        [
+          478,
+          2
+        ],
+        [
+          478,
+          145
+        ],
+        [
+          460,
+          157
+        ]
+      ],
+      "color": "#264958"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        0,
+        14,
+        460,
+        143
+      ],
+      "color": "#264e5e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        1,
+        15,
+        459,
+        2
+      ],
+      "color": "#a1c8bd"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        0,
+        155,
+        460,
+        3
+      ],
+      "color": "#253f4c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        2,
+        18,
+        33,
+        134
+      ],
+      "color": "#448891"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        2,
+        18,
+        1,
+        134
+      ],
+      "color": "#a0c7bb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        33,
+        19,
+        2,
+        132
+      ],
+      "color": "#285465"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        5,
+        22,
+        26,
+        16
+      ],
+      "color": "#376d7b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        7,
+        25,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        7,
+        26,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        7,
+        29,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        7,
+        30,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        7,
+        33,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        7,
+        34,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        10,
+        45,
+        14,
+        5
+      ],
+      "color": "#2e5967"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        11,
+        46,
+        12,
+        2
+      ],
+      "color": "#c8c9ab"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        25,
+        72,
+        6,
+        16
+      ],
+      "color": "#284c59"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        26,
+        73,
+        1,
+        13
+      ],
+      "color": "#b8cfc0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        29,
+        75,
+        2,
+        8
+      ],
+      "color": "#8bb6b0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        6,
+        145,
+        23,
+        1
+      ],
+      "color": "#61989c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        37,
+        18,
+        33,
+        134
+      ],
+      "color": "#3d828e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        37,
+        18,
+        1,
+        134
+      ],
+      "color": "#a0c7bb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        68,
+        19,
+        2,
+        132
+      ],
+      "color": "#285465"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        40,
+        22,
+        26,
+        16
+      ],
+      "color": "#376d7b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        42,
+        25,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        42,
+        26,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        42,
+        29,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        42,
+        30,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        42,
+        33,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        42,
+        34,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        45,
+        45,
+        14,
+        5
+      ],
+      "color": "#2e5967"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        46,
+        46,
+        12,
+        2
+      ],
+      "color": "#c8c9ab"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        60,
+        72,
+        6,
+        16
+      ],
+      "color": "#284c59"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        61,
+        73,
+        1,
+        13
+      ],
+      "color": "#b8cfc0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        64,
+        75,
+        2,
+        8
+      ],
+      "color": "#8bb6b0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        41,
+        145,
+        23,
+        1
+      ],
+      "color": "#61989c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        42,
+        58,
+        7,
+        10
+      ],
+      "color": "#bd6d60"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        43,
+        59,
+        5,
+        1
+      ],
+      "color": "#f0d79e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        72,
+        18,
+        33,
+        134
+      ],
+      "color": "#3d828e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        72,
+        18,
+        1,
+        134
+      ],
+      "color": "#a0c7bb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        103,
+        19,
+        2,
+        132
+      ],
+      "color": "#285465"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        75,
+        22,
+        26,
+        16
+      ],
+      "color": "#376d7b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        77,
+        25,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        77,
+        26,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        77,
+        29,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        77,
+        30,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        77,
+        33,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        77,
+        34,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        80,
+        45,
+        14,
+        5
+      ],
+      "color": "#2e5967"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        81,
+        46,
+        12,
+        2
+      ],
+      "color": "#c8c9ab"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        95,
+        72,
+        6,
+        16
+      ],
+      "color": "#284c59"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        96,
+        73,
+        1,
+        13
+      ],
+      "color": "#b8cfc0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        99,
+        75,
+        2,
+        8
+      ],
+      "color": "#8bb6b0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        76,
+        145,
+        23,
+        1
+      ],
+      "color": "#61989c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        76,
+        128,
+        7,
+        1
+      ],
+      "color": "#7ba9a7"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        77,
+        131,
+        3,
+        1
+      ],
+      "color": "#285465"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        107,
+        18,
+        33,
+        134
+      ],
+      "color": "#397b87"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        107,
+        18,
+        1,
+        134
+      ],
+      "color": "#a0c7bb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        138,
+        19,
+        2,
+        132
+      ],
+      "color": "#285465"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        110,
+        22,
+        26,
+        16
+      ],
+      "color": "#376d7b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        112,
+        25,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        112,
+        26,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        112,
+        29,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        112,
+        30,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        112,
+        33,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        112,
+        34,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        115,
+        45,
+        14,
+        5
+      ],
+      "color": "#2e5967"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        116,
+        46,
+        12,
+        2
+      ],
+      "color": "#c8c9ab"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        130,
+        72,
+        6,
+        16
+      ],
+      "color": "#284c59"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        131,
+        73,
+        1,
+        13
+      ],
+      "color": "#b8cfc0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        134,
+        75,
+        2,
+        8
+      ],
+      "color": "#8bb6b0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        111,
+        145,
+        23,
+        1
+      ],
+      "color": "#61989c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        142,
+        18,
+        33,
+        134
+      ],
+      "color": "#3d828e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        142,
+        18,
+        1,
+        134
+      ],
+      "color": "#a0c7bb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        173,
+        19,
+        2,
+        132
+      ],
+      "color": "#285465"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        145,
+        22,
+        26,
+        16
+      ],
+      "color": "#376d7b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        147,
+        25,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        147,
+        26,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        147,
+        29,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        147,
+        30,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        147,
+        33,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        147,
+        34,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        150,
+        45,
+        14,
+        5
+      ],
+      "color": "#2e5967"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        151,
+        46,
+        12,
+        2
+      ],
+      "color": "#c8c9ab"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        165,
+        72,
+        6,
+        16
+      ],
+      "color": "#284c59"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        166,
+        73,
+        1,
+        13
+      ],
+      "color": "#b8cfc0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        169,
+        75,
+        2,
+        8
+      ],
+      "color": "#8bb6b0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        146,
+        145,
+        23,
+        1
+      ],
+      "color": "#61989c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        177,
+        18,
+        33,
+        134
+      ],
+      "color": "#448891"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        177,
+        18,
+        1,
+        134
+      ],
+      "color": "#a0c7bb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        208,
+        19,
+        2,
+        132
+      ],
+      "color": "#285465"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        180,
+        22,
+        26,
+        16
+      ],
+      "color": "#376d7b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        182,
+        25,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        182,
+        26,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        182,
+        29,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        182,
+        30,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        182,
+        33,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        182,
+        34,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        185,
+        45,
+        14,
+        5
+      ],
+      "color": "#2e5967"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        186,
+        46,
+        12,
+        2
+      ],
+      "color": "#c8c9ab"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        200,
+        72,
+        6,
+        16
+      ],
+      "color": "#284c59"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        201,
+        73,
+        1,
+        13
+      ],
+      "color": "#b8cfc0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        204,
+        75,
+        2,
+        8
+      ],
+      "color": "#8bb6b0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        181,
+        145,
+        23,
+        1
+      ],
+      "color": "#61989c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        212,
+        18,
+        33,
+        134
+      ],
+      "color": "#3d828e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        212,
+        18,
+        1,
+        134
+      ],
+      "color": "#a0c7bb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        243,
+        19,
+        2,
+        132
+      ],
+      "color": "#285465"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        215,
+        22,
+        26,
+        16
+      ],
+      "color": "#376d7b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        217,
+        25,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        217,
+        26,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        217,
+        29,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        217,
+        30,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        217,
+        33,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        217,
+        34,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        220,
+        45,
+        14,
+        5
+      ],
+      "color": "#2e5967"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        221,
+        46,
+        12,
+        2
+      ],
+      "color": "#c8c9ab"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        235,
+        72,
+        6,
+        16
+      ],
+      "color": "#284c59"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        236,
+        73,
+        1,
+        13
+      ],
+      "color": "#b8cfc0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        239,
+        75,
+        2,
+        8
+      ],
+      "color": "#8bb6b0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        216,
+        145,
+        23,
+        1
+      ],
+      "color": "#61989c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        216,
+        128,
+        7,
+        1
+      ],
+      "color": "#7ba9a7"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        217,
+        131,
+        3,
+        1
+      ],
+      "color": "#285465"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        247,
+        18,
+        33,
+        134
+      ],
+      "color": "#3d828e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        247,
+        18,
+        1,
+        134
+      ],
+      "color": "#a0c7bb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        278,
+        19,
+        2,
+        132
+      ],
+      "color": "#285465"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        250,
+        22,
+        26,
+        16
+      ],
+      "color": "#376d7b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        252,
+        25,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        252,
+        26,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        252,
+        29,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        252,
+        30,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        252,
+        33,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        252,
+        34,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        255,
+        45,
+        14,
+        5
+      ],
+      "color": "#2e5967"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        256,
+        46,
+        12,
+        2
+      ],
+      "color": "#c8c9ab"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        270,
+        72,
+        6,
+        16
+      ],
+      "color": "#284c59"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        271,
+        73,
+        1,
+        13
+      ],
+      "color": "#b8cfc0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        274,
+        75,
+        2,
+        8
+      ],
+      "color": "#8bb6b0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        251,
+        145,
+        23,
+        1
+      ],
+      "color": "#61989c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        252,
+        58,
+        7,
+        10
+      ],
+      "color": "#bd6d60"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        253,
+        59,
+        5,
+        1
+      ],
+      "color": "#f0d79e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        282,
+        18,
+        33,
+        134
+      ],
+      "color": "#397b87"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        282,
+        18,
+        1,
+        134
+      ],
+      "color": "#a0c7bb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        313,
+        19,
+        2,
+        132
+      ],
+      "color": "#285465"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        285,
+        22,
+        26,
+        16
+      ],
+      "color": "#376d7b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        287,
+        25,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        287,
+        26,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        287,
+        29,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        287,
+        30,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        287,
+        33,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        287,
+        34,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        290,
+        45,
+        14,
+        5
+      ],
+      "color": "#2e5967"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        291,
+        46,
+        12,
+        2
+      ],
+      "color": "#c8c9ab"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        305,
+        72,
+        6,
+        16
+      ],
+      "color": "#284c59"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        306,
+        73,
+        1,
+        13
+      ],
+      "color": "#b8cfc0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        309,
+        75,
+        2,
+        8
+      ],
+      "color": "#8bb6b0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        286,
+        145,
+        23,
+        1
+      ],
+      "color": "#61989c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        317,
+        18,
+        33,
+        134
+      ],
+      "color": "#3d828e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        317,
+        18,
+        1,
+        134
+      ],
+      "color": "#a0c7bb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        348,
+        19,
+        2,
+        132
+      ],
+      "color": "#285465"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        320,
+        22,
+        26,
+        16
+      ],
+      "color": "#376d7b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        322,
+        25,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        322,
+        26,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        322,
+        29,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        322,
+        30,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        322,
+        33,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        322,
+        34,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        325,
+        45,
+        14,
+        5
+      ],
+      "color": "#2e5967"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        326,
+        46,
+        12,
+        2
+      ],
+      "color": "#c8c9ab"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        340,
+        72,
+        6,
+        16
+      ],
+      "color": "#284c59"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        341,
+        73,
+        1,
+        13
+      ],
+      "color": "#b8cfc0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        344,
+        75,
+        2,
+        8
+      ],
+      "color": "#8bb6b0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        321,
+        145,
+        23,
+        1
+      ],
+      "color": "#61989c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        352,
+        18,
+        33,
+        134
+      ],
+      "color": "#448891"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        352,
+        18,
+        1,
+        134
+      ],
+      "color": "#a0c7bb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        383,
+        19,
+        2,
+        132
+      ],
+      "color": "#285465"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        355,
+        22,
+        26,
+        16
+      ],
+      "color": "#376d7b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        357,
+        25,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        357,
+        26,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        357,
+        29,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        357,
+        30,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        357,
+        33,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        357,
+        34,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        360,
+        45,
+        14,
+        5
+      ],
+      "color": "#2e5967"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        361,
+        46,
+        12,
+        2
+      ],
+      "color": "#c8c9ab"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        375,
+        72,
+        6,
+        16
+      ],
+      "color": "#284c59"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        376,
+        73,
+        1,
+        13
+      ],
+      "color": "#b8cfc0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        379,
+        75,
+        2,
+        8
+      ],
+      "color": "#8bb6b0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        356,
+        145,
+        23,
+        1
+      ],
+      "color": "#61989c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        357,
+        58,
+        7,
+        10
+      ],
+      "color": "#bd6d60"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        358,
+        59,
+        5,
+        1
+      ],
+      "color": "#f0d79e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        356,
+        128,
+        7,
+        1
+      ],
+      "color": "#7ba9a7"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        357,
+        131,
+        3,
+        1
+      ],
+      "color": "#285465"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        387,
+        18,
+        33,
+        134
+      ],
+      "color": "#3d828e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        387,
+        18,
+        1,
+        134
+      ],
+      "color": "#a0c7bb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        418,
+        19,
+        2,
+        132
+      ],
+      "color": "#285465"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        390,
+        22,
+        26,
+        16
+      ],
+      "color": "#376d7b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        392,
+        25,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        392,
+        26,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        392,
+        29,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        392,
+        30,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        392,
+        33,
+        22,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        392,
+        34,
+        22,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        395,
+        45,
+        14,
+        5
+      ],
+      "color": "#2e5967"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        396,
+        46,
+        12,
+        2
+      ],
+      "color": "#c8c9ab"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        410,
+        72,
+        6,
+        16
+      ],
+      "color": "#284c59"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        411,
+        73,
+        1,
+        13
+      ],
+      "color": "#b8cfc0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        414,
+        75,
+        2,
+        8
+      ],
+      "color": "#8bb6b0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        391,
+        145,
+        23,
+        1
+      ],
+      "color": "#61989c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        422,
+        18,
+        36,
+        134
+      ],
+      "color": "#3d828e"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        422,
+        18,
+        1,
+        134
+      ],
+      "color": "#a0c7bb"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        456,
+        19,
+        2,
+        132
+      ],
+      "color": "#285465"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        425,
+        22,
+        29,
+        16
+      ],
+      "color": "#376d7b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        427,
+        25,
+        25,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        427,
+        26,
+        25,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        427,
+        29,
+        25,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        427,
+        30,
+        25,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        427,
+        33,
+        25,
+        1
+      ],
+      "color": "#254d5c"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        427,
+        34,
+        25,
+        1
+      ],
+      "color": "#619b9f"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        430,
+        45,
+        14,
+        5
+      ],
+      "color": "#2e5967"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        431,
+        46,
+        12,
+        2
+      ],
+      "color": "#c8c9ab"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        448,
+        72,
+        6,
+        16
+      ],
+      "color": "#284c59"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        449,
+        73,
+        1,
+        13
+      ],
+      "color": "#b8cfc0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        452,
+        75,
+        2,
+        8
+      ],
+      "color": "#8bb6b0"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-locker-bank",
+      "args": [
+        426,
+        145,
+        26,
+        1
+      ],
+      "color": "#61989c"
+    },
+    {
+      "op": "item.add",
+      "room": "main-hall",
+      "id": "lockers-west",
+      "set": {
+        "asset": "hall-locker-bank",
+        "x": 20,
+        "y": 253,
+        "w": 239,
+        "h": 79,
+        "layer": "detail"
+      }
+    },
+    {
+      "op": "item.add",
+      "room": "main-hall",
+      "id": "lockers-east",
+      "set": {
+        "asset": "hall-locker-bank",
+        "x": 497,
+        "y": 253,
+        "w": 239,
+        "h": 79,
+        "layer": "detail"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "room",
+      "key": "case",
+      "colors": {
+        "#796754": "#365160",
+        "#a99171": "#d9b06e",
+        "#969184": "#526e74",
+        "#7d9291": "#346d7b",
+        "#b3bcae": "#7ba5a2",
+        "#c0cbc0": "#cee1ce",
+        "#a5b7b2": "#5a8f95",
+        "#d7c99b": "#ffe4a0",
+        "#c2aa71": "#e2ae54",
+        "#bba069": "#c98e3e",
+        "#8d7861": "#9a633d",
+        "#b9b4a0": "#efe1b7",
+        "#6a7c78": "#355a69"
+      }
+    },
+    {
+      "op": "palette.map",
+      "library": "room",
+      "key": "notice",
+      "colors": {
+        "#6e6457": "#3b5f66",
+        "#b59874": "#ddb477",
+        "#a88966": "#b48250",
+        "#8f8777": "#846346",
+        "#91685b": "#b36355",
+        "#c3cbb8": "#bdcbb1",
+        "#e8dfc9": "#f5e5bc",
+        "#92795f": "#805c42",
+        "#9daeb9": "#78a9b6",
+        "#7f8073": "#526f68",
+        "#a19c88": "#a89a72",
+        "#e0ca92": "#edc775",
+        "#c3b0a2": "#d29878"
+      }
+    },
+    {
+      "op": "item.set",
+      "room": "main-hall",
+      "id": "bulletin",
+      "set": {
+        "asset": "notice",
+        "topColor": "#efc88a",
+        "sideColor": "#526f69"
+      }
+    },
+    {
+      "op": "asset.create",
+      "library": "room",
+      "key": "hall-wayfinding",
+      "w": 260,
+      "h": 60
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-wayfinding",
+      "args": [
+        3,
+        3,
+        257,
+        57
+      ],
+      "color": "#6e908b"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-wayfinding",
+      "args": [
+        0,
+        0,
+        257,
+        57
+      ],
+      "color": "#315866"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-wayfinding",
+      "args": [
+        2,
+        2,
+        253,
+        2
+      ],
+      "color": "#a6c4b7"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-wayfinding",
+      "args": [
+        4,
+        5,
+        249,
+        15
+      ],
+      "color": "#234653"
+    },
+    {
+      "op": "rect",
+      "library": "room",
+      "key": "hall-wayfinding",
+      "args": [
+        4,
+        21,
+        249,
+        1
+      ],
+      "color": "#bca675"
+    },
+    {
+      "op": "cluster",
+      "library": "room",
+      "key": "hall-wayfinding",
+      "x": 12,
+      "y": 8,
+      "pattern": [
+        "XX..XX....XX....XXXXXX..XX..XX..........XX..XX....XX....XX......XX....",
+        "XX..XX....XX....XXXXXX..XX..XX..........XX..XX....XX....XX......XX....",
+        "XXXXXX..XX..XX....XX....XXXXXX..........XX..XX..XX..XX..XX......XX....",
+        "XXXXXX..XX..XX....XX....XXXXXX..........XX..XX..XX..XX..XX......XX....",
+        "XXXXXX..XXXXXX....XX....XXXXXX..........XXXXXX..XXXXXX..XX......XX....",
+        "XXXXXX..XXXXXX....XX....XXXXXX..........XXXXXX..XXXXXX..XX......XX....",
+        "XX..XX..XX..XX....XX....XXXXXX..........XX..XX..XX..XX..XX......XX....",
+        "XX..XX..XX..XX....XX....XXXXXX..........XX..XX..XX..XX..XX......XX....",
+        "XX..XX..XX..XX..XXXXXX..XX..XX..........XX..XX..XX..XX..XXXXXX..XXXXXX",
+        "XX..XX..XX..XX..XXXXXX..XX..XX..........XX..XX..XX..XX..XXXXXX..XXXXXX"
+      ],
+      "colors": {
+        "X": "#efd297"
+      }
+    },
+    {
+      "op": "cluster",
+      "library": "room",
+      "key": "hall-wayfinding",
+      "x": 28,
+      "y": 33,
+      "pattern": [
+        "XXXXXX..XX..XX..XX..XX",
+        "XXXXXX..XX..XX..XX..XX",
+        "XX......XX..XX..XXXXXX",
+        "XX......XX..XX..XXXXXX",
+        "XX..XX....XX....XXXXXX",
+        "XX..XX....XX....XXXXXX",
+        "XX..XX....XX....XX..XX",
+        "XX..XX....XX....XX..XX",
+        "XXXXXX....XX....XX..XX",
+        "XXXXXX....XX....XX..XX"
+      ],
+      "colors": {
+        "X": "#e6ddbd"
+      }
+    },
+    {
+      "op": "cluster",
+      "library": "room",
+      "key": "hall-wayfinding",
+      "x": 122,
+      "y": 33,
+      "pattern": [
+        "XXXXXX..XX........XX....XXXXXX..XXXXXX............XX......XX....XX..XX",
+        "XXXXXX..XX........XX....XXXXXX..XXXXXX............XX......XX....XX..XX",
+        "XX......XX......XX..XX..XX......XX..............XXXX....XXXX....XX..XX",
+        "XX......XX......XX..XX..XX......XX..............XXXX....XXXX....XX..XX",
+        "XX......XX......XXXXXX..XXXXXX..XXXXXX............XX......XX....XXXXXX",
+        "XX......XX......XXXXXX..XXXXXX..XXXXXX............XX......XX....XXXXXX",
+        "XX......XX......XX..XX......XX......XX............XX......XX........XX",
+        "XX......XX......XX..XX......XX......XX............XX......XX........XX",
+        "XXXXXX..XXXXXX..XX..XX..XXXXXX..XXXXXX..........XXXXXX..XXXXXX......XX",
+        "XXXXXX..XXXXXX..XX..XX..XXXXXX..XXXXXX..........XXXXXX..XXXXXX......XX"
+      ],
+      "colors": {
+        "X": "#e6ddbd"
+      }
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "hall-wayfinding",
+      "points": [
+        [
+          10,
+          38
+        ],
+        [
+          20,
+          32
+        ],
+        [
+          20,
+          35
+        ],
+        [
+          25,
+          35
+        ],
+        [
+          25,
+          41
+        ],
+        [
+          20,
+          41
+        ],
+        [
+          20,
+          44
+        ]
+      ],
+      "color": "#edc782"
+    },
+    {
+      "op": "polygon",
+      "library": "room",
+      "key": "hall-wayfinding",
+      "points": [
+        [
+          241,
+          38
+        ],
+        [
+          231,
+          32
+        ],
+        [
+          231,
+          35
+        ],
+        [
+          226,
+          35
+        ],
+        [
+          226,
+          41
+        ],
+        [
+          231,
+          41
+        ],
+        [
+          231,
+          44
+        ]
+      ],
+      "color": "#edc782"
+    },
+    {
+      "op": "item.add",
+      "room": "main-hall",
+      "id": "hall-wayfinding",
+      "set": {
+        "asset": "hall-wayfinding",
+        "x": 560,
+        "y": 100,
+        "w": 130,
+        "h": 30,
+        "layer": "detail"
+      }
+    },
+    {
+      "op": "item.remove",
+      "room": "main-hall",
+      "id": "case"
+    },
+    {
+      "op": "item.add",
+      "room": "main-hall",
+      "id": "case",
+      "set": {
+        "asset": "case",
+        "x": 227,
+        "y": 244,
+        "w": 107,
+        "h": 88,
+        "layer": "detail",
+        "alpha": 1,
+        "tile": false
+      }
+    }
+  ],
+  "expect": "6f4ec2281fe0ffcd"
+}

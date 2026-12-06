@@ -7,6 +7,282 @@
 (function (g) {
   "use strict";
   const FT = g.FT;
+
+  /* Layered school plan. The campus is one 2D cross-section (layer 0). Compact
+     interiors lie physically BEHIND it on deeper layers: they keep the same world x
+     as the main-layer wall they sit behind and differ only by a per-layer y offset,
+     so a doorway is a pure depth move (dx = 0, dy = layer offset). Layer offsets make
+     collision/visibility islands (rooms never overlap in x,y); the plan helpers map
+     any interior point back to the main-layer room it hides behind.
+       layer 0 main combat layer   layer 1 background interiors   layer 2 maintenance / crawl */
+  FT.Layers = {
+    LAYERS: [{ id: 0, name: 'main', offset: 0 }, { id: 1, name: 'interior', offset: -2400 }, { id: 2, name: 'maintenance', offset: -3600 }],
+    offset(layer) { return this.LAYERS[layer]?.offset ?? 0; },
+    // Declarative space table. x is world x (== plan x). `portals[].hostX` is the world x of
+    // the main-layer door; `portals[].x` the same door's offset inside the space.
+    defs(c) {
+      const out = [];
+      // 1.19.90 (merged): both bathroom entrances sit beneath the return-stair landing, mirrored between schools, so the
+      // host of the whole interior stack is the stairwell. The stack stays depth-aligned: x0 = entrance - 150.
+      for (const hall of c.rooms.filter(r => r.theme === 'hall')) {
+        const stair = c.rooms.find(r => r.school === hall.school && r.theme === 'stair');
+        out.push({ key: 'bathroom', theme: 'bathroom', layer: 1, host: stair.id, school: hall.school, w: 900, h: 360,
+          name: (hall.school === 1 ? 'Suncrest' : 'Northfield') + ' Bathroom', short: 'Bathroom',
+          portals: [{ kind: 'door', hostX: stair.school === 1 ? stair.x1 - 510 : stair.x0 + 510, x: 150, width: 76 }] });
+      }
+      // Custodial closet: a cramped vertical room opening off the bathroom's far wall (same layer, no depth step).
+      for (const b of out.filter(d => d.key === 'bathroom'))
+        out.push({ key: 'custodial', theme: 'custodial', layer: 1, host: b.host, school: b.school, w: 600, h: 450, before: 'bathroom',
+          name: (b.school === 1 ? 'Suncrest' : 'Northfield') + ' Custodial Closet', short: 'Custodial', portals: [] });
+      // Maintenance layer (2): a duct above the closet and one above the bathroom, joined end to end.
+      for (const b of out.filter(d => d.key === 'bathroom')) {
+        const nm = b.school === 1 ? 'Suncrest' : 'Northfield';
+        out.push({ key: 'duct-closet', theme: 'vent', layer: 2, host: b.host, school: b.school, over: 'custodial', h: 60, name: nm + ' Closet Duct', short: 'Duct', portals: [] });
+        out.push({ key: 'duct-bath', theme: 'vent', layer: 2, host: b.host, school: b.school, over: 'bathroom', h: 60, name: nm + ' Junction Duct', short: 'Duct', portals: [] });
+      }
+      return out;
+    },
+    // Crawl-through grates: x is world x in every layer. `up` = where a standing fighter reaches the grate from below
+    // (null: exit-only, too high to reach); `drop` = landing in the lower room; `ceiling` = world y of the grate in the lower room.
+    ventDefs: [
+      { id: 'closet', lower: 'custodial', duct: 'duct-closet', at: 270, reach: 300, ceilingH: 450 },
+      { id: 'bath', lower: 'bathroom', duct: 'duct-bath', at: 220, reach: null, ceilingH: 360 },
+      { id: 'hall', lower: 'hall', duct: 'duct-bath', at: 550, reach: null, ceilingH: null }
+    ],
+    build(c) {
+      c.spaces = []; c.backgroundDoors = []; c.passages = []; c.vents = [];
+      const defs = this.defs(c);
+      for (const def of defs) {
+        const host = c.rooms[def.host], p = def.portals[0], id = c.rooms.length, floor = this.offset(def.layer), nxt = def.before && c.spaces.find(s => s.id === def.before && s.host === def.host), over = def.over && c.spaces.find(s => s.id === def.over && s.host === def.host);
+        if (over) def.w = over.x1 - over.x0;
+        const x0 = over ? over.x0 : nxt ? nxt.x0 - def.w : p.hostX - p.x, opens = defs.some(o => o.before === def.key && o.host === def.host);
+        const room = { id, name: def.name, short: def.short, school: def.school, theme: def.theme, x0, y0: floor - def.h, x1: x0 + def.w, y1: floor, outdoor: false, layer: def.layer, host: def.host, space: def.key };
+        c.rooms.push(room); c.areas.push(room); c.areaList.push(room);
+        c.spaces.push({ id: def.key, room: id, layer: def.layer, host: def.host, x0: room.x0, x1: room.x1, floor, portals: [] });
+        if (def.theme === 'bathroom') this.bathroom(c, room, opens);
+        if (def.theme === 'custodial') this.custodial(c, room);
+        if (def.theme === 'vent') this.duct(c, room, def);
+        if (def.theme === 'vent') { if (def.key === 'duct-bath') { const l = c.spaces.find(q => q.id === 'duct-closet' && q.host === def.host); c.passages.push({ id: c.passages.length, a: l.room, b: id, x: x0, y: floor, layer: def.layer }); c.spaces[c.spaces.length - 1].passages = [c.passages.length - 1]; l.passages = [c.passages.length - 1]; } }
+        else if (nxt) { c.passages.push({ id: c.passages.length, a: id, b: nxt.room, x: nxt.x0, y: floor, layer: def.layer }); c.spaces[c.spaces.length - 1].passages = [c.passages.length - 1]; nxt.passages = [...(nxt.passages || []), c.passages.length - 1]; }
+        else { c.backgroundDoors.push({ id: c.backgroundDoors.length, a: { room: host.id, x: p.hostX, y: host.y1 }, b: { room: id, x: x0 + p.x, y: floor }, width: p.width, layer: def.layer });
+          c.spaces[c.spaces.length - 1].portals.push(c.backgroundDoors.length - 1); }
+      }
+      this.buildVents(c);
+      return c;
+    },
+    buildVents(c) {
+      for (const hall of c.rooms.filter(r => r.theme === 'stair')) { // host of each interior stack (the stairwell, see defs)
+        const sp = k => c.spaces.find(q => q.id === k && q.host === hall.id);
+        for (const d of this.ventDefs) {
+          const lower = d.lower === 'hall' ? { room: hall.id, x0: sp('bathroom').x0, floor: hall.y1, ceil: hall.y0 } : { room: sp(d.lower).room, x0: sp(d.lower).x0, floor: sp(d.lower).floor, ceil: sp(d.lower).floor - d.ceilingH }, duct = sp(d.duct);
+          // The exit-only grate drops into the host room on clear floor beside the landing (inside the duct's span).
+          const x = d.lower === 'hall' ? sp('bathroom').x0 + 150 + (hall.school === 1 ? -120 : 180) : lower.x0 + d.at;
+          c.vents.push({ id: c.vents.length, kind: 'grate', x, width: 56, host: hall.id,
+            up: d.reach ? { room: lower.room, x, y: lower.floor - d.reach } : null, drop: { room: lower.room, x, y: lower.floor }, ceiling: lower.ceil,
+            duct: { room: duct.room, x, y: duct.floor } });
+        }
+      }
+    },
+    // Low maintenance duct: floor, ceiling (60 high: a crawler (44 hitbox, ~51 drawn) fits snugly, a standing fighter cannot), closed outer ends.
+    duct(c, room, def) {
+      const x0 = room.x0, x1 = room.x1, floor = room.y1, top = floor - 60;
+      const solid = (a, b, d, e, kind = 'wall') => c.solids.push({ x0: a, y0: b, x1: d, y1: e, mat: 'metal', kind, background: true });
+      solid(x0, floor, x1, floor + 24, 'slab'); solid(x0, top - 24, x1, top, 'slab');
+      if (def.key === 'duct-closet') solid(x0 - 24, top - 24, x0, floor + 24);
+      else solid(x1, top - 24, x1 + 24, floor + 24);
+    },
+    // Compact bathroom shell: real floor, ceiling, walls, sink counter, two breakable stalls.
+    bathroom(c, room, opensLeft) {
+      const x0 = room.x0, floor = room.y1, id = room.id;
+      const solid = (a, b, d, e, kind = 'wall') => c.solids.push({ x0: a, y0: b, x1: d, y1: e, mat: 'concrete', kind, background: true });
+      if (!opensLeft) solid(x0 - 24, floor - 384, x0, floor + 24); solid(x0 + 900, floor - 384, x0 + 924, floor + 24);
+      solid(x0, floor, x0 + 900, floor + 24, 'slab'); solid(x0, floor - 384, x0 + 900, floor - 360, 'slab');
+      // Sink counter is a real platform, with the doorway landing kept clear.
+      c.plats.push({ x0: x0 + 320, y0: floor - 76, x1: x0 + 530, y1: floor - 76, kind: 'ledge', background: true });
+      for (const x of [x0 + 610, x0 + 740]) c.breakables.push({ id: c.breakables.length, x0: x, y0: floor - 148, x1: x + 12, y1: floor, mat: 'wood', kind: 'stall', a: id, b: id, hp: 70, background: true });
+      c.props.push({ kind: 'trashcan', x: x0 + 270, y: floor, background: true }, { kind: 'can', x: x0 + 565, y: floor, background: true }, { kind: 'cone', variant: 'wet', x: x0 + 850, y: floor, background: true });
+    },
+    // Cramped vertical storage: blocking cart and crates split the floor, three zig-zag shelves climb toward a ceiling vent bay.
+    custodial(c, room) {
+      const x0 = room.x0, floor = room.y1, id = room.id, top = floor - 474;
+      const solid = (a, b, d, e, kind = 'wall') => c.solids.push({ x0: a, y0: b, x1: d, y1: e, mat: 'concrete', kind, background: true });
+      solid(x0 - 24, top, x0, floor + 24); solid(x0, floor, x0 + 600, floor + 24, 'slab'); solid(x0, top, x0 + 600, top + 24, 'slab');
+      solid(x0 + 588, top, x0 + 612, floor - 124);  // lintel over the doorway (the wall shared with the bathroom)
+      for (const [a, b, y] of [[200, 350, 100], [390, 530, 200], [210, 350, 300]]) c.plats.push({ x0: x0 + a, y0: floor - y, x1: x0 + b, y1: floor - y, kind: 'ledge', background: true });
+      for (const x of [56, 108]) c.breakables.push({ id: c.breakables.length, x0: x0 + x, y0: floor - 56, x1: x0 + x + 52, y1: floor, mat: 'wood', kind: 'crate', a: id, b: id, hp: 60, background: true });
+      c.breakables.push({ id: c.breakables.length, x0: x0 + 36, y0: floor - 150, x1: x0 + 48, y1: floor, mat: 'wood', kind: 'stall', a: id, b: id, hp: 90, background: true });
+      c.props.push({ kind: 'cart', x: x0 + 475, y: floor, background: true }, { kind: 'cone', variant: 'wet', x: x0 + 550, y: floor, background: true },
+        { kind: 'toolbox', x: x0 + 270, y: floor - 100, background: true }, { kind: 'paint', x: x0 + 480, y: floor - 200, background: true }, { kind: 'can', x: x0 + 435, y: floor - 200, background: true },
+        { kind: 'trashcan', x: x0 + 185, y: floor, background: true });
+    },
+    // The main-layer room a space hides behind, and an interior point seen in host coordinates.
+    hostOf(c, room) { return c.rooms[room]?.host ?? room; },
+    toHost(c, room, x, y) { const r = c.rooms[room]; return r && r.layer ? { room: r.host, x, y: y - r.y1 + c.rooms[r.host].y1 } : { room, x, y }; },
+    // Authoring-time consistency check (used by the test suite).
+    validate(c) {
+      const bad = [], spans = {};
+      for (const sp of c.spaces || []) {
+        const list = spans[sp.layer] ??= [];
+        for (const o of list) if (sp.x0 < o.x1 && sp.x1 > o.x0) bad.push(`overlap ${sp.id}@${sp.room} ${o.id}@${o.room}`);
+        list.push(sp);
+      }
+      // Reachability: every space must connect to a depth portal directly or through passages.
+      const adj = {}; for (const p of c.passages || []) { (adj[p.a] ??= []).push(p.b); (adj[p.b] ??= []).push(p.a); }
+      for (const v of c.vents || []) { (adj[v.drop.room] ??= []).push(v.duct.room); (adj[v.duct.room] ??= []).push(v.drop.room); if (c.rooms[v.duct.room].x0 > v.x || c.rooms[v.duct.room].x1 < v.x) bad.push(`vent ${v.id} outside its duct`); if (c.rooms[v.drop.room].x0 > v.x || c.rooms[v.drop.room].x1 < v.x) bad.push(`vent ${v.id} outside its room`); }
+      const reach = new Set((c.spaces || []).filter(sp => sp.portals.length).map(sp => sp.room)), q = [...reach];
+      while (q.length) for (const n of adj[q.pop()] || []) if (!reach.has(n)) { reach.add(n); q.push(n); }
+      for (const sp of c.spaces || []) if (!reach.has(sp.room)) bad.push(`unreachable ${sp.id}`);
+      for (const p of c.passages || []) { const A = c.rooms[p.a], B = c.rooms[p.b]; if (A.x1 !== B.x0 || A.y1 !== B.y1 || p.x !== B.x0) bad.push(`passage ${p.id} not on a shared wall at one floor`); }
+      for (const d of c.backgroundDoors || []) {
+        if (d.a.x !== d.b.x) bad.push(`door ${d.id} not depth-aligned`);
+        if (c.rooms[d.a.room].layer) bad.push(`door ${d.id} host is not main layer`);
+      }
+      return bad;
+    }
+  };
+
+  // Background rooms are physically anchored spaces behind the main layer (see FT.Layers),
+  // each a compact collision/visibility island. All simulation runs in the same World;
+  // a doorway moves an actor by the portal's (0, layer offset) depth step.
+  FT.BackgroundDoors = {
+    install(c) {
+      FT.Layers.build(c);c.backgroundDoorLeaves=[];
+      // One physical state per paired door, two face-on projections. A normal
+      // cutaway door's width is the wall thickness, not the leaf's face width.
+      for(const d of c.backgroundDoors)for(const [a,z] of [[d.a,d.b],[d.b,d.a]])c.backgroundDoorLeaves.push({id:d.id,background:true,room:a.room,a:a.room,b:z.room,school:c.rooms[a.room].school,x0:a.x-d.width/2,x1:a.x+d.width/2,y0:a.y-c.DOOR_H,y1:a.y});
+      c.backgroundDoorPrimary=c.backgroundDoorLeaves.filter((l,i)=>i%2===0);
+      c.backgroundDoorRooms=Object.fromEntries(c.backgroundDoors.flatMap(d=>[[d.a.room,true],[d.b.room,true]]));
+      return c;
+    },
+    near(w,b) {
+      if(FT.campus.track)return null;
+      for(const d of FT.campus.backgroundDoors||[])for(const [a,z] of [[d.a,d.b],[d.b,d.a]])
+        if(b.room===a.room&&Math.abs(b.x-a.x)<=d.width/2&&b.y<=a.y+8&&b.y>=a.y-100)return {d,a,z};
+      return null;
+    },
+    leaf(link){return (FT.campus.backgroundDoorLeaves||[]).find(l=>l.id===link.d.id&&l.room===link.a.room);},
+    transfer(w,b,link,impact=false) {
+      if(!link||b.dead||b.frozen||b.hitstop>0||b.heldBy||b.carrier||w.tick<(b.bgLock||0)||w.roomLocked(b.room))return false;
+      const {a,z,d}=link,dx=z.x-a.x,dy=z.y-a.y;
+      // Refuse an occupied landing instead of embedding actors in furniture.
+      const nx=b.x+dx,ny=b.y+dy,bw=b.w||12,bh=b.h||12;
+      if(w.blockers(b,nx-bw/2+.5,ny-bh+.5,nx+bw/2-.5,ny-.5,[]).length)return false;
+      const leaf=this.leaf(link),st=leaf&&w.doorState(leaf);
+      if(!leaf||!st)return false;
+      if(impact&&(w.roomLocked(leaf.a)||w.roomLocked(leaf.b)))return false;
+      if(impact&&(b.y-(b.h||12)<leaf.y0-6||b.y>leaf.y1+16||b.w>link.d.width+8))return false;
+      if(impact&&st.state==='closed'){
+        if(!w.trySlam(b,leaf,Math.sign(b.vx)||b.face||1,true))return false;
+      }else if(!impact&&st.state==='closed')w.openDoor(leaf,b);
+      const moved=new Set(),move=o=>{if(!o||moved.has(o))return;moved.add(o);o.x+=dx;o.y+=dy;o.room=z.room;o.bgLock=w.tick+(impact?24:12);o.bgRequest=null;o.ground=null;o.bgTransit={tick:w.tick,dx,dy,from:a.room,to:z.room,depth:!impact&&o===b,duration:Math.abs(b.vx)>12?5:10};
+        // Coordinate histories must never become a hit sweep across the campus.
+        for(const k of ['blitzPrev','yoVisual'])if(o[k])o[k]=null;
+        // An intentional paired doorway is a coordinate rebase, not a lost cadence.
+        if(o.char==='dummy'&&o.woodChain&&o.woodBeatRoom===a.room)o.woodBeatRoom=z.room;
+        if(o.rx!==undefined){o.rx=o.x;o.ry=o.y;}
+        if(o.safeRoom!==undefined){o.safeRoom=z.room;o.safeX=o.x;o.safeY=o.y;}
+      };
+      move(b);
+      if(b.carry){const held=b.carry.type==='prop'?w.prop(b.carry.id):b.carry.type==='cushion'?w.cushions.find(c=>c.id===b.carry.id):w.fighter(b.carry.id);move(held);}
+      for(const o of [...w.props,...w.fighters,...w.banners,...w.cushions])if(o!==b&&(o.carrier===b.id||o.heldBy===b.id||o.target===b.id))move(o);
+      for(const c of w.cushions)if(c.prop&&moved.has(w.prop(c.prop))||c.target&&moved.has(w.fighter(c.target)))move(c);
+      for(const flag of w.banners)if(flag.carrier&&moved.has(w.fighter(flag.carrier)))move(flag);
+      // Open/closed, glass and damage are shared by both sides; no separate timer.
+      w.ev('backgroundDoor',{id:b.id,room:z.room,x:b.x,y:b.y,door:d.id});
+      return true;
+    },
+    voluntary(w,f){return this.transfer(w,f,this.near(w,f));},
+    // Short, interruptible reach/turn for deliberate slow entry. The actual
+    // room transfer still uses the same momentum-preserving rebasing routine.
+    request(w,f){
+      const link=this.near(w,f);if(!link||f.bgRequest||f.frozen||f.hitstop>0||w.tick<(f.bgLock||0)||w.roomLocked(f.room))return false;
+      if(Math.abs(f.vx)>12||f.carry||f.banner>=0||f.state!=='stand')return this.transfer(w,f,link);
+      const leaf=this.leaf(link),st=w.doorState(leaf);
+      if(st.state==='broken'||st.state==='open'||st.state==='swing')return this.transfer(w,f,link);
+      const nx=f.x+link.z.x-link.a.x,ny=f.y+link.z.y-link.a.y;
+      if(w.blockers(f,nx-f.w/2+.5,ny-f.h+.5,nx+f.w/2-.5,ny-.5,[]).length)return false;
+      f.bgRequest={id:link.d.id,room:f.room,tick:w.tick,until:w.tick+FT.DEPTH_REACH+FT.DEPTH_WALK};
+      w.openDoor(leaf,f);return true;
+    },
+    advance(w){
+      for(const f of w.fighters){const q=f.bgRequest;if(!q)continue;
+        const link=this.near(w,f);
+        if(!link||link.d.id!==q.id||f.room!==q.room||f.frozen||f.hitstop>0||f.heldBy||f.dead||f.state!=='stand'){f.bgRequest=null;continue;}
+        if(w.tick>=q.until){f.bgRequest=null;this.transfer(w,f,link);}
+      }
+    },
+    aimThrow(w,f,b,v){
+      if(v>=0||!b)return false;const link=this.near(w,f);if(!link)return false;
+      b.bgAim={id:link.d.id,room:link.a.room,until:w.tick+18};
+      if(this.transfer(w,b,link,true)){b.bgAim=null;return true;}return false;
+    },
+    capture(w){
+      const out=new Map(),rooms=FT.campus.backgroundDoorRooms;
+      if(FT.campus.track||!rooms)return out;
+      const capture=b=>{if(rooms[b.room]&&!b.dead&&!b.frozen&&!b.carrier&&!b.heldBy&&w.tick>=(b.bgLock||0))out.set(b,{x:b.x,y:b.y});};
+      w.fighters.forEach(capture);w.props.forEach(capture);w.cushions.forEach(capture);w.banners.forEach(capture);return out;
+    },
+    step(w,before){
+      if(FT.campus.track)return;
+      for(const b of before.keys()){
+        if(b.dead||b.frozen||b.carrier||b.heldBy||w.tick<(b.bgLock||0))continue;
+        const aimed=b.bgAim&&b.bgAim.room===b.room&&b.bgAim.until>=w.tick;
+        const forced=b.seat===undefined?aimed:(!b.bodyThrow||aimed)&&FT.Fighter.inHitstun(b)&&Math.hypot(b.vx,b.vy)>=8;
+        if(!forced)continue;
+        const old=before.get(b)||b;
+        for(const d of FT.campus.backgroundDoors||[])for(const [a,z] of [[d.a,d.b],[d.b,d.a]]){
+          if(b.room!==a.room||b.y>a.y+8||b.y<a.y-100||(aimed&&b.bgAim.id!==d.id))continue;
+          if(Math.min(old.x,b.x)<=a.x+d.width/2&&Math.max(old.x,b.x)>=a.x-d.width/2){if(this.transfer(w,b,{d,a,z},true))b.bgAim=null;break;}
+        }
+      }
+    }
+  };
+
+  // ---- Crawl-through ventilation (layer 2). Slow, physical, one fighter at a time; nothing is carried in.
+  FT.VENT_REACH = 6; FT.VENT_HOIST = 10; FT.VENT_HANG = 7; FT.CRAWL_SPEED = 4.0; FT.AMBUSH_TICKS = 50; FT.AMBUSH_BONUS = 1.3;
+  FT.Vents = {
+    // up: standing on the ledge under an entry grate. down: crawling under any grate (drop to the room below).
+    near(w, f) {
+      for (const v of FT.campus.vents || []) {
+        if (f.state === 'stand' && v.up && f.grounded && f.room === v.up.room && Math.abs(f.x - v.x) < 26 && Math.abs(f.y - v.up.y) < 6) return { v, dir: 'up' };
+        if (f.state === 'crawl' && f.room === v.duct.room && Math.abs(f.x - v.x) < 26) return { v, dir: 'down' };
+      }
+      return null;
+    },
+    request(w, f) {
+      const n = this.near(w, f);
+      if (!n || f.ventAct || f.frozen || f.hitstop > 0 || w.tick < (f.bgLock || 0) || w.roomLocked(f.room)) return false;
+      if (n.dir === 'up' && (f.carry || f.banner >= 0 || f.holdId)) { w.ev('ventdeny', { id: f.id, x: f.x, y: f.y, room: f.room }); return true; }
+      const T = n.dir === 'up' ? FT.VENT_REACH + FT.VENT_HOIST : FT.VENT_HANG;
+      f.ventAct = { id: n.v.id, dir: n.dir, tick: w.tick, until: w.tick + T, room: f.room };
+      FT.Fighter.setState(f, 'vent'); f.vx = f.vy = 0; f.face = f.face || 1;
+      w.ev('ventstart', { id: f.id, x: f.x, y: f.y, room: f.room, dir: n.dir });
+      return true;
+    },
+    // Runs every tick before fighters act: ends or cancels climbs.
+    advance(w) {
+      for (const f of w.fighters) {
+        const q = f.ventAct; if (!q) continue;
+        const v = FT.campus.vents[q.id];
+        if (!v || f.state !== 'vent' || f.room !== q.room || f.frozen || f.dead || f.heldBy || f.hitstop > 0 && w.tick < q.until - 1) { f.ventAct = null; if (f.state === 'vent') FT.Fighter.setState(f, q.dir === 'up' ? 'stand' : 'crawl'); continue; }
+        if (w.tick >= q.until) { f.ventAct = null; this.transfer(w, f, v, q.dir); }
+      }
+    },
+    transfer(w, f, v, dir) {
+      const from = f.room, oldY = f.y;
+      const rect = dir === 'up' ? { x0: v.x - 28, x1: v.x + 28, y0: v.ceiling, y1: v.ceiling + 24 } : { x0: v.x - 28, x1: v.x + 28, y0: v.duct.y - 60, y1: v.duct.y - 40 };
+      if (dir === 'up') { f.room = v.duct.room; f.y = v.duct.y; f.grounded = true; f.vy = 0; FT.Fighter.setState(f, 'crawl'); }
+      else { f.room = v.drop.room; f.y = v.ceiling + f.h + 2; f.grounded = false; f.vy = 1.5; FT.Fighter.setState(f, 'air'); }
+      f.x = v.x; f.vx = 0; f.ground = null; f.crouch = false; f.bgLock = w.tick + 14; f.bgRequest = null; f.crawlT = 0;
+      f.bgTransit = { tick: w.tick, dx: 0, dy: f.y - oldY, from, to: f.room, depth: true, vent: true, duration: FT.DEPTH_TICKS, rect };
+      for (const k of ['blitzPrev', 'yoVisual']) if (f[k]) f[k] = null;
+      if (f.rx !== undefined) { f.rx = f.x; f.ry = f.y; }
+      if (f.safeRoom !== undefined) { f.safeRoom = f.room; f.safeX = f.x; f.safeY = f.y; }
+      if (dir === 'down') f.ambushT = w.tick + FT.AMBUSH_TICKS;   // ceiling ambush: the first hit shortly after dropping out hits harder
+      w.ev('ventpass', { id: f.id, x: f.x, y: f.y, room: f.room, dir });
+    }
+  };
+  FT.DEPTH_TICKS = 14; FT.DEPTH_REACH = 5; FT.DEPTH_WALK = 7;
   const H = 540, T = 24, WT = 40, SKY = -1640, DOOR_H = 124;
   const N = { // north half x layout (Suncrest mirrors it)
     w0: 0, gym0: 40, gym1: 1240, hall0: 1280, hall1: 2400, st0: 2440, st1: 3200,
@@ -60,7 +336,10 @@
       // levels: floor y values that have a door. Build solid segments between openings.
       const openings = levels.map(f => [f - DOOR_H, f]).sort((p, q) => p[0] - q[0]);
       let y = top;
-      for (const [o0, o1] of openings) { if (o0 > y) S(x0, y, x0 + WT, o0, mat); y = o1; }
+      for (const [o0, o1] of openings) {
+        if(o0>y)S(x0,y,x0+WT,o0,mat);
+        y=o1;
+      }
       if (y < 0) S(x0, y, x0 + WT, 0, mat);
     }
     // Ground (bedrock) under everything is added once for the whole world below.
@@ -75,9 +354,9 @@
     S(hatchX1, ROOF_Y, N.ext1, ROOF_Y + T, "concrete", "slab");
     S(N.w0 - 200, ROOF_Y - 26, N.w0 + 14, ROOF_Y, "concrete", "parapet");
     // Walls.
-    wall(N.gym1, [0, UP_Y]);
-    wall(N.hall1, [0, UP_Y]);
-    wall(N.st1, [0, UP_Y]);
+    wall(N.gym1, [0, UP_Y],ROOF_Y,"brick");
+    wall(N.hall1, [0, UP_Y],ROOF_Y,"brick");
+    wall(N.st1, [0, UP_Y],ROOF_Y,"brick");
     // Exterior east wall: ground door, a high window, and an upper fire-escape door.
     const winY0 = -330, winY1 = -200;
     S(N.cl1, ROOF_Y + T, N.cl1 + WT, UP_Y - DOOR_H, "brick");
@@ -110,7 +389,10 @@
     P(HL + 60, -690, HL + 240, -690, "shelf"); P(HL + 840, -700, HL + 1080, -700, "loft");
     A(HL + 460, -1000, "chandelier"); A(HL + 960, -1000, "light");
     // Stairwell: grand stair up to an open walkway; ladder through the roof hatch.
-    P(N.st0 + 30, 0, N.st1 - 120, UP_Y, "stairs");
+    // Compact return stair: climb outwards, turn on a full landing, climb back.
+    P(ST + 90, 0, ST + 450, -270, "stairs");
+    P(ST + 450, -270, ST + 570, -270, "stairlanding");
+    P(ST + 90, UP_Y, ST + 450, -270, "stairs");
     P(N.st0, UP_Y, N.st1, UP_Y, "walkway");
     half.ladders.push({ x0: hatchX0 + 22, x1: hatchX1 - 22, y0: ROOF_Y - 4, y1: UP_Y, kind: "hatch" });
     A(ST + 180, -980, "pipe"); A(N.st1 - 180, -980, "pipe"); A(ST + 380, -300, "rail");
@@ -121,16 +403,18 @@
     P(CL + 280, UP_Y - 90, CL + 500, UP_Y - 90, "bench");
     A(CL + 380, -470, "projector"); A(CL + 680, -1000, "crane"); A(CL + 180, -1000, "crane");
     // Courtyard: fire escape, ladder to roof, bench, tree.
-    P(N.ext1, UP_Y, N.ext1 + 240, UP_Y, "fire");
-    P(N.ext1 + 240, UP_Y, N.ext1 + 740, 0, "firestairs");
+    P(EX, UP_Y, EX + 110, UP_Y, "fire");
+    P(EX + 110, 0, EX + 440, -270, "firestairs");
+    P(EX + 440, -270, EX + 550, -270, "firelanding");
+    P(EX + 110, UP_Y, EX + 440, -270, "firestairs");
     half.ladders.push({ x0: N.ext1 + 14, x1: N.ext1 + 44, y0: ROOF_Y - 4, y1: UP_Y, kind: "fire" });
-    P(EX + 780, -60, EX + 900, -60, "bench");
+    // Courtyard tables are movable physical props, not duplicate fixed platforms.
     P(EX + 840, -300, EX + 1000, -300, "tree");
-    A(EX + 230, UP_Y - 70, "rail"); A(EX + 920, -360, "branch"); A(N.court1 - 60, -620, "flag");
+    A(EX + 85, UP_Y - 70, "rail"); A(EX + 920, -360, "branch"); A(N.court1 - 60, -620, "flag");
     // Roof: HVAC block and antenna.
     S(HL + 200, ROOF_Y - 90, HL + 450, ROOF_Y, "metal", "hvac");
     P(HL + 900, ROOF_Y - 150, HL + 1060, ROOF_Y - 150, "tank");
-    A(HL + 320, ROOF_Y - 260, "antenna"); A(CL + 380, ROOF_Y - 230, "antenna"); A(G + 900, ROOF_Y - 200, "light");
+    A(HL + 320, ROOF_Y - 260, "antenna"); A(CL + 380, ROOF_Y - 230, "antenna"); A(G + 900, ROOF_Y - 200, "rooflight");
 
     // Navigation graph (authored for the north half; mirrored).
     const nodes = half.nodes, edges = half.edges;
@@ -139,23 +423,23 @@
     nd("gymW", G + 210, 0, 0); nd("gymE", N.gym1 - 40, 0, 0); nd("gymBl", G + 460, 0, 0); nd("gymBal", G + 1000, UP_Y, 0); nd("gymBalE", N.gym1 - 40, UP_Y, 0);
     nd("hallW", HL + 40, 0, 1); nd("hallE", N.hall1 - 40, 0, 1); nd("hallMid", HL + 630, 0, 1);
     nd("libW", HL + 40, UP_Y, 2); nd("libE", N.hall1 - 40, UP_Y, 2); nd("libPatch", HL + 630, UP_Y, 2);
-    nd("stGW", ST + 40, 0, 3); nd("stGE", N.st1 - 40, 0, 3); nd("stBot", ST + 40, 0, 3); nd("stTop", N.st1 - 130, UP_Y, 3);
+    nd("stGW", ST + 40, 0, 3); nd("stGE", N.st1 - 40, 0, 3); nd("stBot", ST + 70, 0, 3); nd("stTurn", ST + 485, -270, 3); nd("stTop", ST + 78, UP_Y, 3);
     nd("stUW", ST + 40, UP_Y, 3); nd("stUE", N.st1 - 40, UP_Y, 3); nd("stLad", ST + 370, UP_Y, 3);
     nd("clW", CL + 40, 0, 4); nd("clE", N.cl1 - 40, 0, 4); nd("clLift", CL + 960, 0, 4);
     nd("robW", CL + 40, UP_Y, 5); nd("robE", N.cl1 - 40, UP_Y, 5); nd("robLift", CL + 960, UP_Y, 5);
     nd("roofHatch", ST + 370, ROOF_Y, 6); nd("roofSky", G + 640, ROOF_Y, 6); nd("roofE", N.cl1 + 20, ROOF_Y, 6);
-    nd("crW", EX + 40, 0, 7); nd("crFe", EX + 740, 0, 7); nd("crFeTop", EX + 240, UP_Y, 7); nd("crLad", EX + 29, UP_Y, 7); nd("crE", N.court1 - 40, 0, 7);
+    nd("crW", EX + 40, 0, 7); nd("crFe", EX + 90, 0, 7); nd("crTurn", EX + 475, -270, 7); nd("crFeTop", EX + 98, UP_Y, 7); nd("crLad", EX + 29, UP_Y, 7); nd("crE", N.court1 - 40, 0, 7);
     // walk edges inside rooms
     ed("gymW", "gymBl", "walk"); ed("gymBl", "gymE", "walk"); ed("gymBl", "gymBal", "walk"); ed("gymBal", "gymBalE", "walk");
     ed("gymW", "gymE", "walk");
     ed("hallW", "hallMid", "walk"); ed("hallMid", "hallE", "walk");
     ed("libW", "libPatch", "walk"); ed("libPatch", "libE", "walk");
-    ed("stGW", "stBot", "walk"); ed("stBot", "stGE", "walk"); ed("stBot", "stTop", "walk"); ed("stTop", "stUE", "walk");
-    ed("stUW", "stLad", "walk"); ed("stLad", "stTop", "walk");
+    ed("stGW", "stBot", "walk"); ed("stBot", "stGE", "walk"); ed("stBot", "stTurn", "stair"); ed("stTurn", "stTop", "stair"); ed("stTop", "stUE", "walk");
+    ed("stUW", "stTop", "walk"); ed("stUW", "stLad", "walk"); ed("stLad", "stTop", "walk");
     ed("clW", "clLift", "walk"); ed("clLift", "clE", "walk");
     ed("robW", "robLift", "walk"); ed("robLift", "robE", "walk");
     ed("roofSky", "roofHatch", "walk"); ed("roofHatch", "roofE", "walk");
-    ed("crW", "crFe", "walk"); ed("crFe", "crFeTop", "walk"); ed("crFeTop", "crLad", "walk"); ed("crFe", "crE", "walk");
+    ed("crW", "crFe", "walk"); ed("crFe", "crTurn", "stair"); ed("crTurn", "crFeTop", "stair"); ed("crFeTop", "crLad", "walk"); ed("crFe", "crE", "walk");
     // drops (one-way down)
     ed("stUW", "stGW", "drop"); ed("gymBal", "gymBl", "drop");
     // doors (bidirectional)
@@ -223,10 +507,22 @@
     sd("sign", st0 + 30, 0, 120, 200, { text: "NORTHFIELD ACADEMY", school: 0 });
     sd("sign", st1 - 150, 0, 120, 200, { text: "SUNCREST HIGH", school: 1 });
     props.push({ kind: "cone", x: mid - 230, y: 0 }, { kind: "cone", x: mid + 150, y: 0 }, { kind: "trashcan", x: mid + 520, y: 0 },
-      { kind: "can", x: mid - 40, y: 0 }, { kind: "ball", x: mid + 60, y: 0 });
+      { kind: "can", x: mid - 40, y: 0 }, { kind: "ball", x: mid + 60, y: 0 }, {kind:"courtyardtable",x:mid-350,y:0,variant:"street"},{kind:"courtyardtable",x:mid+370,y:0,variant:"street"});
 
+    const flagSpawns = [0,1].map(team => [
+      {...stands[team], label:"Rear gym"},
+      {x: team ? mx(G+240) : G+240, y: ROOF_Y, team, label:"Back roof"},
+      {x: team ? mx(HL+310) : HL+310, y: UP_Y, team, label:team?"Arts wing":"Library"}
+    ]);
     const navIndex = {}; nav.nodes.forEach((n, i) => { navIndex[n.id] = i; });
-    return { H, T, WT, SKY, TOTAL, DOOR_H, ROOF_Y, UP_Y, rooms, solids, plats, doors, breakables, ladders, lifts, switches, anchors, decor, props, nav, navIndex, spawns, stands };
+    // Three exterior art sectors, one continuous gameplay/time/camera domain.
+    // Keep the original geometry IDs for authored decor, door signs and tile caches.
+    const areaId = id => id === 7 || id === 9 ? 8 : id;
+    const exterior = {...rooms[8], name:"Outside", short:"Outside", x0:rooms[7].x0, x1:rooms[9].x1};
+    const areas = rooms.map(r => areaId(r.id) === 8 ? exterior : r);
+    const areaList = areas.filter((r,i) => r.id === i);
+
+    return FT.BackgroundDoors.install({ H, T, WT, SKY, TOTAL, DOOR_H, ROOF_Y, UP_Y, rooms, areaId, areas, areaList, solids, plats, doors, breakables, ladders, lifts, switches, anchors, decor, props, nav, navIndex, spawns, stands, flagSpawns });
   }
 
   // School-specific props and decor. Geometry is identical; dressing differs.
@@ -280,7 +576,7 @@
     dc(3, "walkway", ST, UP_Y, N.st1 - ST, 20);
     dc(3, "exitsign", ST + 60, -170, 40, 18); dc(3, "exitsign", N.st1 - 100, UP_Y - 170, 40, 18);
     dc(3, "windowsTall", ST + 240, UP_Y - 120, 200, 300);
-    pr("cone", ST + 560, 0, "wet");
+    pr("cone", ST + 650, 0, "wet");
     // Classroom / Cafeteria
     if (north) {
       dc(4, "chalkboard", CL + 240, -200, 380, 150, { text: "AP US HISTORY" }); dc(4, "windowsRow", CL + 680, -340, 200, 160);
@@ -311,7 +607,8 @@
     pr("chair", ST + 200, ROOF_Y, "lawn"); pr("cone", CL + 800, ROOF_Y);
     // Courtyard / Sun Court
     dc(7, "fireescape", EX, 0, 760, 560);
-    dc(7, "tree", EX + 820, 0, 200, 420); dc(7, "parkbench", EX + 780, 0, 120, 60);
+    dc(7, "tree", EX + 820, 0, 200, 420);
+    pr("courtyardtable", EX + 690, 0, "park"); pr("courtyardtable", EX + 840, 0, "park");
     if (north) { dc(7, "goal", EX + 420, 0, 120, 110); dc(7, "flag", N.court1 - 60, 0, 8, 640, { school: 0 }); }
     else { dc(7, "mural_ext", EX + 380, -320, 240, 200); dc(7, "flag", N.court1 - 60, 0, 8, 640, { school: 1 }); dc(7, "planter", EX + 400, 0, 140, 50); }
     pr("trashcan", EX + 300, 0); pr(north ? "lacrosse" : "ball", EX + 960, 0); pr("can", EX + 600, 0);

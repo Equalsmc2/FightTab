@@ -12,9 +12,9 @@
         if(this.previousInput===m.d && !m.p)return;
         this.previousInput=m.d;
       }
-      if(m.t==="state")this.frame=m;
+      if(["state","ncPose","ncState"].includes(m.t))this.frame=m;
       else if(m.t!=="pulse"){
-        if(m.t==="start"){this.events=[];this.frame=null;}
+        if(m.t==="start"||m.t==="ncReturn"){this.events=[];this.frame=null;}
         this.events.push([++this.eventId,m]);if(this.events.length>16)this.events.shift();
       }
       this.pending=true;this.schedule();
@@ -45,7 +45,7 @@
         if(!Array.isArray(row)||!Number.isSafeInteger(row[0])||row[0]<=this.eventId||typeof row[1]?.t!=="string")continue;
         this.eventId=row[0];handle(row[1]);
       }
-      if(data.f?.t==="state")handle(data.f);
+      if(["state","ncPose","ncState"].includes(data.f?.t))handle(data.f);
       return true;
     }
   }

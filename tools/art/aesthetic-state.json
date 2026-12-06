@@ -1,0 +1,50 @@
+{
+  "source": "da122b5edcdb4466932f5ac55fe2d3062515bdac143fc964174fdd65120cb0da",
+  "outputs": {
+    "docs/js/room-art-assets.js": "ef935512e94dfc3b5942cadd4c76fc2d3e45cdc78979d372ded8094a9518b499",
+    "docs/js/art-studio-assets.js": "7dd5924b17e44c833de0737448ce3fdea35f2cd1992520c54c1633c777fbd771",
+    "docs/art-studio-library.json": "7d6a224e3aa3f7fbaa71637b416f484dea4224e547077da5cf79daed8c431d66"
+  },
+  "lastReview": {
+    "job": "84fc9f51b1739f19bf40feb037a1a9fc833b26c56931476c79a4c523e5d5410a",
+    "reason": "Viewed duct-low panel and lit grate after-images and maps: same galvanized panel language as v1, rescaled to a 60px duct so the crawler fits snugly; metrics unchanged; no warnings. Old 84px assets remain unused (gate has no delete).",
+    "records": [
+      {
+        "id": "asset-room-vent-duct-low",
+        "afterHash": "0672ac7aad3e9aa312ad39b4ce6da9e4e3b2951eb878154aec5cf9f0855ff129",
+        "metrics": {
+          "valueSpan": 0.25526,
+          "valueStd": 0.07612,
+          "chromaMean": 0.02042,
+          "chromaP90": 0.02011,
+          "edgeDensity": 0.26788,
+          "edgeMean": 0.0537,
+          "valueEntropy": 0.40209,
+          "isolatedRatio": 0.00168,
+          "repetitionPeak": 0.73478,
+          "detailBoxDimension": 1.5352,
+          "opaqueFraction": 0.65
+        },
+        "warnings": []
+      },
+      {
+        "id": "asset-room-vent-grate-lit-low",
+        "afterHash": "19c5433b69e11423ad3fb5e0b8cf14773a112edc1c8a1cc2e2d6084c558c537f",
+        "metrics": {
+          "valueSpan": 0.49072,
+          "valueStd": 0.18695,
+          "chromaMean": 0.03556,
+          "chromaP90": 0.07172,
+          "edgeDensity": 0.69583,
+          "edgeMean": 0.21178,
+          "valueEntropy": 0.56231,
+          "isolatedRatio": 0,
+          "repetitionPeak": 0.98912,
+          "detailBoxDimension": 2.03089,
+          "opaqueFraction": 1
+        },
+        "warnings": []
+      }
+    ]
+  }
+}

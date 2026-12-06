@@ -1,0 +1,37 @@
+from pathlib import Path
+import json, os
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parents[2]
+out=root/'review'/'bathroom-checkpoint'; errors=[]
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.environ.get('FT_ART_CHROMIUM'),headless=True)
+ page=b.new_page(viewport={'width':1280,'height':720})
+ page.on('pageerror',lambda e:errors.append(str(e)))
+ def route(r):
+  f=root/'docs'/r.request.url.split('ft.local/')[1].split('?')[0]
+  r.fulfill(path=str(f)) if f.is_file() else r.fulfill(status=404,body='')
+ page.route('http://ft.local/**',route)
+ page.goto('http://ft.local/index.html');page.wait_for_function('!!window.FT?.Game?.cv')
+ page.evaluate("FT.Game.startLocal({size:1,school:0,diff:'normal',seed:5,time:99999})")
+ page.wait_for_timeout(500)
+ page.evaluate("""()=>{const g=FT.Game,w=g.world,f=w.fighters[0],d=FT.campus.backgroundDoors[0];Object.assign(f,{x:d.a.x,y:d.a.y,room:d.a.room,vx:0,vy:0,state:'stand',grounded:true,spawnInv:0});} """)
+ page.wait_for_timeout(400);page.screenshot(path=str(out/'hallway-live.png'))
+ page.keyboard.down('w');page.keyboard.press('f');page.keyboard.up('w');page.wait_for_timeout(500)
+ entry=page.evaluate('({room:FT.Game.world.fighters[0].room,state:FT.Game.world.fighters[0].state,cam:FT.Game.renderers[0].cam})')
+ page.screenshot(path=str(out/'bathroom-live.png'))
+ page.keyboard.down('w');page.keyboard.press('f');page.keyboard.up('w');page.wait_for_timeout(500)
+ exit=page.evaluate('FT.Game.world.fighters[0].room')
+ forced=page.evaluate("""()=>{const w=FT.Game.world,f=w.fighters[0],d=FT.campus.backgroundDoors[0];Object.assign(f,{x:d.a.x-40,y:0,room:d.a.room,vx:18,vy:-2,state:'tumble',hs:35,hitstop:0,grounded:false,bgLock:0});w.step({});return {room:f.room,vx:f.vx,hs:f.hs};}""")
+ page.evaluate("FT.Game.startLocal({size:1,locals:[{device:'kb1',team:0,char:'canary',name:'One'},{device:'kb2',team:1,char:'janny',name:'Two'}],seed:5,time:99999})")
+ page.evaluate("""()=>{const w=FT.Game.world,d=FT.campus.backgroundDoors[0];for(const f of w.fighters)Object.assign(f,{x:d.a.x+(f.seat?150:0),y:0,room:d.a.room,vx:0,vy:0,state:'stand',grounded:true});FT.BackgroundDoors.voluntary(w,w.fighters[0]);}""")
+ page.wait_for_timeout(800)
+ split=page.evaluate('FT.Game.renderers.map(r=>r.cam.room)')
+ page.screenshot(path=str(out/'split-screen-live.png'))
+ # Capture native composition through the actual room cache.
+ raw=page.evaluate("FT.PixCampus.bakeRoom(FT.campus.backgroundDoors[0].b.room).cv.toDataURL().split(',')[1]")
+ import base64
+ (out/'bathroom-native.png').write_bytes(base64.b64decode(raw))
+ (out/'browser-check.json').write_text(json.dumps({'entry':entry,'exitRoom':exit,'forced':forced,'splitRooms':split,'errors':errors},indent=2))
+ print(json.dumps({'entryRoom':entry['room'],'exitRoom':exit,'forced':forced,'splitRooms':split,'errors':errors}))
+ b.close()
+

@@ -18,6 +18,7 @@ canvas#game { position: fixed; inset: 0; width: 100vw; height: 100vh; display: b
 .wordmark .w1 { color: var(--paper); } .wordmark .w2 { color: var(--canary); }
 .wordmark i { position: absolute; left: 4px; bottom: -10px; height: 9px; width: 62%; background: linear-gradient(90deg, var(--navy) 0 50%, var(--orange) 50%); border: 3px solid var(--ink); border-radius: 6px; }
 .tag { color: #efe9dc; font-weight: 600; margin: 22px 0 18px; font-size: 15px; text-shadow: 0 1px 0 #000; }
+.asset-note { margin: 2px 0 18px; max-width: 460px; padding: 10px 12px 10px 14px; border: 2px solid rgba(244,197,66,.88); border-left-width: 5px; background: linear-gradient(180deg, rgba(34,31,40,.86), rgba(22,20,28,.82)); color: #fff6cf; font-size: 11.5px; line-height: 1.4; font-weight: 800; letter-spacing: .035em; text-transform: uppercase; text-shadow: 0 1px 0 rgba(0,0,0,.55); box-shadow: 0 3px 0 rgba(0,0,0,.35); }
 .stack { display: flex; flex-direction: column; gap: 10px; }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .row.end { justify-content: flex-end; margin-top: 18px; }
@@ -105,3 +106,13 @@ table.stats { width: 100%; border-collapse: collapse; font-size: 13px; }
   .foot { position: static; margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+
+
+/* Independent diagnostic overlay: never captured in a frozen gameplay view. */
+#fps-display { position:fixed; z-index:10; right:12px; bottom:36px; pointer-events:none; background:rgba(20,23,34,.84); color:#dcebdc; border:1px solid #6b7d83; padding:4px 8px; font:600 12px ui-monospace,monospace; font-variant-numeric:tabular-nums; border-radius:4px; }
+#fps-display[hidden] { display:none; }
+
+.character-select{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-weight:800;color:#efe9dc}.character-select select{flex:1;max-width:240px}
+/* Non-Cannon modal surfaces: readable, quiet, no new assets. */
+.nc-panel{max-width: min(570px, 94vw);background:rgba(12,10,26,.58);-webkit-backdrop-filter:blur(22px) saturate(1.25);backdrop-filter:blur(22px) saturate(1.25);border:1px solid rgba(214,208,250,.13);border-radius:18px;box-shadow:none;color:#e6e3f5}
+.nc-panel h1{color:#e0e8f0;font-weight:500;letter-spacing:-.035em}.nc-panel .sub{color:#b3c0cd}.nc-eyebrow{font:500 10px system-ui;letter-spacing:.19em;color:#aebdd0;margin-bottom:12px}.nc-note-list{max-height: min(47vh,420px);overflow:auto;text-align:left;margin:10px 0 18px}.nc-note-list section{padding:12px 0;border-bottom:1px solid #a0b0c322}.nc-note-list h3{margin:0 0 6px;color:#dce7f3;font-weight:600}.nc-note-list small{color:#94a5b7}.nc-note-list ul{padding-left:19px;line-height:1.5;color:#bfcbd6}.nc-panel textarea{width:100%;padding:12px;resize:vertical;min-height:100px;background:#0e141c;border:1px solid #63788c88;border-radius:8px;color:#e0e8f0;font:14px system-ui;user-select:text}.nc-panel label{display:block;margin:8px 0;color:#c9d5e0}.nc-panel .btn{border-radius:10px}.nc-panel .btn:disabled{opacity:.45;cursor:wait}

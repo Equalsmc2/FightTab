@@ -1,0 +1,117 @@
+const test=require('node:test'),assert=require('node:assert/strict'),FT=require('./load.cjs');
+require('../docs/js/hub-world.js');
+const noop=()=>{};FT.PixKit={};require('../docs/js/hub.js');require('../docs/js/noncannon.js');
+const B=FT.util.B;
+function setup(char='canary'){
+ const G=FT.Game={endNet:noop,settings:{char,school:0},cv:{},renderPacer:{reset:noop},local(){return this.world.fighters[0]}};
+ FT.Renderer=class{};FT.Input={clear:noop};FT.UI={clearStack:noop,show:noop};FT.Audio={resetEffects:noop,music:noop,urgency:noop,fx:{ready:()=>false}};
+ FT.NonCannon.enter();return G;
+}
+function close(){FT.Hub.leave();FT.CampusSet.use('match');}
+test('Non-Cannon is isolated and player settles in real world',()=>{
+ const G=setup(),w=G.world,f=G.local();try{
+ assert.equal(FT.CampusSet.current,'noncannon');assert.equal(w.banners.length,0);assert.equal(w.fighters.length,1);assert.equal(f.x,600);
+ for(let i=0;i<120;i++){w.step({0:B.right});FT.NonCannon.afterStep(w);}
+ assert.ok(f.x>=200&&f.x<1004);assert.notEqual(f.char,"canary","walking through the seam advances the roster");assert.equal(f.y,0);assert.equal(G.hub.pending,null,'walking never activates a target');
+ }finally{close()}
+ assert.equal(FT.campus,FT.campus);assert.equal(FT.CampusSet.current,'match');
+});
+test('each fighter can select every target using real attack hitboxes, not proximity',()=>{
+ for(const char of ['canary','dummy','janny'])for(const t of FT.NonCannon.targets){
+  const G=setup(char),w=G.world,f=G.local();try{
+   Object.assign(f,{x:t.x-56,y:0,face:1,grounded:true});
+   for(let i=0;i<70&&!G.hub.pending;i++){w.step({0:i===0?B.light:0});FT.NonCannon.afterStep(w);}
+   assert.equal(G.hub.pending,t.id,char+' strike '+t.id);assert.ok(f.atkSerial>0);
+  }finally{close()}
+ }
+});
+test('Non-Cannon hit debounce and activation route preserve character selection',async()=>{
+ const G=setup('janny'),w=G.world,f=G.local();try{
+ const t=FT.NonCannon.targets.find(x=>x.id==='training');Object.assign(f,{x:t.x-56,y:0,face:1});let calls=0;
+ G.startPractice=cfg=>{calls++;assert.deepEqual(cfg,{char:'janny',school:0,dummyChar:'dummy'});};
+ for(let i=0;i<45;i++){w.step({0:i===0?B.light:0});FT.NonCannon.afterStep(w);}
+ await new Promise(r=>setTimeout(r,10));assert.equal(calls,1);assert.equal(G.paused,true);
+ }finally{close()}
+});
+test('committed change note categories omit raw values and unpublished metadata',async()=>{
+ process.env.FIGHTTAB_NO_LISTEN='1';const {summarizeEditorChanges}=await import('../tools/serve.mjs');
+ const a={values:{'fighters.canary.hp':100,'anim.foo.bar':2},meta:{secret:1}},b={values:{'fighters.canary.hp':103,'vfx.x':1},meta:{secret:2}};
+ const notes=summarizeEditorChanges(a,b);assert.deepEqual(notes,['Animation: 1 saved property change.','Character and combat: 1 saved property change.','Visual effects: 1 saved property change.']);
+ assert.deepEqual(summarizeEditorChanges(a,{...a,meta:{secret:3}}),[]);
+});
+test('local feedback validation, persistence, and bounds',()=>{
+ const storage=new Map();global.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)};require('../docs/js/feedback.js');
+ assert.throws(()=>FT.Feedback.saveLocal('   '));assert.throws(()=>FT.Feedback.saveLocal('x'.repeat(2001)));FT.Feedback.saveLocal('  test <b>  ');assert.equal(FT.Feedback.local()[0].text,'test <b>');assert.equal(FT.Feedback.local()[0].local,true);
+});
+test('Kinetic Materialism layout: spheres are spread in height and depth and stay in reach',()=>{
+ const T=FT.NonCannon.targets,{pf}=FT.NonCannon.layout;
+ assert.equal(T.length,6);assert.deepEqual(T.map(t=>t.id),['updates','training','bots','track','online','feedback']);
+ assert.ok(new Set(T.map(t=>t.y)).size>=5,'not a single row of equal heights');assert.ok(new Set(T.map(t=>t.z)).size===6,'every sphere at its own depth');
+ for(const t of T){assert.ok(Math.abs(t.r-t.r/pf(t.z)*pf(t.z))<1e-9);assert.ok(t.x-56>=212,'approach space inside the room walls: '+t.id);assert.ok(t.x0===t.x-t.r&&t.y1===t.y+t.r);}
+ for(let i=1;i<T.length;i++)assert.ok(T[i].x-T[i-1].x>T[i].r+T[i-1].r+40,'spheres never overlap');
+});
+test('hit geometry is the visible circle, not its bounding box',()=>{
+ const G=setup('canary');try{
+  const t=FT.NonCannon.targets.find(x=>x.id==='track'),p=FT.NonCannon.orbAt(t,G.hub),d=p.r*Math.SQRT1_2;
+  const corner={r:{x0:p.x+d+1,x1:p.x+p.r,y0:p.y+d+1,y1:p.y+p.r}};   // inside the square, outside the circle
+  const edge={r:{x0:p.x+p.r-2,x1:p.x+p.r+10,y0:p.y-1,y1:p.y+1}};      // touches the circle's rim
+  assert.equal(FT.NonCannon.hitTarget(G.local(),[corner]),null);
+  assert.equal(FT.NonCannon.hitTarget(G.local(),[edge])?.id,'track');
+ }finally{close()}
+});
+test('walking, running and jumping through every sphere never activates one',()=>{
+ for(const char of ['canary','dummy','janny']){const G=setup(char),w=G.world,f=G.local();try{
+  for(let i=0;i<900;i++){const dir=Math.floor(i/150)%2?B.left:B.right;w.step({0:dir|(i%90===0?B.jump:0)});FT.NonCannon.afterStep(w);
+   assert.equal(G.hub.pending,null,char+' tick '+i);}
+  assert.ok(f.x>=200&&f.x<=1004,'the player stays inside the periodic room');
+ }finally{close()}}
+});
+test('one strike, one transition: attacks during the hand-off are ignored',async()=>{
+ const G=setup('dummy'),w=G.world,f=G.local();try{
+  const t=FT.NonCannon.targets.find(x=>x.id==='training');Object.assign(f,{x:t.x-56,y:0,face:1});let calls=0;G.startPractice=()=>{calls++;};
+  for(let i=0;i<80;i++){w.step({0:i%6===0?B.light:0});FT.NonCannon.afterStep(w);}
+  await new Promise(r=>setTimeout(r,10));assert.equal(calls,1);
+ }finally{close()}
+});
+test('ripples are bounded and come from real events',()=>{
+ const G=setup('janny'),w=G.world,f=G.local();try{
+  assert.equal(G.hub.waves.length,16);
+  for(let i=0;i<12&&!G.hub.waves.some(x=>x.amp>0);i++){w.step({0:B.jump});FT.NonCannon.afterStep(w);}
+  assert.ok(G.hub.waves.some(x=>x.amp>0),'a jump disturbs the floor');
+  for(let i=0;i<400;i++){w.step({0:i%25===0?B.jump:B.right});FT.NonCannon.afterStep(w);}
+  assert.equal(G.hub.waves.length,16,'ring buffer never grows');
+  for(let i=0;i<60;i++){w.step({0:0});FT.NonCannon.afterStep(w);}
+  const t=FT.NonCannon.targets.find(x=>x.id==='online');Object.assign(f,{x:t.x-56,y:0,face:1,vx:0,vy:0});
+  for(let i=0;i<40&&!G.hub.pending;i++){w.step({0:i===1?B.light:0});FT.NonCannon.afterStep(w);}
+  assert.equal(G.hub.pending,'online');const strike=G.hub.waves[G.hub.wi];assert.ok(strike.amp>=1&&strike.z===t.z,'strike wave starts at the sphere depth');
+  assert.ok(G.hub.orbs[t.i].glow>0.5&&Math.abs(G.hub.orbs[t.i].sv)>0,'the struck sphere lights and compresses');
+ }finally{close()}
+});
+test('environment renderer is optional: no DOM means no WebGL and the lobby still runs',()=>{
+ require('../docs/js/noncannon-gl.js');assert.equal(FT.NonCannonGL.available(),false);
+ const G=setup('canary');try{for(let i=0;i<30;i++){G.world.step({0:0});FT.NonCannon.afterStep(G.world);}assert.equal(G.hub.pending,null);}finally{close()}
+});
+test('lobby fighter crop follows full-height jumps and protects the entire character cel',()=>{
+ const {fighterRect,cameraFrame}=FT.NonCannon.layout;
+ // Native cel: 104 x 92 logical pixels, feet at 52,70; PX=1.5.
+ for(const [W,H] of [[1280,720],[1536,864],[800,600],[480,800],[2560,1080]]){
+  for(const y of [0,-40,-190,-225,-300,-380]){
+   const f={x:600,y}, {S,cx,oy}=cameraFrame(W,H,f),r=fighterRect(f,S,cx,oy);
+   const feet=oy+Math.round(y/1.5)*1.5*S,top=feet-105*S,bottom=feet+33*S;
+   assert.ok(top>=r.y&&bottom<=r.y+r.h,`crop includes full cel at ${W}x${H} y=${y}`);
+   assert.ok(top>=0&&bottom<=H,`viewport includes full cel at ${W}x${H} y=${y}`);
+   assert.ok(oy<H,`ground remains visible at ${W}x${H} y=${y}`);
+  }
+  const ground=cameraFrame(W,H,{y:0});assert.equal(ground.S,Math.min(W/880,H/490));assert.equal(ground.hy,Math.round(H*.585));
+ }
+});
+
+test('ripple packing retains latest live events for reduced-quality shader tier',()=>{
+ require('../docs/js/noncannon-gl.js');
+ const src=Array.from({length:16},(_,i)=>({x:i,z:0,age:(15-i)/10,amp:1}));
+ src[2].amp=0;src[4].age=9;src[6].age=-1;
+ const dst=new Float32Array(64);dst.fill(99);
+ assert.equal(FT.NonCannonGL.packWaves(src,dst),13);
+ assert.deepEqual(Array.from({length:8},(_,i)=>dst[i*4]),[15,14,13,12,11,10,9,8]);
+ assert.ok(dst.slice(52).every(x=>x===0),'expired entries are cleared');
+});

@@ -1,0 +1,17 @@
+/* Editable indexed pixel layers, shared by the browser editor and Node API. No simulation writes. */
+(function(g){'use strict';
+ const copy=x=>JSON.parse(JSON.stringify(x)), integer=(x)=>Number.isInteger(x), color=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
+ function create(w,h,name='untitled'){if(!integer(w)||!integer(h)||w<1||h<1||w>512||h>512)throw Error('Canvas dimensions must be 1–512 pixels');return {name,w,h,layers:[{name:'Artwork',visible:true,pixels:Array(w*h).fill(null)}]};}
+ function validate(a){if(!a||!integer(a.w)||!integer(a.h)||a.w<1||a.h<1||a.w>512||a.h>512||!Array.isArray(a.layers)||!a.layers.length||a.layers.length>16)throw Error('Invalid canvas');for(const l of a.layers)if(!Array.isArray(l.pixels)||l.pixels.length!==a.w*a.h||l.pixels.some(v=>v!==null&&!color(v)))throw Error('Invalid layer pixels');return a;}
+ function layer(a,name){if(a.layers.length>=16)throw Error('Layer limit');a.layers.push({name,visible:true,pixels:Array(a.w*a.h).fill(null)});return a.layers.length-1;}
+ function pixel(a,x,y,c,l=0){x=Math.round(x);y=Math.round(y);if(c!==null&&!color(c))throw Error('Use #rrggbb or null');if(x>=0&&y>=0&&x<a.w&&y<a.h)a.layers[l].pixels[y*a.w+x]=c;return a;}
+ function rect(a,x,y,w,h,c,l=0){for(let j=Math.max(0,Math.round(y));j<Math.min(a.h,Math.round(y+h));j++)for(let i=Math.max(0,Math.round(x));i<Math.min(a.w,Math.round(x+w));i++)pixel(a,i,j,c,l);return a;}
+ function line(a,x,y,X,Y,c,l=0){x=Math.round(x);y=Math.round(y);X=Math.round(X);Y=Math.round(Y);let dx=Math.abs(X-x),dy=-Math.abs(Y-y),sx=x<X?1:-1,sy=y<Y?1:-1,e=dx+dy;for(;;){pixel(a,x,y,c,l);if(x===X&&y===Y)break;const n=2*e;if(n>=dy){e+=dy;x+=sx;}if(n<=dx){e+=dx;y+=sy;}}return a;}
+ function polygon(a,points,c,l=0){for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++){let inside=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const [u,v]=points[i],[p,q]=points[j];if((v>y+.5)!==(q>y+.5)&&x+.5<(p-u)*(y+.5-v)/(q-v)+u)inside=!inside;}if(inside)pixel(a,x,y,c,l);}return a;}
+ function fill(a,x,y,c,l=0){x=Math.floor(x);y=Math.floor(y);if(x<0||y<0||x>=a.w||y>=a.h)return a;const p=a.layers[l].pixels,old=p[y*a.w+x];if(old===c)return a;const todo=[y*a.w+x];pixel(a,x,y,c,l);while(todo.length){const i=todo.pop(),u=i%a.w,v=Math.floor(i/a.w);for(const [X,Y] of [[u-1,v],[u+1,v],[u,v-1],[u,v+1]])if(X>=0&&Y>=0&&X<a.w&&Y<a.h&&p[Y*a.w+X]===old){pixel(a,X,Y,c,l);todo.push(Y*a.w+X);}}return a;}
+ function flatten(a){validate(a);let p=Array(a.w*a.h).fill(null);for(const l of a.layers)if(l.visible!==false)for(let i=0;i<p.length;i++)if(l.pixels[i]!==null)p[i]=l.pixels[i];return p;}
+ function stamp(a,b,x,y,l=0){const p=flatten(b);for(let j=0;j<b.h;j++)for(let i=0;i<b.w;i++)if(p[j*b.w+i])pixel(a,x+i,y+j,p[j*b.w+i],l);return a;}
+ function pack(a){const p=flatten(a),palette=[...new Set(p.filter(Boolean))],index=new Map(palette.map((c,i)=>[c,i+1]));return {w:a.w,h:a.h,palette,rows:Array.from({length:a.h},(_,y)=>p.slice(y*a.w,(y+1)*a.w).map(c=>index.get(c)||0))};}
+ function paint(ctx,b,x=0,y=0,scale=1){for(let j=0;j<b.h;j++){const row=b.rows[j];for(let i=0;i<b.w;){const k=row[i];let e=i+1;while(e<b.w&&row[e]===k)e++;if(k){ctx.fillStyle=b.palette[k-1];ctx.fillRect(x+i*scale,y+j*scale,(e-i)*scale,scale);}i=e;}}}
+ const api={create,validate,copy,layer,pixel,rect,line,polygon,fill,flatten,stamp,pack,paint};if(typeof module!=='undefined')module.exports=api;else(g.FT??={}).ArtStudio=api;
+})(globalThis);
