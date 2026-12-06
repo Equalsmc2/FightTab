@@ -233,6 +233,7 @@
     const me = Game.local();
     Game.renderers.forEach((r,i)=>{const seat=Game.locals[i]||Game.locals[0],focus=w.fighters.find(f=>f.seat===seat?.seat);r.syncMotion(w,i===0?me?.id:undefined,!!(Game.net&&!Game.net.host),focus);r.consume(w.events);});
     FT.Audio.consume(w.events, me ? me.room : -1, me ? me.team : 0);
+    FT.Mobile?.feedback(w.events);
     FT.Audio.sync(w, me ? me.room : -1, me, !Game.net && !Game.hub && Game.locals.length === 1);
     for (const e of w.events) feedEvent(w, e);
     if(Game.practice)practiceTrack(w);

@@ -9,19 +9,20 @@
   const FOCAL=500,EYE=58,pf=z=>FOCAL/(FOCAL+z);
   const definitions=[
     {id:'updates',label:'Updates',detail:'Release notes',x:268,y:-64,z:120,r:38,a:'#c9c3ff',b:'#3d3391',note:329.63,symbol:'+'},
-    {id:'training',label:'Training',detail:'Practice your moves',x:404,y:-44,z:20,r:37,a:'#a4eedb',b:'#1b6673',note:293.66,symbol:'◎'},
-    {id:'bots',label:'Bot Match',detail:'Offline rivalry',x:540,y:-58,z:90,r:38,a:'#ffb9d3',b:'#72235b',note:369.99,symbol:'×'},
-    {id:'track',label:'Track',detail:'Find your limit',x:676,y:-42,z:0,r:37,a:'#aec7ff',b:'#26409b',note:440,symbol:'≋'},
-    {id:'online',label:'Online',detail:'Host or join',x:812,y:-62,z:150,r:39,a:'#a3e3ff',b:'#1b5886',note:493.88,symbol:'◉'},
-    {id:'feedback',label:'Ideas',detail:'Send a suggestion',x:946,y:-48,z:50,r:35,a:'#ffd5b6',b:'#844459',note:587.33,symbol:'◇'}
+    {id:'training',label:'Training',detail:'Practice your moves',x:381,y:-44,z:20,r:37,a:'#a4eedb',b:'#1b6673',note:293.66,symbol:'◎'},
+    {id:'bots',label:'Bot Match',detail:'Offline rivalry',x:494,y:-58,z:90,r:38,a:'#ffb9d3',b:'#72235b',note:369.99,symbol:'×'},
+    {id:'track',label:'Track',detail:'Find your limit',x:607,y:-42,z:0,r:37,a:'#aec7ff',b:'#26409b',note:440,symbol:'≋'},
+    {id:'online',label:'Online',detail:'Host or join',x:720,y:-62,z:150,r:39,a:'#a3e3ff',b:'#1b5886',note:493.88,symbol:'◉'},
+    {id:'feedback',label:'Ideas',detail:'Send a suggestion',x:833,y:-48,z:50,r:35,a:'#ffd5b6',b:'#844459',note:587.33,symbol:'◇'},
+    {id:'credits',label:'Credits',detail:'Music and sound design',x:946,y:-57,z:75,r:34,a:'#f2dfb0',b:'#77628e',note:392,symbol:'✧'}
   ];
   const targets=definitions.map((d,i)=>{const r=d.r*pf(d.z);return {...d,i,upper:d.label.toUpperCase(),color:d.a,r,x0:d.x-r,x1:d.x+r,y0:d.y-r,y1:d.y+r};});
-  const onlineTargets=targets.map((t,i)=>({...t,...[
+  const onlineTargets=targets.slice(0,6).map((t,i)=>({...t,...[
     {id:'exit',label:'Exit',detail:'Return to main lobby'}, {id:'team',label:'Team',detail:'Switch schools'},
     {id:'ready',label:'Ready',detail:'Toggle readiness'}, {id:'start',label:'Start',detail:'Host only'},
     {id:'settings',label:'Room',detail:'Invite and match settings'}, {id:'invite',label:'Invite',detail:'Room code and roster'}][i]})).map(t=>({...t,upper:t.label.toUpperCase()}));
   // The gateway reuses the six proven hit circles and material renderer. Only their semantic roles change.
-  const gatewayTargets=targets.map((t,i)=>({...t,...[
+  const gatewayTargets=targets.slice(0,6).map((t,i)=>({...t,...[
     {id:'gatewayBack',label:'Back',detail:'Return to main lobby'},
     {id:'north',label:'Northfield',detail:'Owls · choose school',a:'#b8d1ff',b:'#314c98'},
     {id:'host',label:'Host',detail:'Create a room'},
@@ -71,7 +72,7 @@
     game.ncOnlineReturn=false;game.world=w;game.cfg={hub:true,noncannon:true,seats:[seat],mode:'practice'};game.seats=[seat];game.locals=[seat];game.bots={};game.feed=[];game.results=null;game.paused=false;
     game.renderers=[new FT.Renderer(game.cv,game.settings)];game.mode='match';game.practice=null;game.mapOpen=false;
     game.hub={noncannon:true,online,peers:new Map(),pending:null,hitTick:-Infinity,lastSerial:null,land:null,t:0,orbs:newOrbs(),waves:newWaves(),wi:0,shock:{x:0,y:0,t0:-1e9,amp:0},flood:null,steps:null,calm:!!g.matchMedia?.('(prefers-reduced-motion: reduce)').matches};game.hubOverlay=false;game.settings.hitboxes=false;
-    FT.Input.clear();FT.UI.clearStack();FT.UI.show(null);FT.Audio.resetEffects();FT.Audio.music('menu');
+    FT.Input.clear();FT.UI.clearStack();FT.UI.show(null);FT.Audio.resetEffects();FT.Audio.music('noncannon');
     game.acc=0;game.last=performance.now();game.renderPacer.reset();game.fpsSample=null;
     return game.hub;
   }
@@ -118,6 +119,7 @@
       case 'online':setGateway(true);break;
       case 'updates':screen('ncUpdates');if(location.protocol!=='file:'){const old=document.querySelector('script[data-nc-notes]');old?.remove();const script=document.createElement('script');script.dataset.ncNotes='1';script.src='data/release-notes.js?t='+Date.now();script.onload=()=>{if(current()&&FT.UI.current==='ncUpdates')FT.UI.show('ncUpdates');};document.head.append(script);}break;
       case 'feedback':screen('ncFeedback');break;
+      case 'credits':screen('ncCredits');break;
     }
   }
   // Springs for every sphere: magnetic lean toward a nearby fighter, elastic recoil and squash after a strike.
@@ -134,20 +136,53 @@
     FT.Audio.interfaceSound?.('tap',Math.min(1.2,force));
   }
 
+  // The room seam is a coordinate change, not an impact. Keep physical state
+  // and use the existing SND01 swipe (rate-limited by the sample bank).
+  function seamEvent(s,x,direction,scale=1){
+    s.wrap={at:now(),direction};ripple(s,x,0,.85*scale);ripple(s,direction>0?RIGHT:LEFT,0,.6*scale);
+    FT.Audio.interfaceSound?.('swipe',scale);
+  }
+  const crosses=x=>Number.isFinite(x)&&(x<LEFT||x>=RIGHT);
+  function wrapProps(w,s){
+    const moved=new Map();let first=null;
+    for(const p of w.props){
+      if(p.dead||p.carrier||!crosses(p.x))continue;
+      const old=p.x;p.x=wrapX(old);moved.set(p.id,p.x-old);
+      first??={x:p.x,dir:old>=RIGHT?1:-1};
+    }
+    for(const c of w.cushions){
+      if(c.spent||c.carrier||c.target)continue;
+      const delta=moved.get(c.recallBody?c.id:c.prop);
+      if(delta!==undefined){c.x+=delta;if(Number.isFinite(c.safeX))c.safeX=wrapX(c.safeX);continue;}
+      if(c.prop||c.recallBody||!crosses(c.x))continue;
+      const old=c.x;c.x=wrapX(old);if(Number.isFinite(c.safeX))c.safeX=wrapX(c.safeX);
+      first??={x:c.x,dir:old>=RIGHT?1:-1};
+    }
+    // A support that crossed without its rider cannot remain a valid support.
+    for(const p of [...w.props,...w.fighters])if(p.ground?.mass&&Math.abs(p.x-p.ground.x)>(p.w+p.ground.w)/2){p.ground=null;p.grounded=false;}
+    if(first)seamEvent(s,first.x,first.dir,.58);
+    return moved.size;
+  }
   function cycleAtEdge(w,s,f){
     if(!Number.isFinite(f.x)||f.x>=LEFT&&f.x<RIGHT)return false;
     const direction=f.x>=RIGHT?1:-1,char=rosterNext(f.char,direction),x=wrapX(f.x),game=G(),p=FT.fighters[char];
-    if(s.gateway&&s.connecting){f.x=x;return true;}
+    if(s.gateway&&s.connecting){const delta=x-f.x;f.x=x;for(const p of w.props)if(p.carrier===f.id)p.x+=delta;for(const c of w.cushions)if(c.carrier===f.id||c.target===f.id)c.x+=delta;seamEvent(s,x,direction);return true;}
     const vx=clamp(f.vx||0,-(p.dash?.speed||10),p.dash?.speed||10),vy=f.vy||0,y=f.y,face=f.face,grounded=f.grounded,held=f.held||0,id=f.id;
     // Clear transient loadouts on character change. Nothing from a waiting room is saved into a match.
-    FT.Fighter.dropCarry(w,f);for(const stop of w.stops.slice())w.endStop(stop,'manual');
-    w.props=[];w.cushions=[];w.nets=[];w.stickyPairs=[];w.residualTrails=[];w.yoPairs=[];w.resumeRooms={};
+    const copies=new Set(w.stickyPairs.map(pair=>pair.b));
+    const keep=p=>p&&!p.dead&&!p.kitOwner&&!p.instrumentOwner&&!copies.has(p.id)&&!['led','trombone','springboard','scooter','stickyNote','cushionBody','debris'].includes(p.kind);
+    const heldProp=f.carry?.type==='prop'?w.prop(f.carry.id):null,carry=keep(heldProp)?f.carry:null;
+    if(carry){heldProp.x+=x-f.x;}else FT.Fighter.dropCarry(w,f);
+    for(const stop of w.stops.slice())w.endStop(stop,'manual');
+    w.props=w.props.filter(keep);
+    for(const p of w.props){delete p.note;if(p.ground?.mass&&!w.props.includes(p.ground)){p.ground=null;p.grounded=false;}}
+    w.cushions=[];w.nets=[];w.stickyPairs=[];w.residualTrails=[];w.yoPairs=[];w.resumeRooms={};
     const name=s.online?game.net.profile.name:p.name,fresh=w.addFighter({seat:f.seat,team:f.team,char,label:name,name,human:true,uniform:f.uniform,color:f.color});w.fighters.pop();
-    for(const k of Object.keys(f))delete f[k];Object.assign(f,fresh,{id,x,y,vx,vy,face,grounded,ground:null,room:0,held,prevHeld:held,state:grounded?'stand':'air'});
+    for(const k of Object.keys(f))delete f[k];Object.assign(f,fresh,{id,x,y,vx,vy,face,grounded,ground:null,room:0,carry,held,prevHeld:held,state:grounded?'stand':'air'});
     game.seats[0].char=char;game.seats[0].name=name;game.settings.char=char;game.saveSettings?.();
-    if(s.online){seedLobbyProps(w,f,game.net.room.local);game.ncSelect(char,f.team);}
-    s.lastSerial=null;s.steps=null;s.grounded=grounded;s.wrap={at:now(),direction};ripple(s,x,0,.85);ripple(s,direction>0?RIGHT:LEFT,0,.6);
-    game.renderers[0]?.anims?.delete(id);FT.Audio.interfaceSound?.('swipe');return true;
+    if(s.online){game.ncSelect(char,f.team);}
+    s.lastSerial=null;s.steps=null;s.grounded=grounded;seamEvent(s,x,direction);
+    game.renderers[0]?.anims?.delete(id);return true;
   }
   // Remote avatars are presentation-only, not members of the locally simulated World.
   // A separate host-relayed packet stream is bounded and never enters match simulation.
@@ -177,7 +212,7 @@
     if(f.grounded&&!s.grounded&&s.t>2)s.land={x:f.x,t:s.t};s.grounded=f.grounded;
     f.hp=FT.fighters[f.char].hp;
     if(f.state==='ko'||f.state==='dead'){f.state=f.grounded?'stand':'air';f.sf=0;f.respawn=0;f.hs=0;f.hitstop=0;}
-    cycleAtEdge(w,s,f);syncPeers(w,s);
+    cycleAtEdge(w,s,f);wrapProps(w,s);syncPeers(w,s);
     if(f.y>60||f.x<0||f.x>1200||!Number.isFinite(f.x)||!Number.isFinite(f.y)){Object.assign(f,{x:600,y:0,vx:0,vy:0,state:'stand',sf:0,grounded:true,room:0});}
     // The room listens to the fighter's real simulation events.
     for(const e of w.events){if(e.id!==f.id)continue;
@@ -262,6 +297,7 @@
       const depth=depthTargets(s),palette=s.gateway?gatewayCols:cols;for(let j=0;j<depth.length;j++){const t=depth[j],p=orbAt(t,s,scratch[t.i]),o=s.orbs[t.i],v=view.orbs[j],sq=clamp(o.sq,-.3,.35),wx=600+(p.x-600)/pf(t.z),bob=clamp(waveHeight(s,wx,t.z),-2.5,2.5);
         v.sx=X(p.x);v.sy=Y(p.y-bob);v.r=p.r*S;v.z=t.z;v.sqx=1-sq;v.sqy=1+sq*.6;v.glow=clamp(o.glow*.95+o.mag*.16,0,1.2);v.wob=clamp(o.wob+bob*.01,-.12,.12);
         v.wx=wx;v.fy=hy+(oy-hy)*pf(t.z);v.id=t.i;v.ca=palette[t.i][0];v.cb=palette[t.i][1];}
+      for(let j=depth.length;j<view.orbs.length;j++){const v=view.orbs[j];Object.assign(v,{sx:-100000,sy:-100000,r:1,z:0,sqx:1,sqy:1,glow:0,wob:0,wx:-100000,fy:-100000,id:j,ca:[0,0,0],cb:[0,0,0]});}
       const sh=view.shock,age=T-s.shock.t0;sh.x=X(s.shock.x);sh.y=Y(s.shock.y);sh.age=age;sh.amp=age<1.4?s.shock.amp*(s.calm?.4:1):0;
       const fl=s.flood,fd=view.flood;let fa=0;
       if(fl){if(fl.remote&&!fl.done&&T-fl.t0>.65){fl.done=true;fl.t0=T;}const a=T-fl.t0,p=orbAt(fl.t,s,scratch[fl.t.i]);fa=fl.done?Math.max(0,.24*(1-a/.8)):Math.min(1,a/.27)*.24;if(fl.done&&fa<=0)s.flood=null;const col=palette[fl.t.i][0];fd[0]=col[0]*.42;fd[1]=col[1]*.38;fd[2]=col[2]*.52;
@@ -277,10 +313,20 @@
     if(gl)c.clearRect(0,0,W,H);else{GL?.hide();drawLite(c,W,H,cam,s,X,Y,T);}
     // Reuse native deployable and fighter art, with no second environment renderer.
     c.save();c.translate(cx-600*S,oy);c.scale(S,S);
-    for(const p of w.props)if(!p.dead)r.drawPropPx(c,p);
-    for(const p of w.cushions)r.drawCushion(c,p);r.drawNets(c,w,()=>true);
+    // A sprite straddling a seam is drawn on both sides, clipped to the
+    // periodic room. These are presentation copies, never extra bodies.
+    function drawPeriodic(p,draw){
+      const x=wrapX(p.x),half=Math.max(p.w||24,p.h||24)/2+4;
+      c.save();c.beginPath();c.rect(LEFT,-2000,SPAN,4000);c.clip();
+      draw(x===p.x?p:{...p,x});
+      if(x-half<LEFT)draw({...p,x:x+SPAN});
+      if(x+half>RIGHT)draw({...p,x:x-SPAN});
+      c.restore();
+    }
+    for(const p of w.props)if(!p.dead)drawPeriodic(p,o=>r.drawPropPx(c,o));
+    for(const p of w.cushions)drawPeriodic(p,o=>r.drawCushion(c,o));r.drawNets(c,w,()=>true);
     if(s.online)for(const p of s.peers.values()){
-      for(const obj of p.netProps||[])r.drawPropPx(c,obj);
+      for(const obj of p.netProps||[])drawPeriodic(obj,o=>r.drawPropPx(c,o));
       const a=r.anim(p);if(FT.HairPhysics&&!a.hairState)a.hairState=FT.HairPhysics.create();if(FT.UniformCloth&&!a.clothState)a.clothState=FT.UniformCloth.create();
       c.globalAlpha=seamAlpha(p.x);FT.drawFighter(c,p,{anim:a,world:w,t:w.tick/60,hairState:a.hairState,clothState:a.clothState,hairTime:w.tick/60,uniform:p.uniform,seat:p.seat,hasTromb:!p.tromb,volume:true,spatialCloth:true,spatialHair:true,spriteArt:FT.CanarySpatial?.mask(r.settings)||0});
       c.globalAlpha=1;c.font='9px system-ui';c.textAlign='center';c.fillStyle=game.ncIsReady(p.seat)?'#a8e5cb':'#e0d8ea';c.fillText(p.label+(game.ncIsReady(p.seat)?' ✓':''),p.x,p.y-p.h-15);
@@ -340,5 +386,5 @@
     toBed(){if(!current())return methods.toBed();return enter();},
     say(m){if(!current())return methods.say(m);}
   });
-  FT.NonCannon={targets,onlineTargets,gatewayTargets,roomTargets,setGateway,selectSchool,rosterNext,wrapX,cycleAtEdge,cleanPose,packPose,startWave,hitTarget,orbAt,pulse:(x,z=0,amp=.5)=>ripple(G()?.hub,x,z,amp),enter,draw,afterStep,active:current,screen,hide,layout:{FOCAL,EYE,pf,fighterRect,cameraFrame}};
+  FT.NonCannon={targets,onlineTargets,gatewayTargets,roomTargets,setGateway,selectSchool,rosterNext,wrapX,wrapProps,cycleAtEdge,cleanPose,packPose,startWave,hitTarget,orbAt,pulse:(x,z=0,amp=.5)=>ripple(G()?.hub,x,z,amp),enter,draw,afterStep,active:current,screen,hide,layout:{FOCAL,EYE,pf,fighterRect,cameraFrame}};
 })(globalThis);

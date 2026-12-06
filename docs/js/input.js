@@ -78,7 +78,7 @@
     if (!e.repeat) down.add(code);
   });
   g.addEventListener("keyup", e => { const code=eventCode(e);if(down.has(code))queueKey(e,code,false);down.delete(code); });
-  function clear() { down.clear(); tapped.clear(); sysPressed.clear();for(let i=0;i<2;i++){keyQueues[i].length=0;sampled[i].clear();} }
+  function clear() { FT.Mobile?.clear(); down.clear(); tapped.clear(); sysPressed.clear();for(let i=0;i<2;i++){keyQueues[i].length=0;sampled[i].clear();} }
   g.addEventListener("blur", clear);
   document.addEventListener("visibilitychange", () => { if (document.hidden) clear(); });
 
@@ -117,13 +117,13 @@
     ACTIONS, DEFAULTS, active: true,
     // device: "kb1", "kb2", "pad0".."pad3"
     bits(device,at) {
-      if (device === "kb1") return keyboardBits(0,at);
+      if (device === "kb1") return keyboardBits(0,at) | (FT.Mobile?.bits()||0);
       if (device === "kb2") return keyboardBits(1,at);
       if (device && device.startsWith("pad")) return padBits(+device.slice(3));
-      if (device === "kb1+pad") return keyboardBits(0,at) | padBits(0);
+      if (device === "kb1+pad") return keyboardBits(0,at) | padBits(0) | (FT.Mobile?.bits()||0);
       return 0;
     },
-    sys(name) { const v = sysPressed.has(name); sysPressed.delete(name); return v; },
+    sys(name) { const v = sysPressed.has(name) || !!FT.Mobile?.sys(name); sysPressed.delete(name); return v; },
     clear,
     discardTaps() { tapped.clear();for(let i=0;i<2;i++){keyQueues[i].length=0;sampled[i]=new Set(down);} },
     keys: () => maps,

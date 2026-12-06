@@ -114,20 +114,21 @@ try {
                 Get-ChildItem -Force -LiteralPath $src | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $dest -Recurse -Force }
             } else { Copy-Item -LiteralPath $src -Destination (Join-Path $checkout $p) -Force }
         }
-        # The supplied commercial sound samples are not cleared for public redistribution.
-        # They stay out of the public repository unless the owner explicitly opts in; the game falls back to synthesized sounds.
+        # Publish only explicitly approved integrated game audio. Keep uncleared assets local.
+        $approvedSnd = @('snd01-button.wav','snd01-caution.wav','snd01-celebration.wav','snd01-disabled.wav','snd01-notification.wav','snd01-select.wav','snd01-swipe_01.wav','snd01-swipe_02.wav','snd01-swipe_03.wav','snd01-swipe_04.wav','snd01-swipe_05.wav','snd01-tap_01.wav','snd01-tap_02.wav','snd01-tap_03.wav','snd01-tap_04.wav','snd01-tap_05.wav','snd01-toggle_off.wav','snd01-toggle_on.wav','snd01-transition_down.wav','snd01-transition_up.wav','snd01-type_01.wav','snd01-type_02.wav','snd01-type_03.wav','snd01-type_04.wav','snd01-type_05.wav')
         $audioDir = Join-Path $checkout 'docs/audio'
-        $samples = @(Get-ChildItem -LiteralPath $audioDir -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in @('.mp3','.wav','.ogg') })
-        if ($samples.Count -gt 0) {
-            Write-Host "The package contains $($samples.Count) supplied sound samples whose redistribution rights are NOT verified." -ForegroundColor Yellow
-            $keep = Read-Host 'Type INCLUDE-AUDIO to publish them too, or press Enter to publish with synthesized sounds only'
-            if ($keep -cne 'INCLUDE-AUDIO') { $samples | Remove-Item -Force; Write-Host 'Sound samples left out of the upload.' }
+        $musicDir = Join-Path $checkout 'docs/music'
+        $mediaExt = @('.mp3','.wav','.ogg','.m4a','.flac')
+        $approved = @()
+        foreach ($sample in @(Get-ChildItem -LiteralPath $audioDir -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in $mediaExt })) {
+            if ($sample.Name -in $approvedSnd) { $approved += ('docs/audio/' + $sample.Name) } else { Remove-Item -LiteralPath $sample.FullName -Force }
+        }
+        foreach ($sample in @(Get-ChildItem -LiteralPath $musicDir -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in $mediaExt })) {
+            if ($sample.Name -eq 'noncannon-clair-de-lune.mp3') { $approved += ('docs/music/' + $sample.Name) } else { Remove-Item -LiteralPath $sample.FullName -Force }
         }
         Native $git (@('add','-A','--') + $paths)
         foreach ($p in $retired) { if (Native-Succeeds $git @('ls-files','--error-unmatch','--',$p)) { Native $git @('add','-u','--',$p) } }
-        if ($keep -ceq 'INCLUDE-AUDIO' -and $samples.Count -gt 0) {
-            foreach ($sample in $samples) { Native $git @('add','-f','--',('docs/audio/' + $sample.Name)) }
-        }
+        foreach ($sample in $approved) { Native $git @('add','-f','--',$sample) }
         & $git diff --cached --quiet
         if ($LASTEXITCODE -eq 1) {
             $email = "$($who.id)+$($who.login)@users.noreply.github.com"

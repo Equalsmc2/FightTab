@@ -45,8 +45,8 @@ test('local feedback validation, persistence, and bounds',()=>{
 });
 test('Kinetic Materialism layout: spheres are spread in height and depth and stay in reach',()=>{
  const T=FT.NonCannon.targets,{pf}=FT.NonCannon.layout;
- assert.equal(T.length,6);assert.deepEqual(T.map(t=>t.id),['updates','training','bots','track','online','feedback']);
- assert.ok(new Set(T.map(t=>t.y)).size>=5,'not a single row of equal heights');assert.ok(new Set(T.map(t=>t.z)).size===6,'every sphere at its own depth');
+ assert.equal(T.length,7);assert.deepEqual(T.map(t=>t.id),['updates','training','bots','track','online','feedback','credits']);
+ assert.ok(new Set(T.map(t=>t.y)).size>=5,'not a single row of equal heights');assert.ok(new Set(T.map(t=>t.z)).size===7,'every sphere at its own depth');
  for(const t of T){assert.ok(Math.abs(t.r-t.r/pf(t.z)*pf(t.z))<1e-9);assert.ok(t.x-56>=212,'approach space inside the room walls: '+t.id);assert.ok(t.x0===t.x-t.r&&t.y1===t.y+t.r);}
  for(let i=1;i<T.length;i++)assert.ok(T[i].x-T[i-1].x>T[i].r+T[i-1].r+40,'spheres never overlap');
 });
@@ -115,3 +115,23 @@ test('ripple packing retains latest live events for reduced-quality shader tier'
  assert.deepEqual(Array.from({length:8},(_,i)=>dst[i*4]),[15,14,13,12,11,10,9,8]);
  assert.ok(dst.slice(52).every(x=>x===0),'expired entries are cleared');
 });
+test('loose props wrap both ways with their original identity, momentum and rotation; sound is edge-only',()=>{
+ const G=setup(),w=G.world,s=G.hub,cues=[];FT.Audio.interfaceSound=(...a)=>cues.push(a);
+ try{const chair=w.addProp('chair',1012,-20,{vx:19,vy:-2,ang:.7,av:.11,owner:17});const ball=w.addProp('ball',196,-10,{vx:-8,vy:4});
+ assert.equal(FT.NonCannon.wrapProps(w,s),2);assert.equal(chair.x,208);assert.equal(ball.x,1000);assert.equal(chair.vx,19);assert.equal(chair.vy,-2);assert.equal(chair.ang,.7);assert.equal(chair.av,.11);assert.equal(chair.owner,17);assert.equal(w.props[0],chair);assert.deepEqual(cues,[['swipe',.58]]);
+ assert.equal(FT.NonCannon.wrapProps(w,s),0);assert.equal(cues.length,1);
+ }finally{close();}
+});
+test('actual world step loops a thrown chair and keeps it across character changes',()=>{
+ const G=setup(),w=G.world,f=G.local();try{const p=w.addProp('chair',1000,-40,{vx:17,vy:0,armed:10});w.step({0:0});FT.NonCannon.afterStep(w);assert.ok(p.x>=200&&p.x<230);assert.ok(p.vx>0);const old=f.char;f.x=1007;FT.NonCannon.afterStep(w);assert.notEqual(f.char,old);assert.equal(w.props[0],p);assert.equal(w.props.length,1);}finally{close();}
+});
+test('cushions follow wrapped props and free cushions wrap with velocity intact',()=>{
+ const G=setup(),w=G.world,s=G.hub;try{const p=w.addProp('chair',1008,-20);const c={x:1011,y:-22,prop:p.id,safeX:1011},free={x:194,y:-22,vx:-11,fall:true,safeX:194};w.cushions.push(c,free);FT.NonCannon.wrapProps(w,s);assert.equal(c.x,207);assert.equal(free.x,998);assert.equal(free.vx,-11);assert.equal(free.safeX,998);}finally{close();}
+});
+test('fighter seam produces one swipe; ordinary furniture survives while ability props reset',()=>{
+ const G=setup(),w=G.world,f=G.local(),s=G.hub,cues=[];FT.Audio.interfaceSound=(...a)=>cues.push(a);try{const chair=w.addProp('chair',700,0),kit=w.addProp('springboard',800,0,{kitOwner:f.id});f.x=1005;FT.NonCannon.cycleAtEdge(w,s,f);assert.deepEqual(w.props,[chair]);assert.deepEqual(cues,[['swipe',1]]);FT.NonCannon.cycleAtEdge(w,s,f);assert.equal(cues.length,1);assert.equal(f.x,201);s.gateway=true;s.connecting=true;const char=f.char;f.x=199;FT.NonCannon.cycleAtEdge(w,s,f);assert.equal(f.char,char);assert.equal(f.x,1003);assert.equal(cues.length,2);}finally{close();}
+});
+test('held ordinary chair travels with the fighter through the roster seam',()=>{
+ const G=setup(),w=G.world,f=G.local(),s=G.hub;try{f.x=1007;const p=w.addProp('chair',1027,-12,{carrier:f.id,cdx:20,cdy:-12,carryFor:f.id});f.carry={type:'prop',id:p.id,mass:p.mass};FT.NonCannon.cycleAtEdge(w,s,f);assert.equal(f.x,203);assert.equal(p.x,223);assert.equal(p.carrier,f.id);assert.equal(f.carry.id,p.id);assert.equal(w.props[0],p);assert.equal(FT.NonCannon.wrapProps(w,s),0);}finally{close();}
+});
+test('Credits sphere opens the native credits screen without exiting the lobby',async()=>{const G=setup('canary'),f=G.local(),w=G.world,t=FT.NonCannon.targets.find(t=>t.id==='credits');let seen;FT.UI.show=n=>{seen=n;};try{Object.assign(f,{x:t.x-56,y:0,face:1,grounded:true});for(let i=0;i<80;i++){w.step({0:i===0?B.light:0});FT.NonCannon.afterStep(w);}await new Promise(r=>setTimeout(r,10));assert.equal(seen,'ncCredits');assert.equal(G.hub.noncannon,true);assert.equal(G.hubOverlay,true);}finally{close();}});

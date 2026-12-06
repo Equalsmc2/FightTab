@@ -1,3 +1,14 @@
+# 1.58.0 — Non-Cannon Touch (reconstructed checkpoint)
+
+- Independent reconstruction from 1.57.0; interrupted Work mode workspace was inaccessible. See TOUCH_RECOVERY.md for features, rights, verification and limitations. Preserve original 1.57.0 archive.
+
+# 1.57.0 — Non-Cannon Loop
+
+- Share test pages now expose exactly one Open Graph image and matching Twitter image; `summary_large_image` is a layout hint, not a guarantee. Removed redundant description, kept FightTab title for accessibility. GIF and PNG have distinct URLs; video remains experimental. V2 crops the procedural animation to 320 square (orb diameter ~266 px), 144 frames, 6 seconds, transparent GIFs under 2 MB, no clipping; v1 metadata corrected for existing links. Homepage retains static preview. Room share route now uses warm v2 GIF, preserving query/hash. Use fresh `/share/orb-gif-v2.html` and `/share/orb-png-v2.html` to check actual previews. Discord may still choose a thumbnail or not animate. No image generation.
+- Non-Cannon only: loose props and free cushions wrap modulo the 804-unit room width after each simulation tick, preserving overshoot and momentum. Attached cushions follow their prop. Ordinary furniture and held furniture survive fighter cycling; character-specific ability objects and duplicated sticky-note copies reset as before. Menu targets and deployed anchored nets remain fixed. Seam rendering clips prop sprites and draws a presentation-only opposite-edge counterpart. Physics is not fully toroidal: contact across the seam remains local to each side until a body wraps, split stacks may detach. Existing shared lobby uses replicated visual props rather than authoritative shared physics. Network edition and match physics unchanged.
+- Each local fighter wrap and prop-wrap batch emits the existing SND01 swipe cue (quieter for objects), using normal SFX volume/mute and sample rate limiting. Simultaneous crossings can coalesce; no repeated cue at rest.
+- Verified 542/542 Node tests, all GIF frames decoded, alpha bounds, loop duration, single image metadata and preserved invite query/hash. Firebase config byte-for-byte unchanged. Live Discord/iMessage/Google Messages previews, audio audition, browser rendering, multiplayer and hardware FPS not verified. No deployment.
+
 # FightTab 1.56.0 — Non-Cannon Living Orb
 
 - Added reproducible transparent 6-second GIF loops (cool general and warm room) plus matching PNG and experimental silent dark-background MP4. The public root keeps its proven static preview; separate static metadata test pages navigate immediately to the game with query/hash intact. Public GitHub Pages room copy links now use the warm share route; LAN/other hosts retain original route. Corrected Firebase config byte-for-byte unchanged, network edition remains 1.54.0. No extra menus, AI-generated art, or gameplay changes.

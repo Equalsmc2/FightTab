@@ -2562,5 +2562,5 @@
     f.room = w.roomAt(f.x, f.y - 30);
     f.woodFall=null;f.woodFastFallUsed=false;f.woodMotionKind=null;f.woodMotionAge=0;
   }
-  FT.Fighter = { setState, syncCarried, thrownContact, canPickupProp, input, update, land, wall, resolveHits, resolveStops, updateNets, catchLaunched, propHit, ledBlastHit, cushionHit, impactDamage, inHitstun, height, dropCarry, ko, respawn, hitRect, activeBoxes, hurtBoxes, alive, stand, startAttack, applyHit };
+  FT.Fighter = { setState, syncCarried, thrownContact, canPickupProp, pickupReachable, input, update, land, wall, resolveHits, resolveStops, updateNets, catchLaunched, propHit, ledBlastHit, cushionHit, impactDamage, inHitstun, height, dropCarry, ko, respawn, hitRect, activeBoxes, hurtBoxes, alive, stand, startAttack, applyHit };
 })(globalThis);

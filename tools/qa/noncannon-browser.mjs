@@ -1,6 +1,6 @@
 // Real-browser test of the Non-Cannon lobby (Kinetic Materialism environment).
 // Run with Node 22+ and a local Chromium:  node tools/qa/noncannon-browser.mjs   (CHROME_PATH picks the browser)
-// It plays the real game in a temporary copy: real keyboard strikes for all three characters on all six spheres,
+// It plays the real game in a temporary copy: real keyboard strikes for all three characters on all seven spheres,
 // walk-throughs, one-transition-per-strike, release notes, local recommendations, environment start/stop when
 // leaving and re-entering the lobby, and the Canvas 2D fallback (?ncgl=0). Nothing is sent online.
 import assert from 'node:assert/strict';
@@ -53,11 +53,11 @@ try{
   // Count every transition the lobby can start, to prove one strike gives exactly one.
   await js(`(()=>{const G=FT.Game;window.__nc=[];for(const k of ['startPractice','startTrack','toClassicMenu']){const o=G[k].bind(G);G[k]=(...a)=>{__nc.push(k);return o(...a);};}
     const show=FT.UI.show.bind(FT.UI);FT.UI.show=(n,o)=>{if(n)__nc.push('ui:'+n);return show(n,o);};return true;})()`);
-  // Walking, back and forth across all six spheres, never activates.
+  // Walking, back and forth across all seven spheres, never activates.
   await key('d','keyDown');await delay(1800);await key('d','keyUp');await key('a','keyDown');await delay(1800);await key('a','keyUp');
   assert.deepEqual(await js('[FT.Game.hub.pending,__nc.length]'),[null,0],'walking through spheres activates nothing');
   // Online stays in the running scene and changes attack targets.
-  const expect={training:['startPractice'],track:['startTrack'],online:[],bots:['ui:setup'],updates:['ui:ncUpdates'],feedback:['ui:ncFeedback']};
+  const expect={training:['startPractice'],track:['startTrack'],online:[],bots:['ui:setup'],updates:['ui:ncUpdates'],feedback:['ui:ncFeedback'],credits:['ui:ncCredits']};
   for(const char of ['canary','dummy','janny']){
     for(const id of Object.keys(expect)){
       await js(`(()=>{FT.Game.settings.char='${char}';FT.NonCannon.enter();window.__nc.length=0;const t=FT.NonCannon.targets.find(t=>t.id==='${id}'),f=FT.Game.local();Object.assign(f,{x:t.x-56,face:1,vx:0});return true;})()`);
@@ -96,7 +96,7 @@ try{
   await delay(300);await press('j');await until(()=>js("__nc.includes('ui:ncUpdates')"),'fallback strike');
   notes.push('fallback (?ncgl=0) lobby strike works');
   assert.deepEqual(errors,[],'no uncaught page errors');
-  console.log('PASS: Non-Cannon real browser — '+notes.join('; ')+'; walk-through never activates; 3 characters x 6 spheres by real J strikes, one transition each; environment stops outside the lobby and restarts on return; release notes listed; local recommendation saved; no page errors.');
+  console.log('PASS: Non-Cannon real browser — '+notes.join('; ')+'; walk-through never activates; 3 characters x 7 spheres by real J strikes, one transition each; environment stops outside the lobby and restarts on return; release notes listed; local recommendation saved; no page errors.');
 }catch(e){console.error('FAIL:',e.message,errors.length?'\nPage errors: '+errors.join('\n'):'');process.exitCode=1;}
 finally{try{socket?.close();}catch(e){}for(const c of children)try{c.kill();}catch(e){}await delay(200);await rm(temp,{recursive:true,force:true}).catch(()=>{});}
 function FT_char(c){return c;}

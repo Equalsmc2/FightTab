@@ -24,19 +24,21 @@ test('room invitation query and network edition preserved; no share redirect or 
   assert.doesNotMatch(html,/<meta[^>]+http-equiv="refresh"|<link[^>]+rel="canonical"/i);
   const util = fs.readFileSync(path.join(docs,'js/util.js'),'utf8');
   assert.match(util,/FT\.edition = "fighttab-1\.54\.0-noncannon-gateway"/);
-  assert.match(util,/FT\.version = "1\.56\.0-noncannon-living-orb"/);
+  assert.match(util,/FT\.version = "1\.58\.0-rebuilt"/);
   const main = fs.readFileSync(path.join(docs,'js/main.js'),'utf8');
   assert.match(main,/connectGateway\('join',q\.get\('room'\)\)/);
 });
 const vm = require('node:vm');
 test('living orb routes expose static metadata and preserve all invite parameters',()=>{
-  for(const [name,ext,kind] of [['orb-png-v1','png','play'],['orb-gif-v1','gif','play'],['orb-video-v1','png','play'],['room-orb-v1','gif','room']]){
+  for(const [name,ext,kind] of [['orb-png-v2','png','play'],['orb-gif-v2','gif','play'],['orb-video-v2','png','play'],['room-orb-v2','gif','room']]){
     const page=fs.readFileSync(path.join(docs,'share',name+'.html'),'utf8');
     const media=page.match(/<meta property="og:image" content="([^"]+)"/)[1];
-    assert.equal(media,`https://equalsmc2.github.io/FightTab/share/living-orb-${kind}-v1.${ext}`);
+    assert.equal(media,`https://equalsmc2.github.io/FightTab/share/living-orb-${kind}-v2.${ext}`);
     assert.ok(fs.existsSync(path.join(docs,'share',new URL(media).pathname.split('/').pop())));
-    if(ext==='gif')assert.match(page,/og:image:type" content="image\/png"/);
-    if(name==='orb-video-v1')assert.match(page,/og:video" content="https:\/\/equalsmc2.github.io\/FightTab\/share\/living-orb-play-v1.mp4"/);
+    assert.equal((page.match(/property="og:image"/g)||[]).length,1);
+    assert.match(page,/content="summary_large_image"/);
+    if(ext==='gif')assert.match(page,/og:image:type" content="image\/gif"/);
+    if(name==='orb-video-v2')assert.match(page,/og:video" content="https:\/\/equalsmc2.github.io\/FightTab\/share\/living-orb-play-v2.mp4"/);
     assert.doesNotMatch(page,/<meta[^>]+http-equiv="refresh"|<link[^>]+rel="canonical"|property="og:url"/i);
     const src=page.match(/<script>(.*?)<\/script>/s)[1];let dest;
     const href=`https://equalsmc2.github.io/FightTab/share/${name}.html?room=ABCD2345EFGH&lan=1#test`;
@@ -48,8 +50,8 @@ test('public room copy uses warm share page; LAN and non-Pages routes stay uncha
   const ui=fs.readFileSync(path.join(docs,'js/ui.js'),'utf8');
   const code=ui.match(/if \(!net\.lan && location\.origin === "https:\/\/equalsmc2\.github\.io"[^\n]+\n\s*const url = base[^\n]+/)[0];
   for(const [href,lan,expected] of [
-    ['https://equalsmc2.github.io/FightTab/',false,'https://equalsmc2.github.io/FightTab/share/room-orb-v1.html?room=ABCD2345EFGH'],
-    ['https://equalsmc2.github.io/FightTab/index.html',false,'https://equalsmc2.github.io/FightTab/share/room-orb-v1.html?room=ABCD2345EFGH'],
+    ['https://equalsmc2.github.io/FightTab/',false,'https://equalsmc2.github.io/FightTab/share/room-orb-v2.html?room=ABCD2345EFGH'],
+    ['https://equalsmc2.github.io/FightTab/index.html',false,'https://equalsmc2.github.io/FightTab/share/room-orb-v2.html?room=ABCD2345EFGH'],
     ['http://localhost:8765/',true,'http://localhost:8765/?room=ABCD2345EFGH&lan=1'],
     ['http://localhost:8765/',false,'http://localhost:8765/?room=ABCD2345EFGH']]){
     const location=new URL(href);const url=vm.runInNewContext(code+'\nurl',{URL,location,base:location.origin+location.pathname,net:{lan,room:{code:'ABCD2345EFGH'}}});assert.equal(url,expected);
@@ -57,8 +59,8 @@ test('public room copy uses warm share page; LAN and non-Pages routes stay uncha
 });
 test('animated share assets are square GIFs and small silent-video candidate exists',()=>{
   for(const kind of ['play','room']){
-    const p=path.join(docs,'share',`living-orb-${kind}-v1.gif`),buf=fs.readFileSync(p);
-    assert.equal(buf.subarray(0,6).toString(),'GIF89a');assert.equal(buf.readUInt16LE(6),512);assert.equal(buf.readUInt16LE(8),512);assert.ok(buf.length<2000000);assert.ok(buf.includes(Buffer.from('NETSCAPE2.0')));
+    const p=path.join(docs,'share',`living-orb-${kind}-v2.gif`),buf=fs.readFileSync(p);
+    assert.equal(buf.subarray(0,6).toString(),'GIF89a');assert.equal(buf.readUInt16LE(6),320);assert.equal(buf.readUInt16LE(8),320);assert.ok(buf.length<2000000);assert.ok(buf.includes(Buffer.from('NETSCAPE2.0')));
   }
-  const mp4=fs.readFileSync(path.join(docs,'share','living-orb-play-v1.mp4'));assert.equal(mp4.subarray(4,8).toString(),'ftyp');
+  const mp4=fs.readFileSync(path.join(docs,'share','living-orb-play-v2.mp4'));assert.equal(mp4.subarray(4,8).toString(),'ftyp');
 });

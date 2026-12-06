@@ -34,13 +34,13 @@
     apply();
     return ac;
   }
-  function apply() { if (!ac) return; master.gain.value = S.mute ? 0 : 1; sfxBus.gain.value = S.sfx * MIX.sfx; musBus.gain.value = S.music * 0.5 * MIX.music; if(yoTrack && !yoRouted) applyDirectTrack(); }
-  function unlock(event) { init(); started = true; if (!ac) return Promise.resolve(false); if (S.samples) loadSamples(); prepareYOmotionTrack(); if(event?.isTrusted) { yoRetryAt=0; if(!yoPrimed || !yoFullPrimed || yoLevel>0) playYOmotionTrack(true); } else if(yoLevel>0) playYOmotionTrack();
+  function apply() { applyLobbyVolume(); if (!ac) return; master.gain.value = S.mute ? 0 : 1; sfxBus.gain.value = S.sfx * MIX.sfx; musBus.gain.value = S.music * 0.5 * MIX.music; if(yoTrack && !yoRouted) applyDirectTrack(); }
+  function unlock(event) { init(); started = true; if(mode==='noncannon')startLobby(); if (!ac) return Promise.resolve(false); if (S.samples) loadSamples(); prepareYOmotionTrack(); if(event?.isTrusted) { yoRetryAt=0; if(!yoPrimed || !yoFullPrimed || yoLevel>0) playYOmotionTrack(true); } else if(yoLevel>0) playYOmotionTrack();
     if(ac.state!=="running")return ac.resume().then(()=>{apply();return ac.state==="running";}).catch(()=>false);
     apply();return Promise.resolve(true);
   }
-  ["pointerdown", "click", "keydown", "touchstart"].forEach(e => g.addEventListener(e, unlock, { passive: true, capture:true }));
-  g.document?.addEventListener("visibilitychange",()=>{if(!g.document.hidden&&started)unlock();else { fadeYOmotion(); stopArticulation(); }});
+  ["pointerdown", "click", "keydown", "touchstart", "touchend"].forEach(e => g.addEventListener(e, unlock, { passive: true, capture:true }));
+  g.document?.addEventListener("visibilitychange",()=>{if(!g.document.hidden&&started)unlock();else { stopLobby(); fadeYOmotion(); stopArticulation(); }});
 
   // --- primitives
   function env(gain, t, a, d, peak) { gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(peak, t + a); gain.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
@@ -490,8 +490,19 @@
   function fadeYOmotion() { setYOmotionLevel(0); }
   const CH = [[57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65], [52, 55, 59, 62]]; // Am7 Fmaj7 G7sus Em7 (as MIDI)
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  // Non-Cannon owns its own licensed HTML media track; no generative score or speed music overlaps.
+  let lobbyTrack=null,lobbyPending=false,lobbyToken=0,lobbyFade=0;
+  function applyLobbyVolume(){if(lobbyTrack){lobbyTrack.muted=S.mute;lobbyTrack.volume=Math.max(0,Math.min(1,S.music*MIX.music*.65*lobbyFade));}}
+  function startLobby(){if(mode!=='noncannon'||!started||g.document?.hidden||typeof g.Audio!=='function')return;
+    if(!lobbyTrack){lobbyTrack=new g.Audio(new URL('music/noncannon-clair-de-lune.mp3',g.document.baseURI).href);lobbyTrack.loop=true;lobbyTrack.preload='auto';lobbyTrack.volume=0;}
+    if(lobbyPending||!lobbyTrack.paused)return;
+    const token=++lobbyToken;lobbyPending=true;lobbyFade=0;applyLobbyVolume();
+    Promise.resolve(lobbyTrack.play()).then(()=>{if(token!==lobbyToken||mode!=='noncannon'){if(mode!=='noncannon'||g.document?.hidden)lobbyTrack.pause();return;}lobbyPending=false;}).catch(()=>{if(token===lobbyToken)lobbyPending=false;});
+  }
+  function stopLobby(){++lobbyToken;lobbyPending=false;lobbyFade=0;if(lobbyTrack){lobbyTrack.pause();applyLobbyVolume();}}
   function schedule() {
     if (!ac || ac.state!=="running" || mode === "off") return;
+    if(mode==='noncannon'){if(lobbyTrack&&!lobbyTrack.paused){lobbyFade=Math.min(1,lobbyFade+.065);applyLobbyVolume();}return;}
     serviceYOmotionTrack();
     if(scoreSuppressed){nextT=ac.currentTime+.05;return;}
     // Never try to synthesize every missed note after a stalled or sleeping tab.
@@ -523,7 +534,8 @@
   }
   function music(m) {
     if (!init()) return;
-    if (m === mode) return; fadeYOmotion(); stopYOmotionTrack(); mode = m; step = 0; nextT = ac.currentTime + 0.05;
+    if (m === mode) return; stopLobby(); fadeYOmotion(); stopYOmotionTrack(); mode = m; step = 0; nextT = ac.currentTime + 0.05;
+    suppressScore(m==='noncannon');if(m==='noncannon')startLobby();
     clearInterval(musTimer); if (m !== "off") musTimer = setInterval(schedule, 60);
   }
   function duck(on) {

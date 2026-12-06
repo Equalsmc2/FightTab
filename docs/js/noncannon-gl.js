@@ -10,7 +10,7 @@
 (function (g) {
   "use strict";
   const FT = g.FT = g.FT || {};
-  const WAVES = 16, ORBS = 6;
+  const WAVES = 16, ORBS = 7;
   const VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}";
   const FS = `
 #ifdef LOW
@@ -320,7 +320,7 @@ void main(){
     }
     lastNow = now;
   }
-  /* s: { W,H (2D canvas px), cam {cx,oy,hy,S,F}, parallax, time, motion, orbs[6] sorted far→near with
+  /* s: { W,H (2D canvas px), cam {cx,oy,hy,S,F}, parallax, time, motion, orbs[7] sorted far→near with
      {sx,sy,r,z,sqx,sqy,glow,wob,wx,fy,id,ca,cb}, waves[16] {x,z,age,amp}, shock {x,y,age,amp}, flood [r,g,b,a],
      charCanvas, charRect {x,y,w,h} (2D px), fighter {x,y,on}, idle } */
   // Pack active events newest-first, keeping the latest eight on LOW instead of whichever
@@ -358,7 +358,7 @@ void main(){
     gl.uniform4f(U.uCam2, c.F, s.parallax * k, s.time, s.motion);
     packWaves(s.waves, wv);
     for (let i = 0; i < ORBS; i++) {
-      const o = s.orbs[i], j = i * 4;
+      const o = s.orbs[i] || {sx:-100000,sy:-100000,r:1,z:0,sqx:1,sqy:1,glow:0,wob:0,wx:-100000,fy:-100000,id:i,ca:[0,0,0],cb:[0,0,0]}, j = i * 4;
       ob[j] = o.sx * k; ob[j + 1] = o.sy * k; ob[j + 2] = o.r * k; ob[j + 3] = o.z;
       od[j] = o.sqx; od[j + 1] = o.sqy; od[j + 2] = o.glow; od[j + 3] = o.wob;
       of[j] = o.wx; of[j + 1] = o.z; of[j + 2] = o.fy * k; of[j + 3] = o.id;

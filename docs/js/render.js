@@ -47,7 +47,7 @@
       return { x, y:0, w:Math.round(W*(i+1))-x, h:this.cv.height };
     }
     resize() {
-      const dpr = Math.min(2, g.devicePixelRatio || 1);
+      const dpr = Math.min(FT.Mobile?.settings.enabled && FT.Mobile?.settings.lowRes ? 1 : 2, g.devicePixelRatio || 1);
       const W = this.cv.clientWidth || g.innerWidth, H = this.cv.clientHeight || g.innerHeight;
       if (this.cv.width !== Math.round(W * dpr) || this.cv.height !== Math.round(H * dpr)) { this.cv.width = Math.round(W * dpr); this.cv.height = Math.round(H * dpr); }
       const vp = this.vpRect();

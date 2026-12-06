@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'docs/share'
-S=512; R=132; N=144; FPS=24
+S=320; R=132; N=144; FPS=24
 rows=re.findall(r"\{id:'([^']+)'.*?a:'#([0-9a-fA-F]{6})',b:'#([0-9a-fA-F]{6})'",(ROOT/'docs/js/noncannon.js').read_text())
 v=(np.arange(S,dtype=np.float32)+.5-S/2)/R
 X,Y=np.meshgrid(v,v)
@@ -38,7 +38,7 @@ def frame(i, kind):
     return rgba
 
 def render(kind):
-    stem=OUT/f'living-orb-{kind}-v1'
+    stem=OUT/f'living-orb-{kind}-v2'
     still=frame(0,kind);Image.fromarray(still).save(str(stem)+'.png',optimize=True)
     # A single global palette prevents frame-to-frame palette flicker. Reserve 255 for alpha.
     samples=[]

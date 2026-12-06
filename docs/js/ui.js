@@ -20,6 +20,7 @@
   UI.show = function (name, opts = {}) {
     UI.current = name; UI.opts = opts;
     FT.Input.active = !name || name === "tools";
+    FT.Mobile?.sync();
     if (!name) { root.innerHTML = ""; root.className = ""; return; }
     root.className = "on screen-" + name;
     root.innerHTML = (SCREENS[name] || (() => ""))(opts);
@@ -44,6 +45,7 @@
     ncJoin: () => `<div class="panel nc-panel nc-entry"><div class="nc-eyebrow">NON-CANNON / JOIN</div><label for="nc-code">Room invitation code</label><input autofocus id="nc-code" maxlength="40" autocomplete="off" placeholder="XXXX-XXXX-XXXX"><div class="row"><button class="btn go" data-act="ncJoin">Join room</button><button class="btn ghost" data-act="back">Cancel</button></div><p class="sub" id="ostatus" role="status"></p></div>`,
     ncInvite: () => {const n=G.net;if(!n)return '';const code=FTNet.display(n.room.code||'');return `<div class="panel nc-panel nc-entry"><div class="nc-eyebrow">NON-CANNON / INVITE</div><label>Room code</label><div class="nc-room-code">${esc(code)}</div><p class="sub">${n.room.locked?'This room is sealed for the current group.':'Share this code or copy the invitation link.'}</p><div class="row"><button class="btn go" data-act="copy" ${n.room.locked?'disabled':''}>Copy invite link</button><button class="btn ghost" data-act="back">Return</button></div><p id="ostatus" class="sub" role="status"></p><div class="nc-invite-roster">${(n.room.slots||[]).map(k=>{const p=G.ncProfile(k);return `<div>${esc(p?.name||'Connecting…')} <small>${G.ncIsReady(k)?'Ready':'Not ready'}</small></div>`;}).join('')}</div></div>`;},
     ncIdentity: () => `<div class="panel nc-panel nc-entry"><div class="nc-eyebrow">NON-CANNON / IDENTITY</div><label for="nc-name">Player name</label><input autofocus id="nc-name" maxlength="14" autocomplete="nickname" value="${esc(G.settings.name||'Player')}"><label class="nc-network"><input type="checkbox" id="nc-lan" ${G.hub?.lan?'checked':''}> Use LAN instead of online</label><div class="row"><button class="btn go" data-act="ncIdentity">Keep</button><button class="btn ghost" data-act="back">Cancel</button></div></div>`,
+    ncCredits: () => `<div class="panel nc-panel nc-credits"><div class="nc-eyebrow">NON-CANNON / ACKNOWLEDGEMENTS</div><h1>Credits</h1><div class="nc-note-list"><section><h3>Clair de Lune (Chill-Hop)</h3><p>FSM Team, &lt; e s c p &gt; &amp; Claude Debussy</p><p class="sub">Lobby music · original MP3, looped in game; playback volume adjusted.</p><p><a href="https://www.free-stock-music.com/fsm-team-escp-debussy-clair-de-lune-chill-hop.html" target="_blank" rel="noopener noreferrer">Track source</a> · <a href="https://www.escp.space" target="_blank" rel="noopener noreferrer">Artist</a> · <a href="https://escp-music.bandcamp.com" target="_blank" rel="noopener noreferrer">Bandcamp</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p></section><section><h3>SND01 — sine</h3><p>Yasuhiro Tsuchiya / SND</p><p class="sub">Interaction sound design · selected original samples integrated into the game.</p><a href="https://snd.dev/" target="_blank" rel="noopener noreferrer">SND · source and terms</a></section></div><button class="btn" data-act="back">Return to lobby</button></div>`,
     ncUpdates: () => `<div class="panel nc-panel"><div class="nc-eyebrow">NON-CANNON / RELEASE NOTES</div><h1>What's new</h1><p class="sub">${esc(FT.ReleaseNotes?.version||FT.edition)}</p><div class="nc-note-list">${(FT.ReleaseNotes?.entries||[]).map(e=>`<section><h3>${esc(e.title)}</h3>${e.date?`<small>${esc(e.date.slice(0,10))}</small>`:''}<ul>${(e.items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')||'<p>No published changes yet.</p>'}</div><p class="sub">Interface sound design: SND01 “sine” — Yasuhiro Tsuchiya / <a href="https://snd.dev/" target="_blank" rel="noopener noreferrer">SND</a>.</p><button class="btn" data-act="back">Return to lobby</button></div>`,
     ncFeedback: () => `<div class="panel nc-panel"><div class="nc-eyebrow">NON-CANNON / IDEAS</div><h1>Help shape FightTab</h1><p class="sub">Suggestions, bugs, or things you'd like to see. Please don't include personal information.</p><label for="nc-feedback">Your recommendation</label><textarea id="nc-feedback" maxlength="2000" rows="5" placeholder="Tell me what you're thinking…"></textarea><p class="sub" id="nc-feedback-status" role="status">Online sends to the developer's inbox once the project owner has configured it.</p><div class="row"><button class="btn go" data-act="ncSend">Send online</button><button class="btn sm" data-act="ncLocal">Save on this browser only</button></div><button class="btn ghost" data-act="back">Return to lobby</button></div>`,
     menu: () => `
@@ -161,6 +163,7 @@
           <label class="chk"><input type="checkbox" data-set="flashes" ${s.flashes ? "checked" : ""}> Impact flashes</label>
           <label class="chk"><input type="checkbox" data-set="intense" ${s.intense ? "checked" : ""}> Intense effects (impact frames)</label>
           <label class="chk"><input type="checkbox" data-set="supernatural" ${s.supernatural !== false ? "checked" : ""}> Supernatural scene distortion</label>
+          <label class="chk"><input type="checkbox" data-set="touch.enabled" ${FT.Mobile?.settings.enabled ? "checked" : ""}> Touch controls</label>
           <label>Frame rate <select data-set="renderCap"><option value="display" ${s.renderCap!=="30" ? "selected" : ""}>Display refresh (default)</option><option value="30" ${s.renderCap==="30" ? "selected" : ""}>30 FPS · battery / performance</option></select></label>
           <p class="note">30 FPS limits drawing only. Combat and controls remain at the same 60 Hz simulation rate.</p>
           <label class="chk"><input type="checkbox" data-set="showFPS" ${s.showFPS !== false ? "checked" : ""}> Show frame rate (FPS)</label>
@@ -361,7 +364,7 @@
         let base = location.origin + location.pathname;
         if (net.lan) { try { const info = await (await fetch("/_fighttab/info")).json(); if (info.inviteBase) base = info.inviteBase.replace(/\?lan=1$/, ""); } catch (_) {} }
         // Public Pages invites use the warm animated share card; LAN and other hosts retain the original route.
-        if (!net.lan && location.origin === "https://equalsmc2.github.io" && /^\/FightTab\/(?:index\.html)?$/.test(location.pathname)) base = new URL("share/room-orb-v1.html", base).href;
+        if (!net.lan && location.origin === "https://equalsmc2.github.io" && /^\/FightTab\/(?:index\.html)?$/.test(location.pathname)) base = new URL("share/room-orb-v2.html", base).href;
         const url = base + "?room=" + net.room.code + (net.lan ? "&lan=1" : "");
         try { await navigator.clipboard.writeText(url); status("Invite link copied.");FT.Audio.interfaceSound("select"); } catch (_) { status(url);FT.Audio.interfaceSound("notice"); }
         break;
@@ -383,6 +386,7 @@
   }
   function setting(el) {
     const k = el.dataset.set, v = el.type === "checkbox" ? el.checked : el.value;
+    if(k.startsWith("touch.")){FT.Mobile?.set(k.slice(6),v);return;}
     if(k==="track.char"){G.startTrack({char:v,school:G.world.fighters[0].team});return;}
     if (k.startsWith("audio.")) { FT.Audio.set(k.slice(6), el.type === "range" ? +v : v); return; }
     if (k.startsWith("net.")) {
