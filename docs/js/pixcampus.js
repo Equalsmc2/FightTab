@@ -1117,5 +1117,5 @@
   // Drop every baked layer (used when the active campus definition is swapped).
   function flush() { for (const c of [cache, facades, grounds, solidCache, spriteCache]) for (const k of [...c.keys()]) evict(c, k); }
   function evictRoom(id) { if (cache.has(id)) evict(cache, id); if (grounds.has(id)) evict(grounds, id); }
-  FT.PixCampus = { flush, evictRoom, trimCaches, cacheStats, groundSection, STAIR_STYLES, bakeRoom, bakeFacade, drawBackdrop, solidArt, drawDoor, drawDoorSign, drawBreakable, drawLadder, drawLift, drawSwitch, drawSpill, drawBannerFlag, propSprite, LOOK, X };
+  FT.PixCampus = { crest, flush, evictRoom, trimCaches, cacheStats, groundSection, STAIR_STYLES, bakeRoom, bakeFacade, drawBackdrop, solidArt, drawDoor, drawDoorSign, drawBreakable, drawLadder, drawLift, drawSwitch, drawSpill, drawBannerFlag, propSprite, LOOK, X };
 })(globalThis);

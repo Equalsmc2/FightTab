@@ -40,7 +40,9 @@
     FT.UI.init(Game);
     // invite links open the online/LAN join screen directly
     const q = new URLSearchParams(location.search);
-    if (q.get("room")) FT.UI.show("online", { join: q.get("room"), lan: q.get("lan") === "1" });
+    if (q.get("room")&&!q.has('classic')&&!q.has('schoolhub')&&FT.NonCannon) { FT.NonCannon.enter();FT.NonCannon.setGateway(true,{lan:q.get('lan')==='1'});FT.UI.connectGateway('join',q.get('room')); }
+    else if (q.get("room")) FT.UI.show("online", { join: q.get("room"), lan: q.get("lan") === "1" });
+    else if (q.get("lan") === "1"&&!q.has("classic")&&!q.has("schoolhub")&&FT.NonCannon) {FT.NonCannon.enter();FT.NonCannon.setGateway(true,{lan:true});}
     else if (q.get("lan") === "1") FT.UI.show("online", { lan: true });
     else if (q.has("track")) Game.startTrack();
     else if (!q.has("classic") && FT.Hub) { try { FT.Hub.enter({ boot: true }); } catch (e) { console.error("Hub failed; falling back to the classic menu", e); Game.hub = null; FT.CampusSet.use("match"); Game.toClassicMenu(); } }
@@ -186,6 +188,7 @@
     if (FT.Input.sys("pause")) {
       if (Game.mapOpen) Game.mapOpen = false;
       else if (Game.results) {}
+      else if (Game.hub?.gateway&&!Game.hubOverlay&&!Game.paused) {FT.NonCannon.setGateway(false);}
       else if (!Game.net || Game.hub) { if(Game.hubOverlay){Game.hubOverlay=false;Game.paused=false;FT.UI.clearStack();FT.UI.show(null);}else {Game.paused = !Game.paused; FT.UI.show(Game.paused ? "pause" : null);} }
       else FT.UI.show(FT.UI.current === "pause" ? null : "pause");
     }
@@ -530,10 +533,10 @@
     Game.endNet();
     const net = Game.net = { host: true, lan, profile, slots: {}, ready: {}, inputs: {}, cfg: { size: 3, fill: true, diff: "normal", idleOnLeave: true }, sendT: 0 };
     net.room = new FTNet.Room(lan, {
-      lobby: slots => { net.slotsList = slots; cb.lobby(); },
-      message: (slot, m) => hostMessage(slot, m, cb),
-      error: msg => cb.error(msg), status: s => cb.status(s),
-      left: slot => { delete net.slots[slot]; delete net.ready[slot]; if(net.ncPoses)delete net.ncPoses[slot];hostLeft(slot); lobbyBroadcast();cb.lobby(); }
+      lobby: slots => { if(Game.net!==net)return;net.slotsList = slots; cb.lobby(); },
+      message: (slot, m) => {if(Game.net===net)hostMessage(slot,m,cb);},
+      error: msg => {if(Game.net===net)cb.error(msg);}, status: s => {if(Game.net===net)cb.status(s);},
+      left: slot => { if(Game.net!==net)return;delete net.slots[slot]; delete net.ready[slot]; if(net.ncPoses)delete net.ncPoses[slot];hostLeft(slot); lobbyBroadcast();cb.lobby(); }
     }, profile);
     net.room.fighters[0] = profile; conditioner(net.room);
     await net.room.host();
@@ -703,9 +706,9 @@
     Game.endNet();
     const net = Game.net = { host: false, lan, profile, seq: 0, hist: [], snaps: [], lastHeld: 0 };
     net.room = new FTNet.Room(lan, {
-      lobby: slots => { net.slotsList = slots; cb.lobby(); },
-      message: (slot, m) => guestMessage(m, cb),
-      error: msg => cb.error(msg), status: s => cb.status(s), left: () => {}
+      lobby: slots => { if(Game.net!==net)return;net.slotsList = slots; cb.lobby(); },
+      message: (slot, m) => {if(Game.net===net)guestMessage(m,cb);},
+      error: msg => {if(Game.net===net)cb.error(msg);}, status: s => {if(Game.net===net)cb.status(s);}, left: () => {}
     }, profile);
     conditioner(net.room);
     await net.room.join(code);

@@ -11,7 +11,8 @@
     G = game; root = document.getElementById("ui");
     root.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b && !b.disabled) { const a=b.dataset.act;if (!["ncSend","ncLocal","ready","hostStart","testAudio","copy","host","join"].includes(a)) FT.Audio.interfaceSound(a==="back"||a==="resume"||a==="leave"||a==="quit"?"back":a==="school"?"select":a.startsWith("go")?"enter":"button"); act(a, b); } });
     root.addEventListener("change", e => { const b = e.target.closest("[data-set]"); if (b) { setting(b);if(b.type!=="range"&&b.dataset.set!=="audio.mute"&&b.dataset.set!=="audio.samples")FT.Audio.interfaceSound(b.type==="checkbox"?(b.checked?"on":"off"):"select"); } });
-    root.addEventListener("input", e => { const b = e.target.closest("[data-set]"); if (b && b.type === "range") setting(b);else if(e.target.id==="nc-feedback"&&e.inputType==="insertText")FT.Audio.interfaceSound("type"); });
+    root.addEventListener("input", e => { const b = e.target.closest("[data-set]"); if (b && b.type === "range") setting(b);else if(["nc-feedback","nc-code","nc-name"].includes(e.target.id)&&e.inputType==="insertText")FT.Audio.interfaceSound("type"); });
+    root.addEventListener('keydown',e=>{if(!['ncJoin','ncIdentity'].includes(UI.current))return;if(e.key==='Escape'){e.preventDefault();back();}else if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){e.preventDefault();act(UI.current,{dataset:{}});}});
     UI.show("menu");
     FT.Audio.music("menu");
   };
@@ -40,6 +41,9 @@
   const chars=(selected)=>Object.keys(FT.fighters).map(id=>`<option value="${id}" ${FT.characterId(selected)===id?"selected":""}>${FT.fighters[id].name}${id==="dummy"?" (momentum brawler)":""}</option>`).join("");
   const localSizes=(selected=3)=>Array.from({length:Math.min(4,Object.keys(FT.fighters).length)},(_,i)=>i+1).filter(n=>n>=3).map(n=>`<option value="${n}" ${Number(selected)===n?"selected":""}>${n} v ${n}</option>`).join("");
   const SCREENS = {
+    ncJoin: () => `<div class="panel nc-panel nc-entry"><div class="nc-eyebrow">NON-CANNON / JOIN</div><label for="nc-code">Room invitation code</label><input autofocus id="nc-code" maxlength="40" autocomplete="off" placeholder="XXXX-XXXX-XXXX"><div class="row"><button class="btn go" data-act="ncJoin">Join room</button><button class="btn ghost" data-act="back">Cancel</button></div><p class="sub" id="ostatus" role="status"></p></div>`,
+    ncInvite: () => {const n=G.net;if(!n)return '';const code=FTNet.display(n.room.code||'');return `<div class="panel nc-panel nc-entry"><div class="nc-eyebrow">NON-CANNON / INVITE</div><label>Room code</label><div class="nc-room-code">${esc(code)}</div><p class="sub">${n.room.locked?'This room is sealed for the current group.':'Share this code or copy the invitation link.'}</p><div class="row"><button class="btn go" data-act="copy" ${n.room.locked?'disabled':''}>Copy invite link</button><button class="btn ghost" data-act="back">Return</button></div><p id="ostatus" class="sub" role="status"></p><div class="nc-invite-roster">${(n.room.slots||[]).map(k=>{const p=G.ncProfile(k);return `<div>${esc(p?.name||'Connecting…')} <small>${G.ncIsReady(k)?'Ready':'Not ready'}</small></div>`;}).join('')}</div></div>`;},
+    ncIdentity: () => `<div class="panel nc-panel nc-entry"><div class="nc-eyebrow">NON-CANNON / IDENTITY</div><label for="nc-name">Player name</label><input autofocus id="nc-name" maxlength="14" autocomplete="nickname" value="${esc(G.settings.name||'Player')}"><label class="nc-network"><input type="checkbox" id="nc-lan" ${G.hub?.lan?'checked':''}> Use LAN instead of online</label><div class="row"><button class="btn go" data-act="ncIdentity">Keep</button><button class="btn ghost" data-act="back">Cancel</button></div></div>`,
     ncUpdates: () => `<div class="panel nc-panel"><div class="nc-eyebrow">NON-CANNON / RELEASE NOTES</div><h1>What's new</h1><p class="sub">${esc(FT.ReleaseNotes?.version||FT.edition)}</p><div class="nc-note-list">${(FT.ReleaseNotes?.entries||[]).map(e=>`<section><h3>${esc(e.title)}</h3>${e.date?`<small>${esc(e.date.slice(0,10))}</small>`:''}<ul>${(e.items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')||'<p>No published changes yet.</p>'}</div><p class="sub">Interface sound design: SND01 “sine” — Yasuhiro Tsuchiya / <a href="https://snd.dev/" target="_blank" rel="noopener noreferrer">SND</a>.</p><button class="btn" data-act="back">Return to lobby</button></div>`,
     ncFeedback: () => `<div class="panel nc-panel"><div class="nc-eyebrow">NON-CANNON / IDEAS</div><h1>Help shape FightTab</h1><p class="sub">Suggestions, bugs, or things you'd like to see. Please don't include personal information.</p><label for="nc-feedback">Your recommendation</label><textarea id="nc-feedback" maxlength="2000" rows="5" placeholder="Tell me what you're thinking…"></textarea><p class="sub" id="nc-feedback-status" role="status">Online sends to the developer's inbox once the project owner has configured it.</p><div class="row"><button class="btn go" data-act="ncSend">Send online</button><button class="btn sm" data-act="ncLocal">Save on this browser only</button></div><button class="btn ghost" data-act="back">Return to lobby</button></div>`,
     menu: () => `
@@ -127,7 +131,7 @@
       });
       const cfg = host ? net.cfg : (net.lobby && net.lobby.cfg) || {};
       const count = [0, 1].map(t => people.filter(p => p.school === t).length);
-      return `<div class="panel wide">
+      return `<div class="panel wide ${G.hub?.online?'nc-panel nc-room':''}">
         <h1>Room <span class="codebig">${esc(code)}</span></h1>
         <div class="row"><button class="btn sm" data-act="copy">Copy invite link</button><span class="status" id="ostatus">${host ? "Share the link. Invitations stay open about ten minutes." : "Waiting for the host to start."}</span></div>
         <div class="teams">${[0, 1].map(t => `<div class="team ${school(t).cls}"><h3>${school(t).name} <small>${count[t]}/${cfg.size || 3}</small></h3>
@@ -288,9 +292,24 @@
     return { name, school, char };
   }
   const useNC=()=>!new URLSearchParams(location.search).has('classic')&&!new URLSearchParams(location.search).has('schoolhub');
-  const netCb = { lobby: () => {const n=G.net;if(!n)return;if(useNC()&&G.mode!=="match"&&(n.host&&n.room.code||!n.host&&n.room.local>0&&n.room.fighters[n.room.local])){stack=[];G.ncEnter();return;}if(G.mode!=="match"&&!useNC())UI.show("lobby");else if(G.hub?.online&&UI.current==='lobby')UI.show('lobby'); }, error: m => { if(G.hub?.online){G.toMenu();G.hub.notice=m;G.hub.noticeUntil=performance.now()/1000+8;return;}status(m); if (UI.current !== "online" && G.mode !== "match") UI.show("online", { lan: G.net && G.net.lan }); setTimeout(() => status(m), 0); if (G.mode === "match") { G.toast = m; G.toastT = 600; } }, status: s => status(s) };
+  const netCb = { lobby: () => {const n=G.net;if(!n)return;if(useNC()&&G.mode!=="match"&&(n.host&&n.room.code||!n.host&&n.room.local>0&&n.room.fighters[n.room.local])){stack=[];G.ncEnter();return;}if(G.mode!=="match"&&!useNC())UI.show("lobby");else if(G.hub?.online&&['lobby','ncInvite'].includes(UI.current))UI.show(UI.current); }, error: m => { if(G.hub?.online){G.toMenu();G.hub.notice=m;G.hub.noticeUntil=performance.now()/1000+8;return;}status(m); if (UI.current !== "online" && G.mode !== "match") UI.show("online", { lan: G.net && G.net.lan }); setTimeout(() => status(m), 0); if (G.mode === "match") { G.toast = m; G.toastT = 600; } }, status: s => status(s) };
+  // An attempt owns its callbacks. A cancelled or superseded attempt cannot reopen a room.
+  UI.connectGateway = async function(kind, code='') {
+    const s=G.hub;if(!s?.gateway||s.connecting)return false;
+    if(kind==='join'&&!FTNet.valid(FTNet.normalize(code))){s.notice='Enter the twelve characters from your invitation.';s.noticeUntil=performance.now()/1000+8;return false;}
+    const f=G.local(),profile={name:(G.settings.name||'Player').replace(/[^\w .'-]/g,'').slice(0,14)||'Player',school:f.team===1?1:0,char:f.char};
+    const token={kind};s.connectToken=token;s.connecting=true;s.notice=kind==='host'?'Creating room…':'Joining room…';s.noticeUntil=Infinity;
+    G.paused=false;G.hubOverlay=false;FT.Input.clear();UI.clearStack();UI.show(null);
+    const active=()=>G.hub===s&&s.connectToken===token;
+    const fail=m=>{if(!active())return;clearTimeout(token.timer);G.endNet();s.connecting=false;s.connectToken=null;s.notice=String(m);s.noticeUntil=performance.now()/1000+9;FT.Audio.interfaceSound('caution');};
+    const cb={lobby:()=>{if(!active()){if(G.hub?.online&&G.net===token.net)netCb.lobby();return;}const n=G.net;if(n&&(n.host&&n.room.code||!n.host&&n.room.local>0&&n.room.fighters[n.room.local])){clearTimeout(token.timer);s.connecting=false;s.connectToken=null;G.ncEnter();}},error:m=>{if(active())fail(m);else if(G.hub?.online&&G.net===token.net)netCb.error(m);},status:m=>{if(active())s.notice=String(m);else if(G.hub?.online&&G.net===token.net)netCb.status(m);}};
+    token.timer=setTimeout(()=>fail('Connection timed out. Strike Host or Join to try again.'),35000);
+    try{const promise=kind==='host'?G.hostRoom(s.lan,profile,cb):G.joinRoom(s.lan,code,profile,cb);token.net=G.net;const n=await promise;if(active()&&G.net===n&&n.host&&n.room.code){clearTimeout(token.timer);s.connecting=false;s.connectToken=null;G.ncEnter();}return active()||G.net===n&&!!G.hub?.online;}catch(e){fail(FTNet.pretty(e));return false;}
+  };
   async function act(a, el) {
     switch (a) {
+      case 'ncJoin': {const code=document.getElementById('nc-code')?.value||'';if(!FTNet.valid(FTNet.normalize(code))){status('Enter the twelve characters from your invitation.');FT.Audio.interfaceSound('caution');break;}await UI.connectGateway('join',code);break;}
+      case 'ncIdentity': {const s=G.hub;if(!s?.gateway)break;G.settings.name=(document.getElementById('nc-name')?.value||'Player').replace(/[^\w .'-]/g,'').slice(0,14)||'Player';s.lan=!!document.getElementById('nc-lan')?.checked;G.saveSettings();back();break;}
       case "ncSend": case "ncLocal": {
         const input=document.getElementById("nc-feedback"),status=document.getElementById("nc-feedback-status");if(!input||!status)return;
         const msg=input.value.trim();if(!msg||msg.length>2000){status.textContent="Enter a message of 1–2000 characters.";FT.Audio.interfaceSound("caution");return;}
@@ -372,7 +391,7 @@
     if (k.startsWith("p.")) { G.practiceCmd(k.slice(2), k === "p.room" ? +v : v); if(G.practice?.track)el.blur(); return; }
     G.settings[k] = el.type === "range" ? +v : el.type === "checkbox" ? v : k === "size" ? +v : v;
     G.saveSettings();
-    if(k==="char"){if(G.hub?.online){G.settings.char=G.local().char;G.saveSettings();return;}if(G.hub?.noncannon&&UI.current==="pause"){FT.NonCannon.enter();return;}UI.show(UI.current,UI.opts);}
+    if(k==="char"){if(G.hub?.online){G.settings.char=G.local().char;G.saveSettings();return;}if(G.hub?.noncannon&&UI.current==="pause"){const gateway=G.hub.gateway,lan=G.hub.lan;if(G.hub.connecting){G.settings.char=G.local().char;G.saveSettings();return;}FT.NonCannon.enter();if(gateway)FT.NonCannon.setGateway(true,{lan});return;}UI.show(UI.current,UI.opts);}
     G.renderers.forEach(r => Object.assign(r.settings, G.settings));
   }
   UI.act = (a, el) => act(a, el || { dataset: {} });

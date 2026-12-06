@@ -56,19 +56,20 @@ try{
   // Walking, back and forth across all six spheres, never activates.
   await key('d','keyDown');await delay(1800);await key('d','keyUp');await key('a','keyDown');await delay(1800);await key('a','keyUp');
   assert.deepEqual(await js('[FT.Game.hub.pending,__nc.length]'),[null,0],'walking through spheres activates nothing');
-  // Online opens the classic host/join screen as part of its one transition.
-  const expect={training:['startPractice'],track:['startTrack'],online:['toClassicMenu','ui:online'],bots:['ui:setup'],updates:['ui:ncUpdates'],feedback:['ui:ncFeedback']};
+  // Online stays in the running scene and changes attack targets.
+  const expect={training:['startPractice'],track:['startTrack'],online:[],bots:['ui:setup'],updates:['ui:ncUpdates'],feedback:['ui:ncFeedback']};
   for(const char of ['canary','dummy','janny']){
     for(const id of Object.keys(expect)){
       await js(`(()=>{FT.Game.settings.char='${char}';FT.NonCannon.enter();window.__nc.length=0;const t=FT.NonCannon.targets.find(t=>t.id==='${id}'),f=FT.Game.local();Object.assign(f,{x:t.x-56,face:1,vx:0});return true;})()`);
       await delay(350);
       await press('j');
-      const got=await until(()=>js('__nc.length?__nc.slice():null'),char+' strike '+id,120);
+      if(id==='online')await until(()=>js('!!FT.Game.hub?.gateway'),char+' gateway',120);else await until(()=>js('__nc.length?__nc.slice():null'),char+' strike '+id,120);
       await delay(700);
       // The Updates panel re-renders itself in place once the newest release notes load: same screen, not a second transition.
       const all=(await js('__nc.slice()')).filter((v,i,a)=>i===0||v!==a[i-1]);
       assert.deepEqual(all,expect[id],`${char} ${id}: exactly one transition (${all.join(',')})`);
-      if(['training','track','online'].includes(id)){
+      if(id==='online'){assert.ok(await js('FT.Game.hub.noncannon&&FT.Game.hub.gateway&&FT.UI.current===null'));}
+      if(['training','track'].includes(id)){
         await until(()=>js("!FT.Game.hub?.noncannon&&(!document.getElementById('nc-gl')||document.getElementById('nc-gl').style.display==='none')"),'environment stops outside the lobby');
         const f0=await js('FT.NonCannonGL.stats.frames');await delay(500);
         assert.equal(await js('FT.NonCannonGL.stats.frames'),f0,'no environment frames while '+id+' runs');
