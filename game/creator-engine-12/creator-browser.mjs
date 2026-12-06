@@ -1,0 +1,99 @@
+// Run with Node 22+ and a local Chromium executable. The test saves only in a temporary project.
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {cp, mkdtemp, readFile, rm} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {setTimeout as delay} from 'node:timers/promises';
+const root=fileURLToPath(new URL('../../',import.meta.url));
+const temp=await mkdtemp(path.join(os.tmpdir(),'fighttab-creator-'));
+const serverDir=path.join(temp,'game');
+const children=[];
+const errors=[];
+async function until(action,label){
+  for(let i=0;i<150;i++){const result=await action();if(result)return result;await delay(100);}
+  throw Error('Timed out waiting for '+label);
+}
+function launch(cmd,args,opts={}){const p=spawn(cmd,args,{windowsHide:true,...opts});children.push(p);return p;}
+let socket;
+try {
+  const chrome=process.env.CHROME_PATH||['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium'].find(existsSync);
+  assert.ok(chrome,'Set CHROME_PATH to a Chromium executable');
+  await cp(root,serverDir,{recursive:true});
+  const server=launch(process.execPath,['tools/serve.mjs','--creator','--port','0'],{cwd:serverDir});
+  let output='';server.stdout.on('data',d=>output+=d);
+  const address=await until(()=>output.match(/http:\/\/(?:localhost|127\.0\.0\.1):\d+/)?.[0],'creator server');
+  const profile=path.join(temp,'profile');
+  const browser=launch(chrome,['--headless=new','--disable-gpu','--no-first-run','--disable-extensions','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
+  let launchError='';browser.stderr.on('data',part=>launchError+=part);
+  const port=await until(()=>{if(browser.exitCode!==null)throw Error('Chromium exited '+browser.exitCode+' '+launchError.slice(-1000));return readFile(path.join(profile,'DevToolsActivePort'),'utf8').then(v=>v.split(/\s/)[0]).catch(()=>null)},'Chromium');
+  const tabs=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json();
+  socket=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl); await once(socket,'open');
+  const pending=new Map();let n=0,loads=0;
+  socket.addEventListener('message',e=>{
+    const m=JSON.parse(e.data);
+    if(m.method==='Page.loadEventFired')loads++;
+    if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text);
+    if(m.id&&pending.has(m.id)){const [ok,no]=pending.get(m.id);pending.delete(m.id);m.error?no(Error(m.error.message)):ok(m.result);}
+  });
+  const cmd=(method,params={})=>new Promise((ok,no)=>{pending.set(++n,[ok,no]);socket.send(JSON.stringify({id:n,method,params}));});
+  const js=async expression=>{const r=await cmd('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value;};
+  const click=async selector=>{await until(()=>js('!!document.querySelector('+JSON.stringify(selector)+')'),selector);await js('document.querySelector('+JSON.stringify(selector)+').click()');};
+  const button=a=>click('[data-a="'+a+'"]');
+  await cmd('Runtime.enable');await cmd('Page.enable');await cmd('Page.bringToFront');await cmd('Emulation.setDeviceMetricsOverride',{width:1400,height:800,deviceScaleFactor:1,mobile:false});
+  await cmd('Page.navigate',{url:address+'/?creator=1'});
+  await click('[data-tab="poses"]');await click('[data-pchar="canary"]');if(await js('!!document.querySelector(\'[data-a=\"ppractice\"]\')'))await button('ppractice');await click('[data-pmove="5M"]');
+  await click('[data-key-id="0"]');await click('[data-a="pinsert"][data-gap="1"]');
+  for(let i=0;i<4;i++)await button('pduplicate');
+  const p='anim.canaryExtra.5M.e1_4.pose.lean';
+  const inp='.ce-row[data-path="'+p+'"] input[type=number]';
+  assert.ok(await js('!!document.querySelector('+JSON.stringify(inp)+')'));
+  await js('(()=>{const x=document.querySelector('+JSON.stringify(inp)+');x.value=37;x.dispatchEvent(new Event("input",{bubbles:true}));x.dispatchEvent(new Event("change",{bubbles:true}));})()');
+  const get=()=>js('FT.Tuning.get('+JSON.stringify(p)+')');
+  assert.equal(await get(),37);
+  await button('pcopy');await click('[data-key-id="e1"]');await button('pmark');await click('[data-key-id="e1_1"]');await button('pmark');await button('ppaste');
+  const group=()=>js('["e1","e1_1"].map(k=>FT.Tuning.get("anim.canaryExtra.5M."+k+".pose.lean"))');
+  assert.deepEqual(await group(),[37,37]);await button('undo');assert.notDeepEqual(await group(),[37,37]);await button('redo');assert.deepEqual(await group(),[37,37]);
+  await button('ab');assert.notEqual(await get(),37);await button('ab');assert.equal(await get(),37);
+  await button('ptry');assert.equal(await js('FT.Game.world.fighters[0].move'),'5M');
+  // New per-move structure controls, on both native shared and kinetic tracks.
+  for(const [ch,id,region,value] of [['janny','5L','r',41],['dummy','5H','w',43]]){
+    await click('[data-pchar="'+ch+'"]');if(await js('!!document.querySelector(\'[data-a="ppractice"]\')'))await button('ppractice');await click('[data-pmove="'+id+'"]');
+    await click('[data-a="pactionadd"][data-region="'+region+'"]');
+    const path='anim.actionExtra.'+ch+'.'+id+'.'+region+'0.pose.lean',selector='.ce-row[data-path="'+path+'"] input[type=number]';
+    await until(()=>js('!!document.querySelector('+JSON.stringify(selector)+')'),selector);
+    await js('(()=>{const x=document.querySelector('+JSON.stringify(selector)+');x.value='+value+';x.dispatchEvent(new Event("input",{bubbles:true}));x.dispatchEvent(new Event("change",{bubbles:true}));})()');
+    const get=()=>js('FT.Tuning.get('+JSON.stringify(path)+')');assert.equal(await get(),value);
+    await button('pactiondup');await until(()=>js('!!document.querySelector(\'[data-key-id="'+region+'1"]\')'),'duplicated key');
+    assert.equal(await js('FT.Tuning.get("anim.actionExtra.'+ch+'.'+id+'.'+region+'1.pose.lean")'),value);
+    await button('pactionremove');await until(()=>js('!document.querySelector(\'[data-key-id="'+region+'1"]\')'),'removed key');await button('undo');await until(()=>js('!!document.querySelector(\'[data-key-id="'+region+'1"]\')'),'restored key');
+    await button('ab');await until(()=>js('!document.querySelector(\'[data-key-id="'+region+'0"]\')'),'A original structure');await button('ab');await until(()=>js('!!document.querySelector(\'[data-key-id="'+region+'0"]\')'),'B edited structure');
+  }
+  // Actions tab: shared pose library on the real renderer (cycle frame, slider, copy/paste, leave clears preview).
+  await click('[data-tab="actions"]');await click('[data-agroup="RUN_CYCLE"]');await click('[data-aframe="3"]');
+  const lp='anim.lib.RUN_CYCLE.3.lean',lsel='.ce-row[data-path="'+lp+'"] input[type=number]';
+  await until(()=>js('!!document.querySelector('+JSON.stringify(lsel)+')'),lsel);
+  const shot=()=>js('(()=>{const c=FT.drawFighter(null,FT.Game.world.fighters[0],{anim:{},externalSmear:true}).sprite.cv,d=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let h=0;for(let i=0;i<d.length;i++)h=(h*31+d[i])|0;return h;})()');
+  await delay(300);const before=await shot();
+  assert.equal(await js('FT.CanaryAnim.pose(FT.Game.world.fighters[0],{}).y'),await js('FT.CanaryAnim.POSE_LIBRARY.RUN_CYCLE[3].y'));
+  await js('(()=>{const x=document.querySelector('+JSON.stringify(lsel)+');x.value=48;x.dispatchEvent(new Event("input",{bubbles:true}));x.dispatchEvent(new Event("change",{bubbles:true}));})()');
+  assert.equal(await js('FT.CanaryAnim.pose(FT.Game.world.fighters[0],{}).lean'),48);
+  await delay(300);assert.notEqual(await shot(),before,'edited library pose must change the rendered frame');
+  await button('acopy');await click('[data-aframe="4"]');await button('apaste');assert.equal(await js('FT.Tuning.get("anim.lib.RUN_CYCLE.4.lean")'),48);
+  await button('undo');assert.notEqual(await js('FT.Tuning.get("anim.lib.RUN_CYCLE.4.lean")'),48);
+  await button('aback');await click('[data-agroup="vent"][data-aname="CRAWL_REST"]');
+  await until(()=>js('!!document.querySelector(\'.ce-row[data-path="anim.lib.vent.CRAWL_REST.reach.na.0"]\')'),'vent reach row');
+  await click('[data-tab="poses"]');assert.notEqual(await js('FT.CanaryAnim.pose(FT.Game.world.fighters[0],{}).lean'),48);
+  await button('save');const file=path.join(serverDir,'docs','data','tuning.js');
+  await until(async()=>(await readFile(file,'utf8')).includes(p),'persisted tuning');
+  const oldLoads=loads;await cmd('Page.reload',{ignoreCache:true});await until(()=>loads>oldLoads,'new document');await until(()=>js('globalThis.FT?.Tuning?.get('+JSON.stringify(p)+')===37'),'fresh runtime');
+  assert.deepEqual(await group(),[37,37]);assert.equal(await js('FT.Tuning.get("anim.actionExtra.janny.5L.r0.pose.lean")'),41);assert.equal(await js('FT.Tuning.get("anim.actionExtra.dummy.5H.w0.pose.lean")'),43);assert.equal(await js('FT.Tuning.get("anim.lib.RUN_CYCLE.3.lean")'),48);assert.deepEqual(errors,[]);
+  console.log('PASS: real Chromium practice, five added keys, duplicate, copy, multi-paste, undo/redo, A/B, attack, Actions tab library pose edit on the live renderer, disk save, fresh reload. No uncaught page errors.');
+}catch(error){console.error('Page errors:',errors);throw error;}finally{
+  socket?.close();
+  for(const child of children.reverse())if(child.exitCode===null){const exited=once(child,'exit');child.kill();await Promise.race([exited,delay(3000)]);}
+  await rm(temp,{recursive:true,force:true,maxRetries:10,retryDelay:200});
+}
