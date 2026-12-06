@@ -1,3 +1,7 @@
+## 1.42.0 — World: level geometry
+
+Open **World** and click a platform or a wall in the game. Change where its ends are with the sliders. Fighters, objects and bots stand on the new surface at once, and the mirrored twin on the other school follows. **Show collision geometry** draws every surface (yellow) and block (blue). **Rooms → Go there** moves your fighter to any room. Most platform art is room decoration and stays put: the overlay shows the real surface.
+
 ## 1.41.0 — Look (character colours) and Assets
 
 **Look**: pick Harrison, Canary or Janny and change any colour of their sprite with the colour picker. It shows at once in play. The tab lists the colours that visibly change the sprite; the rest are folded under "No visible change". The girls' body and uniforms are shared by Canary and Janny. **Assets**: thumbnails of every object's art with how many are in the level, the character and room art sets, sounds, and links to Art Studio and the other tools.
@@ -78,6 +82,7 @@ The bar under the tabs shows the selection with shortcuts (Character, Attack, Po
 - **Look**: character colours (palettes) for Harrison, Canary and Janny.
 - **Assets**: catalogue of object/character/room art and sounds, with links to the editing tools.
 - **Sprint look**: Harrison's four run profiles (lean, hip height, stride, arm swing…).
+- **World**: click platforms and walls to change their geometry; collision overlay; jump to any room.
 - **Objects**: the selected object's **Placement** (start spot, mirror, duplicate, delete, back to the code default spot), deleted level objects with Restore, **＋ Add** for the chosen kind, then every kind of physical object (weight, durability, bounciness, friction) with how many are in the match.
 - **Doors & ladders**: the selected door's live state (Open it / Repair) and its own values (This door only, Locked), the selected ladder's or rope's own values, doors / ladders with their own values, shared door rules, climbing rules.
 - **Sounds**: volume and pitch per sound, with a ▶ preview.
@@ -166,6 +171,7 @@ Every changed value can carry a tag: Manually authored, AI-assisted, Experimenta
 - Click a fighter or object in the game to open its values (attack in progress, character, object weight/durability/bounce/friction).
 - Tag values; protect values against later changes.
 - Pause, frame-step and slow motion.
+- Raise, lower, lengthen or slope a platform and move walls, mirrored on the other school; see collision geometry; teleport between rooms; save and reload.
 - Recolour a character (uniform, skin, hair) live, undo, save and reload; browse every object's art and jump to its physics.
 - Freeze a fighter in any shared library pose (Actions), sculpt it with handles or sliders, step and play locomotion cycles, copy/paste between poses, undo, save and reload.
 

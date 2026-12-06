@@ -1,3 +1,36 @@
+# FightTab 1.42.0 | World construction: level geometry editing
+
+## Completed
+- **World** tab:
+  - With it open, click any platform or wall/floor block in the game to select it. **Show collision geometry** overlays every platform surface (yellow) and solid block (blue) in view.
+  - The selected geometry gets sliders for its ends. On the match campus, the mirrored twin on the other school moves with it: x mirrors as TOTAL−x, and platform ends swap.
+  - Lists all edited geometry, and has a **Rooms** list with **Go there**, which teleports your fighter to the room.
+- New tuning roots, applied to the layout (`campus.js` / `hub-world.js` lists) and so to every match:
+  - `plat.<match|hub>.<i>.<x0|x1|y0|y1>`: platforms; y0/y1 = surface height at each end, so slopes work.
+  - `solid.<match|hub>.<i>.<x0|x1|y0|y1>`: walls/floors.
+
+  `tools/serve.mjs` accepts both.
+- Live: the running match's `staticPlats`, ledge anchors and the solid collision grid update at once, and rooms overlapping the edit are re-baked. Undo, A/B, save, reload and Changes work as usual.
+
+## Verification (Linux, Node 22, headless Chromium)
+- 485/485 tests. New `tests/creator-world.test.cjs`:
+  - every platform/wall end has an equal path, and non-geometry fields don't;
+  - a raised platform is what a new world stands on (`surfaceY`), and reset restores it;
+  - the campus is an exact mirror, so twins exist.
+- Pose hash and live-play hash unchanged (`98287d45…`, `5ea96e02…`).
+- `creator-browser.mjs` passes, extended with:
+  - select the trophy-shelf platform and raise it 60 px;
+  - running match updated;
+  - twin edited in the same step;
+  - saved, and present after a fresh reload.
+- Playwright: clicking the platform on the canvas selects it; two undos restore layout and live geometry. Captures: `world_moved.png`, `world_ledge_after.png`.
+
+## Limitations (honest)
+- **Most platform art does not move.** Shelves, sinks, bleachers, stairs and trees are drawn as part of the room decoration. Moving a platform moves what fighters and objects stand on, and the overlay shows the real surface. Use it for layout/collision tuning, or keep art and surface aligned by eye.
+- No adding or deleting platforms/walls yet. Physical objects (desks, tables, carts) can be added in Objects and work as platforms.
+- Bot navigation (`campus.js` nav graph) is built from the original layout. Bots still path as before and may misjudge moved ledges.
+- Doors, ladders, vents, depth doorways, lifts and rooms can't be moved (they are cut into the rooms and art). "Go there" only teleports; it does not handle depth-layer transitions specially.
+
 # FightTab 1.41.0 | Character construction (Look) and asset management (Assets)
 
 ## Completed
