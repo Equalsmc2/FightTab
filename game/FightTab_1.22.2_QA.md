@@ -59,3 +59,6 @@ Harrison's attack key poses are data (`HARRISON_KEYS`, path `anim.harrison.*`), 
 
 ## 1.25.0 — Creator Engine: onion skin + drag joints
 Onion skin (prev key blue / next key orange) captured from the real renderer; drag pelvis/chest/hands/feet in the magnifier (solver through the real pose pipeline, one undo step per drag). Fixed Milestone 2 sliders that had no effect (punch/ground-kick leg angles, barrage contact elbow, air-only round kick feet); a test now proves every exposed pose value is live. Tests 438/438. Chromium script: drags land within ~2 magnifier px (hand stops at full arm reach), undo/redo batch, air kick drag, onion on all 5 keys, no page errors. No human playtest.
+
+## 1.26.0 — Creator Engine: click to select in the game
+Hover outlines fighters and physical objects; click opens the attack in progress, the character's values, or the new Objects tab (`props.<kind>.<mass|hp|bounce|friction>`, applied to objects already in the room). Tests 439/439. Chromium script: opponent -> Canary Character; trash can -> Objects, weight 5 -> 25 on the live object, A/B and undo restore 5; paused Harrison 5H -> Attacks 5H -> Pose shortcut holds the key; empty click clears; normal and creator smoke without page errors. Not done: doors/ladders/rooms, object size/placement, exact sprite outlines. No human playtest.
