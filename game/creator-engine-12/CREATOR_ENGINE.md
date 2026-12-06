@@ -1,3 +1,7 @@
+## 1.41.0 — Look (character colours) and Assets
+
+**Look**: pick Harrison, Canary or Janny and change any colour of their sprite with the colour picker. It shows at once in play. The tab lists the colours that visibly change the sprite; the rest are folded under "No visible change". The girls' body and uniforms are shared by Canary and Janny. **Assets**: thumbnails of every object's art with how many are in the level, the character and room art sets, sounds, and links to Art Studio and the other tools.
+
 ## 1.40.0 — Actions tab: the shared pose library
 
 **Actions** edits every pose that is not an attack key: stances, hit reactions, throws, getups, rolls, wall/ledge/mantle/vault, dashes and landings, specials, the run/jog/walk/sprint/carry/climb/crawl/shuffle/backpedal cycles and the vent poses. Click a pose to freeze your fighter in it (start Practice first). Then drag the handles in the magnifier or use the sliders, and Save. Cycles have frame buttons and **⟳ Play cycle**. **Copy / Paste** moves values between poses. The H/C/J letters show which fighters were seen using a pose in sampled play; `·` means it was not seen (rare state). These poses are shared: an edit changes every place in the game that uses that pose.
@@ -71,6 +75,8 @@ The bar under the tabs shows the selection with shortcuts (Character, Attack, Po
 - **Attacks**: pick an attack; timing (startup/active/recovery/level), on-hit (damage, hitstun, blockstun, knockback) and hitbox. For barrages, one slider moves every pulse by the same amount, keeping their differences.
 - **Poses**: attack key poses for Harrison, Canary and Janny (buttons at the top pick the character). See below.
 - **Actions**: the shared pose library (locomotion cycles, traversal, throws, stances, reactions, specials, vents). See the 1.40.0 section at the top.
+- **Look**: character colours (palettes) for Harrison, Canary and Janny.
+- **Assets**: catalogue of object/character/room art and sounds, with links to the editing tools.
 - **Sprint look**: Harrison's four run profiles (lean, hip height, stride, arm swing…).
 - **Objects**: the selected object's **Placement** (start spot, mirror, duplicate, delete, back to the code default spot), deleted level objects with Restore, **＋ Add** for the chosen kind, then every kind of physical object (weight, durability, bounciness, friction) with how many are in the match.
 - **Doors & ladders**: the selected door's live state (Open it / Repair) and its own values (This door only, Locked), the selected ladder's or rope's own values, doors / ladders with their own values, shared door rules, climbing rules.
@@ -160,6 +166,7 @@ Every changed value can carry a tag: Manually authored, AI-assisted, Experimenta
 - Click a fighter or object in the game to open its values (attack in progress, character, object weight/durability/bounce/friction).
 - Tag values; protect values against later changes.
 - Pause, frame-step and slow motion.
+- Recolour a character (uniform, skin, hair) live, undo, save and reload; browse every object's art and jump to its physics.
 - Freeze a fighter in any shared library pose (Actions), sculpt it with handles or sliders, step and play locomotion cycles, copy/paste between poses, undo, save and reload.
 
 ## Known limitations

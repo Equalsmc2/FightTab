@@ -87,11 +87,21 @@ try {
   await button('aback');await click('[data-agroup="vent"][data-aname="CRAWL_REST"]');
   await until(()=>js('!!document.querySelector(\'.ce-row[data-path="anim.lib.vent.CRAWL_REST.reach.na.0"]\')'),'vent reach row');
   await click('[data-tab="poses"]');assert.notEqual(await js('FT.CanaryAnim.pose(FT.Game.world.fighters[0],{}).lean'),48);
+  // Look tab: a palette colour edit reaches the sprite; Assets tab renders thumbnails.
+  await click('[data-tab="look"]');await click('[data-lchar="dummy"]');
+  const lookPath='look.harrison.northfield.T',csel='.ce-row[data-path="'+lookPath+'"] input[type=color]';
+  await until(()=>js('!!document.querySelector('+JSON.stringify(csel)+')'),'look colour row');
+  const before2=await shot();
+  await js('(()=>{const x=document.querySelector('+JSON.stringify(csel)+');x.value="#2e8b57";x.dispatchEvent(new Event("input",{bubbles:true}));})()');
+  assert.equal(await js('FT.MaleArt.palettes.northfield.T'),'#2e8b57');
+  if(await js('FT.Game.world.fighters[0].char==="dummy"&&(FT.Game.world.fighters[0].uniform??0)===0'))assert.notEqual(await shot(),before2,'colour edit must change the sprite');
+  await click('[data-tab="assets"]');await until(()=>js('!!document.querySelector("canvas[data-thumb=trashcan]")'),'asset thumbnails');
+  assert.ok(await js('(()=>{const c=document.querySelector("canvas[data-thumb=trashcan]"),d=c.getContext("2d").getImageData(0,0,c.width,c.height).data;return d.some((v,i)=>i%4===3&&v>0);})()'),'thumbnail drawn');
   await button('save');const file=path.join(serverDir,'docs','data','tuning.js');
   await until(async()=>(await readFile(file,'utf8')).includes(p),'persisted tuning');
   const oldLoads=loads;await cmd('Page.reload',{ignoreCache:true});await until(()=>loads>oldLoads,'new document');await until(()=>js('globalThis.FT?.Tuning?.get('+JSON.stringify(p)+')===37'),'fresh runtime');
-  assert.deepEqual(await group(),[37,37]);assert.equal(await js('FT.Tuning.get("anim.actionExtra.janny.5L.r0.pose.lean")'),41);assert.equal(await js('FT.Tuning.get("anim.actionExtra.dummy.5H.w0.pose.lean")'),43);assert.equal(await js('FT.Tuning.get("anim.lib.RUN_CYCLE.3.lean")'),48);assert.deepEqual(errors,[]);
-  console.log('PASS: real Chromium practice, five added keys, duplicate, copy, multi-paste, undo/redo, A/B, attack, Actions tab library pose edit on the live renderer, disk save, fresh reload. No uncaught page errors.');
+  assert.deepEqual(await group(),[37,37]);assert.equal(await js('FT.Tuning.get("anim.actionExtra.janny.5L.r0.pose.lean")'),41);assert.equal(await js('FT.Tuning.get("anim.actionExtra.dummy.5H.w0.pose.lean")'),43);assert.equal(await js('FT.Tuning.get("anim.lib.RUN_CYCLE.3.lean")'),48);assert.equal(await js('FT.MaleArt.palettes.northfield.T'),'#2e8b57');assert.deepEqual(errors,[]);
+  console.log('PASS: real Chromium practice, five added keys, duplicate, copy, multi-paste, undo/redo, A/B, attack, Actions tab library pose edit on the live renderer, Look colour edit, Assets thumbnails, disk save, fresh reload. No uncaught page errors.');
 }catch(error){console.error('Page errors:',errors);throw error;}finally{
   socket?.close();
   for(const child of children.reverse())if(child.exitCode===null){const exited=once(child,'exit');child.kill();await Promise.race([exited,delay(3000)]);}

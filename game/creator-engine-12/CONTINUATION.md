@@ -1,3 +1,45 @@
+# FightTab 1.41.0 | Character construction (Look) and asset management (Assets)
+
+## Completed
+- **Look** tab: every character colour palette is editable with a colour picker, live, in play and in every pose. Pick Harrison, Canary or Janny.
+  - Harrison: his two school palettes.
+  - Canary: her head/skin pigments.
+  - Janny: her own head palette.
+  - Shared by Canary and Janny: the girls' body and both school uniforms.
+- Colours are stored as numbers (0xRRGGBB) under the new tuning root:
+  - `look.girl.<uniform.<0|1>|body|head>.<key>`
+  - `look.harrison.<northfield|suncrest>.<key>`
+  - `look.janny.head.<key>`
+
+  The save file, the server validation (`tools/serve.mjs` now accepts `look`), undo, A/B, Changes (shown as #hex), Versions and reload work unchanged.
+- **Only colours that actually show are listed up front.** When the Look tab opens it measures each entry: it recolours it magenta for a moment, draws the sprite on both uniforms (standing and mid-attack), compares, and puts it back. It takes about half a second per character. Entries with no visible change go into a collapsed "No visible change in the measured frames" group, because they are unused by the current sprite art or only appear in rare frames. Measured: Harrison 28 visible / 12 not, Canary 32 / 30, Janny 23 / 32. The whole `BODY` table (skin/socks/shoes/hair/watch) is drawn only by the older body painter, so it is in the quiet group.
+- A change gives the palette objects a new identity and clears the character cel caches. The renderer caches palettes by object identity, and this makes those caches miss.
+- **Assets** tab, a catalogue of shipped art and sound:
+  - All 29 object art assets as real thumbnails from the game data, with size, palette size, and how many are in the current level (same art choice as `pixcampus.js`). Each has a "Physics & placement" jump to Objects.
+  - Character art sets and their source files, room art scenes, and the sound count (jumps to Sounds).
+  - Links to the existing tools: Art Studio, Room art studio, Art direction, Pose lab, Supernatural lab, YO-motion lab.
+  - Sources and build steps are stated, e.g. `docs/art-studio-library.json` → `node tools/art/studio.cjs build`.
+
+## Verification (Linux, Node 22, headless Chromium)
+- `node --test tests/*.test.cjs`: 482/482, zero failures or skips. 4 new tests in `tests/creator-look.test.cjs` cover:
+  - every palette colour has a path whose value equals its hex;
+  - set, identity refresh and reset;
+  - clamping;
+  - applying from a saved table.
+- Pose hash `98287d45…377018b0` (12,542 samples) and the live-play pose hash `5ea96e02…6234d3`: both unchanged.
+- `tools/qa/creator-browser.mjs` passes, extended with:
+  - a Look colour edit (palette string changed, sprite changed);
+  - Assets thumbnails drawn;
+  - save and fresh reload keeping the colour.
+- Playwright sweep over all 3 characters: every listed colour changes the sprite, and undo/reset restores the exact sprite hash. Screenshot `look_tab.png`: Canary's Northfield uniform recoloured green in a practice match.
+
+## Limitations (honest)
+- Colours only. Body proportions and shapes are not editable. Bone lengths are shared with the animation IK constants in canary-anim.js, so changing them would break foot planting. New characters, new garments and new hair still need code and art files.
+- Palette letters without a certain meaning are labelled "Pigment X". Changing one shows where it is used.
+- The quiet group is measured on two poses × two uniforms. A few of its entries may still show in other facings or expressions.
+- Assets are browsed here and edited in the existing standalone tools; there is no import/replace of an image file from the editor.
+- Looks are presentation only: they do not affect the simulation or online sync.
+
 # FightTab 1.40.0 | Actions tab: general animation authoring (shared pose library)
 
 ## Completed
