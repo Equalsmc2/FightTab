@@ -1,3 +1,12 @@
+## 1.47.0 — Abilities (supernatural powers)
+
+**Abilities**: every supernatural power and special in one tab, with sliders:
+- **Time stop** (Canary, Janny): cast delay, maximum length, minimum charge, charge rate, move speed while charging, earliest manual end.
+- **Momentum** (Harrison).
+- **Counter, Cushion, LED, Trombone toss, Net**: the specials every fighter shares.
+
+Use **Practice as** to switch fighter and **⚡ Full time-stop charge** to try a stop at once. **Custom powers** are rules that fire when a fighter uses a supernatural power, uses a special, or taunts (Canary). ＋ New custom power makes one (it pushes opponents away) and opens it in Rules to change. Janny's sticky-note rules are still code.
+
 ## 1.46.0 — Rules (visual scripting)
 
 **Rules**: make the game react to what happens in a match without writing code. Each rule is a card with three blocks:
@@ -105,6 +114,7 @@ The bar under the tabs shows the selection with shortcuts (Character, Attack, Po
 - **Sprint look**: Harrison's four run profiles (lean, hip height, stride, arm swing…).
 - **World**: click platforms and walls to change their geometry; collision overlay; jump to any room.
 - **Physics**: object gravity/friction, material strength, breakable surfaces, drop/throw test bench.
+- **Abilities**: time stop, momentum and the shared specials (counter, cushion, LED, trombone, net) in one place; Practice as any fighter; full time-stop charge; custom powers.
 - **Rules**: visual scripting cards, WHEN event → IF conditions → THEN action, with example rules, ▶ Test, on/off and a live fire counter.
 - **VFX Workshop**: preview any event's effects on your fighter; amount/speed/size/shake/text multipliers for all effects and per event.
 - **Objects**: the selected object's **Placement** (start spot, mirror, duplicate, delete, back to the code default spot), deleted level objects with Restore, **＋ Add** for the chosen kind, then every kind of physical object (weight, durability, bounciness, friction) with how many are in the match.

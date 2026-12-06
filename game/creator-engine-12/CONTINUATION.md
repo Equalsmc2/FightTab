@@ -1,3 +1,34 @@
+# FightTab 1.47.0 | Abilities (supernatural ability authoring)
+
+## Completed
+- **Abilities** tab (`R.abilityGroups`): 53 rows in 7 groups.
+  - Time stop (`fighters.canary.stop.*`, the 7 fields the game reads), Momentum (`fighters.dummy.wood.*`), Counter, Cushion, LED (including lifetime min/max as `life.0/1`), Trombone toss and Net (`fighters.canary.specials.*`).
+  - stop and specials are one object shared by all fighters, so the tab always edits through the canary path. Unused fields are left out: stop.wind/recharge/refund, led.fastS/fastR, trombone.slideDmg.
+  - Bench: Practice as Harrison / Canary / Janny; ⚡ Full time-stop charge (sets stopCharge to stop.frames; refused for Harrison); links to the VFX lenses and Audio.
+  - **Custom powers**: lists rules on the new power hooks. ＋ New custom power creates one (power → push opponents 10, wait 60) and opens Rules.
+- `fighter.js`: a successful taunt now emits a `taunt` event (presentation/rules only; the state change is unchanged).
+- `script.js` WHEN gains three appended triggers (indices of saved rules are unchanged):
+  - 18 taunt (only Canary taunts: Janny's and Harrison's taunt input drives their powers);
+  - 19 power (stop, woodexchange, stickyThrow, stickyRecall);
+  - 20 special (cushionplant, led, netcast, toss).
+- Changes → Open routes stop/specials paths to Abilities.
+
+## Verification (Linux, Node 22, headless Chromium)
+- 506/506 tests. New `tests/creator-abilities.test.cjs`:
+  - every Abilities row exists and is within its slider range;
+  - the shared table and reset;
+  - a Canary taunt emits exactly one taunt event, and a taunt rule launches the opponent;
+  - a power rule fires once when Canary casts her time stop;
+  - the WHEN order is unchanged.
+- Pose, live-pose and sim hashes are unchanged (the taunt event changes no state).
+- `creator-browser.mjs` passes, extended with: counter window 15 via the canary path changes Harrison's table too, and the value is present after reload.
+- Playwright: 53 rows, Practice as Canary, cast delay 4 shared to Janny, full charge = 300, a custom power created and listed. Capture `abilities_tab.png`.
+
+## Limitations (honest)
+- Janny's sticky notes (hold 12 frames, range 300 px and the slot wheel) are code constants exported as `FT.Janny.hold`; not yet editable.
+- Momentum's internal physics (capture/release maths) beyond the 12 `wood.*` values is code.
+- Custom powers add to an existing power's moment (time stop, exchange, sticky, specials, Canary's taunt); a brand-new input binding for a new power needs code.
+
 # FightTab 1.46.0 | Rules (visual scripting)
 
 ## Completed
