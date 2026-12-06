@@ -15,7 +15,7 @@ function addresses() {
   try{return Object.values(os.networkInterfaces()).flat().filter(a=>a?.family==="IPv4"&&!a.internal);}
   catch{return [];}
 }
-const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".png":"image/png",".webp":"image/webp",".woff2":"font/woff2",".ico":"image/x-icon",".json":"application/json",".mp3":"audio/mpeg"};
+const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".png":"image/png",".gif":"image/gif",".mp4":"video/mp4",".webp":"image/webp",".woff2":"font/woff2",".ico":"image/x-icon",".json":"application/json",".mp3":"audio/mpeg"};
 function reject(status,message){throw Object.assign(Error(message),{status});}
 function json(res,code,data) {res.writeHead(code,{"Content-Type":"application/json","Cache-Control":"no-store"});res.end(JSON.stringify(data));}
 async function body(req,limit=24576) {

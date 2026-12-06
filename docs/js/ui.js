@@ -360,6 +360,8 @@
         const net = G.net; if (!net) break;
         let base = location.origin + location.pathname;
         if (net.lan) { try { const info = await (await fetch("/_fighttab/info")).json(); if (info.inviteBase) base = info.inviteBase.replace(/\?lan=1$/, ""); } catch (_) {} }
+        // Public Pages invites use the warm animated share card; LAN and other hosts retain the original route.
+        if (!net.lan && location.origin === "https://equalsmc2.github.io" && /^\/FightTab\/(?:index\.html)?$/.test(location.pathname)) base = new URL("share/room-orb-v1.html", base).href;
         const url = base + "?room=" + net.room.code + (net.lan ? "&lan=1" : "");
         try { await navigator.clipboard.writeText(url); status("Invite link copied.");FT.Audio.interfaceSound("select"); } catch (_) { status(url);FT.Audio.interfaceSound("notice"); }
         break;

@@ -1,3 +1,13 @@
+# FightTab 1.56.0 — Non-Cannon Living Orb
+
+- Added reproducible transparent 6-second GIF loops (cool general and warm room) plus matching PNG and experimental silent dark-background MP4. The public root keeps its proven static preview; separate static metadata test pages navigate immediately to the game with query/hash intact. Public GitHub Pages room copy links now use the warm share route; LAN/other hosts retain original route. Corrected Firebase config byte-for-byte unchanged, network edition remains 1.54.0. No extra menus, AI-generated art, or gameplay changes.
+- 536/536 Node tests passed; decoded GIF frame/duration/alpha and ffprobe media checks passed; sample frames visually inspected (GIF quantization visible). No live deployment or device messaging preview verification. See LIVING_ORB.md for test URLs, caveats and source renderer. Test Discord, Google Messages and iMessage before making animation the default homepage preview.
+
+# FightTab 1.55.0 — Non-Cannon Orb
+
+- Share-only update: transparent procedural Online sphere PNG and static link preview metadata. No runtime routing, simulation, Firebase, or online protocol changes; network edition remains compatible with 1.54.0. See SHARE_PREVIEW.md and tools/art/render-share-orb.py.
+- 531 existing Node tests plus two share metadata regression tests pass; PNG alpha and crop verified. Actual Discord, iMessage and Google Messages previews not verified; client UI and caching remain outside site control. No deployment.
+
 # FightTab 1.54.0 — Non-Cannon Gateway
 
 - Main Online sphere now swaps the existing room's native attack targets to Back, Northfield, Host, Join, Suncrest and Name. The live fighter/world/renderer stay in place. School selection uses existing crest artwork and persists; roster edge cycle is unchanged except during a connection attempt, when it wraps without changing the submitted profile. Name and invitation code use small matching overlays (Enter/Escape supported). Name overlay also selects LAN. Invite URLs automatically join using saved profile, with playable gateway status/errors and cancel via Back/Escape. Explicit classic/schoolhub routes retained.
