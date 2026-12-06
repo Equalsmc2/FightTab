@@ -80,3 +80,6 @@ Hand-placed pixel padlock (steel shackle, brass body, keyhole, contact shadow) u
 
 ## 1.31.0 — Creator Engine: per-ladder settings
 Each ladder or rope can have its own climb speed, grab distance (≥ 12), jump-off height and push (`ladder.<set>.<i>.<field>`, `FT.climbRule`), mirrored to its twin; grey rows show inherited shared values. No overrides = identical simulation (bot-match hash unchanged). Tests 449/449; Chromium script incl. live 2× climb, save/reload/reset; earlier scripts pass. Hub ladders not browser-tested. No human playtest.
+
+## 1.31.1 — own-value lists update instantly
+The doors / ladders "with their own values" lists redraw as soon as any door or ladder value changes (typing, ⌂, undo/redo, A/B, discard, loading a version) without rebuilding the panel. Verified in Chromium; tests 449/449; earlier scripts pass.
