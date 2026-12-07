@@ -556,6 +556,7 @@
     }
     drawPropPx(ctx, p) {
       if(p.kind==="cushionBody")return; // native cushion sprite follows this recall body
+      if(p.kind==="slime"){if(!FT.NonCannon?.drawsSlime?.(p))FT.Slime?.draw2d(ctx,p,FT.NonCannon?.slimeState?.(p),FT.Game?.world?.tick||0);return;}
       if(p.kind==="stickyNote"){ctx.save();ctx.translate(p.x,p.y-p.h/2);const ang=p.ang||0;
         ctx.rotate(ang);ctx.scale(.8+.2*Math.abs(Math.cos(ang*2)),1);FT.Janny.paper(ctx,-4,-4,8,Number(p.variant)||0);ctx.restore();return;}
       if(p.kind==="led"&&(p.frozen||p.ledFuse>0)){
@@ -719,6 +720,7 @@
       for(const c of world.cushions||[])if(!c.carrier&&!c.target&&visible(c.room,c.x,c.y)&&c.x>view.x-30&&c.x<view.x+view.w+30)this.drawCushion(ctx,c);
       this.withArt(ctx, pen => { for (const b of world.banners) if (world.opt.mode === "rivalry" && b.state !== "carried" && visible(b.room, b.x, b.y)) PC.drawBannerFlag(pen, b, this.t, false, this.flagPoints(b,b,opt.fxDt??dt,undefined,!!opt.hairFrozen,this.motionWorld===world?world.tick/60:opt.hairTime)); });
       this.drawNets(ctx,world,visible);
+      if(FT.Embodied?.active())FT.Embodied.worldFx(ctx,world,cur);
       let plan=null;
       if(FT.Supernatural){
         this.superEvents=(this.superEvents||[]).filter(e=>{e.age=Number.isFinite(e.tick)?Math.max(0,(world.tick-e.tick)/60):e.age+(opt.hairFrozen?0:(opt.fxDt??dt));return e.age<e.duration;});
@@ -832,7 +834,7 @@
       if(world.opt.mode==="rivalry")this.objectiveMarkers(main,world,focus,view,visible);
       const tags = fighters.filter(f => f.state !== "ko").sort((a, b) => a.x - b.x), placed = [];
       for (const f of tags) { let lift = 0; for (const q of placed) if (Math.abs(q.x - f.x) < 62 && Math.abs(q.y - (f.y - lift)) < 15) lift += 16; f.tagLift = lift; placed.push({ x: f.x, y: f.y - lift }); }
-      if (!opt.noLabels) for (const f of fighters) this.label(main, f, opt);
+      if (!opt.noLabels) for (const f of fighters) { this.label(main, f, opt); if (FT.Embodied?.active()) FT.Embodied.fighter(main, f, opt, world); }
       if (opt.worldOverlay) opt.worldOverlay(main, view, this);
       this.drawPings(main, world, opt.team, view);
       this.drawPops(main, visible, this.motionWorld===world&&this.motionTick===world.tick);
@@ -1254,12 +1256,12 @@
       if (local) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(f.x - 5, y + 9); ctx.lineTo(f.x + 5, y + 9); ctx.lineTo(f.x, y + 14); ctx.closePath(); ctx.fill(); }
       // Vent prompt: only for the local player standing under (or crawling beneath) a usable grate.
       if (local && FT.Vents && !f.ventAct) { const vn = FT.Vents.near(null, f); if (vn) {
-        const t = vn.dir === 'up' ? 'F  CLIMB' : 'F  DROP', tw2 = ctx.measureText(t).width + 12, py = f.y - 44, px = f.x + 26 + tw2 / 2;
+        const kl = FT.Embodied?.keyLabel(f, 'interact') || 'F', t = vn.dir === 'up' ? kl + '  CLIMB' : kl + '  DROP', tw2 = ctx.measureText(t).width + 12, py = f.y - 44, px = f.x + 26 + tw2 / 2;
         ctx.fillStyle = "rgba(244,196,48,.95)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(px - tw2 / 2, py - 7, tw2, 14, 4) : ctx.rect(px - tw2 / 2, py - 7, tw2, 14); ctx.fill();
         ctx.fillStyle = "#201a26"; ctx.fillText(t, px, py + .5); } }
-      // tiny health pip line for everyone (readable in team fights)
-      ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(f.x - 14, y + 16, 28, 3);
-      ctx.fillStyle = f.hp > 35 ? "#7be07f" : "#ff7a5c"; ctx.fillRect(f.x - 14, y + 16, 28 * f.hp / 100, 3);
+      // classic: tiny health pip line for everyone; embodied/hybrid: feet-bound segments (FT.Embodied.fighter)
+      if (!FT.Embodied?.active()) { ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(f.x - 14, y + 16, 28, 3);
+      ctx.fillStyle = f.hp > 35 ? "#7be07f" : "#ff7a5c"; ctx.fillRect(f.x - 14, y + 16, 28 * f.hp / 100, 3); }
       ctx.restore();
     }
     woodIndicator(ctx,f,opt){

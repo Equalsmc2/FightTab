@@ -4,7 +4,7 @@
   const FT = g.FT || (g.FT = {});
   // Share-only release: same simulation and handshake as 1.54.0.
   FT.edition = "fighttab-1.54.0-noncannon-gateway";
-  FT.version = "1.58.0-rebuilt";
+  FT.version = "1.61.0";
   // Authoritative authored impulse profile, sampled on Harrison's local clock.
   // Dimensionless capturable impulse (not a second bank or real-world free energy).
   const impulseSamples=Object.freeze([0,0,0,0,0,0,0,0,.01,.03,.06,.12,.22,.38,.57,.75,.89,.97,1,.96,.87,.63,.36,.12,0]);

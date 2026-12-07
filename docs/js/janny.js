@@ -276,11 +276,24 @@
   function display(w,f) {
     return w.stickyReplica?(f.stickyDisplay||0):w.props.reduce((mask,p)=>p.kind==="stickyNote"&&!p.dead&&p.owner===f.id?mask|(1<<(Number(p.variant)+8)):mask,owns(w,f).reduce((mask,p)=>mask|(1<<(p.slot+(p.recall?8:0))),0));
   }
+  // Eight distinct ink marks, one per colour, so the eight-colour system never depends on colour alone.
+  function pattern(ctx,slot,cx,cy,s) {
+    const h=s/2,u=Math.max(1,s*.14);ctx.save();ctx.translate(cx,cy);ctx.fillStyle=ctx.strokeStyle="#322532";ctx.lineWidth=u;ctx.lineCap="round";ctx.beginPath();
+    switch(slot%8){
+      case 0:ctx.arc(0,0,h*.42,0,7);ctx.fill();break;                                              // dot
+      case 1:for(const k of [-.6,0,.6]){ctx.moveTo(-h,k*h);ctx.lineTo(h,k*h);}ctx.stroke();break;   // bars
+      case 2:ctx.moveTo(-h,h);ctx.lineTo(h,-h);ctx.stroke();break;                                 // slash
+      case 3:ctx.moveTo(-h,0);ctx.lineTo(h,0);ctx.moveTo(0,-h);ctx.lineTo(0,h);ctx.stroke();break;  // cross
+      case 4:ctx.arc(0,0,h*.75,0,7);ctx.stroke();break;                                            // ring
+      case 5:ctx.moveTo(0,-h);ctx.lineTo(h,h*.8);ctx.lineTo(-h,h*.8);ctx.closePath();ctx.fill();break; // triangle
+      case 6:ctx.moveTo(0,-h);ctx.lineTo(h,0);ctx.lineTo(0,h);ctx.lineTo(-h,0);ctx.closePath();ctx.fill();break; // diamond
+      default:ctx.moveTo(-h,h*.4);ctx.lineTo(-h*.5,-h*.4);ctx.lineTo(0,h*.4);ctx.lineTo(h*.5,-h*.4);ctx.lineTo(h,h*.4);ctx.stroke();  // zigzag
+    }ctx.restore();
+  }
   function paper(ctx,x,y,size,slot) {
     ctx.fillStyle="#322532";ctx.fillRect(x-1,y-1,size+2,size+2);
     ctx.fillStyle=colors[slot];ctx.fillRect(x,y,size,size);
-    ctx.fillStyle="#322532";ctx.fillRect(x+size*.22,y+size*.28,size*.52,Math.max(1,size*.09));
-    ctx.fillRect(x+size*.22,y+size*.50,size*.33,Math.max(1,size*.09));
+    pattern(ctx,slot,x+size/2,y+size/2,size*.62);
     ctx.fillStyle="#fffa";ctx.fillRect(x+size*.76,y+size*.76,size*.24,size*.24);
   }
   // Owner-only tracker metadata. No hidden fighters or unrelated props are sent.
@@ -318,7 +331,8 @@
       const [a,b]=list;const ax=X(a.x),ay=Y(a.y),bx=X(b.x),by=Y(b.y);
       // Only show a connecting thread when both endpoints are on screen.
       if([ax,bx].every(x=>x>=0&&x<=W)&&[ay,by].every(y=>y>=0&&y<=H)){
-        ctx.globalAlpha=.7;ctx.setLineDash([5,5]);ctx.lineDashOffset=-(w.tick%10);ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();ctx.setLineDash([]);
+        if(FT.Embodied?.active())FT.Embodied.thread(ctx,ax,ay,bx,by,col,w.tick);
+        else{ctx.globalAlpha=.7;ctx.setLineDash([5,5]);ctx.lineDashOffset=-(w.tick%10);ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();ctx.setLineDash([]);}
       }
       ctx.globalAlpha=1;
       for(const t of list){const x=X(t.x),y=Y(t.y);if(x<0||x>W||y<0||y>H)continue;ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.stroke();}
@@ -337,18 +351,18 @@
   function wheel(ctx,w,f,x,y,key="E"){
     if(f.char!=="janny"||f.stickyHeld<hold||f.stickyMode===1)return;
     const mask=display(w,f)&255;if(!mask)return;
-    const list=tracks(w,f),selected=selectedSlot(w,f),r=60;
+    const list=tracks(w,f),selected=selectedSlot(w,f),r=60,em=FT.Embodied?.active(),open=em&&!FT.Embodied.reduced()?Math.min(1,(f.stickyHeld-hold+1)/9):1,eo=1-Math.pow(1-open,3);
     ctx.save();ctx.font='800 10px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
     // Dark corkboard-like dial with eight fixed paper tabs, not a floating debug grid.
     ctx.fillStyle='rgba(32,26,36,.88)';ctx.strokeStyle='#c8b6a2';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,79,0,Math.PI*2);ctx.fill();ctx.stroke();
     ctx.fillStyle='#f6f1e7';ctx.font='italic 900 12px Arial';ctx.fillText('RECALL',x,y-7);ctx.font='700 9px Arial';ctx.fillText('RELEASE '+key,x,y+9,58);
     for(let i=0;i<8;i++){
-      const angle=i*Math.PI/4,xx=x+Math.sin(angle)*r,yy=y-Math.cos(angle)*r,active=!!(mask&(1<<i)),chosen=i===selected&&active;
-      ctx.save();ctx.translate(xx,yy);
+      const angle=i*Math.PI/4,rr=r*eo,active=!!(mask&(1<<i)),chosen=i===selected&&active,peel=em&&chosen?7:0,xx=x+Math.sin(angle)*(rr+peel),yy=y-Math.cos(angle)*(rr+peel);
+      ctx.save();ctx.translate(xx,yy);if(em)ctx.rotate((1-eo)*(i-3.5)*.4+(chosen?Math.sin(angle)*.14:0));   // notes fan outward from a shared pivot; the chosen one peels away
       ctx.globalAlpha=active?1:.24;ctx.fillStyle=active?colors[i]:'#d0c0b0';ctx.strokeStyle=chosen?'#fff8e7':'#201a26';ctx.lineWidth=chosen?3:1.5;
       ctx.beginPath();ctx.moveTo(-15,-16);ctx.lineTo(15,-16);ctx.lineTo(15,10);ctx.lineTo(9,16);ctx.lineTo(-15,16);ctx.closePath();ctx.fill();ctx.stroke();
-      ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.moveTo(9,10);ctx.lineTo(15,10);ctx.lineTo(9,16);ctx.closePath();ctx.fill();
-      if(active){const t=list.find(t=>t.slot===i);if(!icon(ctx,t,0,-4,18)){ctx.fillStyle='#2b2430';ctx.fillRect(-7,-7,14,2);ctx.fillRect(-7,-2,9,2);}ctx.fillStyle='#2b2430';ctx.font='900 9px Arial';ctx.fillText(labels[i],0,9);}
+      const curl=em&&chosen?10:6;ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.moveTo(15-curl,16-curl);ctx.lineTo(15,16-curl);ctx.lineTo(15-curl,16);ctx.closePath();ctx.fill();   // folded corner (larger when peeling)
+      if(active){const t=list.find(t=>t.slot===i);if(!icon(ctx,t,0,-4,18)){ctx.fillStyle='#2b2430';ctx.fillRect(-7,-7,14,2);ctx.fillRect(-7,-2,9,2);}ctx.fillStyle='#2b2430';ctx.font='900 9px Arial';ctx.fillText(labels[i],0,9);pattern(ctx,i,-9,-11,7);}
       ctx.restore();
     }ctx.restore();
   }

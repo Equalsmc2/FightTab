@@ -2,7 +2,7 @@
 (function(g){
   "use strict";
   const FT=g.FT, old=FT.Hub, G=()=>FT.Game;
-  /* Kinetic Materialism layout. The six destinations are soft gradient spheres placed through the room at
+  /* Kinetic Materialism layout. The destinations are soft gradient spheres placed through the room at
      different heights and depths (z: units behind the fighter's plane). x/y are where each sphere projects onto
      the fighter's plane, so the drawn disc and the attack hit circle are the same shape (r is the projected
      radius). Every sphere stays inside the reach of each character's standing light attack. */
@@ -16,27 +16,39 @@
     {id:'feedback',label:'Ideas',detail:'Send a suggestion',x:833,y:-48,z:50,r:35,a:'#ffd5b6',b:'#844459',note:587.33,symbol:'◇'},
     {id:'credits',label:'Credits',detail:'Music and sound design',x:946,y:-57,z:75,r:34,a:'#f2dfb0',b:'#77628e',note:392,symbol:'✧'}
   ];
-  const targets=definitions.map((d,i)=>{const r=d.r*pf(d.z);return {...d,i,upper:d.label.toUpperCase(),color:d.a,r,x0:d.x-r,x1:d.x+r,y0:d.y-r,y1:d.y+r};});
-  const onlineTargets=targets.slice(0,6).map((t,i)=>({...t,...[
+  const LEFT=200,RIGHT=1004,SPAN=RIGHT-LEFT;
+  // Fit each room independently. Symmetric edge approach space, even center pitch,
+  // and shared projected hit geometry. Preserve depth, height and attack reach.
+  const balancedRow=items=>items.map((d,i)=>{
+    const margin=68,x=items.length===1?(LEFT+RIGHT)/2:LEFT+margin+i*(SPAN-2*margin)/(items.length-1);
+    return {...d,x,x0:x-d.r,x1:x+d.r,y0:d.y-d.r,y1:d.y+d.r};
+  });
+  const targets=balancedRow(definitions.map((d,i)=>{const r=d.r*pf(d.z);return {...d,i,upper:d.label.toUpperCase(),color:d.a,r};}));
+  const onlineTargets=balancedRow(targets.slice(0,6).map((t,i)=>({...t,...[
     {id:'exit',label:'Exit',detail:'Return to main lobby'}, {id:'team',label:'Team',detail:'Switch schools'},
     {id:'ready',label:'Ready',detail:'Toggle readiness'}, {id:'start',label:'Start',detail:'Host only'},
-    {id:'settings',label:'Room',detail:'Invite and match settings'}, {id:'invite',label:'Invite',detail:'Room code and roster'}][i]})).map(t=>({...t,upper:t.label.toUpperCase()}));
-  // The gateway reuses the six proven hit circles and material renderer. Only their semantic roles change.
-  const gatewayTargets=targets.slice(0,6).map((t,i)=>({...t,...[
+    {id:'settings',label:'Room',detail:'Invite and match settings'}, {id:'invite',label:'Invite',detail:'Room code and roster'}][i]})).map(t=>({...t,upper:t.label.toUpperCase()})));
+  // The gateway reuses the proven hit circles and material renderer; its row is independently balanced.
+  const gatewayTargets=balancedRow(targets.slice(0,6).map((t,i)=>({...t,...[
     {id:'gatewayBack',label:'Back',detail:'Return to main lobby'},
     {id:'north',label:'Northfield',detail:'Owls · choose school',a:'#b8d1ff',b:'#314c98'},
     {id:'host',label:'Host',detail:'Create a room'},
     {id:'join',label:'Join',detail:'Enter invitation code'},
     {id:'south',label:'Suncrest',detail:'Wildcats · choose school',a:'#ffcf91',b:'#89582e'},
-    {id:'identity',label:'Name',detail:'Edit name or choose LAN'}][i]})).map(t=>({...t,upper:t.label.toUpperCase()}));
+    {id:'identity',label:'Name',detail:'Edit name or choose LAN'}][i]})).map(t=>({...t,upper:t.label.toUpperCase()})));
   const roomTargets=s=>s?.online?onlineTargets:s?.gateway?gatewayTargets:targets;
   const depthTargets=s=>s?.online?onlineDepth:s?.gateway?gatewayDepth:byDepth;
   const byDepth=targets.slice().sort((a,b)=>b.z-a.z),onlineDepth=onlineTargets.slice().sort((a,b)=>b.z-a.z),gatewayDepth=gatewayTargets.slice().sort((a,b)=>b.z-a.z);
-  const LEFT=200,RIGHT=1004,SPAN=RIGHT-LEFT;
   const rosterNext=(char,dir)=>{const ids=Object.keys(FT.fighters),i=ids.indexOf(FT.characterId(char));return ids[(i+(dir>0?1:-1)+ids.length)%ids.length];};
   const wrapX=x=>LEFT+((x-LEFT)%SPAN+SPAN)%SPAN;
   const seamAlpha=x=>.18+.82*Math.min(1,Math.max(0,Math.min(x-LEFT,RIGHT-x))/32);
-  function seedLobbyProps(w,f,slot){w.addProp('chair',wrapX(f.x+90+(slot%2)*20),0);}
+  /* The slime bubble replaces the waiting-room chair and is the one physical toy in the main lobby. It is a
+     real simulation prop (sim.js kind "slime"); slime.js owns its soft boundary and its streak. Online, the host
+     simulates the only bubble; guests see it through the relayed pose stream and send their strikes to the host. */
+  const SLIME_HOME=658; // the gap between Track and Online, clear of the spawn point
+  function seedLobbyProps(w,f,slot,host=true){if(host)w.addProp('slime',wrapX(f.x+90+(slot%2)*20),0,{grounded:true});}
+  const slimeProp=w=>w?.props?.find(p=>p.kind==='slime'&&!p.dead)||null;
+  function slimeState(s,id){let st=s.slimes.get(id);if(!st){st=FT.Slime.create();s.slimes.set(id,st);}return st;}
   function seamPreview(f,w,r,s){
     const dir=f.vx>0&&f.x>RIGHT-38?1:f.vx<0&&f.x<LEFT+38?-1:0;if(!dir||s.connecting)return null;
     const char=rosterNext(f.char,dir),dist=dir>0?RIGHT-f.x:f.x-LEFT,alpha=.75*Math.max(0,1-dist/38);
@@ -55,7 +67,17 @@
   function contact(t,s,r){const p=orbAt(t,s),nx=clamp(p.x,r.x0,r.x1),ny=clamp(p.y,r.y0,r.y1);return (nx-p.x)**2+(ny-p.y)**2<=p.r*p.r?{x:nx,y:ny}:null;}
   let lastContact=null;
   const hitTarget=(f,boxes)=>{const s=G()?.hub;for(const t of roomTargets(s))for(const b of boxes){const c=contact(t,s,b.r);if(c){lastContact=c;return t;}}return null;};
-  function newOrbs(){return targets.map(()=>({dx:0,dy:0,vx:0,vy:0,sq:0,sv:0,wob:0,wv:0,glow:0,mag:0}));}
+  function newOrbs(){return targets.map(()=>({dx:0,dy:0,vx:0,vy:0,sq:0,sv:0,wob:0,wv:0,glow:0,mag:0,dent:0,dentV:0,kx:-1,ky:0,sharp:4,stiff:.2,damp:.85,touch:false}));}
+  /* Attack families on the liquid destinations: a punch is a sharp, quick local dent with a fast high ring;
+     a kick a broad, deep compression with a slower recovery; a sweep strikes the underside and shears it;
+     a thrown bubble splashes wide without activating anything. */
+  const ORB_HIT={punch:{dent:.2,sharp:7,stiff:.34,damp:.74,push:2.2,sq:.05,wob:.07},kick:{dent:.3,sharp:2.6,stiff:.15,damp:.86,push:3.1,sq:.12,wob:.03},
+    sweep:{dent:.24,sharp:3.6,stiff:.2,damp:.82,push:1.8,sq:-.07,wob:.09},throw:{dent:.22,sharp:2.2,stiff:.18,damp:.8,push:1.6,sq:.08,wob:.06}};
+  // The attack's family is read from what the move is (its key, animation and name), not from its button.
+  const moveTag=f=>{const m=f&&FT.fighters[f.char]?.moves?.[f.move];return (f?.move||'')+' '+(m?.anim||'')+' '+(m?.name||'');};
+  const familyOf=f=>FT.Slime?FT.Slime.family(moveTag(f),f?.state):'punch';
+  function denter(o,ux,uy,kind,force){const h=ORB_HIT[kind]||ORB_HIT.punch,l=Math.hypot(ux,uy)||1;o.kx=-ux/l;o.ky=-uy/l;o.sharp=h.sharp;o.stiff=h.stiff;o.damp=h.damp;o.dentV+=h.dent*force*Math.sqrt(h.stiff/.2)*.9;
+    o.vx+=ux/l*h.push*force;o.vy+=uy/l*h.push*.6*force;o.sv+=h.sq*force;o.wv+=h.wob*force*(kind==='sweep'?Math.sign(ux||1):1);}
   function newWaves(){return Array.from({length:16},()=>({x:0,z:0,t0:-1e9,amp:0,age:0}));}
   // Ripple sources write into a fixed ring of 16 packets (no allocation, bounded shader cost).
   function ripple(s,x,z,amp){if(!s?.waves)return;const w=s.waves[s.wi=(s.wi+1)%16];w.x=x;w.z=z;w.amp=amp*(s.calm?.55:1);w.t0=now();}
@@ -68,10 +90,11 @@
     const seat={seat:0,team,name,char,ctrl:'kb1+pad'},w=new FT.World({seed:11,mode:'practice',noProps:true,noncannon:true});
     w.banners=[]; // the lobby is not a flag objective
     const f=w.addFighter({...seat,label:name,human:true});
-    if(online){f.x=wrapX(600+game.net.room.local*66);f.room=0;seedLobbyProps(w,f,game.net.room.local);}
+    if(online){f.x=wrapX(600+game.net.room.local*66);f.room=0;seedLobbyProps(w,f,game.net.room.local,!!game.net.host);}
+    else if(FT.Slime)w.addProp('slime',SLIME_HOME,0,{grounded:true});
     game.ncOnlineReturn=false;game.world=w;game.cfg={hub:true,noncannon:true,seats:[seat],mode:'practice'};game.seats=[seat];game.locals=[seat];game.bots={};game.feed=[];game.results=null;game.paused=false;
     game.renderers=[new FT.Renderer(game.cv,game.settings)];game.mode='match';game.practice=null;game.mapOpen=false;
-    game.hub={noncannon:true,online,peers:new Map(),pending:null,hitTick:-Infinity,lastSerial:null,land:null,t:0,orbs:newOrbs(),waves:newWaves(),wi:0,shock:{x:0,y:0,t0:-1e9,amp:0},flood:null,steps:null,calm:!!g.matchMedia?.('(prefers-reduced-motion: reduce)').matches};game.hubOverlay=false;game.settings.hitboxes=false;
+    game.hub={noncannon:true,online,peers:new Map(),pending:null,hitTick:-Infinity,lastSerial:null,land:null,t:0,orbs:newOrbs(),waves:newWaves(),wi:0,shock:{x:0,y:0,t0:-1e9,amp:0},flood:null,steps:null,slimes:new Map(),ghost:null,slimeSerial:null,slimeOut:[],slimeIn:[],bubbleView:false,calm:!!g.matchMedia?.('(prefers-reduced-motion: reduce)').matches};game.hubOverlay=false;game.settings.hitboxes=false;
     FT.Input.clear();FT.UI.clearStack();FT.UI.show(null);FT.Audio.resetEffects();FT.Audio.music('noncannon');
     game.acc=0;game.last=performance.now();game.renderPacer.reset();game.fpsSample=null;
     return game.hub;
@@ -128,6 +151,7 @@
       const o=s.orbs[t.i],d=f?f.x-t.x:1e3,near=Math.max(0,1-Math.abs(d)/130),lean=Math.sign(d)*Math.min(4.5,Math.abs(d)*.06)*near;
       o.vx=(o.vx+(lean-o.dx)*.08)*.86;o.dx+=o.vx;o.vy=(o.vy+(-1.5*near-o.dy)*.08)*.86;o.dy+=o.vy;
       o.sv=(o.sv-o.sq*.2)*.82;o.sq+=o.sv;o.wv=(o.wv-o.wob*.28)*.88;o.wob+=o.wv;
+      o.dentV=(o.dentV-o.dent*o.stiff)*o.damp;o.dent=clamp(o.dent+o.dentV,-.08,.34);
       o.mag+=(near-o.mag)*.07;const hot=s.pending===t.id||s.connecting&&s.connectToken?.kind===t.id;o.glow+=((hot?1:0)-o.glow)*(hot?.3:.035);
     }
   }
@@ -186,14 +210,14 @@
   }
   // Remote avatars are presentation-only, not members of the locally simulated World.
   // A separate host-relayed packet stream is bounded and never enters match simulation.
-  function packPose(f,w){return {x:f.x,y:f.y,vx:f.vx,vy:f.vy,face:f.face,state:f.state,sf:f.sf,move:f.move,grounded:f.grounded,crouch:!!f.crouch,tromb:!!f.tromb,
+  function packPose(f,w){const s=G()?.hub,slime=s?.online&&G().net?.host?packSlime(w,s):null;return {slime,x:f.x,y:f.y,vx:f.vx,vy:f.vy,face:f.face,state:f.state,sf:f.sf,move:f.move,grounded:f.grounded,crouch:!!f.crouch,tromb:!!f.tromb,
     props:w.props.filter(p=>!p.dead&&['led','trombone','springboard','scooter','stickyNote','chair'].includes(p.kind)).slice(0,8).map(p=>({kind:p.kind,x:p.x,y:p.y,ang:p.ang,variant:p.kind==='stickyNote'?Number(p.variant)||0:''}))};}
   const poseStates=new Set(['stand','crouch','squat','air','land','dash','airdash','dodge','adodge','attack','guard','slide','landroll','stopwind','stopcast','led','toss','lasso','cushionplant','cushionpop','taunt','woodexchange','wooddrift','woodboard','woodscooter','woodbrace','woodlaunch','woodcounter','woodreturn','counter','wallslide','climb','recover']);
   function cleanPose(raw,profile){
     if(!raw||!profile||![raw.x,raw.y,raw.vx,raw.vy].every(Number.isFinite))return null;
     const char=FT.characterId(profile.char),state=poseStates.has(raw.state)?raw.state:'stand',move=typeof raw.move==='string'&&Object.hasOwn(FT.fighters[char].moves,raw.move)?raw.move:'';
     const props=Array.isArray(raw.props)?raw.props.slice(0,8).filter(p=>p&&['led','trombone','springboard','scooter','stickyNote','chair'].includes(p.kind)&&FT.KINDS[p.kind]&&[p.x,p.y,p.ang].every(Number.isFinite)).map(p=>({kind:p.kind,x:clamp(p.x,0,1200),y:clamp(p.y,-400,80),ang:clamp(p.ang,-100,100),variant:p.kind==='stickyNote'?clamp(Number(p.variant)||0,0,7):'',w:FT.KINDS[p.kind][0],h:FT.KINDS[p.kind][1],room:0})):[];
-    return {x:clamp(raw.x,LEFT,RIGHT),y:clamp(raw.y,-380,20),vx:clamp(raw.vx,-64,64),vy:clamp(raw.vy,-64,64),face:raw.face===-1?-1:1,state:state==='attack'&&!move?'stand':state,sf:clamp(Number(raw.sf)||0,0,600),move,grounded:!!raw.grounded,crouch:!!raw.crouch,tromb:raw.tromb?1:0,props};
+    return {slime:cleanSlime(raw.slime),x:clamp(raw.x,LEFT,RIGHT),y:clamp(raw.y,-380,20),vx:clamp(raw.vx,-64,64),vy:clamp(raw.vy,-64,64),face:raw.face===-1?-1:1,state:state==='attack'&&!move?'stand':state,sf:clamp(Number(raw.sf)||0,0,600),move,grounded:!!raw.grounded,crouch:!!raw.crouch,tromb:raw.tromb?1:0,props};
   }
   function syncPeers(w,s){
     const game=G(),net=game.net;if(!s.online||!net)return;
@@ -202,12 +226,118 @@
     for(const slot of slots){if(slot===mine)continue;const profile=game.ncProfile(slot),snap=net.ncPoses?.[slot];if(!profile)continue;
       let p=s.peers.get(slot);if(!p||p.char!==profile.char){const f=w.addFighter({seat:slot,team:profile.school,char:profile.char,label:profile.name,name:profile.name,human:true});w.fighters.pop();f.id=-100-slot;f.x=wrapX(600+slot*66);p=f;p.netSeq=-1;p.targetX=p.x;p.targetY=0;s.peers.set(slot,p);game.renderers[0]?.anims?.delete(p.id);}
       p.team=p.uniform=p.school=profile.school;p.label=profile.name;
-      if(snap&&snap.seq!==p.netSeq){const v=cleanPose(snap.pose,profile);if(v){const crossed=Math.abs(v.x-p.x)>SPAN*.65;if(crossed){p.x=v.x;p.y=v.y;ripple(s,p.x,0,.45);}if(v.grounded&&!p.grounded)ripple(s,v.x,0,.35);p.netSeq=snap.seq;p.targetX=v.x;p.targetY=v.y;p.netProps=v.props;delete v.props;delete v.x;delete v.y;Object.assign(p,v);}}
+      if(snap&&snap.seq!==p.netSeq){const v=cleanPose(snap.pose,profile);if(v){const crossed=Math.abs(v.x-p.x)>SPAN*.65;if(crossed){p.x=v.x;p.y=v.y;ripple(s,p.x,0,.45);}if(v.grounded&&!p.grounded)ripple(s,v.x,0,.35);p.netSeq=snap.seq;p.targetX=v.x;p.targetY=v.y;p.netProps=v.props;delete v.props;if(slot===0&&!net.host)ghostSnap(s,v.slime,w.tick);delete v.slime;delete v.x;delete v.y;Object.assign(p,v);}}
       const old=p.x;p.x+=(p.targetX-p.x)*.35;p.y+=(p.targetY-p.y)*.35;
       const r=game.renderers[0];if(r?.advanceMotion){const a=r.anim(p);r.advanceMotion(a,p,1/60,w,null,Math.abs(p.x-old));if(p.grounded&&Math.abs(p.vx)>1&&s.t%18===slot%18)ripple(s,p.x,0,.12);}
     }
     if(s.t%6===0)game.ncSendPose(packPose(game.local(),w));
   }
+
+  // ------------------------------------------------------------------ slime bubble
+  const SND_RATE={punch:1.07,kick:.9,sweep:.97,throw:.86};
+  // One native attack contact (sim "strikeprop", already de-duplicated per attack by hitIds) = one count.
+  function slimeHit(s,p,st,cx,cy,kind,tick,by){
+    const im=FT.Slime.strike(st,p,cx,cy,kind,tick),n=FT.Slime.count(st,tick,by);
+    FT.Audio.interfaceSound?.('tap',.5+im.amount*1.4,(SND_RATE[kind]||1)*(1-im.amount*.22)+Math.min(.06,n*.004));
+    return n;
+  }
+  function slimeLanding(s,x,st,c,tick){
+    const amp=Math.min(1.25,.16+c.speed*.075);ripple(s,x,0,amp);
+    if(c.speed>1.6)FT.Audio.interfaceSound?.('tap',Math.min(.75,.18+c.speed*.045),.8-Math.min(.12,c.speed*.008));
+    if(FT.Slime.groundContact(st,c.speed,tick)&&st.final>1)FT.Audio.interfaceSound?.('off',.62,.9);
+  }
+  // Soft contact with the liquid destinations: both bodies dent, the bubble is deflected a little, nothing activates.
+  function slimeSpheres(s,x,y,vx,vy,st,p){
+    // True 3D contact: the bubble is in the fighter's plane (z=0), each destination at its own depth with its
+    // world radius, so only the near spheres can actually be touched (projected overlap is not contact).
+    for(const t of roomTargets(s)){const q=orbAt(t,s,scratch[t.i]),o=s.orbs[t.i],k=pf(t.z),wx=600+(q.x-600)/k,wy=q.y/k,dx=x-wx,dy=y-wy,d2=Math.hypot(dx,dy)||1,d=Math.hypot(d2,t.z),R=q.r/k+18;
+      if(d>=R){o.touch=false;continue;}if(o.touch)continue;o.touch=true;
+      const ux=dx/d2,uy=dy/d2,rel=Math.max(0,-(vx*ux+vy*uy))*d2/d,force=clamp(.35+rel*.08,.35,1.2);
+      denter(o,-ux,-uy,'throw',force);o.glow=Math.max(o.glow,.35);
+      FT.Slime.impact(st,Math.atan2(-uy,-ux),Math.min(.3,.06+rel*.02),.9,0);
+      if(p&&rel>0){p.vx+=ux*rel*.45;p.vy+=uy*rel*.45;}
+      FT.Audio.interfaceSound?.('tap',.25+force*.2,.84);
+    }
+  }
+  /* The bubble is a buoyant gel, so in the lobby the native strike velocity is reshaped for play (this prop exists
+     only here; match objects and balance are untouched): rising attacks launch it nearly straight up, downward
+     aerials spike it, everything else keeps its direction but pops it up and sheds some sideways speed so a
+     streak can be continued. The magnitude still comes from the native strike, so stronger attacks go further. */
+  function slimeLaunch(p,f,e){
+    const move=f?.move||'',sp=Math.min(40,Math.hypot(p.vx||0,p.vy||0)),dir=Math.sign(p.vx)||e.dir||f?.face||1;
+    if(/^(j)?8|launch|lift|Rise|Ascension/i.test(move)){p.vx=dir*Math.min(3.2,1+sp*.12);p.vy=-(7.5+Math.min(9,sp*.32));}
+    else if(/^j2/.test(move)){p.vx=dir*Math.min(4,sp*.15);p.vy=Math.max(6,sp*.5);}
+    else{const fwd=/^(j)?6|run|Rail|Return/.test(move)?1.7:1;p.vx=dir*Math.min(12,(1.3+sp*.22)*fwd);p.vy=Math.min(-(5.2+sp*.17),p.vy*.6);}
+    p.grounded=false;p.ground=null;p.rest0=0;
+  }
+  function stepSlime(w,s,f){
+    const game=G(),tick=w.tick;
+    for(const p of w.props){if(p.kind!=='slime'||p.dead)continue;const st=slimeState(s,p.id);
+      for(const e of w.events)if(e.t==='strikeprop'&&e.id===p.id){const kind=f&&f.carry?.id!==p.id?familyOf(f):'punch';
+        if(!e.frozen)slimeLaunch(p,f,e);
+        slimeHit(s,p,st,e.x,e.y,kind,tick,s.online?game.net?.room?.local:0);
+        // An attack spent on the bubble in flight is play, not navigation: it cannot also activate a destination.
+        // A bubble resting on the floor never blocks a strike at the sphere above it.
+        if(f&&!s.pending&&(st.airTicks>0||st.restTicks===0))s.lastSerial=f.atkSerial;}
+      // Strikes relayed by guests (host only): validated, rate-limited, and given the same native-like impulse.
+      for(const m of s.slimeIn.splice(0)){const peer=s.peers.get(m.slot);if(!peer||Math.abs(peer.x-p.x)>140||Math.abs(peer.y-p.y)>140)continue;
+        const lvl=clamp(m.lvl|0,1,3),face=m.face===-1?-1:1,rise=!!m.rise,kind=['punch','kick','sweep'].includes(m.kind)?m.kind:'punch';
+        p.vx=face*(rise?1.6:3+2.6*lvl);p.vy=rise?-(8+2.2*lvl):-(5+1.2*lvl);p.grounded=false;p.ground=null;p.rest0=0;
+        slimeHit(s,p,st,p.x-face*16,p.y-18+(rise?14:0),kind,tick,m.slot);}
+      // Stopped time freezes the body's shape too; strikes made meanwhile wait in its mode velocities.
+      if(p.frozen)continue;
+      if(!p.grounded&&!p.carrier){p.vy-=.22;p.vx*=.978;}   // buoyant gel: net gravity .38, air drag
+      const c=FT.Slime.step(st,p,tick);
+      if(c)slimeLanding(s,p.x,st,c,tick);
+      else if(p.grounded&&FT.Slime.groundContact(st,0,tick)&&st.final>1)FT.Audio.interfaceSound?.('off',.62,.9);
+      // rolling across the floor is genuine contact too
+      if(p.grounded&&Math.abs(p.vx)>1.4){st.roll=(st.roll||0)+Math.abs(p.vx);if(st.roll>42){st.roll=0;ripple(s,p.x,0,.07+Math.min(.12,Math.abs(p.vx)*.012));}}
+      slimeSpheres(s,p.x,p.y-p.h/2,p.vx,p.vy,st,p);
+    }
+    if(s.ghost)stepGhost(w,s,f);
+  }
+  // Guests: the host's bubble, extrapolated between relayed snapshots and corrected smoothly.
+  function stepGhost(w,s,f){
+    const gh=s.ghost,st=gh.st,tick=w.tick,game=G();
+    if(gh.carrier){gh.x+=(gh.tx-gh.x)*.4;gh.y+=(gh.ty-gh.y)*.4;}
+    else{gh.vy=gh.grounded?0:Math.min(16,gh.vy+.38);gh.vx*=gh.grounded?.9:.978;gh.x+=gh.vx+gh.ex*.25;gh.y=Math.min(0,gh.y+gh.vy+gh.ey*.25);gh.ex*=.75;gh.ey*=.75;if(gh.y>=0&&gh.vy>0){gh.vy=0;}}
+    gh.x=wrapX(gh.x);
+    const c=FT.Slime.step(st,gh,tick);
+    if(c){const amp=Math.min(1.25,.16+c.speed*.075);ripple(s,gh.x,0,amp);}
+    // the streak is the host's; a guest's own strike shows immediately and is confirmed by the next snapshot
+    if(gh.pred&&tick-gh.pred.tick>40)gh.pred=null;
+    slimeSpheres(s,gh.x,gh.y-18,gh.vx,gh.vy,st,null);
+    if(f&&f.atkSerial!==s.slimeSerial){const boxes=FT.Fighter.activeBoxes(f),r={x0:gh.x-18,x1:gh.x+18,y0:gh.y-36,y1:gh.y};
+      const hit=boxes.find(b=>b.r.x1>=r.x0&&b.r.x0<=r.x1&&b.r.y1>=r.y0&&b.r.y0<=r.y1);
+      if(hit){s.slimeSerial=f.atkSerial;const flying=!gh.grounded,kind=familyOf(f),lvl=FT.fighters[f.char]?.moves?.[f.move]?.lvl||1,rise=/^(j)?8|launch/.test(f.move||'');
+        const cx=clamp(f.x+f.face*20,r.x0,r.x1),cy=clamp((hit.r.y0+hit.r.y1)/2,r.y0,r.y1);
+        gh.vx=f.face*(rise?1.6:3+2.6*lvl);gh.vy=rise?-(8+2.2*lvl):-(5+1.2*lvl);gh.grounded=false;
+        const im=FT.Slime.strike(st,gh,cx,cy,kind,tick);gh.pred={tick,n:(gh.hostN||0)+1};st.hitTick=tick;st.n=Math.max(st.n,gh.pred.n);
+        FT.Audio.interfaceSound?.('tap',.5+im.amount*1.4,SND_RATE[kind]||1);
+        game.ncBubble?.({face:f.face,lvl,rise,kind});if(!s.pending&&flying)s.lastSerial=f.atkSerial;}}
+  }
+  // Host snapshot → ghost (guests only). Bounded values; the host is the only source.
+  function ghostSnap(s,v,tick){
+    if(!v){s.ghost=null;return;}
+    let gh=s.ghost;if(!gh){gh=s.ghost={x:v.x,y:v.y,vx:0,vy:0,ex:0,ey:0,tx:v.x,ty:v.y,w:36,h:36,grounded:true,carrier:0,st:FT.Slime.create(),seq:v.seq,hostN:0,pred:null};}
+    const jump=Math.abs(v.x-gh.x)>SPAN*.5;if(jump){gh.x=v.x;gh.y=v.y;}
+    gh.ex=v.x-gh.x;gh.ey=v.y-gh.y;gh.vx=v.vx;gh.vy=v.vy;gh.tx=v.x;gh.ty=v.y;gh.grounded=!!v.g;gh.carrier=v.c?1:0;
+    const st=gh.st;
+    if(v.seq!==gh.seq){gh.seq=v.seq;if(!(gh.pred&&tick-gh.pred.tick<20))FT.Slime.applyImpact(st,v.im);}
+    const prev=gh.hostN;gh.hostN=v.n;
+    if(v.n>0){st.n=Math.max(v.n,gh.pred?gh.pred.n:0);if(v.n>=(gh.pred?.n||0))gh.pred=null;}
+    else if(prev>0||st.n>0){st.final=Math.max(prev,st.n);st.n=0;st.endTick=tick;gh.pred=null;}
+  }
+  function packSlime(w,s){const p=slimeProp(w);if(!p)return null;const st=slimeState(s,p.id);
+    return {x:p.x,y:p.y,vx:p.vx,vy:p.vy,g:p.grounded?1:0,c:p.carrier?1:0,n:st.n,seq:st.impactSeq,im:st.impact?{phi:st.impact.phi,amount:st.impact.amount,kind:st.impact.kind,travel:st.impact.travel}:null};}
+  function cleanSlime(v){
+    if(!v||![v.x,v.y,v.vx,v.vy].every(Number.isFinite))return null;
+    const im=v.im&&[v.im.phi,v.im.amount].every(Number.isFinite)?{phi:clamp(v.im.phi,-7,7),amount:clamp(v.im.amount,0,.5),kind:['punch','kick','sweep','throw'].includes(v.im.kind)?v.im.kind:'punch',travel:clamp(Number(v.im.travel)||0,-1,1)}:null;
+    return {x:clamp(v.x,LEFT,RIGHT),y:clamp(v.y,-400,0),vx:clamp(v.vx,-60,60),vy:clamp(v.vy,-60,60),g:v.g?1:0,c:v.c?1:0,n:clamp(Math.floor(Number(v.n)||0),0,9999),seq:Number.isSafeInteger(v.seq)?v.seq:0,im};}
+  // Host: a guest's strike request (from main.js). Applied on the next simulation tick.
+  function remoteSlime(slot,m){const s=current()&&G().hub;if(!s?.online||!G().net?.host||!Number.isInteger(slot))return false;
+    const t=s.t;s.slimeAt||={};if(t-(s.slimeAt[slot]??-1e9)<8)return false;s.slimeAt[slot]=t;
+    if(s.slimeIn.length<8)s.slimeIn.push({slot,face:m?.face,lvl:m?.lvl,rise:m?.rise,kind:m?.kind});return true;}
   function afterStep(w){const game=G(),s=game.hub,f=game.local();if(!f)return;s.t++;
     if(f.grounded&&!s.grounded&&s.t>2)s.land={x:f.x,t:s.t};s.grounded=f.grounded;
     f.hp=FT.fighters[f.char].hp;
@@ -222,6 +352,7 @@
       else if(e.t==='swing'&&f.grounded)ripple(s,f.x+f.face*16,0,.07+.035*(e.lvl||1));
     }
     stepOrbs(s,f);
+    if(FT.Slime)stepSlime(w,s,f);
     if(s.pending){if(s.t-s.hitTick>=(s.online&&s.pending==='start'&&game.net?.host?30:16)){const id=s.pending;s.pending=null;s.hitTick=s.t;game.paused=true;setTimeout(()=>{if(game.hub===s){activate(id);}},0);}return;}
     if(s.online&&f.atkSerial!==s.sparSerial){const boxes=FT.Fighter.activeBoxes(f);for(const [slot,p] of s.peers){if(boxes.some(b=>b.r.x1>=p.x-p.w/2&&b.r.x0<=p.x+p.w/2&&b.r.y1>=p.y-p.h&&b.r.y0<=p.y)){s.sparSerial=f.atkSerial;game.ncSpar(slot);ripple(s,p.x,0,.55);break;}}}
     if(s.t-s.hitTick<24||f.atkSerial===s.lastSerial)return;
@@ -229,7 +360,7 @@
     const c=lastContact,p=orbAt(t,s),o=s.orbs[t.i],lvl=FT.fighters[f.char]?.moves?.[f.move]?.lvl||1,force=clamp(.8+.2*lvl,.8,1.4);
     s.pending=t.id;s.lastSerial=f.atkSerial;s.hitTick=s.t;s.hitX=t.x;
     const dx=p.x-c.x,dy=p.y-c.y,dl=Math.hypot(dx,dy)||1,ux=dl>1?dx/dl:f.face,uy=dl>1?dy/dl:0;
-    o.vx+=ux*2.6*force;o.vy+=uy*1.6*force;o.sv+=.08*force;o.wv+=.05*force;o.glow=1;
+    denter(o,ux,uy,familyOf(f),force);o.glow=1;
     ripple(s,600+(c.x-600)/pf(t.z),t.z,force*1.40);
     Object.assign(s.shock,{x:c.x,y:c.y,t0:now(),amp:force});
     s.flood={t,t0:now(),done:false};
@@ -269,12 +400,28 @@
     const cr=view.charRect;cr.x=x0;cr.y=y0;cr.w=cw;cr.h=ch;
   }
   // Canvas 2D fallback (no WebGL, lost context, or ?ncgl=0): the same room, layout and hit geometry, flat-lit.
+  // The bubble's shader description: live outline modes, seam copy, contact geometry and its number.
+  const bub={on:0,x:0,y:0,r:1,copyDx:0,copyOn:0,floorY:0,height:0,m:new Float32Array(12),energy:0,numA:0,ended:0,pulse:0,canvas:null,key:''};
+  function bubbleView(w,s,X,Y,S,oy,hy){
+    const p=slimeProp(w),gh=s.ghost,src=p||gh;bub.on=0;s.bubbleView=false;if(!src||!FT.Slime)return bub;
+    const st=p?slimeState(s,p.id):gh.st,cx=wrapX(src.x),cy=src.y-18,tick=w.tick;
+    bub.x=X(cx);bub.y=Y(cy);bub.r=18*S;bub.floorY=oy;bub.height=Math.max(0,-src.y)/18;
+    const a=seamAlpha(cx),near=cx-LEFT<30?1:RIGHT-cx<30?-1:0;bub.on=a;bub.copyOn=near?1-a:0;bub.copyDx=near*SPAN*S;
+    for(let i=0;i<5;i++){bub.m[i*2]=st.a[i];bub.m[i*2+1]=st.b[i];}bub.m[10]=st.a0;bub.m[11]=st.spin;
+    const d=FT.Slime.display(st,tick);bub.energy=Math.min(1.5,st.energy);bub.numA=d.alpha;bub.ended=d.ended;bub.pulse=d.pulse;
+    bub.canvas=FT.Slime.numberCanvas(d);bub.key=FT.Slime.numberCanvas.version();s.bubbleView=true;return bub;
+  }
   function drawLite(c,W,H,cam,s,X,Y,T){
     const {hy,oy,S}=cam;
-    let gr=c.createLinearGradient(0,0,0,hy);gr.addColorStop(0,'#080d18');gr.addColorStop(1,'#182936');c.fillStyle=gr;c.fillRect(0,0,W,hy);
-    gr=c.createLinearGradient(0,hy,0,H);gr.addColorStop(0,'#16242f');gr.addColorStop(1,'#060913');c.fillStyle=gr;c.fillRect(0,hy,W,H-hy);
-    gr=c.createRadialGradient(W*.27,hy,0,W*.27,hy,W*.52);gr.addColorStop(0,'rgba(99,180,213,.19)');gr.addColorStop(1,'rgba(30,70,120,0)');c.fillStyle=gr;c.fillRect(0,0,W,H);
-    gr=c.createRadialGradient(W*.75,hy,0,W*.75,hy,W*.48);gr.addColorStop(0,'rgba(240,153,143,.15)');gr.addColorStop(1,'rgba(130,40,70,0)');c.fillStyle=gr;c.fillRect(0,0,W,H);
+    // The same purple key light and violet floor as the WebGL environment, in a few gradients.
+    let gr=c.createLinearGradient(0,0,0,hy);gr.addColorStop(0,'#04040b');gr.addColorStop(1,'#1c1236');c.fillStyle=gr;c.fillRect(0,0,W,hy);
+    gr=c.createLinearGradient(0,hy,0,H);gr.addColorStop(0,'#1a1030');gr.addColorStop(1,'#05040c');c.fillStyle=gr;c.fillRect(0,hy,W,H-hy);
+    gr=c.createRadialGradient(X(600),hy,0,X(600),hy,W*.5);gr.addColorStop(0,'rgba(178,92,170,.34)');gr.addColorStop(.45,'rgba(110,60,150,.12)');gr.addColorStop(1,'rgba(60,30,110,0)');c.fillStyle=gr;c.fillRect(0,0,W,H);
+    c.lineWidth=Math.max(1,S*.6);
+    // A square world grid (56 units) from just in front of the camera plane to the far floor, fading with distance.
+    for(let z=-224;z<=980;z+=56){const k=pf(z),y=hy+(oy-hy)*k;if(y>H)continue;c.strokeStyle='rgba(190,170,235,'+(.12*Math.min(1,k*1.25)).toFixed(3)+')';c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();}
+    const kf=pf(980),yf=hy+(oy-hy)*kf,ext=(H-yf)/(oy-yf),span=W/S/kf,g0=Math.floor((600-span)/56)*56;c.strokeStyle='rgba(190,170,235,.09)';c.beginPath();
+    for(let wx=g0;wx<600+span;wx+=56){const xn=X(wx),xf=X(600)+(wx-600)*S*kf;c.moveTo(xf+(xn-xf)*ext,H);c.lineTo(xf,yf);}c.stroke();
     for(const t of depthTargets(s)){const p=orbAt(t,s,scratch[t.i]),o=s.orbs[t.i],x=X(p.x),y=Y(p.y),R=p.r*S,fy=hy+(oy-hy)*pf(t.z),gl=Math.min(1,o.glow+o.mag*.2);
       const pool=c.createRadialGradient(x,fy,0,x,fy,R*1.8);pool.addColorStop(0,t.a+(gl>.5?'30':'10'));pool.addColorStop(1,t.a+'00');c.fillStyle=pool;c.beginPath();c.ellipse(x,fy,R*1.8,R*.45,0,0,Math.PI*2);c.fill();
       for(const m of [1,-1]){const cy=m>0?y:2*fy-y;c.globalAlpha=m>0?1:.1;const sp=c.createRadialGradient(x-R*.3,cy-R*.35*m,R*.1,x,cy,R);sp.addColorStop(0,gl>.5?'#ffffff':t.a);sp.addColorStop(.55,t.a);sp.addColorStop(1,t.b);c.fillStyle=sp;c.beginPath();c.ellipse(x,cy,R*(1-o.sq*.5),R*(1+o.sq*.3),0,0,Math.PI*2);c.fill();}
@@ -305,12 +452,14 @@
       fd[3]=fa;
       view.fighter.x=f?X(f.x):0;view.fighter.y=oy;view.fighter.on=f?clamp(1+f.y/140,0,1):0;
       view.charCanvas=f?refCv:null;
+      view.bub=bubbleView(w,s,X,Y,S,oy,hy);
       let calm=true;for(const x of s.waves)if(x.amp>0){calm=false;break;}view.idle=!!game.paused&&!s.flood&&calm;
       gl=GL.frame(view);
       if(!gl&&!GL.available())s.lite=true;
     }
     c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
     if(gl)c.clearRect(0,0,W,H);else{GL?.hide();drawLite(c,W,H,cam,s,X,Y,T);}
+    s.glBubble=gl;
     // Reuse native deployable and fighter art, with no second environment renderer.
     c.save();c.translate(cx-600*S,oy);c.scale(S,S);
     // A sprite straddling a seam is drawn on both sides, clipped to the
@@ -325,6 +474,7 @@
     }
     for(const p of w.props)if(!p.dead)drawPeriodic(p,o=>r.drawPropPx(c,o));
     for(const p of w.cushions)drawPeriodic(p,o=>r.drawCushion(c,o));r.drawNets(c,w,()=>true);
+    if(s.ghost&&!gl&&FT.Slime){const gh=s.ghost;drawPeriodic({x:gh.x,y:gh.y,w:36,h:36},o=>FT.Slime.draw2d(c,o,gh.st,w.tick));}
     if(s.online)for(const p of s.peers.values()){
       for(const obj of p.netProps||[])drawPeriodic(obj,o=>r.drawPropPx(c,o));
       const a=r.anim(p);if(FT.HairPhysics&&!a.hairState)a.hairState=FT.HairPhysics.create();if(FT.UniformCloth&&!a.clothState)a.clothState=FT.UniformCloth.create();
@@ -386,5 +536,8 @@
     toBed(){if(!current())return methods.toBed();return enter();},
     say(m){if(!current())return methods.say(m);}
   });
-  FT.NonCannon={targets,onlineTargets,gatewayTargets,roomTargets,setGateway,selectSchool,rosterNext,wrapX,wrapProps,cycleAtEdge,cleanPose,packPose,startWave,hitTarget,orbAt,pulse:(x,z=0,amp=.5)=>ripple(G()?.hub,x,z,amp),enter,draw,afterStep,active:current,screen,hide,layout:{FOCAL,EYE,pf,fighterRect,cameraFrame}};
+  // render.js asks whether the environment shader is drawing a bubble (then the 2D prop pass skips it).
+  const drawsSlime=()=>{const s=current()&&G().hub;return !!(s&&s.glBubble&&!s.lite);};
+  const slimeStateOf=p=>{const s=current()&&G().hub;return s?slimeState(s,p.id):null;};
+  FT.NonCannon={drawsSlime,slimeState:slimeStateOf,remoteSlime,ghostSnap,packSlime,cleanSlime,SLIME_HOME,targets,onlineTargets,gatewayTargets,roomTargets,setGateway,selectSchool,rosterNext,wrapX,wrapProps,cycleAtEdge,cleanPose,packPose,startWave,hitTarget,orbAt,pulse:(x,z=0,amp=.5)=>ripple(G()?.hub,x,z,amp),enter,draw,afterStep,active:current,screen,hide,layout:{FOCAL,EYE,pf,fighterRect,cameraFrame}};
 })(globalThis);

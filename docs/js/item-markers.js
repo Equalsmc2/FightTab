@@ -65,7 +65,8 @@
     const placed=[];
     const fits=(x,y)=>x>=l-.01&&x<=rt+.01&&y>=top-.01&&y<=bottom+.01;
     const clear=(x,y)=>placed.every(a=>Math.hypot(a.x-x,a.y-y)>=gap-.01);
-    for(const t of targets){
+    const order=FT.Embodied?.priority||(()=>0);
+    for(const t of [...targets].sort((a,b)=>order(a)-order(b))){   // flags first, so crowded markers displace the less urgent ones
       if(!icons[t.icon])continue;
       const tx=(t.x-view.x)*scale,ty=(t.y-view.y)*scale;
       if(!Number.isFinite(tx)||!Number.isFinite(ty))continue;
@@ -103,7 +104,26 @@
     ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fillStyle='#f6f1e7';ctx.fill();ctx.strokeStyle='#23202a';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle=t.color;ctx.lineWidth=2;ctx.stroke();
     ctx.save();ctx.scale(r/18,r/18);icons[t.icon](ctx,t);ctx.restore();ctx.restore();
   }
-  function draw(ctx,w,me,view,scale,W,H,opt){const targets=collect(w,me).filter(t=>t.icon!=="sticky"||me.stickyHeld>=FT.Janny.hold||((t.x-view.x)*scale<0||(t.x-view.x)*scale>W||(t.y-view.y)*scale<0||(t.y-view.y)*scale>H));const items=layout(targets,view,scale,W,H,opt);for(const t of items)badge(ctx,t);return items;}
+  // Embodied tracker: a local field of dots that bends toward the real object (direction by alignment and tension, distance by
+  // bounded concentration, movement by a short wake, identity by symbol, team by colour AND shape, urgency by restrained rhythm).
+  function field(ctx,t,tick){
+    const E=FT.Embodied,m=E.trackerMotion(t,tick),dist=Math.hypot(t.tx-t.x,t.ty-t.y),r=t.r,urgent=t.icon==='flag';
+    const nx=-Math.sin(t.angle),ny=Math.cos(t.angle),side=m.vx*nx+m.vy*ny;
+    const dots=E.fieldDots(dist,tick,Math.max(-6,Math.min(6,side*4)),urgent);
+    ctx.save();ctx.translate(t.x,t.y);
+    ctx.fillStyle=t.color;
+    for(const d of dots){const x=Math.cos(t.angle)*(r+7+d.d)+nx*d.off,y=Math.sin(t.angle)*(r+7+d.d)+ny*d.off;ctx.globalAlpha=Math.max(0,d.a);ctx.beginPath();ctx.arc(x,y,Math.max(.5,d.r),0,Math.PI*2);ctx.fill();}
+    const sp=Math.hypot(m.vx,m.vy);
+    if(sp>.6&&!E.reduced()){const ux=-m.vx/sp,uy=-m.vy/sp;for(let i=1;i<=4;i++){ctx.globalAlpha=.4-i*.08;ctx.beginPath();ctx.arc(ux*Math.min(16,sp*5)*i/4*1.4,uy*Math.min(16,sp*5)*i/4*1.4,Math.max(.6,2.2-i*.4),0,Math.PI*2);ctx.fill();}}
+    ctx.globalAlpha=1;
+    // disc (Owls / neutral) or rotated square (Wildcats): team is carried by shape as well as colour
+    const sq=t.team===1&&t.icon==='flag';
+    ctx.fillStyle='rgba(29,26,34,.86)';ctx.strokeStyle=t.color;ctx.lineWidth=2.2;ctx.beginPath();
+    if(sq){ctx.save();ctx.rotate(Math.PI/4);ctx.rect(-r*.82,-r*.82,r*1.64,r*1.64);ctx.restore();}else ctx.arc(0,0,r,0,Math.PI*2);
+    ctx.fill();ctx.stroke();
+    ctx.save();ctx.scale(r/20,r/20);icons[t.icon](ctx,t);ctx.restore();ctx.restore();
+  }
+  function draw(ctx,w,me,view,scale,W,H,opt){const targets=collect(w,me).filter(t=>t.icon!=="sticky"||me.stickyHeld>=FT.Janny.hold||((t.x-view.x)*scale<0||(t.x-view.x)*scale>W||(t.y-view.y)*scale<0||(t.y-view.y)*scale>H));const items=layout(targets,view,scale,W,H,opt);const em=FT.Embodied?.active()&&FT.Embodied.mode()!=='classic';for(const t of items)em?field(ctx,t,w.tick):badge(ctx,t);return items;}
   function drawMap(ctx,w,me,X,Y){
     const placed=[];for(const t of collect(w,me)){
       if(t.icon==='flag')continue; // public flags already have their own map icons

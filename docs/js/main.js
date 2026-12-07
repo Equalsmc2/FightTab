@@ -234,6 +234,7 @@
     Game.renderers.forEach((r,i)=>{const seat=Game.locals[i]||Game.locals[0],focus=w.fighters.find(f=>f.seat===seat?.seat);r.syncMotion(w,i===0?me?.id:undefined,!!(Game.net&&!Game.net.host),focus);r.consume(w.events);});
     FT.Audio.consume(w.events, me ? me.room : -1, me ? me.team : 0);
     FT.Mobile?.feedback(w.events);
+    FT.Embodied?.events(w, me);
     FT.Audio.sync(w, me ? me.room : -1, me, !Game.net && !Game.hub && Game.locals.length === 1);
     for (const e of w.events) feedEvent(w, e);
     if(Game.practice)practiceTrack(w);
@@ -548,6 +549,7 @@
     if (!m||typeof m.t!=="string"||!Number.isInteger(slot)||slot<1||slot>7||!net.room.slots.includes(slot))return;
     if (m.t === "ncPose") { if(net.ncWaiting&&m.round===(net.round||0)&&net.slots[slot])ncAcceptPose(net,slot,m);return; }
     if (m.t === "ncSpar") { if(net.ncWaiting&&m.round===(net.round||0))ncHostSpar(slot,m.target);return; }
+    if (m.t === "ncBubble") { if(net.ncWaiting&&m.round===(net.round||0)&&net.slots[slot])FT.NonCannon.remoteSlime(slot,m);return; }
     if (m.t === "hello") {
       if (m.edition !== FT.edition) { net.room.send(slot, { t: "reject", why: "edition" }); return; }
       const p = sanitizeProfile(m.fighter);
@@ -608,6 +610,8 @@
     if(n.host){ncAcceptPose(n,0,m);n.room.broadcast({t:'ncState',round:m.round,seq:++n.ncBroadcastSeq,poses:n.ncPoses},true);}else n.room.send(0,m,true);};
   function ncSparFx(slot,dir){const s=Game.hub;if(!s?.online||!Number.isInteger(slot))return;const local=slot===Game.net.room.local,f=local?Game.local():s.peers.get(slot);if(f){FT.NonCannon.pulse(f.x,0,.7);s.shock={x:f.x,y:f.y-40,t0:performance.now()/1000,amp:.7};if(local&&f.state!=='ko'&&f.state!=='dead'){f.vx=clamp(f.vx+(dir===-1?-3:3),-12,12);f.hitstop=Math.max(f.hitstop||0,2);}}}
   function ncHostSpar(slot,target){const n=Game.net;if(!n?.ncWaiting||!Number.isInteger(target)||slot===target||!n.room.slots.includes(target))return;const a=n.ncPoses[slot]?.pose,b=n.ncPoses[target]?.pose,t=performance.now();if(!a||!b||Math.abs(a.x-b.x)>130||Math.abs(a.y-b.y)>100||t-(n.ncSparAt[slot]??-1e9)<240)return;n.ncSparAt[slot]=t;const dir=b.x<a.x?-1:1;ncSparFx(target,dir);n.room.broadcast({t:'ncSparFx',round:n.round||0,target,dir});}
+  // Guests strike the host's slime bubble by request; the host validates range and rate and simulates it.
+  Game.ncBubble = function(m){const n=Game.net;if(!n?.ncWaiting||n.host)return;n.room.send(0,{t:'ncBubble',round:n.round||0,face:m.face===-1?-1:1,lvl:Math.max(1,Math.min(3,m.lvl|0)),rise:!!m.rise,kind:String(m.kind||'punch').slice(0,8)});};
   Game.ncSpar = function(target){const n=Game.net;if(!n?.ncWaiting)return;if(n.host)ncHostSpar(0,target);else n.room.send(0,{t:'ncSpar',round:n.round||0,target});};
   Game.ncPrepareStart = function(){const n=Game.net;if(n?.host&&n.ncWaiting&&n.room.slots.every(k=>n.ready[k])&&[0,1].every(team=>n.room.slots.filter(k=>Game.ncProfile(k)?.school===team).length<=n.cfg.size)&&(n.cfg.fill||n.room.slots.length>=2))n.room.broadcast({t:'ncStartFx',round:n.round||0});};
   Game.ncReturn = function(){const n=Game.net;if(!n?.host||!Game.results||n.ncWaiting)return false;n.room.broadcast({t:'ncReturn',round:n.round});return Game.ncEnter();};

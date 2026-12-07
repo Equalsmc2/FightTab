@@ -1,3 +1,16 @@
+# 1.61.0 — Embodied Information
+
+- Based on 1.60.0. New `docs/js/embodied.js` (`FT.Embodied`) plus small hooks: renderer label pass, HUD gating (`hudMode`: embodied/hybrid/classic), tracker drawing in `item-markers.js`, `FT.Fighter.interactCandidate`, Janny patterns/fan/thread, Settings (HUD mode, HUD scale, reduce motion). World-attached health, object-attached prompts that agree with the real interact logic, Canary clockwork dial, Janny paper fan, Harrison tension/glass, directional-force trackers, cloth CTF bar, SND01 cues with pitch, reduced motion. No gameplay, balance, input, timing or networking change; Firebase untouched.
+- 569/569 tests, `creator-all.sh` ALL PASSED. Real-browser captures of all three characters and all three modes; hardware FPS, real phone, two-browser multiplayer, colour-blind review and sound by ear are unverified. References were not opened (usage limits); see EMBODIED_INFORMATION.md for the audit table, design, licence notes and outstanding work.
+- Next: human review at gameplay scale; live Harrison exchange capture; hardware FPS; keep Kinetic Materialism: no new toys, fun for what the interface already needs.
+
+# 1.60.0 — Non-Cannon Coherence
+
+- Based on 1.59.0 Non-Cannon Liquid. The lobby chair is replaced by a physical slime bubble (`docs/js/slime.js`): an area-preserving modal soft body with directional dents by attack family, an embedded combo counter that deforms with the body (one count per real contact; ends on a meaningful landing; holds, then returns to 0), host-authoritative multiplayer with guest prediction, and SND01 cues with pitch variation. Native carry, throw, juggle and seam behaviour are kept.
+- Atmosphere restored inside the newer renderer: localized purple key light, floor grid legible at rest, contact shadows, deformation-following reflections. Destination spheres dent differently for punch, kick, sweep and throw. The `?ncgl=0` fallback now matches (purple, perspective grid).
+- 559/559 Node tests and `tools/qa/creator-all.sh` ALL PASSED (hashes unchanged; Creator and Non-Cannon real-browser suites). Firebase config and rules byte-identical. SwiftShader relative cost is about 9% over 1.59.0. Real hardware FPS, two-browser multiplayer, real phone touch and audio by ear are unverified. Details, limits and next steps: NON_CANNON_COHERENCE.md. Review images and GIF: `game/non-cannon-coherence/` in the git repo.
+- Next: run `await FT.NonCannonGL.bench()` on the laptop; do a two-browser LAN test of the bubble; tune juggle lift by hand-play if streaks feel too hard. Do not add more toys (Kinetic Materialism).
+
 # 1.58.0 — Non-Cannon Touch (reconstructed checkpoint)
 
 - Independent reconstruction from 1.57.0; interrupted Work mode workspace was inaccessible. See TOUCH_RECOVERY.md for features, rights, verification and limitations. Preserve original 1.57.0 archive.
@@ -1335,3 +1348,6 @@ Base: 1.19.87 Shoulder Carry. No combat or physics values changed.
 - Entry timing constants: FT.DEPTH_REACH=5, FT.DEPTH_WALK=7, FT.DEPTH_TICKS=14 (aperture). Tests reference them.
 - Pose: canary-anim.js depth block (yaw 82 → −78 walk-away, unwinds on emerge). Presentation: render.js beginDepth/drawDepth/depthPresence.
 - QA scripts used this checkpoint live in review/layered-world/qa/ (Playwright; serve docs/ on :8766).
+
+## 1.59.0 — Non-Cannon Liquid
+Use this checkpoint after 1.58.0 Touch Rebuilt. See NON_CANNON_LIQUID.md for procedural share blobs, independent balanced rows, tests and verification limits.

@@ -167,6 +167,9 @@
           <label>Frame rate <select data-set="renderCap"><option value="display" ${s.renderCap!=="30" ? "selected" : ""}>Display refresh (default)</option><option value="30" ${s.renderCap==="30" ? "selected" : ""}>30 FPS · battery / performance</option></select></label>
           <p class="note">30 FPS limits drawing only. Combat and controls remain at the same 60 Hz simulation rate.</p>
           <label class="chk"><input type="checkbox" data-set="showFPS" ${s.showFPS !== false ? "checked" : ""}> Show frame rate (FPS)</label>
+          <label>HUD <select data-set="hudMode"><option value="embodied" ${(s.hudMode||"embodied")==="embodied" ? "selected" : ""}>Embodied (world-integrated)</option><option value="hybrid" ${s.hudMode==="hybrid" ? "selected" : ""}>Hybrid (world + fixed panels)</option><option value="classic" ${s.hudMode==="classic" ? "selected" : ""}>Classic (conventional HUD)</option></select></label>
+          <label>HUD scale <input type="range" min="0.8" max="1.4" step="0.1" value="${s.hudScale || 1}" data-set="hudScale"></label>
+          <label class="chk"><input type="checkbox" data-set="reduceMotion" ${s.reduceMotion ? "checked" : ""}> Reduce interface motion</label>
           <label class="chk"><input type="checkbox" data-set="labels" ${s.labels ? "checked" : ""}> Name tags over fighters</label>
           <label class="chk"><input type="checkbox" data-set="autoCombos" ${s.autoCombos !== false ? "checked" : ""}> Ground and aerial auto-combo assistance</label>
         </div>
@@ -364,7 +367,7 @@
         let base = location.origin + location.pathname;
         if (net.lan) { try { const info = await (await fetch("/_fighttab/info")).json(); if (info.inviteBase) base = info.inviteBase.replace(/\?lan=1$/, ""); } catch (_) {} }
         // Public Pages invites use the warm animated share card; LAN and other hosts retain the original route.
-        if (!net.lan && location.origin === "https://equalsmc2.github.io" && /^\/FightTab\/(?:index\.html)?$/.test(location.pathname)) base = new URL("share/room-orb-v2.html", base).href;
+        if (!net.lan && location.origin === "https://equalsmc2.github.io" && /^\/FightTab\/(?:index\.html)?$/.test(location.pathname)) base = new URL("share/room-orb-v3.html", base).href;
         const url = base + "?room=" + net.room.code + (net.lan ? "&lan=1" : "");
         try { await navigator.clipboard.writeText(url); status("Invite link copied.");FT.Audio.interfaceSound("select"); } catch (_) { status(url);FT.Audio.interfaceSound("notice"); }
         break;

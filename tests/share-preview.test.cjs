@@ -8,7 +8,7 @@ const meta = name => html.match(new RegExp(`<meta (?:property|name)="${name}" co
 test('share preview is static, public, square PNG and consistent across metadata',()=>{
   const url = new URL(meta('og:image'));
   assert.equal(url.origin,'https://equalsmc2.github.io');
-  assert.equal(url.pathname,'/FightTab/share/noncannon-orb-v1.png');
+  assert.equal(url.pathname,'/FightTab/share/living-orb-play-v3.png');
   assert.equal(meta('twitter:image'),url.href);
   assert.equal(meta('og:image:secure_url'),url.href);
   assert.equal(meta('og:image:type'),'image/png');
@@ -24,7 +24,7 @@ test('room invitation query and network edition preserved; no share redirect or 
   assert.doesNotMatch(html,/<meta[^>]+http-equiv="refresh"|<link[^>]+rel="canonical"/i);
   const util = fs.readFileSync(path.join(docs,'js/util.js'),'utf8');
   assert.match(util,/FT\.edition = "fighttab-1\.54\.0-noncannon-gateway"/);
-  assert.match(util,/FT\.version = "1\.58\.0-rebuilt"/);
+  assert.match(util,/FT\.version = "1\.61\.0"/);
   const main = fs.readFileSync(path.join(docs,'js/main.js'),'utf8');
   assert.match(main,/connectGateway\('join',q\.get\('room'\)\)/);
 });
@@ -50,8 +50,8 @@ test('public room copy uses warm share page; LAN and non-Pages routes stay uncha
   const ui=fs.readFileSync(path.join(docs,'js/ui.js'),'utf8');
   const code=ui.match(/if \(!net\.lan && location\.origin === "https:\/\/equalsmc2\.github\.io"[^\n]+\n\s*const url = base[^\n]+/)[0];
   for(const [href,lan,expected] of [
-    ['https://equalsmc2.github.io/FightTab/',false,'https://equalsmc2.github.io/FightTab/share/room-orb-v2.html?room=ABCD2345EFGH'],
-    ['https://equalsmc2.github.io/FightTab/index.html',false,'https://equalsmc2.github.io/FightTab/share/room-orb-v2.html?room=ABCD2345EFGH'],
+    ['https://equalsmc2.github.io/FightTab/',false,'https://equalsmc2.github.io/FightTab/share/room-orb-v3.html?room=ABCD2345EFGH'],
+    ['https://equalsmc2.github.io/FightTab/index.html',false,'https://equalsmc2.github.io/FightTab/share/room-orb-v3.html?room=ABCD2345EFGH'],
     ['http://localhost:8765/',true,'http://localhost:8765/?room=ABCD2345EFGH&lan=1'],
     ['http://localhost:8765/',false,'http://localhost:8765/?room=ABCD2345EFGH']]){
     const location=new URL(href);const url=vm.runInNewContext(code+'\nurl',{URL,location,base:location.origin+location.pathname,net:{lan,room:{code:'ABCD2345EFGH'}}});assert.equal(url,expected);
@@ -63,4 +63,16 @@ test('animated share assets are square GIFs and small silent-video candidate exi
     assert.equal(buf.subarray(0,6).toString(),'GIF89a');assert.equal(buf.readUInt16LE(6),320);assert.equal(buf.readUInt16LE(8),320);assert.ok(buf.length<2000000);assert.ok(buf.includes(Buffer.from('NETSCAPE2.0')));
   }
   const mp4=fs.readFileSync(path.join(docs,'share','living-orb-play-v2.mp4'));assert.equal(mp4.subarray(4,8).toString(),'ftyp');
+});
+
+test('V3 liquid share pages expose a single image and preserve direct invites',()=>{
+ for(const [name,kind,ext] of [['orb-gif','play','gif'],['orb-png','play','png'],['room-orb','room','gif'],['room-orb-png','room','png']]){
+  const page=fs.readFileSync(path.join(docs,'share',name+'-v3.html'),'utf8');
+  const expected=`https://equalsmc2.github.io/FightTab/share/living-orb-${kind}-v3.${ext}`;
+  assert.equal((page.match(/property="og:image"/g)||[]).length,1);assert.ok(page.includes(`property="og:image" content="${expected}"`));assert.ok(page.includes(`name="twitter:image" content="${expected}"`));assert.match(page,/content="summary_large_image"/);
+  const buf=fs.readFileSync(path.join(docs,'share',`living-orb-${kind}-v3.${ext}`));
+  if(ext==='gif'){assert.equal(buf.subarray(0,6).toString(),'GIF89a');assert.equal(buf.readUInt16LE(6),288);assert.equal(buf.readUInt16LE(8),288);assert.ok(buf.length<2000000);assert.ok(buf.includes(Buffer.from('NETSCAPE2.0')));}else{assert.equal(buf[25],6);assert.equal(buf.readUInt32BE(16),288);}
+  const src=page.match(/<script>(.*?)<\/script>/s)[1];let dest;const href=`https://equalsmc2.github.io/FightTab/share/${name}-v3.html?room=ABCD2345EFGH&lan=1#test`;
+  vm.runInNewContext(src,{URL,location:{href,search:new URL(href).search,hash:'#test',replace:u=>dest=u}});assert.equal(dest,'https://equalsmc2.github.io/FightTab/?room=ABCD2345EFGH&lan=1#test');
+ }
 });

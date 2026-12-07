@@ -27,6 +27,7 @@
     chair:    { hold: [20, -30], grips: { n: [-12, -17], f: [-8, -1] }, ang: 0.3, stance: "bulky", flip: true, note: "backrest top and seat edge, legs angled away from the body" },
     robot:    { hold: [23, -31], grips: { n: [-19, 8], f: [-17, 3] }, stance: "cradle", flip: true, note: "cradled from underneath at the back corners, knees bent" },
     desk:     { hold: [38, -28], grips: { n: [-30, -18], f: [-24, -18] }, stance: "heavy", note: "both hands under the near rim, knees bent, weight back" },
+    slime:    { hold: [4, -92], grips: { n: [-12, 10], f: [10, 10] }, stance: "chest", note: "lifted overhead in both palms, ready to throw" },
     trombone: { hold: [22, -44], grips: { n: [-14, 4], f: [-6, 2] }, stance: "chest", flip: true, note: "both hands on the brace and slide" }
   };
   const STANCE = {

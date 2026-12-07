@@ -1170,6 +1170,31 @@
     else if(!pickupProp(w,f,best.p))return false;
     stand(f);return true;
   }
+  // Read-only mirror of the interact path (carry/enemy grab/pickup/door), in the same precedence, for world-attached prompts.
+  // Never mutates state. Returns {type,x,y,w,h,label} or null; the prompt must agree with what pressing interact will really do.
+  function interactCandidate(w,f) {
+    if(!w||!f||!alive(f)||f.frozen||f.heldBy||f.hitstop>0||f.state==="door"||f.state==="climb"||f.state==="netted") return null;
+    if(f.carry||f.banner>=0) { return {type:"throw",x:f.x,y:f.y-height(f),w:20,h:20,label:"THROW"}; }
+    const P=FT.fighters[f.char];
+    const enemy=w.fighters.some(o=>canGrabEnemy(w,f,o)&&Math.abs(o.x-f.x)<=enemyGrabReach(f)+o.w/2&&o.y-height(o)<=f.y+2&&o.y>=f.y-74);
+    if(enemy) return {type:"grab",x:f.x,y:f.y-40,w:20,h:20,label:"GRAB"};
+    if((w.cushions||[]).some(c=>c.owner===f.id&&!c.spent&&!c.carrier&&Math.hypot(c.x-f.x,c.y-(f.y-36))<40)) { /* takeCushion decides; keep silent rather than guess */ }
+    const box={x0:f.x-54,x1:f.x+54,y0:f.y-74,y1:f.y+2};
+    const reachable=p=>p.x+p.w/2>=box.x0 && p.x-p.w/2<=box.x1 && p.y-p.h<=box.y1 && p.y>=box.y0 && pickupReachable(w,f,p);
+    const options=[];
+    for(const b of w.banners) if(w.canGrabBanner(f,b,box)&&reachable(b)) options.push({p:b,label:"FLAG"});
+    for(const p of w.props) if(canPickupProp(w,f,p)&&reachable(p)) options.push({p,label:p.kind==="springboard"||p.kind==="scooter"?"RECOVER":p.kind==="trombone"?"RETRIEVE":"LIFT"});
+    options.sort((a,b)=>Math.hypot(a.p.x-f.x,a.p.y-f.y)-Math.hypot(b.p.x-f.x,b.p.y-f.y));
+    const best=options[0];
+    if(best) return {type:"pickup",id:best.p.id,x:best.p.x,y:best.p.y-best.p.h/2,w:best.p.w,h:best.p.h,label:best.label};
+    const ally=w.fighters.filter(o=>canCarryAlly(w,f,o) && o.x+o.w/2>=box.x0 && o.x-o.w/2<=box.x1 && o.y-height(o)<=box.y1 && o.y>=box.y0).sort((a,b)=>Math.hypot(a.x-f.x,a.y-f.y)-Math.hypot(b.x-f.x,b.y-f.y))[0];
+    if(ally) return {type:"ally",id:ally.id,x:ally.x,y:ally.y-height(ally)/2,w:ally.w,h:height(ally),label:"CARRY"};
+    if(f.grounded&&f.state==="stand"&&FT.BackgroundDoors&&!FT.campus.track){
+      const link=FT.BackgroundDoors.near(w,f);
+      if(link&&!f.bgRequest&&w.tick>=(f.bgLock||0)&&!w.roomLocked(f.room)) return {type:"door",x:link.a.x,y:link.a.y-48,w:link.d.width,h:96,label:"DOOR"};
+    }
+    return null;
+  }
   function doHold(w, f, P) {
     if(has(f,"interact")&&held(f,"up")&&FT.BackgroundDoors.voluntary(w,f)){use(f,"interact");return;}
     const o = w.fighter(f.holdId);
@@ -2562,5 +2587,5 @@
     f.room = w.roomAt(f.x, f.y - 30);
     f.woodFall=null;f.woodFastFallUsed=false;f.woodMotionKind=null;f.woodMotionAge=0;
   }
-  FT.Fighter = { setState, syncCarried, thrownContact, canPickupProp, pickupReachable, input, update, land, wall, resolveHits, resolveStops, updateNets, catchLaunched, propHit, ledBlastHit, cushionHit, impactDamage, inHitstun, height, dropCarry, ko, respawn, hitRect, activeBoxes, hurtBoxes, alive, stand, startAttack, applyHit };
+  FT.Fighter = { interactCandidate, setState, syncCarried, thrownContact, canPickupProp, pickupReachable, input, update, land, wall, resolveHits, resolveStops, updateNets, catchLaunched, propHit, ledBlastHit, cushionHit, impactDamage, inHitstun, height, dropCarry, ko, respawn, hitRect, activeBoxes, hurtBoxes, alive, stand, startAttack, applyHit };
 })(globalThis);

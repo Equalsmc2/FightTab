@@ -135,3 +135,15 @@ test('held ordinary chair travels with the fighter through the roster seam',()=>
  const G=setup(),w=G.world,f=G.local(),s=G.hub;try{f.x=1007;const p=w.addProp('chair',1027,-12,{carrier:f.id,cdx:20,cdy:-12,carryFor:f.id});f.carry={type:'prop',id:p.id,mass:p.mass};FT.NonCannon.cycleAtEdge(w,s,f);assert.equal(f.x,203);assert.equal(p.x,223);assert.equal(p.carrier,f.id);assert.equal(f.carry.id,p.id);assert.equal(w.props[0],p);assert.equal(FT.NonCannon.wrapProps(w,s),0);}finally{close();}
 });
 test('Credits sphere opens the native credits screen without exiting the lobby',async()=>{const G=setup('canary'),f=G.local(),w=G.world,t=FT.NonCannon.targets.find(t=>t.id==='credits');let seen;FT.UI.show=n=>{seen=n;};try{Object.assign(f,{x:t.x-56,y:0,face:1,grounded:true});for(let i=0;i<80;i++){w.step({0:i===0?B.light:0});FT.NonCannon.afterStep(w);}await new Promise(r=>setTimeout(r,10));assert.equal(seen,'ncCredits');assert.equal(G.hub.noncannon,true);assert.equal(G.hubOverlay,true);}finally{close();}});
+
+test('all Non-Cannon room rows are independently centered with symmetric seam approach and current hit circles',()=>{
+ for(const ts of [FT.NonCannon.targets,FT.NonCannon.gatewayTargets,FT.NonCannon.onlineTargets]){
+  assert.equal(ts[0].x-200,1004-ts.at(-1).x);
+  const pitch=ts[1].x-ts[0].x;
+  for(let i=0;i<ts.length;i++){
+   const t=ts[i];assert.equal(t.x0,t.x-t.r);assert.equal(t.x1,t.x+t.r);
+   if(i)assert.ok(Math.abs(t.x-ts[i-1].x-pitch)<1e-8);
+   assert.ok(t.x-56>=200&&t.x+56<=1004);
+  }
+ }
+});

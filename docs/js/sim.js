@@ -26,7 +26,9 @@
     scooter: [48, 10, 5, "wood", 95, 0, 1, 0.18, 0.035],
     cushionBody: [24, 12, 1, "rubber", 999, 0, 0, .25, .45],
     stickyNote: [8, 8, 0.05, "paper", 1, 0, 0, 0, 0],
-    debris: [10, 6, 0.4, "wood", 9999, 0, 0, 0.25, 0.6]
+    debris: [10, 6, 0.4, "wood", 9999, 0, 0, 0.25, 0.6],
+    // Non-Cannon slime bubble (slime.js): liftable, non-blocking, unbreakable, a soft rebound and grip.
+    slime: [36, 36, 3, "rubber", 9999, 1, 0, 0.42, 0.22]
   };
   const STRENGTH = { glass: 60, wood: 150, plastic: 120, metal: 260, paper: 40, can: 30, brass: 9999, rubber: 9999, concrete: 9999 };
   // Breakable thresholds (impact = mass * speed). Below strength: no damage.
@@ -70,7 +72,7 @@
     const dx=x-q.x,dy=y-q.y;
     return Math.hypot(Math.max(0,Math.abs(dx*q.c+dy*q.sn)-q.hw),Math.max(0,Math.abs(-dx*q.sn+dy*q.c)-q.hh))<=r;
   }
-  const ROUND = new Set(["ball", "lacrosse"]);
+  const ROUND = new Set(["ball", "lacrosse", "slime"]);
   const quarterAngle = a => Math.round(a / (Math.PI / 2)) * (Math.PI / 2);
   // Conservative continuous bounds: the sprite and its collision envelope agree at all angles.
   function propSize(kind, ang, ext=false, carried=false) {
@@ -229,7 +231,7 @@
     rideable(f,p) {
       if(f.seat===undefined||!p||p.dead||p.carrier)return false;
       if(p.frozen && !f.frozen && this.stops.some(s=>s.owner===f.id&&s.room===p.room&&s.t>0))return true;
-      if(p.frozen||["led","debris","ball","lacrosse","cone","stand","easel"].includes(p.kind))return false;
+      if(p.frozen||["led","debris","ball","lacrosse","cone","stand","easel","slime"].includes(p.kind))return false;
       return p.w>=18&&stableProp(p);
     }
     propTops(b,lo,hi) {

@@ -30,6 +30,7 @@ uniform vec4 uWave[${WAVES}]; // world x, depth z, age (s), amplitude
 uniform vec4 uOrb[${ORBS}];   // screen x, y, radius px, depth z
 uniform vec4 uOrbD[${ORBS}];  // squash x, squash y, glow, wobble
 uniform vec4 uOrbF[${ORBS}];  // world x, depth z, floor screen y, identity
+uniform vec4 uOrbK[${ORBS}];  // directional dent: unit direction (centre to contact) x, y, depth, sharpness
 uniform vec3 uOrbA[${ORBS}];
 uniform vec3 uOrbB[${ORBS}];
 uniform vec4 uShock;    // screen x, y, age (s), strength
@@ -38,14 +39,24 @@ uniform vec4 uFloodC;   // screen x, y, radius px, unused
 uniform vec4 uCharR;    // reflection texture rect (GL px): x, y, w, h
 uniform vec4 uFighter;  // screen x, feet y, presence, unused
 uniform sampler2D uChar;
+// Slime bubble (slime.js): a soft body whose outline is r(θ)=R0(1+a0+Σ a_k cos kθ + b_k sin kθ), k=2..6.
+uniform vec4 uBub;      // screen x, centre y, R0 px, presence
+uniform vec4 uBub2;     // seam copy x offset px, copy presence, floor screen y under it, height above floor (R0 units)
+uniform vec4 uBubM[3];  // (a2,b2,a3,b3) (a4,b4,a5,b5) (a6,b6,a0,internal spin)
+uniform vec4 uBubE;     // internal disturbance, number alpha, streak ended 0..1, hit pulse
+uniform sampler2D uNum; // the streak number, drawn once per change
 
-const vec3 ZENITH=vec3(0.015,0.020,0.039);
-const vec3 DEEP=vec3(0.026,0.039,0.073);
-const vec3 VIOLET=vec3(0.39,0.26,0.66);
-const vec3 MAGENTA=vec3(0.65,0.24,0.43);
-const vec3 PEACH=vec3(0.94,0.57,0.40);
-const vec3 CYAN=vec3(0.22,0.68,0.76);
-const vec3 BLUE=vec3(0.25,0.39,0.76);
+// The original (1.50) purple room: an indigo-black zenith, a violet-magenta key glow on the horizon behind
+// the play area and a small peach core. The 1.51+ cool/warm fields remain as slow flank light.
+const vec3 ZENITH=vec3(0.016,0.014,0.042);
+const vec3 DEEP=vec3(0.040,0.031,0.098);
+const vec3 VIOLET=vec3(0.36,0.20,0.55);
+const vec3 MAGENTA=vec3(0.62,0.26,0.48);
+const vec3 PEACH=vec3(1.0,0.70,0.55);
+const vec3 CYAN=vec3(0.26,0.66,0.80);
+const vec3 BLUE=vec3(0.24,0.34,0.80);
+const vec3 SA=vec3(0.62,0.93,0.90);
+const vec3 SB=vec3(0.30,0.20,0.62);
 const float TAU=6.2831853;
 float T(){return uCam2.z;}
 float pz(float z){return uCam2.x/(uCam2.x+z);}
@@ -54,30 +65,35 @@ float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float season(){return 0.5+0.5*sin(T()*TAU/180.0*uCam2.w);}
 vec3 coolLight(){return mix(CYAN,BLUE,season()*0.7);}
 vec3 warmLight(){return mix(PEACH,MAGENTA,season()*0.7);}
+vec3 key(){return mix(VIOLET,MAGENTA,0.45);}
 vec3 horizon(float x){
   float u=(x-uCam.x-uCam2.y)/uRes.y;
-  float lx=u+0.48,rx=u-0.44;
-  float l=exp(-lx*lx*2.2),r=exp(-rx*rx*2.6);
-  return DEEP+coolLight()*l*0.17+warmLight()*r*0.20;
+  float lx=u+0.62,rx=u-0.60;
+  float l=exp(-lx*lx*2.6),r=exp(-rx*rx*2.8);
+  // the localized key light: brightest behind the play area, falling off toward the edges of the room
+  return DEEP+key()*exp(-u*u*2.2)*0.46+PEACH*exp(-u*u*9.0)*0.12+coolLight()*l*0.09+warmLight()*r*0.10;
 }
 // Broad silk-like light sheets, with differing curvature and soft thickness. Their reflected image uses
 // exactly this same field, so floor displacements actually bend the luminous bands.
 vec3 sky(vec2 p){
   vec2 u=(p-vec2(uCam.x+uCam2.y,uCam.z))/uRes.y;
   float h=max(-u.y,0.0),t=T()*TAU/180.0*uCam2.w;
-  vec3 c=mix(horizon(p.x),ZENITH,smoothstep(0.0,0.76,h));
-  float fade=smoothstep(0.0,0.075,h)*(1.0-smoothstep(0.45,0.77,h));
-  float a=0.21+0.085*sin(u.x*2.25+t*2.0)+0.040*sin(u.x*5.2-t*3.0);
-  float b=0.33+0.10*sin(u.x*1.65-t*2.0+1.4)+0.045*sin(u.x*4.4+t*2.0);
-  float d1=(h-a)/0.067,d2=(h-b)/0.105;
+  vec3 c=mix(horizon(p.x),ZENITH,smoothstep(0.0,0.62,h));
+  // the glow's vertical body: a low halo behind the spheres with a small warm core at the horizon
+  c+=key()*exp(-(u.x*u.x*2.2+h*h*40.0))*0.42+PEACH*exp(-(u.x*u.x*9.0+h*h*160.0))*0.26;
+  // Flowing light sheets, kept high in the room so they move behind the destinations rather than through them.
+  float fade=smoothstep(0.17,0.30,h)*(1.0-smoothstep(0.62,0.85,h));
+  float a=0.36+0.060*sin(u.x*2.25+t*2.0)+0.030*sin(u.x*5.2-t*3.0);
+  float b=0.50+0.075*sin(u.x*1.65-t*2.0+1.4)+0.035*sin(u.x*4.4+t*2.0);
+  float d1=(h-a)/0.060,d2=(h-b)/0.095;
   float ribbon1=exp(-d1*d1),ribbon2=exp(-d2*d2);
   float veil=0.5+0.5*sin(u.x*1.8+t*2.0);
-  c+=coolLight()*ribbon1*fade*(0.20+0.18*veil);
-  c+=warmLight()*ribbon2*fade*(0.15+0.18*(1.0-veil));
+  c+=mix(coolLight(),VIOLET,0.35)*ribbon1*fade*(0.09+0.09*veil);
+  c+=mix(warmLight(),MAGENTA,0.35)*ribbon2*fade*(0.07+0.09*(1.0-veil));
 #ifndef LOW
-  float c3=0.48+0.055*sin(u.x*3.1+t*3.0+1.7);
-  float d3=(h-c3)/0.036;
-  c+=VIOLET*exp(-d3*d3)*fade*0.095;
+  float c3=0.60+0.045*sin(u.x*3.1+t*3.0+1.7);
+  float d3=(h-c3)/0.034;
+  c+=VIOLET*exp(-d3*d3)*fade*0.07;
 #endif
   return c;
 }
@@ -101,8 +117,44 @@ vec3 waves(vec2 q){
   return acc;
 }
 
+// Shared liquid material for the destinations and the bubble, so every soft body in the room is one
+// substance under one light. q: unit-disc material coordinates (they deform with the outline), n: normal.
+// Internal pigment lobes keep the 1.51+ continuous colour movement; the 1.50 sculpting returns as wrap-lit
+// key light from the upper left, a purple bounce from the glowing floor, and a transmitted rim.
+vec3 liquid(vec3 n,vec2 q,vec3 A,vec3 B,float id,float glow,float stir,float spin){
+  float t=T()*TAU/180.0*uCam2.w+stir;
+  float cs=cos(spin),sn=sin(spin);
+  vec2 r=vec2(cs*q.x-sn*q.y,sn*q.x+cs*q.y);
+  vec2 p1=vec2(0.38*sin(t*5.0+id),-0.27+0.26*cos(t*4.0+id));
+  vec2 p2=vec2(-0.40*cos(t*4.0+id),0.32*sin(t*3.0-id)+0.25);
+  vec2 p3=vec2(0.42*cos(t*3.0+id+2.0),0.33*sin(t*5.0+id));
+  vec2 q1=r-p1,q2=r-p2,q3=r-p3;
+  float l1=exp(-dot(q1,q1)*3.5),l2=exp(-dot(q2,q2)*2.8),l3=exp(-dot(q3,q3)*3.8);
+  vec3 pearl=mix(A,vec3(1.0,0.97,0.94),0.50);
+  vec3 accent=mix(A.gbr,A,0.30);
+  vec3 col=mix(B*0.92,A,0.30+0.68*l1);
+  col=mix(col,accent,l2*0.72);
+  col=mix(col,pearl,l3*0.47);
+  vec3 L=normalize(vec3(-0.45,-0.62,0.65));
+  float dif=clamp((dot(n,L)+0.45)/1.45,0.0,1.0);
+  col*=0.46+0.66*dif;
+  float under=clamp(n.y,0.0,1.0);
+  col+=key()*under*under*0.20;
+  float rim=pow(1.0-n.z,2.2);
+  col+=mix(A,pearl,0.4)*rim*0.26;
+  col+=A*glow*(0.15+0.40*l1);
+  return col;
+}
+// A broad highlight that drifts slowly across the surface (no hard specular dot: that reads as plastic).
+float sheen(vec3 n,float id){
+  float t=T()*uCam2.w;
+  vec3 H=normalize(vec3(-0.22+0.10*sin(t*0.37+id),-0.40+0.07*cos(t*0.29+id*1.3),1.0));
+  return pow(max(dot(n,H),0.0),16.0)*0.17;
+}
+vec2 cm(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
+
 // One target sphere. refl=1 evaluates its mirror image in the floor (softer, inverted lighting).
-vec4 orb(vec2 p,vec4 o,vec4 dd,vec4 of,vec3 A,vec3 B,float refl){
+vec4 orb(vec2 p,vec4 o,vec4 dd,vec4 of,vec4 dk,vec3 A,vec3 B,float refl){
   vec2 c=o.xy;
   if(refl>0.5)c.y=2.0*of.z-c.y;
   vec2 d=(p-c)/o.z;
@@ -111,36 +163,74 @@ vec4 orb(vec2 p,vec4 o,vec4 dd,vec4 of,vec3 A,vec3 B,float refl){
   if(dot(d,d)>2.9)return vec4(0.0);
   d/=dd.xy;
   float r=length(d);
-  float t=T()*TAU/180.0*uCam2.w;
-  // Cartesian deformation avoids an atan per fragment and keeps the outline soft.
-  r*=1.0+dd.w*(d.x*d.x-d.y*d.y)*0.65+dd.w*d.x*d.y*0.35;
+  vec2 u=r>0.0001?d/r:vec2(1.0,0.0);
+  float id=of.w*1.31,tm=T()*uCam2.w;
+  // Organic silhouette (no atan): 1.6% breathing and slow, asymmetric low-order waves, plus the strike's
+  // directional dent (compression on the struck side, the volume bulging gently elsewhere).
+  vec2 z2=vec2(u.x*u.x-u.y*u.y,2.0*u.x*u.y),z3=cm(z2,u);
+  float R=1.0+0.016*sin(tm*1.6+id);
+  R+=0.020*(z2.x*sin(tm*0.70+id)+z2.y*cos(tm*0.53+id*1.7))+0.012*(z3.x*sin(tm*0.90+id*2.3)+z3.y*cos(tm*0.61+id));
+  R-=dk.z*(exp((dot(u,dk.xy)-1.0)*dk.w)-0.16);
+  R+=dd.w*(z2.x*0.65+z2.y*0.35);
+  float rr=r/R;
   float aa=refl>0.5?0.32:2.0/max(o.z,1.0);
-  float alpha=1.0-smoothstep(1.0-aa,1.0,r);
+  float alpha=1.0-smoothstep(1.0-aa,1.0,rr);
   float glow=dd.z;
   if(alpha<=0.0){
     if(refl>0.5)return vec4(0.0);
-    return vec4(A*exp(-max(r-1.0,0.0)*8.0)*(0.025+0.13*glow),0.0);
+    return vec4(A*exp(-max(rr-1.0,0.0)*8.0)*(0.025+0.13*glow),0.0);
   }
-  vec2 dn=d/max(r,1.0);
-  float nz=sqrt(max(1.0-dot(dn,dn),0.0));
-  // A luminous internal volume, not a directional matte marble. Three large, overlapping
-  // pigment lobes travel along smooth paths. The soft boundary remains round and readable.
-  float id=of.w*1.31;
-  vec2 p1=vec2(0.38*sin(t*5.0+id),-0.27+0.26*cos(t*4.0+id));
-  vec2 p2=vec2(-0.40*cos(t*4.0+id),0.32*sin(t*3.0-id)+0.25);
-  vec2 p3=vec2(0.42*cos(t*3.0+id+2.0),0.33*sin(t*5.0+id));
-  vec2 q1=dn-p1,q2=dn-p2,q3=dn-p3;
-  float l1=exp(-dot(q1,q1)*3.5),l2=exp(-dot(q2,q2)*2.8),l3=exp(-dot(q3,q3)*3.8);
-  vec3 pearl=mix(A,vec3(1.0,0.97,0.94),0.50);
-  vec3 accent=mix(A.gbr,A,0.30);
-  vec3 col=mix(B*0.92,A,0.30+0.68*l1);
-  col=mix(col,accent,l2*0.72);
-  col=mix(col,pearl,l3*0.47);
-  // Soft transmitted light at the edge and an interior depth falloff; no specular hotspot.
-  float rim=1.0-nz;
-  col=col*(0.76+0.24*nz)+mix(A,pearl,0.32)*rim*rim*0.15;
-  col+=A*glow*(0.15+0.40*l1);
+  vec2 dn=u*min(rr,1.0);
+  vec3 n=vec3(dn,sqrt(max(1.0-dot(dn,dn),0.0)));
+  vec3 col=liquid(n,dn,A,B,id,glow,0.0,0.0)+vec3(1.0,0.96,0.98)*sheen(n,id)*(1.0-refl*0.8);
   if(refl>0.5)col*=0.72;
+  return vec4(col,alpha);
+}
+
+// The bubble's outline radius (fraction of R0) and its angular derivative, from complex powers of the
+// direction: no trigonometry per fragment.
+float bubR(vec2 u,out float dR){
+  vec2 z2=vec2(u.x*u.x-u.y*u.y,2.0*u.x*u.y),z3=cm(z2,u),z4=cm(z2,z2),z5=cm(z4,u),z6=cm(z3,z3);
+  vec4 m0=uBubM[0],m1=uBubM[1],m2=uBubM[2];
+  dR=2.0*(m0.y*z2.x-m0.x*z2.y)+3.0*(m0.w*z3.x-m0.z*z3.y)+4.0*(m1.y*z4.x-m1.x*z4.y)+5.0*(m1.w*z5.x-m1.z*z5.y)+6.0*(m2.y*z6.x-m2.x*z6.y);
+  return 1.0+m2.z+m0.x*z2.x+m0.y*z2.y+m0.z*z3.x+m0.w*z3.y+m1.x*z4.x+m1.y*z4.y+m1.z*z5.x+m1.w*z5.y+m2.x*z6.x+m2.y*z6.y;
+}
+// The slime bubble at centre c. refl=1 is its floor image (c already mirrored by the caller).
+vec4 bubble(vec2 p,vec2 c,float refl){
+  vec2 d=(p-c)/uBub.z;
+  if(refl>0.5)d.y=-d.y;
+  float l2=dot(d,d);
+  if(l2>2.6)return vec4(0.0);
+  float l=sqrt(l2);vec2 u=l>0.0001?d/l:vec2(1.0,0.0);
+  float dR;float R=bubR(u,dR);float rho=l/R;
+  float aa=refl>0.5?0.30:1.7/max(uBub.z,1.0);
+  float alpha=1.0-smoothstep(1.0-aa,1.0,rho);
+  float e=uBubE.x;
+  if(alpha<=0.0){
+    if(refl>0.5)return vec4(0.0);
+    return vec4(SA*exp(-max(rho-1.0,0.0)*9.0)*(0.02+0.05*e),0.0);
+  }
+  // The normal bends with the outline: a dent faces its shading toward the contact, so light, rim and
+  // reflection all follow the deformation.
+  vec2 tg=vec2(-u.y,u.x),q=u*min(rho,1.0);
+  vec2 nxy=q*0.97-tg*(dR/R)*rho*rho*0.5;
+  vec3 n=normalize(vec3(nxy,sqrt(max(1.0-dot(nxy,nxy),0.04))));
+  float spin=uBubM[2].w;
+  vec3 col=liquid(n,q,SA,SB,7.3,0.10+0.30*e+0.25*uBubE.w,e*2.2+spin*0.15,spin);
+  if(refl<0.5&&uBubE.y>0.0){
+    // The streak number is inside the material: drawn in unit-disc space (so it stretches, compresses
+    // and shifts with the outline), bent slightly by the surface, and clipped by the silhouette itself.
+    // It is a denser pigment suspended in the body (deep violet against the pale gel), so it stays
+    // readable through the colour currents; when a streak ends it cools and thins before returning to 0.
+    vec2 nu=vec2(0.5)+q*0.55+n.xy*0.03;
+    float num=texture2D(uNum,nu).a;
+    vec3 ink=mix(vec3(0.17,0.08,0.34),vec3(0.22,0.22,0.40),uBubE.z)+SB*0.12*uBubE.w;
+    float depth=0.55+0.45*n.z;
+    col=mix(col,ink,num*uBubE.y*0.86*depth*(1.0-0.25*uBubE.z));
+    col+=SA*num*uBubE.w*0.10;
+  }
+  col+=vec3(1.0,0.97,0.98)*sheen(n,7.3)*(1.0-refl*0.8);
+  if(refl>0.5)col*=0.7;
   return vec4(col,alpha);
 }
 
@@ -157,9 +247,16 @@ vec3 floorShade(vec2 p){
   vec2 rp=vec2(p.x,2.0*uCam.z-p.y)+off;
   vec3 refl=sky(rp);
   for(int i=0;i<${ORBS};i++){
-    vec4 o=orb(p+off,uOrb[i],uOrbD[i],uOrbF[i],uOrbA[i],uOrbB[i],1.0);
+    vec4 o=orb(p+off,uOrb[i],uOrbD[i],uOrbF[i],uOrbK[i],uOrbA[i],uOrbB[i],1.0);
     float dy=p.y-uOrbF[i].z;
     refl=mix(refl,o.rgb*1.15,o.a*step(0.0,dy)*0.85*exp(-dy/(uOrb[i].z*3.2)));
+  }
+  // the bubble's image follows its live outline, so a dented or stretched body reflects dented or stretched
+  if(uBub.w>0.0&&p.y>uBub2.z){
+    float dy=p.y-uBub2.z,fade=exp(-dy/(uBub.z*2.6))*0.8;
+    vec4 bb=bubble(p+off*1.2,vec2(uBub.x,2.0*uBub2.z-uBub.y),1.0);
+    refl=mix(refl,bb.rgb*1.1,bb.a*fade*uBub.w);
+    if(uBub2.y>0.0){bb=bubble(p+off*1.2,vec2(uBub.x+uBub2.x,2.0*uBub2.z-uBub.y),1.0);refl=mix(refl,bb.rgb*1.1,bb.a*fade*uBub2.y);}
   }
   // the fighter's reflection, sampled from the crisp 2D render and bent by the same slope
   if(p.y>uCam.y&&uFighter.z>0.0){
@@ -173,7 +270,7 @@ vec3 floorShade(vec2 p){
   }
   float graze=clamp(1.0-k*0.55,0.0,1.0);
   float fres=0.3+0.62*graze*graze;
-  vec3 base=mix(vec3(0.016,0.023,0.041),vec3(0.026,0.037,0.065),graze);
+  vec3 base=mix(vec3(0.018,0.015,0.044),vec3(0.032,0.025,0.074),graze);
   vec3 col=mix(base,refl,fres);
   // light pools cast by the spheres onto the floor
   for(int i=0;i<${ORBS};i++){
@@ -205,12 +302,24 @@ vec3 floorShade(vec2 p){
   // The lattice is a real displaced coordinate field. Reveal it only when wave energy is present.
   vec2 lineD=min(fract(g),1.0-fract(g));
   float lattice=(1.0-smoothstep(0.025,0.025+aa,min(lineD.x,lineD.y)))*(1.0-smoothstep(0.18,0.48,aa));
-  col+=mix(coolLight(),warmLight(),0.35)*(dotm*(0.025+energy*0.48)+lattice*energy*0.12+contour*energy*0.045)*dist;
+  // The floor grid is always legible at rest (a quiet structural lattice under the purple key light) and
+  // waves brighten and bend it further.
+  float near=0.6+0.4*graze;
+  col+=mix(coolLight(),warmLight(),0.35)*(dotm*(0.05+energy*0.48)+lattice*(0.07*near+energy*0.12)+contour*energy*0.045)*dist;
   // glints where the surface tilts toward the horizon light
   col+=mix(PEACH,MAGENTA,0.3)*pow(clamp(-slope.y*7.0,0.0,1.0),2.0)*0.2*dist+CYAN*pow(clamp(slope.y*7.0,0.0,1.0),2.0)*0.06*dist;
-  // fighter contact shadow
+  // contact shadows: the fighter, and the bubble (wider and fainter as it rises, flattened under a landing)
   vec2 cs=(p-vec2(uFighter.x,uCam.y))/(vec2(26.0,5.0)*uCam.w);
   col*=1.0-0.55*uFighter.z*exp(-dot(cs,cs));
+  if(uBub.w>0.0){
+    float hb=uBub2.w,spread=1.0+hb*0.22;
+    vec2 bs=(p-vec2(uBub.x,uBub2.z))/(vec2(1.15,0.22)*uBub.z*spread);
+    float sh=0.62*exp(-hb*0.5)*exp(-dot(bs,bs));
+    // the bubble's own transmitted light on the floor just beyond the shadow
+    vec2 bp=(p-vec2(uBub.x,uBub2.z))/(vec2(2.4,0.55)*uBub.z*spread);
+    col=col*(1.0-sh*uBub.w)+SA*exp(-dot(bp,bp))*0.035*(1.0+uBubE.x)*exp(-hb*0.35)*uBub.w;
+    if(uBub2.y>0.0){bs.x=(p.x-uBub.x-uBub2.x)/(1.15*uBub.z*spread);col*=1.0-0.62*exp(-hb*0.5)*exp(-dot(bs,bs))*uBub2.y;}
+  }
   // atmospheric depth toward the horizon
   float fog=1.0-exp(-max(z,0.0)/1500.0);
   col=mix(col,horizon(p.x)*0.9,fog*0.85);
@@ -230,9 +339,16 @@ void main(){
   vec3 col=p.y<uCam.z?sky(sp):floorShade(sp);
   // spheres, far to near (sorted on the CPU)
   for(int i=0;i<${ORBS};i++){
-    vec4 o=orb(sp,uOrb[i],uOrbD[i],uOrbF[i],uOrbA[i],uOrbB[i],0.0);
+    vec4 o=orb(sp,uOrb[i],uOrbD[i],uOrbF[i],uOrbK[i],uOrbA[i],uOrbB[i],0.0);
     col+=o.rgb*(1.0-o.a)*step(o.a,0.0);
     col=mix(col,o.rgb,o.a);
+  }
+  // the bubble lives in the fighter's plane, in front of every destination
+  if(uBub.w>0.0){
+    vec4 b=bubble(sp,uBub.xy,0.0);
+    col+=b.rgb*(1.0-b.a)*step(b.a,0.0)*uBub.w;
+    col=mix(col,b.rgb,b.a*uBub.w);
+    if(uBub2.y>0.0){b=bubble(sp,uBub.xy+vec2(uBub2.x,0.0),0.0);col=mix(col,b.rgb,b.a*uBub2.y);}
   }
   // the chosen destination floods the room with its colour during the hand-off
   if(uFlood.a>0.0){
@@ -241,18 +357,19 @@ void main(){
   }
   // gentle vignette, filmic shoulder and dither (no banding in the dark gradients)
   vec2 v=(p/uRes-0.5)*vec2(1.0,1.15);
-  col*=1.0-dot(v,v)*0.45;
+  col*=1.0-dot(v,v)*0.55;
   col=col/(1.0+col*0.22);
   col=pow(max(col,0.0),vec3(0.94));
   col+=(hash(p)-0.5)/255.0;
   gl_FragColor=vec4(col,1.0);
 }`;
 
+  let numTex = null, numKey = "";
   let cv = null, gl = null, prog = null, buf = null, tex = null, U = null, failed = false, lost = false, visible = false;
   let q = 0.70, ema = 16.7, slow = 0, fast = 0, lastNow = 0, frames = 0, skip = false;
   const stats = { frames: 0, q: 0, ema: 0, w: 0, h: 0, tier: 0, fallback: false, reason: "" };
   const wv = new Float32Array(WAVES * 4), ob = new Float32Array(ORBS * 4), od = new Float32Array(ORBS * 4),
-    of = new Float32Array(ORBS * 4), oa = new Float32Array(ORBS * 3), obb = new Float32Array(ORBS * 3);
+    of = new Float32Array(ORBS * 4), ok = new Float32Array(ORBS * 4), bm = new Float32Array(12), oa = new Float32Array(ORBS * 3), obb = new Float32Array(ORBS * 3);
   const qMin = 0.40, qMax = 1.0;
 
   function forced() { try { return new URLSearchParams(g.location.search).get("ncgl") === "0"; } catch (e) { return false; } }
@@ -271,8 +388,8 @@ void main(){
     gl.deleteShader(vs); gl.deleteShader(fs);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
-    for (const n of ["uRes", "uCam", "uCam2", "uWave", "uOrb", "uOrbD", "uOrbF", "uOrbA", "uOrbB", "uShock", "uFlood", "uFloodC", "uCharR", "uFighter", "uChar"]) u[n] = gl.getUniformLocation(p, n);
-    gl.useProgram(p); gl.uniform1i(u.uChar, 0);
+    for (const n of ["uRes", "uCam", "uCam2", "uWave", "uOrb", "uOrbD", "uOrbF", "uOrbK", "uOrbA", "uOrbB", "uShock", "uFlood", "uFloodC", "uCharR", "uFighter", "uChar", "uBub", "uBub2", "uBubM", "uBubE", "uNum"]) u[n] = gl.getUniformLocation(p, n);
+    gl.useProgram(p); gl.uniform1i(u.uChar, 0); gl.uniform1i(u.uNum, 1);
     // Draw once now so the driver finishes compiling before the player can interact.
     gl.viewport(0, 0, 1, 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
     return progs[t] = { p, u };
@@ -286,6 +403,12 @@ void main(){
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    // The bubble's number: re-uploaded only when its text or transition changes.
+    numTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, numTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); numKey = "";
+    gl.activeTexture(gl.TEXTURE0);
     const P = program(tier); prog = P.p; U = P.u;
   }
   function setTier(t) { t = t ? 1 : 0; if (!gl || lost) { tier = t; return; } const P = program(t); tier = t; prog = P.p; U = P.u; stats.tier = t; slow = fast = 0; }
@@ -301,7 +424,7 @@ void main(){
       gl = cv.getContext("webgl", opts) || cv.getContext("experimental-webgl", opts);
       if (!gl) throw new Error("WebGL unavailable");
       setup();
-      cv.addEventListener("webglcontextlost", e => { e.preventDefault(); lost = true; prog = buf = tex = null; progs[0] = progs[1] = null; });
+      cv.addEventListener("webglcontextlost", e => { e.preventDefault(); lost = true; prog = buf = tex = numTex = null; progs[0] = progs[1] = null; });
       cv.addEventListener("webglcontextrestored", () => { try { setup(); lost = false; } catch (e) { fail(e); } });
       return true;
     } catch (e) { fail(e); return false; }
@@ -361,11 +484,12 @@ void main(){
       const o = s.orbs[i] || {sx:-100000,sy:-100000,r:1,z:0,sqx:1,sqy:1,glow:0,wob:0,wx:-100000,fy:-100000,id:i,ca:[0,0,0],cb:[0,0,0]}, j = i * 4;
       ob[j] = o.sx * k; ob[j + 1] = o.sy * k; ob[j + 2] = o.r * k; ob[j + 3] = o.z;
       od[j] = o.sqx; od[j + 1] = o.sqy; od[j + 2] = o.glow; od[j + 3] = o.wob;
+      ok[j] = o.kx || 0; ok[j + 1] = o.ky || 0; ok[j + 2] = o.dent || 0; ok[j + 3] = o.sharp || 4;
       of[j] = o.wx; of[j + 1] = o.z; of[j + 2] = o.fy * k; of[j + 3] = o.id;
       oa[i * 3] = o.ca[0]; oa[i * 3 + 1] = o.ca[1]; oa[i * 3 + 2] = o.ca[2];
       obb[i * 3] = o.cb[0]; obb[i * 3 + 1] = o.cb[1]; obb[i * 3 + 2] = o.cb[2];
     }
-    gl.uniform4fv(U.uWave, wv); gl.uniform4fv(U.uOrb, ob); gl.uniform4fv(U.uOrbD, od); gl.uniform4fv(U.uOrbF, of);
+    gl.uniform4fv(U.uWave, wv); gl.uniform4fv(U.uOrb, ob); gl.uniform4fv(U.uOrbD, od); gl.uniform4fv(U.uOrbF, of); gl.uniform4fv(U.uOrbK, ok);
     gl.uniform3fv(U.uOrbA, oa); gl.uniform3fv(U.uOrbB, obb);
     const sh = s.shock; gl.uniform4f(U.uShock, sh.x * k, sh.y * k, sh.age, sh.amp);
     gl.uniform4f(U.uFlood, s.flood[0], s.flood[1], s.flood[2], s.flood[3]);
@@ -377,6 +501,21 @@ void main(){
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s.charCanvas);
       const r = s.charRect; gl.uniform4f(U.uCharR, r.x * k, r.y * k, r.w * k, r.h * k);
     }
+    /* s.bub: {on, x, y, r (2D px), copyDx, copyOn, floorY, height (R0 units), m[12], energy, numA, ended, pulse, canvas, key} */
+    const b = s.bub;
+    if (b && b.on > 0) {
+      gl.uniform4f(U.uBub, b.x * k, b.y * k, b.r * k, b.on);
+      gl.uniform4f(U.uBub2, b.copyDx * k, b.copyOn, b.floorY * k, b.height);
+      for (let i = 0; i < 12; i++) bm[i] = b.m[i];
+      gl.uniform4fv(U.uBubM, bm); gl.uniform4f(U.uBubE, b.energy, b.numA, b.ended, b.pulse);
+      if (b.canvas && b.key !== numKey) {
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, numTex);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b.canvas); numKey = b.key;
+        gl.activeTexture(gl.TEXTURE0);
+      }
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, numTex); gl.activeTexture(gl.TEXTURE0);
+    } else gl.uniform4f(U.uBub, 0, 0, 1, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     frames++; stats.frames++; stats.q = q; stats.ema = ema; stats.w = W; stats.h = H;
@@ -401,9 +540,9 @@ void main(){
   function available() { return init() && !lost; }
   function setQuality(v) { q = Math.max(qMin, Math.min(qMax, v)); slow = fast = 0; }
   function destroy() {
-    if (gl && !gl.isContextLost()) { for (const P of progs) if (P) gl.deleteProgram(P.p); gl.deleteBuffer(buf); gl.deleteTexture(tex); }
+    if (gl && !gl.isContextLost()) { for (const P of progs) if (P) gl.deleteProgram(P.p); gl.deleteBuffer(buf); gl.deleteTexture(tex); if (numTex) gl.deleteTexture(numTex); }
     progs[0] = progs[1] = null;
-    cv?.remove(); cv = gl = prog = buf = tex = null; visible = false; failed = false;
+    cv?.remove(); cv = gl = prog = buf = tex = numTex = null; numKey = ""; visible = false; failed = false;
   }
   FT.NonCannonGL = { frame, hide, available, setQuality, setTier, destroy, stats, bench, packWaves, get canvas() { return cv; }, get visible() { return visible; }, rgb };
 })(globalThis);

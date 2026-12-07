@@ -20,7 +20,7 @@
     return (b.state === "thrown" ? "in flight" : "dropped") + " · " + (C.areas[b.room]?.short || "") + " · " + Math.ceil(b.timer / 60) + "s";
   }
   function draw(ctx, W, H, w, me, opt) {
-    const s = Math.max(0.75, Math.min(1.6, H / 720));
+    const em = FT.Embodied?.mode() || 'classic', s = Math.max(0.75, Math.min(1.6, H / 720)) * Math.max(.8, Math.min(1.4, Number(FT.Game?.settings?.hudScale) || 1));
     ctx.save(); ctx.scale(s, s);
     const VW = W / s, VH = H / s;
     if (me && opt.itemView && FT.ItemMarkers) {
@@ -28,8 +28,8 @@
       const top=Math.max(rivalry?144:30, rivalry&&VW<880?122+24*Math.max(feedCount,w.fighters.filter(f=>f.team===me.team&&f!==me).length)+30:14+24*feedCount+30, opt.practice?268:0);
       FT.ItemMarkers.draw(ctx,w,me,opt.itemView,opt.itemScale/s,VW,VH,{top,bottom:opt.toast?190:157});
     }
-    if (w.opt.mode === "rivalry") scoreboard(ctx, VW, w, me);
-    if (me && !opt.contactTableau && !(w.opt.track&&me.char==="dummy")) {const tall=me.char==="janny", y=VH-(tall?132:me.char==="dummy"?76:104);playerCard(ctx, 16, y, w, me, opt);comboCue(ctx,16,y-8,me);}
+    if (w.opt.mode === "rivalry") { if (em === 'embodied') FT.Embodied.ctfBar(ctx, VW, w, me); else scoreboard(ctx, VW, w, me); }
+    if (me && !opt.contactTableau && !(w.opt.track&&me.char==="dummy")) {const tall=me.char==="janny", y=VH-(tall?132:me.char==="dummy"?76:104);if (em === 'embodied') FT.Embodied.personal(ctx, 16, VH - 40, w, me, opt); else {playerCard(ctx, 16, y, w, me, opt);} comboCue(ctx,16,em === 'embodied' ? VH - 54 : y-8,me);}
     if (me && w.opt.mode === "rivalry") team(ctx, 16, VW<880?122:14, w, me);
     feed(ctx, VW, w, opt, w.opt.mode==="rivalry"&&VW<880?122:14);
     // Respawn note is live over the frozen viewport, drawn by main.js.

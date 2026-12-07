@@ -103,9 +103,11 @@
   }
   // SND01: event semantics, original playback pitch, and conservative gain on the existing SFX bus.
   const interfaceCues=Object.freeze({tap:['sndTap',.18,.055],button:['ui',.28,.075],select:['sndSelect',.27,.09],swipe:['sndSwipe',.33,.14],type:['sndType',.10,.055],on:['sndOn',.28,.12],off:['sndOff',.28,.12],enter:['sndEnter',.19,.14],back:['sndBack',.19,.14],disabled:['sndDisabled',.30,.25],caution:['sndCaution',.22,.30],success:['sndSuccess',.27,.5],notice:['sndNotice',.23,.35]});
-  function interfaceSound(action, scale=1) {
+  // rate (optional): a bounded physical pitch variation for object contacts (slime bubble); interface cues keep 1.
+  function interfaceSound(action, scale=1, rate) {
     const cue=interfaceCues[action];if(!cue||S.mute||S.sfx<=0||!S.samples)return false;
-    return playSample(cue[0],cue[1]*Math.max(0,Math.min(1.2,Number(scale)||0)),{fixed:true,gap:cue[2]});
+    const r=Number.isFinite(rate)?Math.max(.7,Math.min(1.35,rate)):undefined;
+    return playSample(cue[0],cue[1]*Math.max(0,Math.min(1.2,Number(scale)||0)),{fixed:true,gap:cue[2],rate:r});
   }
   function sound(key, fallback, volume, opt) { if (!playSample(key,volume,opt) && fallback) { fallback(); hear(key, null, true); } }
   // One continuous voice, smoothed in the WebAudio graph. No per-frame
