@@ -50,12 +50,12 @@ test('credits orb credits every distributed third-party source', () => {
 // ---- behavioural harness: recording AudioContext + media elements
 function harness() {
   const param = () => ({ value: 0, setValueAtTime(v) { this.value = v; }, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {}, cancelScheduledValues() {} });
-  const node = () => ({ connect(x) { return x; }, disconnect() {}, start() {}, stop() {}, gain: param(), frequency: param(), Q: param(), pan: param(), playbackRate: param(), threshold: param(), knee: param(), ratio: param(), attack: param(), release: param() });
+  const node = () => ({ connect(x) { this.out = x; return x; }, disconnect() {}, start() {}, stop() {}, gain: param(), frequency: param(), Q: param(), pan: param(), playbackRate: param(), threshold: param(), knee: param(), ratio: param(), attack: param(), release: param() });
   const shots = []; let clock = 0;
   class AC { get currentTime() { return clock; } constructor() { this.state = 'running'; this.sampleRate = 44100; this.destination = node(); }
-    createGain() { return node(); } createDynamicsCompressor() { return node(); } createBiquadFilter() { return node(); } createStereoPanner() { return node(); } createOscillator() { return node(); }
+    createGain() { return node(); } createDynamicsCompressor() { return node(); } createBiquadFilter() { const n = node(); n.isFilter = true; return n; } createStereoPanner() { return node(); } createOscillator() { return node(); }
     createBuffer() { return { getChannelData() { return new Float32Array(44100); } }; }
-    createBufferSource() { const n = node(); n.start = function () { shots.push({ name: n.buffer?.name, rate: n.playbackRate.value, vol: n.dest?.gain.value, muffled: n.muffled }); }; const c = n.connect; n.connect = x => { n.dest = x; return x; }; return n; }
+    createBufferSource() { const n = node(); n.start = function () { shots.push({ name: n.buffer?.name, rate: n.playbackRate.value, vol: n.dest?.gain.value, hz: n.dest?.out?.isFilter ? n.dest.out.frequency.value : null, pan: (n.dest?.out?.out || n.dest?.out)?.pan?.value }); }; const c = n.connect; n.connect = x => { n.dest = x; return x; }; return n; }
     decodeAudioData(ab) { return Promise.resolve({ name: Buffer.from(ab).toString() }); } resume() { return Promise.resolve(); } }
   const els = [];
   class Media { constructor(src) { this.src = src || ''; this.paused = true; this.volume = 1; this.muted = false; this.plays = 0; this.seeks = 0; this._t = 0; this.readyState = 4; this.L = {}; els.push(this); }
@@ -145,4 +145,17 @@ test('music: Boogie Party continues across fights, yields exclusively to Heavy B
   assert.ok(heavy.paused && !boogie.paused, 'combat music returns after the speed track'); assert.equal(boogie.seeks, seeks0, 'position kept');
   A.music('noncannon'); await h.tick(80); assert.ok(boogie.paused); assert.ok(h.els.some(e => /clair-de-lune/.test(e.src) && !e.paused));
   A.music('match'); await h.tick(80); assert.ok(!boogie.paused && boogie.seeks === seeks0, 'resumes in place'); assert.ok(h.els.find(e => /clair-de-lune/.test(e.src)).paused);
+});
+
+test('sound through walls (1.62.1): loud events from a connected room are muffled by door state and distance; quiet ones are not heard', async () => {
+  const C = FT0.campus, d = C.doors.find(x => C.areaId(x.a) !== C.areaId(x.b)), here = C.areaId(d.a), there = C.areaId(d.b);
+  const h = await ready(), A = h.a; h.world.doors = { [d.id]: { state: 'open' } };
+  A.sync(h.world, here, { id: 0, x: d.x0 - 400, char: 'canary', room: here, grounded: false, hp: 100, vx: 0 }); h.shots.length = 0;
+  const open = A.route(there, here); assert.ok(open && open.hops >= 1 && open.muffle > 1000 && open.vol > .5);
+  A.consume([ev('ko', { room: there, id: 9 })], here, 0); assert.equal(h.shots.length, 1); const o = h.shots[0]; assert.ok(o.hz > 1000 && o.hz <= 1500); assert.ok(o.pan > 0, 'door is to the right');
+  await h.tick(1, 1); h.shots.length = 0; h.world.doors[d.id].state = 'closed'; A.consume([ev('ko', { room: there, id: 9 })], here, 0);
+  const c = h.shots[0]; assert.ok(c.hz < o.hz && c.vol < o.vol, 'closed door is duller and quieter');
+  await h.tick(1, 1); h.shots.length = 0; A.consume([ev('swing', { room: there, id: 9, char: 'canary', move: '5L', lvl: 1 }), ev('hit', { room: there, char: 'canary', move: '5L', lvl: 1, by: 9, id: 8 })], here, 0);
+  assert.equal(h.shots.length, 0, 'light swings and hits stay in their room');
+  assert.equal(A.route(there, here + 999), null); assert.equal(A.route(here, here), null);
 });
