@@ -155,6 +155,7 @@
         <h1>Settings</h1>
         <div class="opts col">
           <label>Music <input type="range" min="0" max="1" step="0.05" value="${a.music}" data-set="audio.music"></label>
+          <label>Music credits <select data-set="musicCredits"><option value="full" ${!s.musicCredits||s.musicCredits==="full"?"selected":""}>Resonant visualizer</option><option value="minimal" ${s.musicCredits==="minimal"?"selected":""}>Track name only</option><option value="off" ${s.musicCredits==="off"?"selected":""}>Off</option></select></label>
           <label>Sound effects <input type="range" min="0" max="1" step="0.05" value="${a.sfx}" data-set="audio.sfx"></label>
           <label class="chk"><input type="checkbox" data-set="audio.samples" ${a.samples !== false ? "checked" : ""}> Use supplied combat and SND01 interface sounds</label>
           <label class="chk"><input type="checkbox" data-set="audio.mute" ${a.mute ? "checked" : ""}> Mute all audio</label>

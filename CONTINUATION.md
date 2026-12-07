@@ -1391,3 +1391,9 @@ Use this checkpoint after 1.58.0 Touch Rebuilt. See NON_CANNON_LIQUID.md for pro
 
 ## 1.62.8 — Spatial Stagger
 Use 1.62.8 as the audio branch checkpoint. See SPATIAL_STAGGER.md. User identified voice in all three sonic releases and crash; retired shared aircraft source and rebuilt five cues from Kenney CC0 impacts. No gameplay or visual changes. Recess merge still pending.
+
+## 1.64.1 — Resonance
+Presentation-only follow-up to 1.64.0 Convergence. Music credits now use playback-position-synchronized recording analysis, top-right material animation and a source-credit recall knot. See RESONANCE.md for generation, settings, testing and limitations. Keep the native audio graph and Convergence network edition intact.
+
+## 1.64.2 — Resonant Halo
+See RESONANT_HALO.md. Top-right music credits morph into a hollow reactive ring and use per-track visual normalization; audio and gameplay remain unchanged. 640 Node tests passed; isolated Chromium overlay checks passed.

@@ -723,7 +723,17 @@
     musFilter.frequency.cancelScheduledValues(t);
     musFilter.frequency.setTargetAtTime(on ? 260 : 16000, t, on ? 0.05 : 0.2);
   }
+  // Read-only snapshot of native music playback. No WebAudio rerouting: file:// and mobile stay audible.
+  function musicSnapshot() {
+    if (!started || S.mute || S.music<=0 || g.document?.hidden) return [];
+    const tracks=[];
+    const add=(id,a)=>{if(a && !a.paused && !a.ended && !a.muted && a.readyState>=2 && a.volume>.008)tracks.push({id,time:a.currentTime,gain:a.volume});};
+    add('noncannon-clair-de-lune',lobbyTrack);add('heavy-battle-1',yoTrack);
+    if(cel)for(const a of cel)add('boogie-party',a);
+    return tracks;
+  }
   FT.Audio = {
+    musicSnapshot,
     tables:{canarySlaps:[...canarySlaps],canaryCoats:[...canaryCoats],legs:[...legs]},
     route:(f,t)=>route(f,t),movementSurface,slimeImpact, matImpact: (e,t,p)=>matImpact(e,t,p), matName, harrisonVoice, combat:()=>({fade:combatFade,owns:combatOwns(),err:combatErr,xf:combatXf,t:cel?cel[0].currentTime:0,paused:cel?cel[0].paused:true,duck:combatDuck}),
     previewSample:(key,volume=.65,index)=>{if(ac&&ac.state!=='running')ac.resume?.();return playSample(key,volume,{gap:0,index});},

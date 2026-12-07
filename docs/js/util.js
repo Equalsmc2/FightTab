@@ -4,7 +4,7 @@
   const FT = g.FT || (g.FT = {});
   // Convergence: both branches share this new network edition.
   FT.edition = "fighttab-1.64.0-convergence-1";
-  FT.version = "1.64.0";
+  FT.version = "1.64.5";
   // Authoritative authored impulse profile, sampled on Harrison's local clock.
   // Dimensionless capturable impulse (not a second bank or real-world free energy).
   const impulseSamples=Object.freeze([0,0,0,0,0,0,0,0,.01,.03,.06,.12,.22,.38,.57,.75,.89,.97,1,.96,.87,.63,.36,.12,0]);
