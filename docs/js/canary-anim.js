@@ -3099,7 +3099,7 @@
   function timePoseFrame(f,o={}){
     const w=o.world,p=f.timePose;if(f.char!=='canary'||!w||!p||f.state==='ko'||f.state==='dead')return null;
     let i=-1,phase='';
-    if(p.end>=0&&p.room===f.room&&w.tick-p.end<FT.RESUME_FRAMES&&(w.roomResuming(f.room)||f.frozen)){
+    if(p.end>=0&&p.room===f.room&&w.tick-p.end<FT.TemporalCue.resumeFrames&&(w.roomResuming(f.room)||f.frozen)){
       // Hit-ended time stops preserve the real contact cel (including guard/projectile contacts).
       if(p.endReason==='hit'||p.endReason==='ko'||p.endReason==='left')return null;
       i=p.resume;phase='resume';

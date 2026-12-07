@@ -22,8 +22,14 @@ export function mergeRules(source,fragment){
     if(a<0||b<a||source.indexOf(start,a+start.length)>=0||source.indexOf(end,b+end.length)>=0)
       throw Error("The existing FightTab rule markers are ambiguous. No rules were changed.");
     const old=source.slice(a,b+end.length).replace(/\r\n/g,"\n").trim();
-    const expected=fragment.slice(fragment.indexOf(start)).trim();
-    if(old===expected)return source;
+    const expected=fragment.slice(fragment.indexOf(start),fragment.indexOf(end)+end.length).trim();
+    if(old===expected){
+      const extra=fragment.slice(fragment.indexOf(end)+end.length).trim();if(!extra)return source;
+      const ga="// BEGIN FightTab Gathering v1",gb="// END FightTab Gathering v1",i=source.indexOf(ga),j=source.indexOf(gb);
+      if(i!==-1||j!==-1){if(i<0||j<i||source.slice(i,j+gb.length).replace(/\r\n/g,"\n").trim()!==extra)throw Error("Gathering rules have local edits. Review before updating.");return source;}
+      if(mask.includes("fighttab_gathering_rooms_v1")||mask.includes("fighttab_gathering_v1"))throw Error("Gathering rules exist without managed markers.");
+      return source.slice(0,b+end.length)+eol+extra.split(/\r?\n/).join(eol)+source.slice(b+end.length);
+    }
     throw Error("The existing FightTab block has local edits. Review it before updating.");
   }
   // Mask comments and strings but keep every character offset unchanged.

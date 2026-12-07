@@ -1016,7 +1016,7 @@
           a.spatialContact=Math.max(0,(a.spatialContact||0)-dt*60/5);
           if(a.footstep&&f.char==='dummy'&&f.grounded&&f.state==='stand'&&a.gaitPhysics?.woodRun>.95&&FT.ProjectionFX.visualSpeed(f)>=40)a.spatialContact=1;
           if (a.footstep) a.stepCount = (a.stepCount | 0) + 1; // presentation counter (Non-Cannon floor ripples)
-          if (a.footstep && audioId === f.id && FT.Audio && FT.Audio.footstep) FT.Audio.footstep(f.state==='crawl'?'crawl':undefined);
+          if (a.footstep && audioId === f.id && FT.Audio && FT.Audio.footstep) FT.Audio.footstep(f.state==='crawl'?'crawl':undefined,f);
           a.footstep = false;
         }
         // Presentation triggers for the stepped turn cel and the air-jump flip (frozen with the fighter).
@@ -1503,7 +1503,7 @@
         if(this.motionWorld!==world||this.motionTick!==world.tick)w.t++;
         if (w.room !== this.cam.room) continue;
         if ((w.kind === "full" && (this.settings.supernatural===false||!FT.Supernatural)) || w.kind === "mini") {
-          const k = w.t / (w.kind === "full" ? 22 : 12);
+          const k = w.kind === "full" ? FT.TemporalCue.entryProgress(w.t) : w.t / 12;
           ctx.save(); ctx.globalAlpha = Math.max(0,1-k) * 0.65 * fl; ctx.strokeStyle = w.kind === "full" ? "#e9f0ff" : "#fff3dc"; ctx.lineWidth = 3 + (1 - k) * 6;
           ctx.beginPath(); ctx.arc(w.x, w.y, k * (w.kind === "full" ? 900 : 260), 0, 7); ctx.stroke(); ctx.restore();
         }

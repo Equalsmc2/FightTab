@@ -102,3 +102,9 @@ test('classic mode leaves the legacy HUD paths untouched; embodied/hybrid world 
  const w=new FT.World({mode:'practice',noProps:true}),f=w.addFighter({seat:0,team:0,char:'canary'});FT.Game.world=w;
  E.worldFx(recorder(),w,0);assert.ok(true);
 });
+
+test('quiet lobby ability-only pass draws active character power without idle health and prompts',()=>{
+ setMode('embodied');const {w,f}=scene('canary');const idle=recorder();
+ E.fighter(idle,f,{localIds:[f.id],abilityOnly:true},w);assert.equal(idle.calls.length,0);
+ f.stopCharge=150;w.tick++;const charged=recorder();E.fighter(charged,f,{localIds:[f.id],abilityOnly:true},w);assert.ok(charged.calls.some(c=>c.startsWith('fillText:2.5s')));
+});

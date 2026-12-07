@@ -1,0 +1,6 @@
+Impact Sounds
+Kenney
+https://kenney.nl/assets/impact-sounds
+CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Processed for FightTab; see audio-manifest.json.

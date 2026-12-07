@@ -2,7 +2,7 @@
 (function (g) {
   "use strict";
   const FT = g.FT;
-  let ac = null, master, sfxBus, musBus, musFilter, yoMusicBus, scoreBus, noiseBuf, started = false;
+  let ac = null, master, sfxBus, recessFarBus, musBus, musFilter, yoMusicBus, scoreBus, noiseBuf, started = false;
   const S = { music: 0.55, sfx: 0.8, mute: false, samples: true };
   /* Creator Engine project mix (data/tuning.js audiomix.<sfx|music|synth>): multipliers on the player's own
      volume settings; synth scales the synthesized fallback tones/noise. All 1 = unchanged. */
@@ -28,43 +28,59 @@
     musFilter = ac.createBiquadFilter(); musFilter.type = "lowpass"; musFilter.frequency.value = 16000; musFilter.connect(master);
     musBus = ac.createGain(); musBus.connect(musFilter);
     yoMusicBus = ac.createGain(); yoMusicBus.gain.value = 0; yoMusicBus.connect(musBus);
-    scoreBus = ac.createGain(); scoreBus.connect(musBus);
+    scoreBus = ac.createGain(); scoreBus.gain.value = 0; // retired score, deliberately disconnected
     noiseBuf = ac.createBuffer(1, ac.sampleRate * 1, ac.sampleRate);
     const d = noiseBuf.getChannelData(0); let seed = 7; for (let i = 0; i < d.length; i++) { seed = (seed * 16807) % 2147483647; d[i] = seed / 1073741823 - 1; }
     apply();
     return ac;
   }
   function apply() { applyLobbyVolume(); if (!ac) return; master.gain.value = S.mute ? 0 : 1; sfxBus.gain.value = S.sfx * MIX.sfx; musBus.gain.value = S.music * 0.5 * MIX.music; if(yoTrack && !yoRouted) applyDirectTrack(); }
-  function unlock(event) { init(); started = true; if(mode==='noncannon')startLobby(); if (!ac) return Promise.resolve(false); if (S.samples) loadSamples(); prepareYOmotionTrack(); if(event?.isTrusted) { yoRetryAt=0; if(!yoPrimed || !yoFullPrimed || yoLevel>0) playYOmotionTrack(true); } else if(yoLevel>0) playYOmotionTrack();
+  function unlock(event) { init(); started = true; if(mode==='noncannon')startLobby(); if (!ac) return Promise.resolve(false); if (S.samples) loadSamples(); prepareYOmotionTrack(); if(event?.isTrusted) { primeCombat(); yoRetryAt=0; if(!yoPrimed || !yoFullPrimed || yoLevel>0) playYOmotionTrack(true); } else if(yoLevel>0) playYOmotionTrack();
     if(ac.state!=="running")return ac.resume().then(()=>{apply();return ac.state==="running";}).catch(()=>false);
     apply();return Promise.resolve(true);
   }
   ["pointerdown", "click", "keydown", "touchstart", "touchend"].forEach(e => g.addEventListener(e, unlock, { passive: true, capture:true }));
-  g.document?.addEventListener("visibilitychange",()=>{if(!g.document.hidden&&started)unlock();else { stopLobby(); fadeYOmotion(); stopArticulation(); }});
+  g.document?.addEventListener("visibilitychange",()=>{if(!g.document.hidden&&started)unlock();else { stopLobby(); fadeYOmotion(); stopArticulation(); combatPause(); }});
 
+  // Route only newly emitted off-layer effects through a separate filtered bus. Music and menu cues stay dry.
+  let recessDepth=0, ringSound=null;
+  const ringBuses=new Map();
+  function ringSoundProfile(dx,depth){const distance=Math.abs(dx),band=depth>.5?2:distance>440?2:distance>160?1:0,pan=distance<48?0:Math.sign(dx);return {band,pan,gain:[1,.70,.38][band],hz:[16000,5200,2100][band]};}
+  function withRingSound(dx,depth,fn){const old=ringSound;ringSound=ringSoundProfile(dx,depth);try{return withRecessDepth(depth,fn);}finally{ringSound=old;}}
+  function withRecessDepth(depth,fn){const prior=recessDepth;recessDepth=Math.max(0,Math.min(1,depth));try{return fn();}finally{recessDepth=prior;}}
+  function sfxOutput(){
+    if(ringSound&&ac){const {band,pan,gain,hz}=ringSound;if(!band&&!pan)return sfxBus;
+      const key=band+':'+pan;if(!ringBuses.has(key)){const gn=ac.createGain();gn.gain.value=gain;const filter=ac.createBiquadFilter();filter.type='lowpass';filter.frequency.value=hz;gn.connect(filter);
+        if(ac.createStereoPanner){const stereo=ac.createStereoPanner();stereo.pan.value=pan*.55;filter.connect(stereo);stereo.connect(sfxBus);}else filter.connect(sfxBus);ringBuses.set(key,gn);}
+      return ringBuses.get(key);}
+    if(recessDepth<=.5||!ac)return sfxBus;
+    if(!recessFarBus){recessFarBus=ac.createGain();recessFarBus.gain.value=.46;const filter=ac.createBiquadFilter();filter.type="lowpass";filter.frequency.value=2100;recessFarBus.connect(filter);filter.connect(sfxBus);}
+    return recessFarBus;
+  }
   // --- primitives
   function env(gain, t, a, d, peak) { gain.gain.setValueAtTime(0.0001, t); gain.gain.exponentialRampToValueAtTime(peak, t + a); gain.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
   function tone(type, f0, f1, dur, peak, when = 0, bus = sfxBus, a = 0.005) {
-    if (!ac) return; const t = ac.currentTime + when;
+    if (!ac || cur?.remote) return; const t = ac.currentTime + when;
     synthUsed = true; if (MIX.synth !== 1 && bus === sfxBus) peak = Math.max(0.0001, peak * MIX.synth);
     const o = ac.createOscillator(), gn = ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
-    env(gn, t, a, dur, peak); o.connect(gn); gn.connect(bus); o.onended=()=>{o.disconnect();gn.disconnect();}; o.start(t); o.stop(t + a + dur + 0.05);
+    env(gn, t, a, dur, peak); o.connect(gn); gn.connect(bus===sfxBus?sfxOutput():bus); o.onended=()=>{o.disconnect();gn.disconnect();}; o.start(t); o.stop(t + a + dur + 0.05);
   }
   function noise(fType, f0, f1, dur, peak, when = 0, q = 1, bus = sfxBus) {
-    if (!ac) return; const t = ac.currentTime + when;
+    if (!ac || cur?.remote) return; const t = ac.currentTime + when;
     synthUsed = true; if (MIX.synth !== 1 && bus === sfxBus) peak = Math.max(0.0001, peak * MIX.synth);
     const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
     const fl = ac.createBiquadFilter(); fl.type = fType; fl.Q.value = q; fl.frequency.setValueAtTime(f0, t); if (f1 !== f0) fl.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
     const gn = ac.createGain(); env(gn, t, 0.004, dur, peak);
-    s.connect(fl); fl.connect(gn); gn.connect(bus); s.onended=()=>{s.disconnect();fl.disconnect();gn.disconnect();}; s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.06);
+    s.connect(fl); fl.connect(gn); gn.connect(bus===sfxBus?sfxOutput():bus); s.onended=()=>{s.disconnect();fl.disconnect();gn.disconnect();}; s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.06);
   }
   // rate limiting per sound name so overlapping events don't spam
   const last = {};
   function ok(name, gap = 0.03) { if (!ac || !started) return false; const t = ac.currentTime; if (last[name] !== undefined && t - last[name] < gap) return false; last[name] = t; return true; }
 
   // The browser loads only the selected, compressed assets; no network service is involved.
-  const buffers = new Map(), voices = new Set(), tagged = new Map();
+  const buffers = new Map(), voices = new Set(), tagged = new Map(); let remoteVoices = 0;
+  let sonicDuckUntil = 0;
   let loading = null, ducked = null, listenerRoom = null, stepX = null, stepDist = 0, stepSide = 0, revPull = new Map(), fullSpin = new Set();
   function loadSamples() {
     if (loading || !ac || !FT.sampleBank || !g.fetch) return loading;
@@ -82,13 +98,60 @@
     const t = ac.currentTime;
     try { v.gain.gain.cancelScheduledValues(t); v.gain.gain.setTargetAtTime(0,t,.012); v.source.stop(t+.055); } catch (_) {}
   }
+  // Listener state (set in sync) and per-event placement (set in consume): stereo position and distance.
+  const LP = { x: NaN, id: -1, char: "", world: null, fighter: null, stopped: false };
+  let cur = null;
+  function place(e) {
+    if (!e || !Number.isFinite(e.x) || !Number.isFinite(LP.x) || (LP.id >= 0 && (e.id === LP.id || e.by === LP.id))) return null;
+    const dx = e.x - LP.x, d = Math.abs(dx);
+    return { pan: Math.max(-.6, Math.min(.6, dx / 900)), vol: 1 / (1 + Math.max(0, d - 260) / 900) };
+  }
+  // --- sound through walls: loud events from a connected room are heard muffled, from the direction of the door/vent.
+  let links = null;
+  function buildLinks() {
+    links = new Map(); const C = FT.campus; if (!C) return links;
+    const add = (a, b, x, door, vent) => { if (a === undefined || b === undefined || a === b) return; (links.get(a) || links.set(a, []).get(a)).push({ to: b, x, door, vent }); };
+    for (const d of C.doors || []) { const x = (d.x0 + d.x1) / 2, a = C.areaId ? C.areaId(d.a) : d.a, b = C.areaId ? C.areaId(d.b) : d.b; add(a, b, x, d.id); add(b, a, x, d.id); }
+    for (const v of C.vents || []) { const a = v.drop?.room, b = v.duct?.room; add(a, b, v.x, undefined, true); add(b, a, v.x, undefined, true); }
+    return links;
+  }
+  const closedLink = l => l.door !== undefined && LP.world?.doors?.[l.door]?.state === "closed";
+  function route(from, to) {
+    if (from === to || from === undefined || to === undefined || to < 0) return null; if (!links) buildLinks();
+    let best = null; const consider = (hops, l, closed, vent) => { const score = hops * 2 + (closed ? 1 : 0); if (!best || score < best.score) best = { score, hops, l, closed, vent }; };
+    for (const l1 of links.get(to) || []) {
+      if (l1.to === from) consider(1, l1, closedLink(l1), l1.vent);
+      else for (const l2 of links.get(l1.to) || []) if (l2.to === from) consider(2, l1, closedLink(l1) || closedLink(l2), l1.vent || l2.vent);
+    }
+    if (!best) return null;
+    let vol = best.hops === 1 ? (best.closed ? .38 : .55) : (best.closed ? .14 : .25), lp = best.hops === 1 ? (best.closed ? 650 : 1500) : (best.closed ? 450 : 700);
+    if (best.vent) { vol *= .9; lp *= .8; }
+    const dx = (best.l.x ?? LP.x) - (Number.isFinite(LP.x) ? LP.x : 0);
+    return { pan: Math.max(-.7, Math.min(.7, dx / 500)), vol, muffle: lp, env: true, remote: true, hops: best.hops, closed: best.closed };
+  }
+  // Only weighty events carry through a wall; footsteps, light swings and interface sounds stay in their room.
+  function carries(e) {
+    switch (e.t) {
+      case "hit": return (e.lvl || 1) >= 3 || e.impact === "launcher" || e.impact === "meteor";
+      case "block": return (e.lvl || 0) >= 3;
+      case "impact": return (e.power || 0) >= 60;
+      case "land": return (e.power || 0) > 14;
+      case "ko": case "slam": case "shatter": case "break": case "wallbounce": case "clash": case "cushionburst": case "knockdown": case "woodsonic": return true;
+      default: return false;
+    }
+  }
+  const ENV = new Set(["impact","shatter","break","crack","thud","wallbounce","slam","door","doorclose","strikeprop","ventpass","ventdeny","ambush"]);
   function playSample(key, volume = .65, opt = {}) {
+    if (cur) { volume *= cur.vol; if (opt.pan === undefined) opt = { ...opt, pan: cur.pan }; if (cur.env) opt = { ...opt, env: true, muffle: cur.muffle ?? opt.muffle ?? (LP.stopped ? 1500 : undefined), remote: cur.remote }; }
     if (!S.samples || !ac || !started || ac.state !== "running") return false;
-    const choices = (FT.sampleBank?.[key] || []).filter(n => buffers.has(n));
+    const bk = opt.char && FT.sampleBank?.[key + "@" + opt.char] ? key + "@" + opt.char : key;
+    const choices = (FT.sampleBank?.[bk] || []).filter(n => buffers.has(n));
     if (!choices.length) return false;
-    if (!ok("sample:"+key,opt.gap ?? .035)) return true;
+    if (!ok("sample:"+bk,opt.gap ?? .035)) return true;
     if (opt.tag) cut(opt.tag);
-    if (voices.size >= 18 && !opt.tag) return true;
+    // Voice budget: combat and defensive feedback always get a voice; environment yields first.
+    if (voices.size >= (opt.env ? 10 : 18) && !opt.tag) return true;
+    if (opt.remote && remoteVoices >= 4) return true;
     const name=choices[opt.index === undefined ? Math.floor(Math.random()*choices.length) : opt.index % choices.length], source=ac.createBufferSource(), gain=ac.createGain();
     source.buffer=buffers.get(name);
     /* Creator Engine sound tuning (data/tuning.js: sound.<key>.gain / .pitch); absent entries change nothing */
@@ -96,13 +159,16 @@
     const vary=tune?.vary??1;
     source.playbackRate.value=(opt.rate??(opt.fixed ? 1 : vary===1 ? .965 + Math.random()*.07 : 1 + (Math.random()-.5)*.07*vary))*(tune?.pitch??1);
     gain.gain.value=volume*(tune?.gain??1);
-    source.connect(gain); gain.connect(sfxBus);
-    const v={source,gain}; voices.add(v); if(opt.tag) tagged.set(opt.tag,v);
-    source.onended=()=>{ voices.delete(v); if(opt.tag && tagged.get(opt.tag)===v) tagged.delete(opt.tag); source.disconnect(); gain.disconnect(); };
-    source.start(); hear(key, name); return true;
+    let tail = gain;
+    if (opt.muffle && ac.createBiquadFilter) { const lpf = ac.createBiquadFilter(); lpf.type = "lowpass"; lpf.frequency.value = opt.muffle; gain.connect(lpf); tail = lpf; }
+    if (Number.isFinite(opt.pan) && opt.pan && ac.createStereoPanner) { const pn = ac.createStereoPanner(); pn.pan.value = Math.max(-.8, Math.min(.8, opt.pan)); tail.connect(pn); tail = pn; }
+    source.connect(gain); tail.connect(sfxOutput());
+    const v={source,gain}; voices.add(v); if(opt.remote)remoteVoices++; if(opt.tag) tagged.set(opt.tag,v);
+    source.onended=()=>{ voices.delete(v); if(opt.remote)remoteVoices=Math.max(0,remoteVoices-1); if(opt.tag && tagged.get(opt.tag)===v) tagged.delete(opt.tag); source.disconnect(); gain.disconnect(); if (tail !== gain) try { tail.disconnect(); } catch (_) {} };
+    source.start(); hear(bk, name); return true;
   }
-  // SND01: event semantics, original playback pitch, and conservative gain on the existing SFX bus.
-  const interfaceCues=Object.freeze({tap:['sndTap',.18,.055],button:['ui',.28,.075],select:['sndSelect',.27,.09],swipe:['sndSwipe',.33,.14],type:['sndType',.10,.055],on:['sndOn',.28,.12],off:['sndOff',.28,.12],enter:['sndEnter',.19,.14],back:['sndBack',.19,.14],disabled:['sndDisabled',.30,.25],caution:['sndCaution',.22,.30],success:['sndSuccess',.27,.5],notice:['sndNotice',.23,.35]});
+  // SND01: event semantics, original playback pitch, and audible semantic gain on the existing SFX bus (typing deliberately softer).
+  const interfaceCues=Object.freeze({tap:['sndTap',.38,.055],button:['ui',.56,.075],select:['sndSelect',.62,.09],swipe:['sndSwipe',.70,.14],type:['sndType',.16,.055],on:['sndOn',.62,.12],off:['sndOff',.62,.12],enter:['sndEnter',.38,.14],back:['sndBack',.38,.14],disabled:['sndDisabled',.52,.25],caution:['sndCaution',.40,.30],success:['sndSuccess',.58,.5],notice:['sndNotice',.46,.35]});
   // rate (optional): a bounded physical pitch variation for object contacts (slime bubble); interface cues keep 1.
   function interfaceSound(action, scale=1, rate) {
     const cue=interfaceCues[action];if(!cue||S.mute||S.sfx<=0||!S.samples)return false;
@@ -115,18 +181,19 @@
   let articulationVoice=null,articulationMode='',articulationSharp=false;
   function stopArticulation(){if(!articulationVoice)return;const v=articulationVoice;articulationVoice=null;articulationMode='';articulationSharp=false;const t=ac.currentTime;v.g.gain.setTargetAtTime(0,t,.055);try{v.s.stop(t+.23);}catch(_){} }
   function articulationSound(listener,room){
-    const f=listener,a=f?.woodArt,mode=f?.char==='dummy'&&f.room===room&&!f.frozen&&!f.hitstop&&f.hp>0?(f.woodAbsorbing?'absorb':f.woodSteering?'steer':''):'';
-    if(!mode||ac.state!=='running'||!started){stopArticulation();return;}
+    const f=listener,a=f?.woodArt,cruise=f?.woodChain&&!f.woodStored&&Math.hypot(f.vx||0,f.grounded?0:f.vy||0)>26,mode=f?.char==='dummy'&&f.room===room&&!f.frozen&&!f.hitstop&&f.hp>0?(f.woodAbsorbing?'absorb':f.woodSteering?'steer':cruise?'cruise':''):'';
+    if(!mode||ac.state!=='running'||!started||!S.samples||!buffers.has('wood-air-loop.wav')){stopArticulation();return;}
     const t=ac.currentTime,speed=Math.min(1,Math.hypot(f.vx||0,f.vy||0)/56),force=a?.force||0,turn=Math.abs(a?.turn||0),isAbsorb=mode==='absorb';
-    if(!articulationVoice){const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;s.loop=true;fl.type='bandpass';fl.Q.value=.8;g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(sfxBus);s.onended=()=>{s.disconnect();fl.disconnect();g.disconnect();};s.start();articulationVoice={s,fl,g};}
-    const v=articulationVoice;v.fl.frequency.setTargetAtTime(isAbsorb?180+force*240:450+speed*1700+turn*320,t,.09);v.s.playbackRate.setTargetAtTime(isAbsorb?.62+force*.35:.8+speed*.65,t,.10);v.g.gain.setTargetAtTime(isAbsorb?.014+force*.075:.012+speed*.045+turn*.018,t,.075);
-    if(mode!==articulationMode&&mode==='steer'&&speed>.25)sound('woodSteerAccent',()=>noise('bandpass',540,1500,.15,.045),.13,{gap:.25});
-    if(mode==='steer'&&turn>.85&&Math.abs(a?.aim||0)>.85&&!articulationSharp)sound('woodSteerAccent',()=>noise('bandpass',950,480,.16,.055),.19,{gap:.35,rate:.85+speed*.3});
+    if(!articulationVoice){const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buffers.get('wood-air-loop.wav');s.loop=true;fl.type='bandpass';fl.Q.value=.8;g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(sfxBus);s.onended=()=>{s.disconnect();fl.disconnect();g.disconnect();};s.start();articulationVoice={s,fl,g};}
+    const v=articulationVoice;v.fl.frequency.setTargetAtTime(isAbsorb?180+force*240:mode==='cruise'?260+speed*1250:450+speed*1700+turn*320,t,.09);v.s.playbackRate.setTargetAtTime(isAbsorb?.62+force*.35:.8+speed*.65,t,.10);v.g.gain.setTargetAtTime(isAbsorb?.014+force*.060:mode==='cruise'?.012+.045*Math.max(0,(speed*56-26)/30):.012+speed*.038+turn*.015,t,.075);
+    if(mode!==articulationMode&&mode==='steer'&&speed>.25)sound('woodSteerAccent',null,.13,{gap:.25});
+    if(mode==='steer'&&turn>.85&&Math.abs(a?.aim||0)>.85&&!articulationSharp)sound('woodSteerAccent',null,.19,{gap:.35,rate:.85+speed*.3});
     articulationSharp=mode==='steer'&&turn>.6&&Math.abs(a?.aim||0)>.6;articulationMode=mode;
   }
   // One foot contact per half gait cycle (112 px in the side-profile renderer).
   function sync(world, room, listener, monitorSolo = false) {
     if (!ac) return;
+    LP.world = world; LP.fighter = listener; LP.x = listener?.x ?? NaN; LP.id = listener?.id ?? -1; LP.char = listener?.char || ""; LP.stopped = world.stops.some(s => s.room === room);
     articulationSound(listener,room);
     const cue = yoMusicLevel(world, listener, monitorSolo);
     updateVocalGate(world, listener, monitorSolo, cue);
@@ -144,8 +211,8 @@
     for(const f of world.fighters)if(charged.has(f.id)&&!fullSpin.has(f.id)){
       fullSpin.add(f.id);
       if(f.room===room&&!f.frozen&&(f.state==='stopwind'||f.slideRev)&&ok('spin-full',.18)){
-        tone('triangle',380,980,.13,.12);tone('sine',125,48,.24,.15,.045);
-        tone('triangle',980,1585,.22,.07,.095);noise('bandpass',2700,720,.18,.075,.04,2);
+        if(!playSample('chargeFull',.5,{gap:.18,fixed:true})){tone('triangle',380,980,.13,.12);tone('sine',125,48,.24,.15,.045);
+        tone('triangle',980,1585,.22,.07,.095);noise('bandpass',2700,720,.18,.075,.04,2);}
       }
     }
     for(const id of revPull.keys())if(!active.has(id))revPull.delete(id);
@@ -155,23 +222,52 @@
       const ph=FT.watchRevPhase?.(f);
       if(ph&&ph.phase<8)continue;
       const cycle=ph?ph.cycle:Math.floor(f.sf*(1+k)/18);
-      if(revPull.get(f.id)!==cycle){revPull.set(f.id,cycle);sound("charge",()=>SFX.charge(),.25,{gap:.06});
-        tone("sawtooth",70+k*85,95+k*145,.075,.025);noise("bandpass",450+k*400,700+k*650,.055,.04,0,2);}
+      if(revPull.get(f.id)!==cycle){revPull.set(f.id,cycle);
+        // Ratchet pitch rises with the wind: the sound reports how much time is banked.
+        if(!playSample("charge",.34,{gap:.06,rate:.9+k*.34,fixed:true})){SFX.charge();tone("sawtooth",70+k*85,95+k*145,.075,.025);noise("bandpass",450+k*400,700+k*650,.055,.04,0,2);}}
     }
     duck(stopped);
     // When the animation core drives footsteps (on drawn foot contacts), skip the distance counter.
     if(!FT.AnimCore?.stepsDriven && listener && listener.grounded && !listener.frozen && !listener.hitstop && (listener.state==="stand"||listener.state==="stopwind") && Math.abs(listener.vx)>1.5){
       if(stepX!==null){const d=Math.abs(listener.x-stepX);stepDist+=d<30?d:0;}
-      if(stepDist>=56){stepDist%=56;sound("step",SFX.step,.095,{gap:.10,index:stepSide++%2});} stepX=listener.x;
+      if(stepDist>=56){stepDist%=56;footContact(listener);} stepX=listener.x;
     } else {stepX=null;if(!listener?.hitstop)stepDist=0;}
   }
-  function resetEffects(){if(!ac)return;stopArticulation();fadeYOmotion();stopYOmotionTrack();for(const tag of [...tagged.keys()])cut(tag); listenerRoom=null;stepX=null;stepDist=0;stepSide=0;revPull.clear();duck(false);}
+  // Everyday movement: actual foot contacts, gentle gain, and bounded material variation.
+  // Floors without explicit material use their authored room theme; outdoor roof/street are hard, courtyard is soft.
+  function movementSurface(f, room) {
+    const g=f?.ground, kind=g?.kind, mat=g?.mat;
+    if (["metal","brass"].includes(mat)||["fire","firestairs","firelanding","lift","car","shelter","billboard","tank"].includes(kind)) return "metal";
+    if (["wood"].includes(mat)||["shelf","bench","tree","bleachers","counter"].includes(kind)) return "wood";
+    if (["stone","brick","concrete"].includes(mat)) return "stone";
+    const r=FT.campus?.rooms?.[room ?? f?.room];
+    if(r?.theme==="vent")return "metal";
+    if(["gym","library","classroom"].includes(r?.theme))return "wood";
+    if(r?.theme==="courtyard" && (!g || kind==="ground"))return "grass";
+    if(["roof","street","hall","stair","bathroom","custodial","robotics"].includes(r?.theme))return "stone";
+    return "";
+  }
+  function surfaceSound(key,f,room,volume,opt={}) {
+    const surf=movementSurface(f,room), bank=surf?key+"-"+surf:key;
+    if (!playSample(bank,volume,opt) && bank!==key) playSample(key,volume,opt);
+  }
+  function footContact(f,kind) {
+    if(f?.frozen||f?.hitstop)return;
+    if(kind==="crawl"){playSample("crawl",.065,{gap:.13,index:stepSide++%3});return;}
+    const v=Math.abs(f?.vx||0), spd=f?.char==="dummy"?(FT.ProjectionFX?.speed?.(f)||0):0;
+    const vol=.055+.045*Math.min(1,v/9), over=Math.max(0,Math.min(1,(spd-24)/32));
+    surfaceSound("step",f,f?.room,vol*(1+.22*over),{gap:.085,index:stepSide++%2,rate:.96+.14*Math.min(1,v/12)+.28*over});
+    if(over>0 && ok("speed-foot-pressure",.23))playSample("woodSteerAccent",.045+.055*over,{gap:0,rate:1+.35*over});
+  }
+  function resetEffects(){if(!ac)return;sonicDuckUntil=0;stopArticulation();fadeYOmotion();stopYOmotionTrack();for(const tag of [...tagged.keys()])cut(tag); listenerRoom=null;stepX=null;stepDist=0;stepSide=0;revPull.clear();duck(false);}
   const legs = new Set(["shin","lowpoke","hopknee","sweep","roundhouse","slide","airknee","airup","stomp","airkick","divekick","airround","heeldrop","snapkick","driveknee","thrustkick","airsnap","scissorlift","axekick"]);
   function materialKey(mat,kind){if(kind==="led")return "ledhit";if(mat==="glass")return "glasscontact";if(["can","paint"].includes(kind)||mat==="can")return "can";if(["metal","brass"].includes(mat)||["trombone","locker","vending","cart","trashcan","toolbox","robot","stand"].includes(kind))return "metalcontact";return null;}
+  // The move table of the attacker decides whether a strike is a kick; Canary's table is only the fallback for old events.
+  const animOf=e=>(FT.fighters?.[e.char]?.moves?.[e.move]||FT.fighters?.canary?.moves?.[e.move])?.anim;
   const canarySlaps=new Set(["5L","5M","8L","jL","acL3","ajL2","flightJab"]);
   const canaryCoats=new Set(["5H","6M","run6M","jH","ajL4","ajM4"]);
-  function hitKey(e){const lvl=Math.max(1,Math.min(3,e.lvl||1));if(e.move==="led"||e.move==="prop-led")return "ledhit";if(e.move?.startsWith("throw-"))return "ground";if(e.move?.startsWith("prop-"))return materialKey(null,e.move.slice(5))||"ground";return (legs.has(FT.fighters?.canary?.moves[e.move]?.anim)?"kick":"punch")+lvl;}
-  function swingKey(e){const l=Math.max(1,Math.min(3,e.lvl||1));return legs.has(FT.fighters?.canary?.moves[e.move]?.anim)&&l>1?"kickwhoosh":"swing"+l;}
+  function hitKey(e){const lvl=Math.max(1,Math.min(3,e.lvl||1));if(e.move==="led"||e.move==="prop-led")return "ledhit";if(e.move?.startsWith("throw-"))return "ground";if(e.move?.startsWith("prop-"))return materialKey(null,e.move.slice(5))||"ground";return (legs.has(animOf(e))?"kick":"punch")+lvl;}
+  function swingKey(e){const l=Math.max(1,Math.min(3,e.lvl||1));return legs.has(animOf(e))&&l>1?"kickwhoosh":"swing"+l;}
   const SFX = {
     swing(l) { if (!ok("swing", 0.04)) return; noise("bandpass", 900 + l * 300, 3000 + l * 500, 0.06 + l * 0.03, 0.12 + l * 0.04, 0, 1.2); },
     hit(l, dmg) {
@@ -215,6 +311,42 @@
     step() { if (!ok("step", 0.12)) return; noise("lowpass", 300, 150, 0.03, 0.05); },
     final(win) { if (!ok("final", 1)) return; const seq = win ? [0, 4, 7, 12, 16, 19, 24] : [7, 3, 0, -5]; seq.forEach((s, i) => tone("triangle", 392 * Math.pow(2, s / 12), 392 * Math.pow(2, s / 12), 0.22, 0.2, i * 0.12)); }
   };
+  // --- material-aware object audio: material from the prop, tier from the real impact power, dedup per prop
+  const METAL_KINDS = new Set(["trombone","locker","vending","cart","trashcan","toolbox","robot","stand","can","paint"]);
+  const STONE_MATS = new Set(["stone","rock","concrete","brick","tile","marble"]);
+  function matName(mat, kind) {
+    if (mat === "glass") return "glass";
+    if (mat === "metal" || mat === "brass" || METAL_KINDS.has(kind)) return "metal";
+    if (STONE_MATS.has(mat)) return "stone";
+    if (mat === "wood") return "wood";
+    return "body";
+  }
+  const propLast = new Map();
+  function matImpact(e, type, power) {
+    if (!ac) return false;
+    const m = matName(e.mat, e.kind), p = Math.max(0, power || 0), tier = p < 40 ? 1 : p < 75 ? 2 : 3;
+    // Resting contacts and persistent touches: one sound per prop per 140 ms, and nothing below the threshold.
+    const pk = (e.propId ?? e.id ?? e.kind ?? "?") + ":" + m + ":" + type; const t = ac.currentTime;
+    if (type !== "brk" && p < 14) return false;
+    if (propLast.has(pk) && t - propLast.get(pk) < .14) return true; propLast.set(pk, t);
+    if (propLast.size > 80) for (const k of [...propLast.keys()]) { if (t - propLast.get(k) > 2) propLast.delete(k); }
+    const vol = Math.max(.14, Math.min(.66, .14 + p / 200)) * (type === "brk" ? 1.15 : 1);
+    const rate = 1.1 - .2 * Math.min(1, p / 110) + (Math.random() - .5) * .05;
+    if (e.kind === "trombone" && type !== "fall") return playSample("tromboneHit", Math.min(.8, .3 + p / 160), { gap: .09, rate: tier === 1 ? 1.12 : 1, env: true });
+    return playSample("mat-" + m + "-" + type + tier, vol, { gap: .05, rate, env: true });
+  }
+  // Harrison: the sound reports his real speed and how far into a rapid sequence the strike is.
+  const STEPS = [0, 2, 4, 7, 9, 12];
+  function harrisonVoice(id, e) {
+    const f = id !== undefined ? LP.world?.fighter?.(id) : null; if (!f || f.char !== "dummy") return null;
+    const spd = Math.min(56, FT.ProjectionFX?.speed?.(f) || 0), k = spd / 56, combo = Math.max(1, e.combo || 1);
+    if (spd < 8 && combo < 2) return { spd, rate: undefined, vol: 1 };
+    return { spd, rate: (1 + .26 * k) * Math.pow(2, STEPS[Math.min(5, combo - 1)] / 30), vol: 1 + .3 * k };
+  }
+  function slimeImpact(force, rateHint) {
+    const f = Math.max(0, Math.min(1.4, force || 0));
+    return playSample("slimeSoft", .16 + f * .34, { gap: .045, rate: (rateHint || 1) * (1.12 - Math.min(.3, f * .22)) }) || interfaceSound("tap", Math.min(1.2, .3 + f), rateHint);
+  }
   // --- event mapping (only events in the listener's room or loud global ones)
   function consume(events, room, localTeam) {
     if (!ac || !started) return;
@@ -223,45 +355,66 @@
     if (listenerRoom !== room) { cut("charge"); cut("stop"); cut("resume"); listenerRoom=room; stepX=null;stepDist=0;revPull.clear(); }
     for (const e of events) {
       const near = e.room === undefined || e.room === room || (e.t==="doorclose"&&e.other===room);
-      if (!near && !["score", "final", "pickup", "drop", "return"].includes(e.t)) continue;
+      let remote = null;
+      if (!near && !["score", "final", "pickup", "drop", "return"].includes(e.t)) { remote = carries(e) ? route(e.room, room) : null; if (!remote) continue; }
       const heard0 = heardSeq; synthUsed = false;
+      const duck0 = combatDuck;
+      cur = remote || place(e) || { pan: 0, vol: 1 }; if (!remote) cur.env = ENV.has(e.t) && !(e.id !== undefined && e.id === LP.id);
       switch (e.t) {
         case "swing": {
           if(e.char==="canary"&&canaryCoats.has(e.move)&&playSample("canaryCoat",.25,{gap:.055}))break;
-          sound(swingKey(e),()=>SFX.swing(e.lvl),e.lvl>=3?.28:e.lvl===2?.23:.18);
+          { const hv = e.char === "dummy" ? harrisonVoice(e.id, e) : null, sk = swingKey(e), base = e.lvl>=3?.28:e.lvl===2?.23:.18;
+            // A momentum-driven swing is announced by the pressure that precedes it.
+            if (hv && hv.spd > 24 && ok("hz-pressure", .12)) playSample("woodSteerAccent", .09 + hv.spd / 56 * .08, { gap: 0, rate: .9 + hv.spd / 56 * .5 });
+            sound(sk, () => SFX.swing(e.lvl), base * (hv?.vol || 1), { char: e.char, rate: hv?.rate }); }
           break;
         }
         case "hit": {
           if(e.move==="cushion")break; // the burst already has its own sound
-          const key=hitKey(e), lvl=e.lvl||1;
+          const key=hitKey(e), lvl=e.lvl||1, hv=e.char==="dummy"?harrisonVoice(e.by,e):null, ho={char:e.char,rate:hv?.rate}, hvol=hv?.vol||1;
+          if(lvl>=3||e.impact==="launcher"||e.impact==="meteor")combatDuck=Math.max(combatDuck,.5);
           if(e.char==="canary"){
             if((e.move==="2H"||e.move==="acH3")&&playSample("canaryStomp",.71,{gap:.035}))break;
             if(canarySlaps.has(e.move)&&playSample("canarySlap",lvl>=2?.58:.46,{gap:.028}))break;
           }
           if(key==="ledhit")sound(key,SFX.ledhit,.19,{gap:.075});
           else if(key.startsWith("punch")||key.startsWith("kick")){
-            const sampled=playSample(key,lvl>=3?.84:lvl===2?.68:.52,{gap:.022});
+            const sampled=playSample(key,(lvl>=3?.84:lvl===2?.68:.52)*hvol,{gap:.022,...ho});
             if(!sampled)SFX.hit(lvl,e.dmg);
             else if((lvl>=3||e.impact==="launcher"||e.impact==="meteor")&&ok("impact-body",.055))tone("sine",105,48,.085,.12);
+          } else if(e.move?.startsWith("prop-")){matImpact({kind:e.move.slice(5),mat:null,id:e.id},"hit",lvl>=3?90:lvl===2?55:30)||sound(key,()=>SFX.hit(lvl,e.dmg),.4,{gap:.035});
           } else sound(key,()=>SFX.hit(lvl,e.dmg),lvl>=3?.75:lvl===2?.58:.43,{gap:.035});
           break;
         }
-        case "block": sound("block",SFX.block,e.lvl===0?.23:.51); break;
-        case "parry": sound("parry",SFX.parry,.7); break;
+        case "block": if(e.lvl===0)sound("blockChip",SFX.block,.3,{gap:.05});else{sound("block",SFX.block,e.lvl>=3?.6:.5);if(e.lvl>=3)combatDuck=Math.max(combatDuck,.35);} break;
+        case "parry": sound("parry",SFX.parry,.7); combatDuck=Math.max(combatDuck,.45); break;
         case "clash": sound("clash",SFX.clash,.69); break;
-        case "jump": case "jump2": sound("jump",SFX.jump,e.t==="jump2"?.33:.22,{gap:.07}); break;
-        case "stompfloor": if(!playSample("canaryStomp",.50))sound("heavyland",SFX.land,.33); break;
-        case "land": sound(e.power>10?"heavyland":"land",SFX.land,e.power>10?.42:.24); break;
+        case "jump": playSample("jump",e.short?.075:.105,{gap:.07}); break;
+        case "jump2": playSample("jump2",.18,{gap:.07}); break;
+        case "stompfloor": if(!playSample("canaryStompFloor",.55))sound("heavyland",SFX.land,.33); break;
+        case "land": { const f=LP.world?.fighter?.(e.id) || (e.id===LP.id?LP.fighter:null), power=Math.max(0,Number(e.power)||6), heavy=power>12;
+          const vol=heavy?.17+.09*Math.min(1,(power-12)/14):.075+.075*Math.min(1,power/12);
+          surfaceSound(heavy?"heavyland":"land",f,e.room,vol,{gap:.065,rate:heavy?1-.13*Math.min(1,(power-12)/16):1.02}); break; }
         case "knockdown": case "groundbounce": sound("ground",SFX.land,.6); break;
-        case "dash": case "airdash": case "dodge": sound(e.t,SFX.dash,.34); break;
-        case "door": sound("door",SFX.door,.35); break;
+        case "dash": case "airdash": case "dodge": {
+          const ch=e.char||LP.world?.fighter?.(e.id)?.char||(e.id===LP.id?LP.char:null);
+          if(ch==='dummy')sound(e.t==='airdash'?'woodRelease':'woodSteerAccent',null,e.t==='airdash'?.38:.34,{gap:.055,rate:e.t==='dodge'?1.18:1.02});
+          else sound(e.t,SFX.dash,.34);break;
+        }
+        case "door": sound("door",SFX.door,.35,{env:true}); break;
         case "doorclose": sound("latch",null,.18,{gap:.1}); break;
         case "slam": sound("wall",()=>SFX.slam(false),.75); break;
-        case "shatter": if(e.mat==="glass")sound("glass",SFX.glass,.65);else SFX.wood(240); break;
-        case "crack": if(e.mat==="glass")SFX.crack();else SFX.wood(130); break;
-        case "break": if(e.mat === "glass") sound("glass",SFX.glass,.55); else if(e.mat === "metal") sound("metal",()=>SFX.metal(200),.45); else SFX.wood(200); break;
-        case "impact": {if(e.cause==="strike"&&events.some(q=>q.t==="strikeprop"&&q.room===e.room&&q.tick===e.tick&&q.id===e.propId))break;const key=materialKey(e.mat,e.kind);if(key)sound(key,()=>SFX.metal(e.power||30),Math.min(.52,.12+(e.power||0)/500));else SFX.wood(e.power||30);break;}
-        case "wallbounce": case "thud": sound("wall",()=>SFX.wood(180),.6); break;
+        // Destruction is only heard when something has actually broken; a crack is a light contact on the same material.
+        case "shatter": case "break": {
+          if(matName(e.mat,e.kind)==="glass"){playSample("glassShatter",.7,{gap:.08,env:true})||sound("glass",SFX.glass,.6);combatDuck=Math.max(combatDuck,.3);}
+          else if(!matImpact(e,"brk",e.power||80))SFX.wood(200);
+          break;}
+        case "crack": if(matName(e.mat,e.kind)==="glass")playSample("mat-glass-hit1",.3,{gap:.06,env:true})||SFX.crack();else matImpact(e,"hit",30)||SFX.wood(130); break;
+        case "impact": {if(e.cause==="strike"&&events.some(q=>q.t==="strikeprop"&&q.room===e.room&&q.tick===e.tick&&q.id===e.propId))break;if(e.kind==="slime")break;
+          if(e.kind==="led"){sound("ledhit",SFX.ledhit,.2,{gap:.075});break;}
+          // Hard collisions read as an impact; lighter ones as the object settling or scraping.
+          if(!matImpact(e,(e.power||0)>=60?"hit":"fall",e.power||0)&&(e.power||0)>=14&&matName(e.mat,e.kind)==="body")SFX.wood(e.power||30);break;}
+        case "wallbounce": case "thud": if(e.t==="thud"&&(e.power||0)<30){matImpact(e,"fall",e.power||24);break;}sound("wall",()=>SFX.wood(180),.6); break;
         case "grab": sound("grab",SFX.grab,.38); break;
         // Vent / crawl placeholders (external packs, see audio/sources.json). Hoist cloth lands after the reach.
         case "ventstart": sound("ventGrab",SFX.grab,.34); if (e.dir==="up") setTimeout(()=>sound("ventCloth",SFX.cloth||SFX.grab,.22),Math.round(((FT.VENT_REACH||14)*1000/60))); else setTimeout(()=>sound("ventClank",SFX.metal||SFX.grab,.2),Math.round(((FT.VENT_HANG||14)*1000/60)*.5)); break;
@@ -278,17 +431,23 @@
         case "pass": case "throwprop": case "toss": if(e.kind === "trombone") sound("toss",SFX.toss,.5); else sound("throw",SFX.throw,.48); break;
         case "ko": sound("ko",SFX.ko,.72); break;
         case "counter": if(!events.some(q=>(q.t==="mini"||q.t==="stop")&&q.id===e.id))sound("counter",SFX.counter,.36);break;
-        case "mini": case "stop": cut("charge");cut("resume");sound("stop",SFX.stop,.85,{tag:"stop",fixed:true,gap:0});duck(true);break;
-        case "stickyThrow": if(ok("stickyThrow",.045))noise("bandpass",2200,3400,.065,.11,0,1.6);break;
-        case "stickyPlace": if(ok("stickyPlace",.045)){noise("highpass",4100,1800,.035,.13);tone("triangle",880,560,.045,.06);}break;
-        case "stickyRecall": if(ok("stickyRecall",.09)){noise("highpass",3200,1200,.06,.095);tone("triangle",680,390,.075,.08);}break;
-        case "stickyMerge": if(ok("stickyMerge",.045)){noise("bandpass",2600,850,.075,.16);tone("triangle",530,170,.09,.12);tone("sine",155,75,.10,.09);}break;
-        case "cushionplant": sound("cloth",SFX.grab,.26);break;
+        case "mini": case "stop": cut("charge");cut("resume");sound("stop",SFX.stop,.85,{tag:"stop",fixed:true,gap:0});if(recessDepth<=.5)duck(true);break;
+        case "stickyThrow": sound("jannyFlick",()=>{if(ok("stickyThrow",.045))noise("bandpass",2200,3400,.065,.11,0,1.6);},.22,{gap:.045,char:"janny"});break;
+        case "stickyPlace": sound("jannyPlace",()=>{if(ok("stickyPlace",.045)){noise("highpass",4100,1800,.035,.13);tone("triangle",880,560,.045,.06);}},.34,{gap:.045});break;
+        case "stickyRecall": if(ok("stickyRecall",.09)){
+          // Stage 3-4: the note is peeled off, then both objects accelerate toward each other.
+          const pl=cur;sound("jannyPeel",()=>{noise("highpass",3200,1200,.06,.095);tone("triangle",680,390,.075,.08);},.3,{gap:.09});
+          setTimeout(()=>{cur=pl;playSample("jannyPull",.34,{gap:.12});cur=null;},70);}break;
+        case "stickyMerge": if(ok("stickyMerge",.045)){
+          // Stage 5: reunification. Embodied-information: a quiet SND01 notice for the Janny who made the pair.
+          sound("jannyMerge",()=>{noise("bandpass",2600,850,.075,.16);tone("triangle",530,170,.09,.12);tone("sine",155,75,.10,.09);},.46,{gap:.06});
+          if(LP.char==="janny"&&ok("janny-notice",.3))interfaceSound("notice",.38);}break;
+        case "cushionplant": sound("cushionPlant",SFX.grab,.34,{gap:.05});break;
         case "cushionclick": tone("square",620,380,.025,.10);break;
         case "cushionburst": {
-          sound("cushionburst",()=>noise("lowpass",1200,180,.22,.42),.58,{gap:.04});
+          if(!playSample("cushionburst",.62,{gap:.04})){noise("lowpass",1200,180,.22,.42);
           // Short descending comical rubber rasp; not a realistic explosive report.
-          for(let i=0;i<6;i++)tone("sawtooth",160-i*11,102-i*8,.047,.12*(1-i/8),i*.031);
+          for(let i=0;i<6;i++)tone("sawtooth",160-i*11,102-i*8,.047,.12*(1-i/8),i*.031);}
           break;}
         case "ledburst": sound("ledhit",SFX.ledhit,.29,{gap:.045}); break;
         case "led": sound("led",SFX.led,.42); break;
@@ -299,38 +458,51 @@
         case "netbreak": noise("highpass",2600,650,.18,.28);SFX.wood(100);break;
         
         case "woodbeatready": break; // only a confirmed cadence plays sound
-        case "woodbankbreak": case "woodbeat": {
+        case "woodbankbreak": break; // actual release is announced by woodsonic, not by a second fracture
+        case "woodsonic": {
+          const tier=FT.ProjectionFX.barrierTier(e.barrier); if(!tier)break;
+          cut('wood-launch:'+e.id);cut('wood-capture:'+e.id); // leave the projection crack audible alongside the launch
+          sound('woodSonic'+tier,null,[0,.96,1.08,1.18][tier],{fixed:true,gap:0,tag:'wood-sonic:'+e.id});
+          // Native speed music bypasses the WebAudio music bus: duck both media paths.
+          if(!remote&&S.samples&&S.sfx>0&&!S.mute){sonicDuckUntil=Math.max(sonicDuckUntil,ac.currentTime+.42+tier*.08);applyDirectTrack();}
+          break;
+        }
+        case "woodquickrelease": sound('woodRelease',null,.16+.12*Math.min(1,(e.speed||0)/56),{gap:.09,rate:1.10,tag:'wood-launch:'+e.id});break;
+        case "woodbeat": {
           const tier=FT.ProjectionFX.barrierTier(e.barrier),pitch=1+Math.max(0,Math.min(1,((e.speed||0)-5)/51))*.35;
-          const key=tier===3?'woodFinalBarrier':tier?'woodBarrier':'woodPerfect';
+          const key=tier===3?'woodFinalBarrier':tier===2?'woodBarrierSecond':tier===1?'woodBarrierFirst':'woodPerfect';
           // A breakthrough replaces the ordinary timing accent, never stacks on it.
           if(tier)cut('wood-timing:'+e.id);
-          sound(key,()=>{if(ok('cadence-fallback',.04)){noise('highpass',5800,1800,.055,.11);tone('sine',155*pitch,58*pitch,.12,.12);}},tier?.85:.68,{rate:tier?1:pitch,gap:0,tag:(tier?'wood-break:':'wood-timing:')+e.id});break;}
-        case "woodcrash": sound('woodCrash',()=>SFX.wood(180),.60,{gap:.16});break;
-        case "wooddeny": if(ok('wooddeny',.21))tone('sine',180,110,.055,.035);break;
-        case "woodabsorb": sound("woodAbsorbAccent",()=>noise("bandpass",520,140,.18,.07),.12+.18*(e.force||0),{gap:.16,rate:1.1-.2*(e.force||0)});break;
-        case "woodexchange": {const absorb=e.mode?.startsWith('absorb'),weight=Math.min(1,Math.sqrt(Math.max(e.amount||0,e.captured||0))/25),volume=.32+.22*weight;
-          sound(absorb?'woodCapture':'woodRelease',()=>{noise('bandpass',absorb?2300:400,absorb?250:2800,.13,.14);tone('sine',absorb?130:90,absorb?48:145,.12,.12);},volume,{gap:.09,rate:absorb?1.04-.12*weight:1.08-.14*weight});break;}
-        case "woodboard": case "woodscooter": sound('woodCounter',()=>SFX.wood(65),.27,{gap:.10});break;
-        case "woodbounce": case "woodlaunch": sound('woodBounce',()=>tone('sine',130,310,.12,.12),.49,{gap:.12});break;
+          sound(key,null,tier?.83:.62,{rate:tier?1:pitch,gap:0,tag:(tier?'wood-break:':'wood-timing:')+e.id});break;}
+        case "woodcrash": sound('woodCrash',null,.60,{gap:.16});break;
+        case "wooddeny": sound('woodFail',null,.3,{gap:.21});break;
+        case "woodabsorb": sound("woodAbsorbAccent",null,.12+.18*(e.force||0),{gap:.16,rate:1.1-.2*(e.force||0)});break;
+        case "woodexchange": {if(e.sonic)break;const absorb=e.mode?.startsWith('absorb'),weight=Math.min(1,Math.sqrt(Math.max(e.amount||0,e.captured||0))/25),volume=.32+.22*weight;
+          sound(absorb?'woodCapture':'woodRelease',null,volume,{gap:.09,rate:absorb?1.04-.12*weight:1.08-.14*weight,tag:(absorb?'wood-capture:':'wood-launch:')+e.id});break;}
+        case "woodboard": sound('woodBoardDeploy',null,.30,{gap:.10});break;
+        case "woodscooter": sound('woodScooterDeploy',null,.42,{gap:.10});break;
+        case "woodbounce": case "woodlaunch": sound('woodBounce',null,.49,{gap:.12});break;
         case "woodwind": sound('cloth',()=>SFX.wood(25),.18);break;
-        case "woodcounterready": sound('woodCounter',()=>tone('triangle',430,620,.06,.08),.32,{gap:.12});break;
-        case "woodgrab": case "woodcatch": sound('woodCapture',SFX.grab,.42,{gap:.09});break;
-        case "woodreturn": sound('woodRelease',SFX.throw,.46,{gap:.10});break;
-        case "woodpunch": sound('woodPunch',()=>tone('sine',115,47,.12,.15),.52,{gap:.10});break;
+        case "woodcounterready": sound('woodCounter',null,.32,{gap:.12});break;
+        case "woodgrab": case "woodcatch": sound('woodCapture',null,.42,{gap:.09});break;
+        case "woodreturn": sound('woodRelease',null,.46,{gap:.10});break;
+        case "woodpunch": sound('woodPunch',null,.52,{gap:.10});break;
         case "counterstance": sound("cloth",SFX.grab,.22);break;
         case "counterready": tone("triangle",650,480,.05,.12);break;
         case "stopwind": break; // pull cadence is driven by the real rev state in sync()
-        case "resume": if(e.roomStillStopped)break; cut("stop");sound("resume",SFX.resume,.78,{tag:"resume",fixed:true,gap:0});duck(false);break;
+        case "resume": if(e.roomStillStopped)break; cut("stop");sound("resume",SFX.resume,.78,{tag:"resume",fixed:true,gap:0});if(recessDepth<=.5)duck(false);break;
         case "stopclash": sound("clash",SFX.clash,.45);break;
         case "pickup": SFX.pickup(); break; case "score": SFX.score(e.team); break; case "drop": SFX.drop(); break; case "return": SFX.pickup(); break;
         case "deny": sound("deny",SFX.deny,.23); break;
         case "scriptsound": if (e.key) sound(e.key, null, .6, { gap: .03 }); break; case "ping": if (e.team === localTeam) SFX.ping(); break;
         case "final": SFX.final(e.winner === localTeam); break;
         case "escape": case "tech": sound("recover",SFX.dash,.48); break;
-        case "strikeprop": {const key=materialKey(e.mat,e.kind),v=e.lvl>=3?.50:e.lvl===2?.38:.28;if(key)sound(key,()=>SFX.metal(80),v);else SFX.wood(40+(e.lvl||1)*30);break;}
+        case "strikeprop": {if(e.kind==="slime")break;const pw=e.lvl>=3?90:e.lvl===2?58:34;if(e.kind==="led"){sound("ledhit",SFX.ledhit,.2,{gap:.075});break;}if(!matImpact(e,"hit",pw))SFX.wood(40+(e.lvl||1)*30);break;}
       }
+      if (remote || recessDepth>.5) combatDuck = duck0; // a sound behind a wall never ducks the music
       if (synthUsed && heardSeq === heard0) hear(e.t, null, true, true);
     }
+    cur = null;
   }
   // --- music: a small generative groove. Menu: relaxed; match: adds drums and bass.
   let musTimer = 0, step = 0, nextT = 0, mode = "off", intensity = 0, urgency = 0;
@@ -341,7 +513,7 @@
     if (yoTrack || !ac || typeof g.Audio !== "function") return;
     yoTrack = new g.Audio();
     yoTrack.preload = "auto"; yoTrack.loop = true;
-    const url = new URL("music/harrison-instrumental.mp3", g.document.baseURI);
+    const url = new URL("music/heavy-battle-1.mp3", g.document.baseURI);
     if (url.protocol !== "file:") url.searchParams.set("v", FT.version);
     yoTrack.src = url.href;
     // Native media playback avoids silent MediaElementSource routing on local
@@ -351,19 +523,12 @@
     yoTrack.addEventListener("error", () => { yoPlaying=false; yoPlayError=yoTrack.error?.message || "Media load failed"; });
     yoTrack.addEventListener("playing", () => { yoPlaying=true; if(yoLevel>0) suppressScore(true); });
     for (const event of ["pause","waiting","ended","emptied"]) yoTrack.addEventListener(event,()=>{yoPlaying=false;});
-    yoFull = new g.Audio(); yoFull.preservesPitch=true; yoFull.preload = "auto"; yoFull.loop = true; yoFull.volume = 0;
-    const fullURL = new URL("music/harrison-yomotion.mp3", g.document.baseURI);
-    if (fullURL.protocol !== "file:") fullURL.searchParams.set("v", FT.version);
-    yoFull.src = fullURL.href;
-    yoFull.addEventListener("playing",()=>{yoFullPlaying=true;});
-    for(const event of ["pause","waiting","ended","emptied","seeking"]) yoFull.addEventListener(event,()=>{yoFullPlaying=false;});
-    yoFull.addEventListener("seeked",()=>{yoFullPlaying=!yoFull.paused && yoFull.readyState>=2;});
-    yoFull.addEventListener("error",()=>{yoFullPlaying=false;yoFullError=yoFull.error?.message||"Media load failed";});
+    yoFull = null; // 1.62.0: the licensed Heavy Battle 1 has no vocal companion; the vocal-blend path stays dormant.
     applyDirectTrack();
   }
   function applyDirectTrack() {
     if (!yoTrack || yoRouted) return;
-    const gain = Math.max(0, Math.min(1, yoDirectGain * S.music * MIX.music * .95));
+    const gain = Math.max(0, Math.min(1, yoDirectGain * S.music * MIX.music * .95 * sonicMusicGain()));
     // The supplied instrumental is approximately 1 dB quieter in non-vocal sections.
     // Complementary weights prevent doubling the shared instrumental during the blend.
     yoTrack.muted = S.mute || yoVocalMix >= 1; yoTrack.volume = Math.min(1,gain * (1-yoVocalMix) * 1.12);
@@ -434,8 +599,8 @@
   function suppressScore(on) {
     if(!ac || scoreSuppressed===on)return;
     scoreSuppressed=on;const t=ac.currentTime;
-    scoreBus.gain.cancelScheduledValues(t);scoreBus.gain.value=on?0:1;scoreBus.gain.setValueAtTime(on?0:1,t);
-    if(on) scoreBus.disconnect(); else scoreBus.connect(musBus);
+    scoreBus.gain.cancelScheduledValues(t);scoreBus.gain.value=0;scoreBus.gain.setValueAtTime(0,t);
+    // Legacy score never reconnects.
     nextT=t+.05;
   }
   function stopYOmotionTrack() {
@@ -490,8 +655,6 @@
     if (level > 0) playYOmotionTrack();
   }
   function fadeYOmotion() { setYOmotionLevel(0); }
-  const CH = [[57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65], [52, 55, 59, 62]]; // Am7 Fmaj7 G7sus Em7 (as MIDI)
-  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
   // Non-Cannon owns its own licensed HTML media track; no generative score or speed music overlaps.
   let lobbyTrack=null,lobbyPending=false,lobbyToken=0,lobbyFade=0;
   function applyLobbyVolume(){if(lobbyTrack){lobbyTrack.muted=S.mute;lobbyTrack.volume=Math.max(0,Math.min(1,S.music*MIX.music*.65*lobbyFade));}}
@@ -502,43 +665,58 @@
     Promise.resolve(lobbyTrack.play()).then(()=>{if(token!==lobbyToken||mode!=='noncannon'){if(mode!=='noncannon'||g.document?.hidden)lobbyTrack.pause();return;}lobbyPending=false;}).catch(()=>{if(token===lobbyToken)lobbyPending=false;});
   }
   function stopLobby(){++lobbyToken;lobbyPending=false;lobbyFade=0;if(lobbyTrack){lobbyTrack.pause();applyLobbyVolume();}}
+  // Licensed combat music (Boogie Party). Two media elements: the second takes over with a short crossfade at
+  // the recording's natural end, so there is never a silent restart. Pausing keeps the position, so the next
+  // match continues instead of starting over.
+  const COMBAT_END = 266.4, COMBAT_XF = 2.6;
+  let cel = null, combatFade = 0, combatDuck = 0, combatXf = -1, combatErr = null, combatRetry = 0, combatPrimed = false, combatLast = 0;
+  function combatEls() {
+    if (cel || typeof g.Audio !== "function") return cel;
+    const url = new URL("music/boogie-party.mp3", g.document.baseURI); if (url.protocol !== "file:") url.searchParams.set("v", FT.version);
+    cel = [0, 1].map(i => { const a = new g.Audio(); a.preload = i ? "none" : "auto"; a.volume = 0; a.src = url.href; a.addEventListener("error", () => { combatErr = a.error?.message || "Media load failed"; }); return a; });
+    return cel;
+  }
+  function primeCombat() {
+    // One silent start/stop of the idle element inside a user gesture (mobile browsers gate each media element).
+    if (combatPrimed || !combatEls()) return; combatPrimed = true;
+    for (const a of cel) if (a.paused && !a.currentTime) { a.muted = true; Promise.resolve(a.play()).then(() => { if (!combatXfActive(a)) { a.pause(); a.currentTime = 0; } a.muted = false; }).catch(() => { a.muted = false; combatPrimed = false; }); }
+  }
+  const combatXfActive = a => cel && cel[0] !== a && combatXf >= 0;
+  function combatPause() { if (!cel) return; for (const a of cel) a.pause(); }
+  function sonicMusicGain(){return 1-.65*Math.max(0,Math.min(1,(sonicDuckUntil-(ac?.currentTime||0))/.22));}
+  function combatVolume(a, k) { a.muted = S.mute; a.volume = Math.max(0, Math.min(1, S.music * MIX.music * .46 * combatFade * k * sonicMusicGain() * (1 - combatDuck * .45) * (LP.stopped ? .38 : 1))); }
+  function serviceCombat() {
+    const now = g.performance?.now?.() ?? Date.now(), dt = Math.min(.25, Math.max(.01, (now - (combatLast || now - 60)) / 1000)); combatLast = now;
+    combatDuck *= Math.pow(.18, dt);
+    const yoOwns = yoLevel > 0 || ac.currentTime < yoReleaseUntil;
+    const want = mode === "match" && started && !g.document?.hidden && !yoOwns && !combatErr;
+    combatFade += ((want ? 1 : 0) - combatFade) * (want ? Math.min(1, dt * 1.8) : Math.min(1, dt * 5));
+    if (!want && combatFade < .01) { combatFade = 0; if (cel) combatPause(); return; }
+    if (!combatEls()) return;
+    const a = cel[0], b = cel[1];
+    if (want && a.paused && ac.currentTime >= combatRetry && combatXf < 0) { Promise.resolve(a.play()).catch(() => { combatRetry = ac.currentTime + 1; }); }
+    if (combatXf < 0 && !a.paused && a.currentTime >= COMBAT_END - COMBAT_XF) { combatXf = 0; try { b.currentTime = 0; } catch (_) {} Promise.resolve(b.play()).catch(() => {}); }
+    if (combatXf >= 0) {
+      combatXf = Math.min(1, combatXf + dt / COMBAT_XF);
+      combatVolume(a, 1 - combatXf); combatVolume(b, combatXf);
+      if (combatXf >= 1) { a.pause(); try { a.currentTime = 0; } catch (_) {} cel = [b, a]; combatXf = -1; }
+    } else { combatVolume(a, 1); combatVolume(b, 0); }
+  }
+  const combatOwns = () => !!(cel && !cel[0].paused && !combatErr && combatFade > .02);
   function schedule() {
-    if (!ac || ac.state!=="running" || mode === "off") return;
+    if (!ac || ac.state!=="running") return;
+    serviceCombat();
+    if (mode === "off") return;
     if(mode==='noncannon'){if(lobbyTrack&&!lobbyTrack.paused){lobbyFade=Math.min(1,lobbyFade+.065);applyLobbyVolume();}return;}
     serviceYOmotionTrack();
-    if(scoreSuppressed){nextT=ac.currentTime+.05;return;}
-    // Never try to synthesize every missed note after a stalled or sleeping tab.
-    if(nextT<ac.currentTime-.25)nextT=ac.currentTime+.05;
-    let scheduled=0;
-    while (nextT < ac.currentTime + 0.25 && scheduled++<8) {
-      const bar = Math.floor(step / 16) % 4, s16 = step % 16, chord = CH[bar], t = nextT - ac.currentTime;
-      const morning = mode === "morning", drive = mode === "match" || (morning && urgency > .45), spb = 60 / (mode === "match" ? 112 : morning ? 84 + urgency * 46 : 88) / 4;
-      if (s16 === 0 || s16 === 10) chord.forEach((n, i) => tone("triangle", mtof(n), mtof(n), spb * 7, 0.035, t + i * 0.012, scoreBus, 0.02));
-      if (drive || s16 % 4 === 0) {
-        if (s16 % 4 === 2 || (s16 === 7 && bar % 2)) tone("sine", mtof(chord[0] - 12 + (s16 === 7 ? 7 : 0)), mtof(chord[0] - 12), spb * 1.6, drive ? 0.12 : 0.06, t, scoreBus);
-      }
-      // The morning melody stays in the ordinary score. YOmotion uses its own track.
-      if (s16 % 2 === 0 && morning && urgency > .2) {
-        const note = mtof(chord[(s16 / 2 + bar) % 4] + 12);
-        tone("triangle", note, note, spb * 1.4, .02 + urgency * .035, t, scoreBus);
-      }
-      if (drive) {
-        if (s16 % 8 === 0) { tone("sine", 120, 45, 0.18, 0.22 * (0.6 + intensity * 0.4), t, scoreBus); }
-        if (s16 % 8 === 4) noise("bandpass", 1800, 1200, 0.1, 0.07 + intensity * 0.05, t, 0.8, scoreBus);
-        if (s16 % 2 === 1 || intensity > 0.5) noise("highpass", 8000, 8000, 0.025, 0.02 + intensity * 0.02, t, 1, scoreBus);
-        if (s16 === 14 && bar === 3) [0, 2, 4].forEach(i => tone("square", mtof(chord[3] + 12), mtof(chord[3] + 12), spb * 0.8, 0.02, t + i * spb, scoreBus));
-      } else if (s16 % 4 === 0 && Math.random() < 0.3) {
-        tone("sine", mtof(chord[1 + (step % 3)] + 12), mtof(chord[1 + (step % 3)] + 12), spb * 3, 0.03, t, scoreBus);
-      }
-      intensity *= 0.995;
-      nextT += spb; step++;
-    }
+    // No legacy procedural soundtrack or fallback. Only licensed media tracks play.
+
   }
   function music(m) {
     if (!init()) return;
     if (m === mode) return; stopLobby(); fadeYOmotion(); stopYOmotionTrack(); mode = m; step = 0; nextT = ac.currentTime + 0.05;
     suppressScore(m==='noncannon');if(m==='noncannon')startLobby();
-    clearInterval(musTimer); if (m !== "off") musTimer = setInterval(schedule, 60);
+    clearInterval(musTimer); musTimer = setInterval(schedule, 60);
   }
   function duck(on) {
     if (!ac || ducked === on) return; ducked = on; const t = ac.currentTime;
@@ -546,16 +724,18 @@
     musFilter.frequency.setTargetAtTime(on ? 260 : 16000, t, on ? 0.05 : 0.2);
   }
   FT.Audio = {
+    tables:{canarySlaps:[...canarySlaps],canaryCoats:[...canaryCoats],legs:[...legs]},
+    route:(f,t)=>route(f,t),movementSurface,slimeImpact, matImpact: (e,t,p)=>matImpact(e,t,p), matName, harrisonVoice, combat:()=>({fade:combatFade,owns:combatOwns(),err:combatErr,xf:combatXf,t:cel?cel[0].currentTime:0,paused:cel?cel[0].paused:true,duck:combatDuck}),
     previewSample:(key,volume=.65,index)=>{if(ac&&ac.state!=='running')ac.resume?.();return playSample(key,volume,{gap:0,index});},
-    interfaceSound, heard, mix: apply, loaded: name => buffers.has(name),
+    interfaceSound, withRecessDepth, withRingSound, ringSoundProfile, heard, mix: apply, loaded: name => buffers.has(name),
     S, SFX, consume, music, duck, fx: { tone: (...a) => tone(...a), noise: (...a) => noise(...a), ready: () => !!(ac && started) },
     urgency(v) { urgency = Math.max(0, Math.min(1, v)); },
  unlock, sync, fadeYOmotion, resetEffects, loadSamples, hitKey, swingKey, materialKey,
     async testSound(){if(await unlock()) {sound("punch2",()=>SFX.hit(2,6),.65);return true;}return false;},
-    status(){return {articulation:articulationMode,state:ac?.state||"unavailable",samples:buffers.size,expected:new Set(Object.values(FT.sampleBank||{}).flat()).size,yoTrack:yoTrack?{paused:yoTrack.paused,time:yoTrack.currentTime,level:yoLevel,routed:yoRouted,volume:yoTrack.volume,readyState:yoTrack.readyState,error:yoTrack.error?.code??null,playError:yoPlayError,primed:yoPrimed,playing:yoPlaying,scoreGain:scoreBus.gain.value,scoreConnected:!scoreSuppressed,vocalGate:yoVocalGate,vocalMix:yoVocalMix,fullVolume:yoFull?.volume??0,fullTime:yoFull?.currentTime??0,fullPlaying:yoFullPlaying,fullPrimed:yoFullPrimed,fullPaused:yoFull?.paused??true,fullError:yoFullError,src:yoTrack.currentSrc}:null};},
+    status(){return {articulation:articulationMode,state:ac?.state||"unavailable",samples:buffers.size,expected:new Set(Object.values(FT.sampleBank||{}).flat()).size,yoTrack:yoTrack?{paused:yoTrack.paused,time:yoTrack.currentTime,level:yoLevel,routed:yoRouted,volume:yoTrack.volume,readyState:yoTrack.readyState,error:yoTrack.error?.code??null,playError:yoPlayError,primed:yoPrimed,playing:yoPlaying,scoreGain:scoreBus.gain.value,scoreConnected:false,vocalGate:yoVocalGate,vocalMix:yoVocalMix,fullVolume:yoFull?.volume??0,fullTime:yoFull?.currentTime??0,fullPlaying:yoFullPlaying,fullPrimed:yoFullPrimed,fullPaused:yoFull?.paused??true,fullError:yoFullError,src:yoTrack.currentSrc}:null};},
     set(k, v) { S[k] = v; if(k === "samples") { if(v) loadSamples(); else resetEffects(); } apply(); save(); },
     bump(v) { intensity = Math.min(1, intensity + v); },
     // Footstep on an animation foot contact (called by the renderer for the local fighter).
-    footstep(kind) { if (!ac || !started) return; if (kind === "crawl") { sound("crawl", SFX.step, .12, { gap: .12, index: stepSide++ % 3 }); return; } sound("step", SFX.step, .095, { gap: .10, index: stepSide++ % 2 }); }
+    footstep(kind, fighter) { if (!ac || !started) return; footContact(fighter || LP.fighter,kind); }
   };
 })(globalThis);

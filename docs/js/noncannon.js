@@ -6,7 +6,16 @@
      different heights and depths (z: units behind the fighter's plane). x/y are where each sphere projects onto
      the fighter's plane, so the drawn disc and the attack hit circle are the same shape (r is the projected
      radius). Every sphere stays inside the reach of each character's standing light attack. */
-  const FOCAL=500,EYE=58,pf=z=>FOCAL/(FOCAL+z);
+  const FOCAL=500,EYE=58,NEAR_OFFSET=70,NEAR_SCALE=.12,pf=z=>FOCAL/(FOCAL+z);
+  function floorPoint(x,d=0){const k=1+NEAR_OFFSET/EYE*d;return {x:600+(x-600)*(1+NEAR_SCALE*d)/k,z:FOCAL*(1/k-1)};}
+  function floorPulse(s,x,d,amp){if(!Number.isFinite(x))return;const p=floorPoint(x,d);ripple(s,p.x,p.z,amp,{x,d});}
+  function playEvents(s,w,events){for(const e of events){const f=w.fighter(e.id);
+    if(e.t==='recessSlime'){if(e.amp)floorPulse(s,e.x,1,e.amp);if(e.cue){const hear=()=>e.cue==='tap'&&FT.Audio.slimeImpact?FT.Audio.slimeImpact(e.volume*.6,e.rate):FT.Audio.interfaceSound?.(e.cue,e.volume,e.rate);if(FT.Audio.withRingSound){const listener=FT.Recess.actor(s.recess)?.x??toPlay(G().local()?.x??600);FT.Audio.withRingSound(ringDelta(e.x,listener,PLAY_SPAN),1-s.recess.depth,hear);}else if(FT.Audio.withRecessDepth)FT.Audio.withRecessDepth(1-s.recess.depth,hear);else hear();}continue;}
+    if(e.t==='land')floorPulse(s,e.x,1,.38+Math.min(.52,(e.power||0)*.045));
+    else if(e.t==='jump'||e.t==='jump2')floorPulse(s,e.x,1,e.t==='jump'?.16:.09);
+    else if(['dash','skid','stompfloor','groundbounce'].includes(e.t))floorPulse(s,e.x,1,e.t==='stompfloor'?.55:.18);
+    else if(e.t==='swing'&&f?.grounded)floorPulse(s,f.x+f.face*16,1,.07+.035*(e.lvl||1));
+  }}
   const definitions=[
     {id:'updates',label:'Updates',detail:'Release notes',x:268,y:-64,z:120,r:38,a:'#c9c3ff',b:'#3d3391',note:329.63,symbol:'+'},
     {id:'training',label:'Training',detail:'Practice your moves',x:381,y:-44,z:20,r:37,a:'#a4eedb',b:'#1b6673',note:293.66,symbol:'◎'},
@@ -16,7 +25,7 @@
     {id:'feedback',label:'Ideas',detail:'Send a suggestion',x:833,y:-48,z:50,r:35,a:'#ffd5b6',b:'#844459',note:587.33,symbol:'◇'},
     {id:'credits',label:'Credits',detail:'Music and sound design',x:946,y:-57,z:75,r:34,a:'#f2dfb0',b:'#77628e',note:392,symbol:'✧'}
   ];
-  const LEFT=200,RIGHT=1004,SPAN=RIGHT-LEFT;
+  const LEFT=200,RIGHT=1004,SPAN=RIGHT-LEFT,PLAY_SPAN=SPAN*6,PLAY_RIGHT=LEFT+PLAY_SPAN;
   // Fit each room independently. Symmetric edge approach space, even center pitch,
   // and shared projected hit geometry. Preserve depth, height and attack reach.
   const balancedRow=items=>items.map((d,i)=>{
@@ -29,18 +38,72 @@
     {id:'ready',label:'Ready',detail:'Toggle readiness'}, {id:'start',label:'Start',detail:'Host only'},
     {id:'settings',label:'Room',detail:'Invite and match settings'}, {id:'invite',label:'Invite',detail:'Room code and roster'}][i]})).map(t=>({...t,upper:t.label.toUpperCase()})));
   // The gateway reuses the proven hit circles and material renderer; its row is independently balanced.
-  const gatewayTargets=balancedRow(targets.slice(0,6).map((t,i)=>({...t,...[
+  const gatewayTargets=balancedRow(targets.slice(0,7).map((t,i)=>({...t,...[
     {id:'gatewayBack',label:'Back',detail:'Return to main lobby'},
     {id:'north',label:'Northfield',detail:'Owls · choose school',a:'#b8d1ff',b:'#314c98'},
     {id:'host',label:'Host',detail:'Create a room'},
     {id:'join',label:'Join',detail:'Enter invitation code'},
     {id:'south',label:'Suncrest',detail:'Wildcats · choose school',a:'#ffcf91',b:'#89582e'},
-    {id:'identity',label:'Name',detail:'Edit name or choose LAN'}][i]})).map(t=>({...t,upper:t.label.toUpperCase()})));
+    {id:'identity',label:'Name',detail:'Edit name or choose LAN'},
+    {id:'mass',label:'Mass Lobby',detail:'Join the shared Gathering',a:'#dcbcff',b:'#594096'}][i]})).map(t=>({...t,upper:t.label.toUpperCase()})));
   const roomTargets=s=>s?.online?onlineTargets:s?.gateway?gatewayTargets:targets;
   const depthTargets=s=>s?.online?onlineDepth:s?.gateway?gatewayDepth:byDepth;
   const byDepth=targets.slice().sort((a,b)=>b.z-a.z),onlineDepth=onlineTargets.slice().sort((a,b)=>b.z-a.z),gatewayDepth=gatewayTargets.slice().sort((a,b)=>b.z-a.z);
   const rosterNext=(char,dir)=>{const ids=Object.keys(FT.fighters),i=ids.indexOf(FT.characterId(char));return ids[(i+(dir>0?1:-1)+ids.length)%ids.length];};
-  const wrapX=x=>LEFT+((x-LEFT)%SPAN+SPAN)%SPAN;
+  const wrapX=(x,span=SPAN)=>LEFT+((x-LEFT)%span+span)%span;
+  const ringDelta=(x,origin,span=SPAN)=>((x-origin+span/2)%span+span)%span-span/2;
+  const toPlay=x=>LEFT+(PLAY_SPAN/SPAN)*(wrapX(x)-LEFT),toMenu=x=>LEFT+(wrapX(x,PLAY_SPAN)-LEFT)/(PLAY_SPAN/SPAN);
+  const spanOf=w=>w?.recessSpan||SPAN;
+  // Unwrapped camera angle: a lap is never a camera teleport. Fixed menu framing is
+  // retained while selecting destinations. In Recess the camera tracks the local tangent.
+  function advanceCamera(camera,menuX,playX,depth,dt){
+    const target=depth===0?toPlay(600):Number.isFinite(playX)?playX:toPlay(menuX), previous=camera.x;
+    if(!Number.isFinite(previous))camera.x=target;
+    else if(depth===0)camera.x=previous+ringDelta(target,previous,PLAY_SPAN);
+    else camera.x=previous+ringDelta(target,previous,PLAY_SPAN)*(1-Math.exp(-Math.max(0,dt)*15));
+    return camera.x;
+  }
+  function sceneProjection(x,layer,depth,camX,S,cx,oy,hy){
+    const menu=layer===0,span=menu?SPAN:PLAY_SPAN,anchor=menu?toMenu(camX):camX;
+    const canonical=menu&&x===RIGHT?RIGHT:wrapX(x,span),delta=ringDelta(canonical,anchor,span),theta=delta/span*Math.PI*2;
+    const far=(1-Math.cos(theta))*.5,rad=span/(Math.PI*2),base=oy+NEAR_OFFSET*S*layer;
+    // The local tangent remains exactly the native 2D fighting plane. The inner
+    // destinations retain their exact hit coordinates when the menu is active.
+    // Across the open floor the menu spans a much wider optical arc, while
+    // its material volumes recede independently of the player's local scale.
+    const u=clamp((Math.abs(theta)-.40)/.85,0,1),bend=u*u*(3-2*u);
+    const relRing=delta*(1-bend)+Math.sin(theta)*rad*bend;
+    const blend=menu?depth:1;
+    const rel=menu?(canonical-600)*(1-blend)+relRing*2.65*blend:relRing;
+    const sc=menu?S*((1-blend)+blend*(.64-.33*far)):S*1.12*(1-.74*far)*(.78+.22*depth);
+    const fy=menu?oy*(1-blend)+(hy+S*(45-23*far))*blend:base-(base-hy-19*S)*far;
+    const sx=rel*S*(1+NEAR_SCALE*layer);
+    return {x:cx+sx,fy,scale:sc,theta,far,depth:layer,visible:Math.abs(sx)<cx+240*S};
+  }
+  // The distant menu is an optical panorama, not a pile of floating collision boxes.
+  // Fixed identity lanes prevent order swaps and vertical jumps as the camera circles.
+  // Only the remote projection is affected; native attack circles remain untouched.
+  function remoteOrbAnchor(t,frame){
+    const {hy,S}=frame,scale=.55*S;
+    return {sy:hy+35*S+t.y*scale,fy:hy+35*S,r:t.r*scale};
+  }
+  function separateOrbViews(views,S,depth,cx=0){
+    if(depth<=0||!views.length)return views;
+    const ordered=views.slice().sort((a,b)=>a.id-b.id), blend=clamp(depth,0,1);
+    const pitch=92*S,center=(ordered.length-1)/2;
+    for(let i=0;i<ordered.length;i++){
+      const v=ordered[i],base=cx+(i-center)*pitch;
+      // Bounded angular parallax; reserve clearance for labels and deformed bodies.
+      const offset=clamp((v.sx-cx)*.035,-5*S,5*S);
+      v.sx+=(base+offset-v.sx)*blend;
+      const maxHalf=(pitch-10*S-6*S)/2;
+      v.r=Math.min(v.r,maxHalf/1.42+(1-blend)*v.r);
+      v.labelHalf=Math.min(v.labelHalf||0,maxHalf+(1-blend)*(v.labelHalf||0));
+    }
+    return views;
+  }
+  function screenFloorPoint(x,y,cx,oy,hy,S){const k=Math.max(.04,(y-hy)/(oy-hy));return{x:600+(x-cx)/(S*k),z:FOCAL*(1/k-1)};}
+
   const seamAlpha=x=>.18+.82*Math.min(1,Math.max(0,Math.min(x-LEFT,RIGHT-x))/32);
   /* The slime bubble replaces the waiting-room chair and is the one physical toy in the main lobby. It is a
      real simulation prop (sim.js kind "slime"); slime.js owns its soft boundary and its streak. Online, the host
@@ -80,7 +143,7 @@
     o.vx+=ux/l*h.push*force;o.vy+=uy/l*h.push*.6*force;o.sv+=h.sq*force;o.wv+=h.wob*force*(kind==='sweep'?Math.sign(ux||1):1);}
   function newWaves(){return Array.from({length:16},()=>({x:0,z:0,t0:-1e9,amp:0,age:0}));}
   // Ripple sources write into a fixed ring of 16 packets (no allocation, bounded shader cost).
-  function ripple(s,x,z,amp){if(!s?.waves)return;const w=s.waves[s.wi=(s.wi+1)%16];w.x=x;w.z=z;w.amp=amp*(s.calm?.55:1);w.t0=now();}
+  function ripple(s,x,z,amp,ring=null){if(!s?.waves)return;const w=s.waves[s.wi=(s.wi+1)%16];w.x=x;w.z=z;w.ring=ring;w.amp=amp*(s.calm?.55:1);w.t0=now();}
   function enter(opts={}){
     const game=G(),online=!!opts.online&&!!game.net;
     if(!online)game.endNet();if(game.hub)FT.Hub.leave();
@@ -95,6 +158,7 @@
     game.ncOnlineReturn=false;game.world=w;game.cfg={hub:true,noncannon:true,seats:[seat],mode:'practice'};game.seats=[seat];game.locals=[seat];game.bots={};game.feed=[];game.results=null;game.paused=false;
     game.renderers=[new FT.Renderer(game.cv,game.settings)];game.mode='match';game.practice=null;game.mapOpen=false;
     game.hub={noncannon:true,online,peers:new Map(),pending:null,hitTick:-Infinity,lastSerial:null,land:null,t:0,orbs:newOrbs(),waves:newWaves(),wi:0,shock:{x:0,y:0,t0:-1e9,amp:0},flood:null,steps:null,slimes:new Map(),ghost:null,slimeSerial:null,slimeOut:[],slimeIn:[],bubbleView:false,calm:!!g.matchMedia?.('(prefers-reduced-motion: reduce)').matches};game.hubOverlay=false;game.settings.hitboxes=false;
+    FT.Recess?.init(game.hub,w);
     FT.Input.clear();FT.UI.clearStack();FT.UI.show(null);FT.Audio.resetEffects();FT.Audio.music('noncannon');
     game.acc=0;game.last=performance.now();game.renderPacer.reset();game.fpsSample=null;
     return game.hub;
@@ -102,7 +166,7 @@
   function setGateway(on=true,opts={}){
     const game=G(),s=game.hub;if(!s?.noncannon||s.online)return false;
     if(!on&&s.connecting){clearTimeout(s.connectToken?.timer);s.connecting=false;s.connectToken=null;game.endNet();}
-    s.gateway=on;s.lan=!!opts.lan;s.connecting=false;s.notice='';s.noticeUntil=0;s.pending=null;s.orbs=newOrbs();for(const o of s.orbs){o.sq=.24;o.glow=.65;}s.flood=null;
+    s.gateway=on;s.lan=!!opts.lan;s.massCount=null;s.massPollAt=0;s.connecting=false;s.notice='';s.noticeUntil=0;s.pending=null;s.orbs=newOrbs();for(const o of s.orbs){o.sq=.24;o.glow=.65;}s.flood=null;
     game.paused=false;game.hubOverlay=false;FT.Input.clear();FT.UI.clearStack();FT.UI.show(null);
     ripple(s,game.local().x,0,.85);return true;
   }
@@ -130,6 +194,7 @@
       switch(id){
         case 'north':case 'south':selectSchool(id==='south'?1:0);cue('select');break;
         case 'host':cue('enter');FT.UI.connectGateway('host');break;
+        case 'mass':cue('enter');FT.UI.connectGateway('mass');break;
         case 'join':cue('enter');screen('ncJoin');break;
         case 'identity':cue('enter');screen('ncIdentity');break;
       }return;
@@ -162,29 +227,31 @@
 
   // The room seam is a coordinate change, not an impact. Keep physical state
   // and use the existing SND01 swipe (rate-limited by the sample bank).
-  function seamEvent(s,x,direction,scale=1){
-    s.wrap={at:now(),direction};ripple(s,x,0,.85*scale);ripple(s,direction>0?RIGHT:LEFT,0,.6*scale);
+  function seamEvent(s,x,direction,scale=1,depth=0){
+    if(depth)return; // the playground seam is a coordinate change, not a physical impact
+    s.wrap={at:now(),direction};floorPulse(s,x,depth,.85*scale);floorPulse(s,direction>0?RIGHT:LEFT,depth,.6*scale);
     FT.Audio.interfaceSound?.('swipe',scale);
   }
   const crosses=x=>Number.isFinite(x)&&(x<LEFT||x>=RIGHT);
   function wrapProps(w,s){
+    const span=spanOf(w),right=LEFT+span,wrap=x=>wrapX(x,span),outside=x=>Number.isFinite(x)&&(x<LEFT||x>=right);
     const moved=new Map();let first=null;
     for(const p of w.props){
-      if(p.dead||p.carrier||!crosses(p.x))continue;
-      const old=p.x;p.x=wrapX(old);moved.set(p.id,p.x-old);
-      first??={x:p.x,dir:old>=RIGHT?1:-1};
+      if(p.dead||p.carrier||!outside(p.x))continue;
+      const old=p.x;p.x=wrap(old);moved.set(p.id,p.x-old);
+      first??={x:p.x,dir:old>=right?1:-1};
     }
     for(const c of w.cushions){
       if(c.spent||c.carrier||c.target)continue;
       const delta=moved.get(c.recallBody?c.id:c.prop);
-      if(delta!==undefined){c.x+=delta;if(Number.isFinite(c.safeX))c.safeX=wrapX(c.safeX);continue;}
-      if(c.prop||c.recallBody||!crosses(c.x))continue;
-      const old=c.x;c.x=wrapX(old);if(Number.isFinite(c.safeX))c.safeX=wrapX(c.safeX);
-      first??={x:c.x,dir:old>=RIGHT?1:-1};
+      if(delta!==undefined){c.x+=delta;if(Number.isFinite(c.safeX))c.safeX=wrap(c.safeX);continue;}
+      if(c.prop||c.recallBody||!outside(c.x))continue;
+      const old=c.x;c.x=wrap(old);if(Number.isFinite(c.safeX))c.safeX=wrap(c.safeX);
+      first??={x:c.x,dir:old>=right?1:-1};
     }
     // A support that crossed without its rider cannot remain a valid support.
-    for(const p of [...w.props,...w.fighters])if(p.ground?.mass&&Math.abs(p.x-p.ground.x)>(p.w+p.ground.w)/2){p.ground=null;p.grounded=false;}
-    if(first)seamEvent(s,first.x,first.dir,.58);
+    for(const p of [...w.props,...w.fighters])if(p.ground?.mass&&Math.abs(ringDelta(p.x,p.ground.x,span))>(p.w+p.ground.w)/2){p.ground=null;p.grounded=false;}
+    if(first)seamEvent(s,first.x,first.dir,.58,w.opt.recess?1:0);
     return moved.size;
   }
   function cycleAtEdge(w,s,f){
@@ -210,25 +277,26 @@
   }
   // Remote avatars are presentation-only, not members of the locally simulated World.
   // A separate host-relayed packet stream is bounded and never enters match simulation.
-  function packPose(f,w){const s=G()?.hub,slime=s?.online&&G().net?.host?packSlime(w,s):null;return {slime,x:f.x,y:f.y,vx:f.vx,vy:f.vy,face:f.face,state:f.state,sf:f.sf,move:f.move,grounded:f.grounded,crouch:!!f.crouch,tromb:!!f.tromb,
+  function packPose(f,w){const s=G()?.hub;if(s?.soloWaiting){const a=FT.Recess.actor(s.recess);if(a)f={...a,x:toMenu(a.x)};}const slime=s?.online&&G().net?.host?packSlime(w,s):null;return {slime,recess:s?.recess?FT.Recess.pose(s.recess):null,x:f.x,y:f.y,vx:f.vx,vy:f.vy,face:f.face,state:f.state,sf:f.sf,move:f.move,grounded:f.grounded,crouch:!!f.crouch,tromb:!!f.tromb,
     props:w.props.filter(p=>!p.dead&&['led','trombone','springboard','scooter','stickyNote','chair'].includes(p.kind)).slice(0,8).map(p=>({kind:p.kind,x:p.x,y:p.y,ang:p.ang,variant:p.kind==='stickyNote'?Number(p.variant)||0:''}))};}
   const poseStates=new Set(['stand','crouch','squat','air','land','dash','airdash','dodge','adodge','attack','guard','slide','landroll','stopwind','stopcast','led','toss','lasso','cushionplant','cushionpop','taunt','woodexchange','wooddrift','woodboard','woodscooter','woodbrace','woodlaunch','woodcounter','woodreturn','counter','wallslide','climb','recover']);
   function cleanPose(raw,profile){
     if(!raw||!profile||![raw.x,raw.y,raw.vx,raw.vy].every(Number.isFinite))return null;
     const char=FT.characterId(profile.char),state=poseStates.has(raw.state)?raw.state:'stand',move=typeof raw.move==='string'&&Object.hasOwn(FT.fighters[char].moves,raw.move)?raw.move:'';
     const props=Array.isArray(raw.props)?raw.props.slice(0,8).filter(p=>p&&['led','trombone','springboard','scooter','stickyNote','chair'].includes(p.kind)&&FT.KINDS[p.kind]&&[p.x,p.y,p.ang].every(Number.isFinite)).map(p=>({kind:p.kind,x:clamp(p.x,0,1200),y:clamp(p.y,-400,80),ang:clamp(p.ang,-100,100),variant:p.kind==='stickyNote'?clamp(Number(p.variant)||0,0,7):'',w:FT.KINDS[p.kind][0],h:FT.KINDS[p.kind][1],room:0})):[];
-    return {slime:cleanSlime(raw.slime),x:clamp(raw.x,LEFT,RIGHT),y:clamp(raw.y,-380,20),vx:clamp(raw.vx,-64,64),vy:clamp(raw.vy,-64,64),face:raw.face===-1?-1:1,state:state==='attack'&&!move?'stand':state,sf:clamp(Number(raw.sf)||0,0,600),move,grounded:!!raw.grounded,crouch:!!raw.crouch,tromb:raw.tromb?1:0,props};
+    return {recess:FT.Recess?.clean(raw.recess),slime:cleanSlime(raw.slime),x:clamp(raw.x,LEFT,RIGHT),y:clamp(raw.y,-380,20),vx:clamp(raw.vx,-64,64),vy:clamp(raw.vy,-64,64),face:raw.face===-1?-1:1,state:state==='attack'&&!move?'stand':state,sf:clamp(Number(raw.sf)||0,0,600),move,grounded:!!raw.grounded,crouch:!!raw.crouch,tromb:raw.tromb?1:0,props};
   }
   function syncPeers(w,s){
     const game=G(),net=game.net;if(!s.online||!net)return;
-    const slots=net.room.slots||[],mine=net.room.local;
+    const slots=net.mass?game.ncLobbySlots():net.room.slots||[],mine=net.room.local;
     for(const [id] of s.peers)if(!slots.includes(id)||id===mine){s.peers.delete(id);game.renderers[0]?.anims?.delete(-100-id);}
     for(const slot of slots){if(slot===mine)continue;const profile=game.ncProfile(slot),snap=net.ncPoses?.[slot];if(!profile)continue;
       let p=s.peers.get(slot);if(!p||p.char!==profile.char){const f=w.addFighter({seat:slot,team:profile.school,char:profile.char,label:profile.name,name:profile.name,human:true});w.fighters.pop();f.id=-100-slot;f.x=wrapX(600+slot*66);p=f;p.netSeq=-1;p.targetX=p.x;p.targetY=0;s.peers.set(slot,p);game.renderers[0]?.anims?.delete(p.id);}
       p.team=p.uniform=p.school=profile.school;p.label=profile.name;
-      if(snap&&snap.seq!==p.netSeq){const v=cleanPose(snap.pose,profile);if(v){const crossed=Math.abs(v.x-p.x)>SPAN*.65;if(crossed){p.x=v.x;p.y=v.y;ripple(s,p.x,0,.45);}if(v.grounded&&!p.grounded)ripple(s,v.x,0,.35);p.netSeq=snap.seq;p.targetX=v.x;p.targetY=v.y;p.netProps=v.props;delete v.props;if(slot===0&&!net.host)ghostSnap(s,v.slime,w.tick);delete v.slime;delete v.x;delete v.y;Object.assign(p,v);}}
+      if(snap&&snap.seq!==p.netSeq){const v=cleanPose(snap.pose,profile);if(v){const crossed=Math.abs(v.x-p.x)>SPAN*.65;if(crossed){p.x=v.x;p.y=v.y;if(!v.recess?.t&&!v.recess?.d)floorPulse(s,p.x,0,.45);}if(v.grounded&&!p.grounded&&!v.recess?.t&&!v.recess?.d)floorPulse(s,v.x,0,.35);if(!v.recess?.t&&!v.recess?.d){if(!v.grounded&&p.grounded)floorPulse(s,v.x,0,.16);if(v.state==='dash'&&p.state!=='dash')floorPulse(s,v.x,0,.18);if(v.state==='attack'&&(p.state!=='attack'||v.move!==p.move||v.sf<p.sf)&&v.grounded)floorPulse(s,v.x+v.face*16,0,.18);}p.netSeq=snap.seq;p.targetX=v.x;p.targetY=v.y;p.netProps=v.props;delete v.props;if(!s.recess&&slot===0&&!net.host)ghostSnap(s,v.slime,w.tick);delete v.slime;delete v.x;delete v.y;Object.assign(p,v);}}
+      if(p.recess){const dest=p.recess.d,prior=p.drawDepth??dest;p.drawDepth=prior+Math.max(-1/18,Math.min(1/18,dest-prior));}
       const old=p.x;p.x+=(p.targetX-p.x)*.35;p.y+=(p.targetY-p.y)*.35;
-      const r=game.renderers[0];if(r?.advanceMotion){const a=r.anim(p);r.advanceMotion(a,p,1/60,w,null,Math.abs(p.x-old));if(p.grounded&&Math.abs(p.vx)>1&&s.t%18===slot%18)ripple(s,p.x,0,.12);}
+      const r=game.renderers[0];if(r?.advanceMotion){const a=r.anim(p);r.advanceMotion(a,p,1/60,w,null,Math.abs(p.x-old));if(!p.recess?.t&&!p.recess?.d&&p.grounded&&Math.abs(p.vx)>1&&s.t%18===slot%18)floorPulse(s,p.x,0,.12);}
     }
     if(s.t%6===0)game.ncSendPose(packPose(game.local(),w));
   }
@@ -236,18 +304,20 @@
   // ------------------------------------------------------------------ slime bubble
   const SND_RATE={punch:1.07,kick:.9,sweep:.97,throw:.86};
   // One native attack contact (sim "strikeprop", already de-duplicated per attack by hitIds) = one count.
-  function slimeHit(s,p,st,cx,cy,kind,tick,by){
+  function slimeCue(s,w,x,amp,cue,volume,rate){if(w.opt.recess)w.ev('recessSlime',{x,amp,cue,volume,rate,room:0});else{if(amp)ripple(s,x,0,amp);if(cue==='tap'&&FT.Audio.slimeImpact)FT.Audio.slimeImpact(volume*.6,rate);else if(cue)FT.Audio.interfaceSound?.(cue,volume,rate);}}
+  function slimeHit(s,p,st,cx,cy,kind,tick,by,w){
     const im=FT.Slime.strike(st,p,cx,cy,kind,tick),n=FT.Slime.count(st,tick,by);
-    FT.Audio.interfaceSound?.('tap',.5+im.amount*1.4,(SND_RATE[kind]||1)*(1-im.amount*.22)+Math.min(.06,n*.004));
+    slimeCue(s,w,p.x,0,'tap',.5+im.amount*1.4,(SND_RATE[kind]||1)*(1-im.amount*.22)+Math.min(.06,n*.004));
     return n;
   }
-  function slimeLanding(s,x,st,c,tick){
-    const amp=Math.min(1.25,.16+c.speed*.075);ripple(s,x,0,amp);
-    if(c.speed>1.6)FT.Audio.interfaceSound?.('tap',Math.min(.75,.18+c.speed*.045),.8-Math.min(.12,c.speed*.008));
-    if(FT.Slime.groundContact(st,c.speed,tick)&&st.final>1)FT.Audio.interfaceSound?.('off',.62,.9);
+  function slimeLanding(s,x,st,c,tick,w){
+    const amp=Math.min(1.25,.16+c.speed*.075);
+    slimeCue(s,w,x,c.top?0:amp,c.speed>1.6?'tap':null,Math.min(.75,.18+c.speed*.045),.8-Math.min(.12,c.speed*.008));
+    if(!c.top&&FT.Slime.groundContact(st,c.speed,tick)&&st.final>1)slimeCue(s,w,x,0,'off',.62,.9);
   }
   // Soft contact with the liquid destinations: both bodies dent, the bubble is deflected a little, nothing activates.
   function slimeSpheres(s,x,y,vx,vy,st,p){
+    if(s.recess)return;
     // True 3D contact: the bubble is in the fighter's plane (z=0), each destination at its own depth with its
     // world radius, so only the near spheres can actually be touched (projected overlap is not contact).
     for(const t of roomTargets(s)){const q=orbAt(t,s,scratch[t.i]),o=s.orbs[t.i],k=pf(t.z),wx=600+(q.x-600)/k,wy=q.y/k,dx=x-wx,dy=y-wy,d2=Math.hypot(dx,dy)||1,d=Math.hypot(d2,t.z),R=q.r/k+18;
@@ -256,7 +326,7 @@
       denter(o,-ux,-uy,'throw',force);o.glow=Math.max(o.glow,.35);
       FT.Slime.impact(st,Math.atan2(-uy,-ux),Math.min(.3,.06+rel*.02),.9,0);
       if(p&&rel>0){p.vx+=ux*rel*.45;p.vy+=uy*rel*.45;}
-      FT.Audio.interfaceSound?.('tap',.25+force*.2,.84);
+      FT.Audio.slimeImpact?.(.15+force*.25,.9);
     }
   }
   /* The bubble is a buoyant gel, so in the lobby the native strike velocity is reshaped for play (this prop exists
@@ -273,28 +343,28 @@
   function stepSlime(w,s,f){
     const game=G(),tick=w.tick;
     for(const p of w.props){if(p.kind!=='slime'||p.dead)continue;const st=slimeState(s,p.id);
-      for(const e of w.events)if(e.t==='strikeprop'&&e.id===p.id){const kind=f&&f.carry?.id!==p.id?familyOf(f):'punch';
-        if(!e.frozen)slimeLaunch(p,f,e);
-        slimeHit(s,p,st,e.x,e.y,kind,tick,s.online?game.net?.room?.local:0);
+      for(const e of w.events)if(e.t==='strikeprop'&&e.id===p.id){const hitter=e.by?w.fighter(e.by):f,kind=hitter?familyOf(hitter):'punch';
+        if(!e.frozen)slimeLaunch(p,hitter,e);
+        slimeHit(s,p,st,e.x,e.y,kind,tick,hitter?.seat??(s.online?game.net?.room?.local:0),w);
         // An attack spent on the bubble in flight is play, not navigation: it cannot also activate a destination.
         // A bubble resting on the floor never blocks a strike at the sphere above it.
-        if(f&&!s.pending&&(st.airTicks>0||st.restTicks===0))s.lastSerial=f.atkSerial;}
+        if(!s.recess&&f&&!s.pending&&(st.airTicks>0||st.restTicks===0))s.lastSerial=f.atkSerial;}
       // Strikes relayed by guests (host only): validated, rate-limited, and given the same native-like impulse.
       for(const m of s.slimeIn.splice(0)){const peer=s.peers.get(m.slot);if(!peer||Math.abs(peer.x-p.x)>140||Math.abs(peer.y-p.y)>140)continue;
         const lvl=clamp(m.lvl|0,1,3),face=m.face===-1?-1:1,rise=!!m.rise,kind=['punch','kick','sweep'].includes(m.kind)?m.kind:'punch';
         p.vx=face*(rise?1.6:3+2.6*lvl);p.vy=rise?-(8+2.2*lvl):-(5+1.2*lvl);p.grounded=false;p.ground=null;p.rest0=0;
-        slimeHit(s,p,st,p.x-face*16,p.y-18+(rise?14:0),kind,tick,m.slot);}
+        slimeHit(s,p,st,p.x-face*16,p.y-18+(rise?14:0),kind,tick,m.slot,w);}
       // Stopped time freezes the body's shape too; strikes made meanwhile wait in its mode velocities.
       if(p.frozen)continue;
       if(!p.grounded&&!p.carrier){p.vy-=.22;p.vx*=.978;}   // buoyant gel: net gravity .38, air drag
       const c=FT.Slime.step(st,p,tick);
-      if(c)slimeLanding(s,p.x,st,c,tick);
-      else if(p.grounded&&FT.Slime.groundContact(st,0,tick)&&st.final>1)FT.Audio.interfaceSound?.('off',.62,.9);
+      if(c)slimeLanding(s,p.x,st,c,tick,w);
+      else if(p.grounded&&!p.carrier&&FT.Slime.groundContact(st,0,tick)&&st.final>1)slimeCue(s,w,p.x,0,'off',.62,.9);
       // rolling across the floor is genuine contact too
-      if(p.grounded&&Math.abs(p.vx)>1.4){st.roll=(st.roll||0)+Math.abs(p.vx);if(st.roll>42){st.roll=0;ripple(s,p.x,0,.07+Math.min(.12,Math.abs(p.vx)*.012));}}
+      if(p.grounded&&Math.abs(p.vx)>1.4){st.roll=(st.roll||0)+Math.abs(p.vx);if(st.roll>42){st.roll=0;slimeCue(s,w,p.x,.07+Math.min(.12,Math.abs(p.vx)*.012));}}
       slimeSpheres(s,p.x,p.y-p.h/2,p.vx,p.vy,st,p);
     }
-    if(s.ghost)stepGhost(w,s,f);
+    if(!s.recess&&s.ghost)stepGhost(w,s,f);
   }
   // Guests: the host's bubble, extrapolated between relayed snapshots and corrected smoothly.
   function stepGhost(w,s,f){
@@ -313,7 +383,7 @@
         const cx=clamp(f.x+f.face*20,r.x0,r.x1),cy=clamp((hit.r.y0+hit.r.y1)/2,r.y0,r.y1);
         gh.vx=f.face*(rise?1.6:3+2.6*lvl);gh.vy=rise?-(8+2.2*lvl):-(5+1.2*lvl);gh.grounded=false;
         const im=FT.Slime.strike(st,gh,cx,cy,kind,tick);gh.pred={tick,n:(gh.hostN||0)+1};st.hitTick=tick;st.n=Math.max(st.n,gh.pred.n);
-        FT.Audio.interfaceSound?.('tap',.5+im.amount*1.4,SND_RATE[kind]||1);
+        FT.Audio.slimeImpact?.(.3+im.amount*.8,SND_RATE[kind]||1);
         game.ncBubble?.({face:f.face,lvl,rise,kind});if(!s.pending&&flying)s.lastSerial=f.atkSerial;}}
   }
   // Host snapshot → ghost (guests only). Bounded values; the host is the only source.
@@ -335,14 +405,18 @@
     const im=v.im&&[v.im.phi,v.im.amount].every(Number.isFinite)?{phi:clamp(v.im.phi,-7,7),amount:clamp(v.im.amount,0,.5),kind:['punch','kick','sweep','throw'].includes(v.im.kind)?v.im.kind:'punch',travel:clamp(Number(v.im.travel)||0,-1,1)}:null;
     return {x:clamp(v.x,LEFT,RIGHT),y:clamp(v.y,-400,0),vx:clamp(v.vx,-60,60),vy:clamp(v.vy,-60,60),g:v.g?1:0,c:v.c?1:0,n:clamp(Math.floor(Number(v.n)||0),0,9999),seq:Number.isSafeInteger(v.seq)?v.seq:0,im};}
   // Host: a guest's strike request (from main.js). Applied on the next simulation tick.
-  function remoteSlime(slot,m){const s=current()&&G().hub;if(!s?.online||!G().net?.host||!Number.isInteger(slot))return false;
+  function remoteSlime(slot,m){const s=current()&&G().hub;if(s?.recess||!s?.online||!G().net?.host||!Number.isInteger(slot))return false;
     const t=s.t;s.slimeAt||={};if(t-(s.slimeAt[slot]??-1e9)<8)return false;s.slimeAt[slot]=t;
     if(s.slimeIn.length<8)s.slimeIn.push({slot,face:m?.face,lvl:m?.lvl,rise:m?.rise,kind:m?.kind});return true;}
   function afterStep(w){const game=G(),s=game.hub,f=game.local();if(!f)return;s.t++;
+    if(s.gateway&&!s.connecting&&!s.massPollBusy&&g.FTNet?.findGathering&&Date.now()>=(s.massPollAt||0)){s.massPollBusy=true;s.massPollAt=Date.now()+15000;const lan=s.lan;FTNet.findGathering(lan).then(v=>{if(game.hub===s&&s.lan===lan)s.massCount=v?.count??0;},()=>{if(game.hub===s&&s.lan===lan)s.massCount=null;}).finally(()=>s.massPollBusy=false);}
+    if(s.online&&game.net?.mass&&!game.net.host&&game.net.activeSlots?.size&&!s.soloWaiting){s.soloWaiting=true;const r=s.recess;if(r){r.world.fighters=[];r.world.props=[];r.world.stickyPairs=[];r.world.cushions=[];r.world.nets=[];r.world.stops=[];r.world.resumeRooms={};r.world.addProp('slime',toPlay(SLIME_HOME),0,{grounded:true});r.target=r.depth=0;r.exitPending=false;}}
     if(f.grounded&&!s.grounded&&s.t>2)s.land={x:f.x,t:s.t};s.grounded=f.grounded;
     f.hp=FT.fighters[f.char].hp;
     if(f.state==='ko'||f.state==='dead'){f.state=f.grounded?'stand':'air';f.sf=0;f.respawn=0;f.hs=0;f.hitstop=0;}
-    cycleAtEdge(w,s,f);wrapProps(w,s);syncPeers(w,s);
+    if(s.recess)FT.Recess.tick(s,f);
+    const away=s.recess&&(s.recess.depth||s.recess.target||s.recess.exitPending);
+    if(!away)cycleAtEdge(w,s,f);wrapProps(w,s);syncPeers(w,s);
     if(f.y>60||f.x<0||f.x>1200||!Number.isFinite(f.x)||!Number.isFinite(f.y)){Object.assign(f,{x:600,y:0,vx:0,vy:0,state:'stand',sf:0,grounded:true,room:0});}
     // The room listens to the fighter's real simulation events.
     for(const e of w.events){if(e.id!==f.id)continue;
@@ -351,10 +425,11 @@
       else if(e.t==='dash')ripple(s,e.x,0,.13);
       else if(e.t==='swing'&&f.grounded)ripple(s,f.x+f.face*16,0,.07+.035*(e.lvl||1));
     }
-    stepOrbs(s,f);
-    if(FT.Slime)stepSlime(w,s,f);
+    stepOrbs(s,away?null:f);
+    if(!s.recess&&FT.Slime)stepSlime(w,s,f);
     if(s.pending){if(s.t-s.hitTick>=(s.online&&s.pending==='start'&&game.net?.host?30:16)){const id=s.pending;s.pending=null;s.hitTick=s.t;game.paused=true;setTimeout(()=>{if(game.hub===s){activate(id);}},0);}return;}
-    if(s.online&&f.atkSerial!==s.sparSerial){const boxes=FT.Fighter.activeBoxes(f);for(const [slot,p] of s.peers){if(boxes.some(b=>b.r.x1>=p.x-p.w/2&&b.r.x0<=p.x+p.w/2&&b.r.y1>=p.y-p.h&&b.r.y0<=p.y)){s.sparSerial=f.atkSerial;game.ncSpar(slot);ripple(s,p.x,0,.55);break;}}}
+    if(away||game.paused)return;
+    if(!s.recess&&s.online&&f.atkSerial!==s.sparSerial){const boxes=FT.Fighter.activeBoxes(f);for(const [slot,p] of s.peers){if(boxes.some(b=>b.r.x1>=p.x-p.w/2&&b.r.x0<=p.x+p.w/2&&b.r.y1>=p.y-p.h&&b.r.y0<=p.y)){s.sparSerial=f.atkSerial;game.ncSpar(slot);ripple(s,p.x,0,.55);break;}}}
     if(s.t-s.hitTick<24||f.atkSerial===s.lastSerial)return;
     const t=hitTarget(f,FT.Fighter.activeBoxes(f));if(!t)return;
     const c=lastContact,p=orbAt(t,s),o=s.orbs[t.i],lvl=FT.fighters[f.char]?.moves?.[f.move]?.lvl||1,force=clamp(.8+.2*lvl,.8,1.4);
@@ -379,7 +454,7 @@
   const crests=[];
   function schoolCrest(team){if(!FT.PixCampus?.crest||!FT.PixKit?.Pen)return null;if(!crests[team]){const cv=g.document.createElement('canvas');cv.width=cv.height=32;FT.PixCampus.crest(new FT.PixKit.Pen(cv.getContext('2d'),0,0,1),16,16,team,1);crests[team]=cv;}return crests[team];}
   // Same packet formula as the shader, used only to let the spheres ride passing waves.
-  function waveHeight(s,x,z){let h=0;for(const w of s.waves){if(!(w.amp>0))continue;const lam=16+30*Math.min(w.amp,1.6),r=Math.hypot(x-w.x,z-w.z)+.001,q=(r-w.age*165)/lam;h+=w.amp*Math.sin(6.2831853*q)*Math.exp(-1.7*q*q)*Math.exp(-w.age*.75)/(1+r/(6*lam));}return h;}
+  function waveHeight(s,x,z,waves=s.waves){let h=0;for(const w of waves){if(!(w.amp>0))continue;const lam=20+36*Math.min(w.amp,1.6),r=Math.hypot(x-w.x,z-w.z)+.001,q=(r-w.age*380)/lam;h+=w.amp*Math.sin(6.2831853*q)*Math.exp(-1.7*q*q)*Math.exp(-w.age*.42)/(1+r/(6*lam));}return h;}
   // The fighter is drawn once, at full resolution, into its own layer: shown crisp on the 2D canvas and
   // handed (downsampled) to the environment for its rippling floor reflection.
   // Follow the fighter vertically, including at the apex of a double jump.
@@ -388,128 +463,191 @@
   // Keep the normal composition; reframe only when a high jump would leave the viewport.
   function cameraFrame(W,H,f){const y=Number.isFinite(f?.y)?f.y:0,margin=Math.min(W/1280,H/720)*10;
     const S=Math.min(W/880,H/490,(H-2*margin)/(Math.max(0,-y)+152));
-    const hy=Math.max(Math.round(H*.585),Math.ceil(margin+(112-y-EYE)*S));
+    const hy=Math.max(Math.round(H*.525),Math.ceil(margin+(112-y-EYE)*S));
     return {S,hy,oy:hy+EYE*S,cx:W/2};}
   function fighterLayer(f,w,r,anim,S,cx,oy){
     const {x:x0,y:y0,w:cw,h:ch}=fighterRect(f,S,cx,oy);
     if(!charCv){charCv=g.document.createElement('canvas');refCv=g.document.createElement('canvas');refCv.width=refCv.height=160;refCx=refCv.getContext('2d');}
     if(charCv.width!==cw||charCv.height!==ch){charCv.width=cw;charCv.height=ch;charCx=null;}
     const k=charCx||(charCx=charCv.getContext('2d'));k.setTransform(1,0,0,1,0,0);k.clearRect(0,0,cw,ch);k.setTransform(S,0,0,S,cx-600*S-x0,oy-y0);
-    FT.drawFighter(k,f,{anim,world:w,t:w.tick/60,hairState:anim.hairState,clothState:anim.clothState,hairTime:w.tick/60,hairFrozen:G().paused,uniform:f.uniform,seat:f.seat,hasTromb:!f.tromb,volume:true,spatialCloth:true,spatialHair:true,spriteArt:FT.CanarySpatial?.mask(r.settings)||0});
+    const info=FT.drawFighter(k,f,{anim,world:w,t:w.tick/60,hairState:anim.hairState,clothState:anim.clothState,hairTime:w.tick/60,hairFrozen:G().paused,uniform:f.uniform,seat:f.seat,hasTromb:!f.tromb,volume:true,spatialCloth:true,spatialHair:true,spriteArt:FT.CanarySpatial?.mask(r.settings)||0});
+    if(w.opt.recess&&f.char==="dummy"&&info&&G().hub.recess.fx)G().hub.recess.fx.captureStride(f,anim,info,w);
     refCx.clearRect(0,0,160,160);refCx.drawImage(charCv,0,0,cw,ch,0,0,160,160);
     const cr=view.charRect;cr.x=x0;cr.y=y0;cr.w=cw;cr.h=ch;
   }
   // Canvas 2D fallback (no WebGL, lost context, or ?ncgl=0): the same room, layout and hit geometry, flat-lit.
   // The bubble's shader description: live outline modes, seam copy, contact geometry and its number.
-  const bub={on:0,x:0,y:0,r:1,copyDx:0,copyOn:0,floorY:0,height:0,m:new Float32Array(12),energy:0,numA:0,ended:0,pulse:0,canvas:null,key:''};
-  function bubbleView(w,s,X,Y,S,oy,hy){
-    const p=slimeProp(w),gh=s.ghost,src=p||gh;bub.on=0;s.bubbleView=false;if(!src||!FT.Slime)return bub;
-    const st=p?slimeState(s,p.id):gh.st,cx=wrapX(src.x),cy=src.y-18,tick=w.tick;
+  const makeBubble=()=>({on:0,x:0,y:0,r:1,copyDx:0,copyOn:0,floorY:0,height:0,m:new Float32Array(12),energy:0,numA:0,ended:0,pulse:0,canvas:null,key:''});
+  const primary=makeBubble(),twin=makeBubble();
+  function bubbleView(w,s,X,Y,S,oy,hy,p=slimeProp(w),bub=primary,project=null){
+    const gh=s.ghost,src=p||gh;bub.on=0;if(!src||!FT.Slime)return bub;
+    const st=p?slimeState(s,p.id):gh.st,cx=wrapX(src.x,spanOf(w)),cy=src.y-18,tick=w.opt.recess?Math.max(w.tick,s.recess.displayTick||0):w.tick;
     bub.x=X(cx);bub.y=Y(cy);bub.r=18*S;bub.floorY=oy;bub.height=Math.max(0,-src.y)/18;
     const a=seamAlpha(cx),near=cx-LEFT<30?1:RIGHT-cx<30?-1:0;bub.on=a;bub.copyOn=near?1-a:0;bub.copyDx=near*SPAN*S;
+    if(project){const pr=project(cx);bub.x=pr.x;bub.y=pr.fy+cy*pr.scale;bub.r=18*pr.scale;bub.floorY=pr.fy;bub.on=pr.visible?1:0;bub.copyOn=0;bub.copyDx=0;}
     for(let i=0;i<5;i++){bub.m[i*2]=st.a[i];bub.m[i*2+1]=st.b[i];}bub.m[10]=st.a0;bub.m[11]=st.spin;
     const d=FT.Slime.display(st,tick);bub.energy=Math.min(1.5,st.energy);bub.numA=d.alpha;bub.ended=d.ended;bub.pulse=d.pulse;
-    bub.canvas=FT.Slime.numberCanvas(d);bub.key=FT.Slime.numberCanvas.version();s.bubbleView=true;return bub;
+    const key=[d.text,d.prev,d.mix.toFixed(2)].join('|');
+    if(!bub.canvas||bub.key!==key){const cv=FT.Slime.numberCanvas(d);if(cv){bub.canvas||=g.document.createElement('canvas');if(bub.canvas.width!==cv.width||bub.canvas.height!==cv.height){bub.canvas.width=cv.width;bub.canvas.height=cv.height;}const ctx=bub.canvas.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(cv,0,0);}bub.key=key;}s.bubbleView=true;return bub;
   }
-  function drawLite(c,W,H,cam,s,X,Y,T){
+  function drawLite(c,W,H,cam,s,X,Y,T,mapped=s.waves,orbViews=null,projectors=null){
     const {hy,oy,S}=cam;
     // The same purple key light and violet floor as the WebGL environment, in a few gradients.
     let gr=c.createLinearGradient(0,0,0,hy);gr.addColorStop(0,'#04040b');gr.addColorStop(1,'#1c1236');c.fillStyle=gr;c.fillRect(0,0,W,hy);
     gr=c.createLinearGradient(0,hy,0,H);gr.addColorStop(0,'#1a1030');gr.addColorStop(1,'#05040c');c.fillStyle=gr;c.fillRect(0,hy,W,H-hy);
     gr=c.createRadialGradient(X(600),hy,0,X(600),hy,W*.5);gr.addColorStop(0,'rgba(178,92,170,.34)');gr.addColorStop(.45,'rgba(110,60,150,.12)');gr.addColorStop(1,'rgba(60,30,110,0)');c.fillStyle=gr;c.fillRect(0,0,W,H);
     c.lineWidth=Math.max(1,S*.6);
+    c.strokeStyle='rgba(166,129,212,.10)';c.beginPath();c.ellipse(W/2,hy,W*.56,hy*.96,0,Math.PI,Math.PI*2);c.stroke();
+    for(let i=1;i<6;i++){const x=W*i/6;c.beginPath();c.moveTo(W/2,Math.max(0,hy*.05));c.quadraticCurveTo(x,hy*.25,x,hy);c.stroke();}
     // A square world grid (56 units) from just in front of the camera plane to the far floor, fading with distance.
     for(let z=-224;z<=980;z+=56){const k=pf(z),y=hy+(oy-hy)*k;if(y>H)continue;c.strokeStyle='rgba(190,170,235,'+(.12*Math.min(1,k*1.25)).toFixed(3)+')';c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();}
     const kf=pf(980),yf=hy+(oy-hy)*kf,ext=(H-yf)/(oy-yf),span=W/S/kf,g0=Math.floor((600-span)/56)*56;c.strokeStyle='rgba(190,170,235,.09)';c.beginPath();
     for(let wx=g0;wx<600+span;wx+=56){const xn=X(wx),xf=X(600)+(wx-600)*S*kf;c.moveTo(xf+(xn-xf)*ext,H);c.lineTo(xf,yf);}c.stroke();
-    for(const t of depthTargets(s)){const p=orbAt(t,s,scratch[t.i]),o=s.orbs[t.i],x=X(p.x),y=Y(p.y),R=p.r*S,fy=hy+(oy-hy)*pf(t.z),gl=Math.min(1,o.glow+o.mag*.2);
+    // Same physical ring projection as the actors, low-cost fallback floor trace.
+    if(projectors){c.strokeStyle='rgba(171,142,220,.12)';c.lineWidth=Math.max(1,S*.8);
+      for(const [project,span] of [[projectors.menu,SPAN],[projectors.play,PLAY_SPAN]]){c.beginPath();for(let i=0;i<=80;i++){const p=project(LEFT+span*i/80);if(i===0)c.moveTo(p.x,p.fy);else c.lineTo(p.x,p.fy);}c.stroke();}}
+    // Project the same bounded wave packets onto the fallback floor, clipping the horizon.
+    c.save();c.beginPath();c.rect(0,hy,W,H-hy);c.clip();
+    for(const wave of mapped){if(!(wave.amp>0&&wave.age>=0&&wave.age<8))continue;const radius=wave.age*380;
+      c.strokeStyle=`rgba(195,180,241,${Math.min(.45,wave.amp*.4)*Math.exp(-wave.age*.42)})`;c.lineWidth=Math.max(1,S*.8);c.beginPath();let open=false;
+      for(let i=0;i<=72;i++){const a=i*Math.PI/36,z=wave.z+Math.sin(a)*radius;if(z<=-FOCAL+20){open=false;continue;}const k=pf(z),px=cam.cx+(wave.x+Math.cos(a)*radius-600)*S*k,py=hy+(oy-hy)*k;if(open)c.lineTo(px,py);else{c.moveTo(px,py);open=true;}}c.stroke();}
+    c.restore();
+    for(const [j,t] of depthTargets(s).entries()){const p=orbAt(t,s,scratch[t.i]),o=s.orbs[t.i],v=orbViews?.[j],x=v?.sx??X(p.x),y=v?.sy??Y(p.y),R=v?.r??p.r*S,fy=v?.fy??hy+(oy-hy)*pf(t.z),gl=Math.min(1,o.glow+o.mag*.2);
       const pool=c.createRadialGradient(x,fy,0,x,fy,R*1.8);pool.addColorStop(0,t.a+(gl>.5?'30':'10'));pool.addColorStop(1,t.a+'00');c.fillStyle=pool;c.beginPath();c.ellipse(x,fy,R*1.8,R*.45,0,0,Math.PI*2);c.fill();
       for(const m of [1,-1]){const cy=m>0?y:2*fy-y;c.globalAlpha=m>0?1:.1;const sp=c.createRadialGradient(x-R*.3,cy-R*.35*m,R*.1,x,cy,R);sp.addColorStop(0,gl>.5?'#ffffff':t.a);sp.addColorStop(.55,t.a);sp.addColorStop(1,t.b);c.fillStyle=sp;c.beginPath();c.ellipse(x,cy,R*(1-o.sq*.5),R*(1+o.sq*.3),0,0,Math.PI*2);c.fill();}
       c.globalAlpha=1;}
     if(s.land){const a=s.t-s.land.t;if(a<30){c.strokeStyle='rgba(190,200,240,'+(.3*(1-a/30))+')';c.lineWidth=1.2*S/2;c.beginPath();c.ellipse(X(s.land.x),oy,(8+a*4)*S,(1.5+a*.3)*S,0,0,Math.PI*2);c.stroke();}}
   }
   function draw(w,r){
-    const cv=r.cv,c=r.ctx,W=cv.width,H=cv.height,game=G(),s=game.hub,f=game.local(),T=now();
-    const {S,hy,oy,cx}=cameraFrame(W,H,f),X=x=>cx+(x-600)*S,Y=y=>oy+y*S,cam=view.cam;
+    const cv=r.cv,c=r.ctx,W=cv.width,H=cv.height,game=G(),s=game.hub,T=now(),rec=s.recess,play=rec?.world,menu=game.local();
+    const active=rec&&FT.Recess.actor(rec), f=active||menu, fw=active?play:w;
+    const eased=d=>d*d*(3-2*d), depth=eased(rec?.depth||0);
+    const {S,hy,oy,cx}=cameraFrame(W,H,f),cam=view.cam,remoteFrame=cameraFrame(W,H,null);
+    const ccamera=s.ringCamera||(s.ringCamera={x:NaN,t:T});
+    const camX=advanceCamera(ccamera,menu?.x??600,active?.x,depth,Math.min(.1,Math.max(1/120,T-ccamera.t)));ccamera.t=T;
+    const menuPr=x=>sceneProjection(x,0,depth,camX,S,cx,oy,hy), playPr=x=>sceneProjection(x,1,depth,camX,S,cx,oy,hy);
+    const mix=(a,b,d)=>a+(b-a)*d;
+    function actorPr(p,layer,d){const mx=layer?toMenu(p.x):p.x,px=layer?p.x:toPlay(p.x),a=menuPr(mx),b=playPr(px);return {x:mix(a.x,b.x,d),fy:mix(a.fy,b.fy,d),scale:mix(a.scale,b.scale,d),far:mix(a.far,b.far,d),visible:a.visible||b.visible};}
+    const localPr=f?actorPr(f,active?1:0,depth):menuPr(600);
+    const X=x=>menuPr(x).x,Y=y=>oy+y*S;
     cam.cx=cx;cam.oy=oy;cam.hy=hy;cam.S=S;
-    const rv=r.view||(r.view={});rv.x=600-cx/S;rv.y=-oy/S;rv.w=W/S;rv.h=H/S;r.scale=S;r.cam.x=r.view.x;r.cam.y=r.view.y;r.cam.room=0;r.cam.init=true;
+    const rv=r.view||(r.view={});rv.x=active?camX-cx/(S*(1+NEAR_SCALE)):600-cx/S;rv.y=-oy/S;rv.w=W/S;rv.h=H/S;r.scale=S;r.cam.x=rv.x;r.cam.y=rv.y;r.cam.room=0;r.cam.init=true;
     let anim=null;
-    if(f){anim=r.anim(f);if(FT.HairPhysics&&!anim.hairState)anim.hairState=FT.HairPhysics.create();if(FT.UniformCloth&&!anim.clothState)anim.clothState=FT.UniformCloth.create();
-      const n=anim.stepCount|0;if(s.steps!==null&&n!==s.steps&&f.grounded)ripple(s,f.x,0,.19);s.steps=n;}
-    for(const wv of s.waves){wv.age=T-wv.t0;if(wv.age>7)wv.amp=0;}
-    if(f)fighterLayer(f,w,r,anim,S,cx,oy);
+    if(f){anim=(active&&rec.fx||r).anim(f);if(FT.HairPhysics&&!anim.hairState)anim.hairState=FT.HairPhysics.create();if(FT.UniformCloth&&!anim.clothState)anim.clothState=FT.UniformCloth.create();
+      const n=anim.stepCount|0;if(!active&&s.steps!==null&&n!==s.steps&&f.grounded&&s.stepActor===f.id)floorPulse(s,f.x,0,.19);s.steps=n;s.stepActor=f.id;}
+    // Map the physical source to exactly the same screen-space floor point as its actor.
+    const mapped=s.projectedWaves||(s.projectedWaves=s.waves.map(()=>({})));for(let i=0;i<s.waves.length;i++){
+      const v=s.waves[i];v.age=T-v.t0;if(v.age>8)v.amp=0;const o=mapped[i];Object.assign(o,v);
+      if(v.amp>0){let pr,fy;
+        if(v.ring){const d=v.ring.d,layer=d>0?1:0;pr=actorPr({x:v.ring.x},layer,d);fy=pr.fy;}
+        else{const x=600+(v.x-600)*pf(v.z);pr=menuPr(x);fy=hy+(pr.fy-hy)*pf(v.z);}
+        Object.assign(o,screenFloorPoint(pr.x,fy,cx,oy,hy,S));
+      }
+    }
+    // Keep the original native cel and its reflection texture in exact agreement.
+    if(f)fighterLayer(FT.Recess?.walkingPose(f,fw,rec?.depth,rec?.target)||f,fw,r,anim,localPr.scale,localPr.x-(f.x-600)*localPr.scale,localPr.fy);
     const GL=FT.NonCannonGL;let gl=false;
+    const row=depthTargets(s),palette=s.gateway?gatewayCols:cols;
+    for(let j=0;j<row.length;j++){
+      const t=row[j],p=orbAt(t,s,scratch[t.i]),o=s.orbs[t.i],v=view.orbs[j],sq=clamp(o.sq,-.3,.35),pr=menuPr(p.x),fy=hy+(pr.fy-hy)*pf(t.z),q=screenFloorPoint(pr.x,fy,cx,oy,hy,S),bob=clamp(waveHeight(s,q.x,q.z,mapped),-2.5,2.5);
+      const remote=remoteOrbAnchor(t,remoteFrame), sy=mix(pr.fy+(p.y-bob)*pr.scale,remote.sy,depth), rad=mix(p.r*pr.scale,remote.r,depth),floorY=mix(fy,remote.fy,depth);
+      Object.assign(v,{sx:pr.x,sy,r:rad,far:pr.far,labelHalf:Math.max(rad,t.upper.length*3.3*mix(S,remoteFrame.S,depth)*(1-.35*depth)),labelHeight:30*mix(S,remoteFrame.S,depth)*(1-.3*depth),z:q.z,sqx:1-sq,sqy:1+sq*.6,glow:clamp(o.glow*.95+o.mag*.16,0,1.2),wob:clamp(o.wob+bob*.01,-.12,.12),wx:q.x,fy:floorY,id:t.i,ca:palette[t.i][0],cb:palette[t.i][1],kx:o.kx,ky:o.ky,dent:o.dent,sharp:o.sharp});
+    }
+    separateOrbViews(view.orbs.slice(0,row.length),mix(S,remoteFrame.S,depth),depth,cx);
+    for(let j=0;j<row.length;j++){const v=view.orbs[j];if(depth){const q=screenFloorPoint(v.sx,v.fy,cx,oy,hy,S);v.wx=q.x;v.z=q.z;}}
+    const orbDisplay=new Map(row.map((t,j)=>[t.i,view.orbs[j]]));
+    for(let j=row.length;j<view.orbs.length;j++)Object.assign(view.orbs[j],{sx:-100000,sy:-100000,r:1,z:0,sqx:1,sqy:1,glow:0,wob:0,wx:-100000,fy:-100000,id:j,ca:[0,0,0],cb:[0,0,0],dent:0});
     if(GL&&!s.lite){
-      view.W=W;view.H=H;view.time=T%3600;view.motion=s.calm?.35:1;view.waves=s.waves;
-      const depth=depthTargets(s),palette=s.gateway?gatewayCols:cols;for(let j=0;j<depth.length;j++){const t=depth[j],p=orbAt(t,s,scratch[t.i]),o=s.orbs[t.i],v=view.orbs[j],sq=clamp(o.sq,-.3,.35),wx=600+(p.x-600)/pf(t.z),bob=clamp(waveHeight(s,wx,t.z),-2.5,2.5);
-        v.sx=X(p.x);v.sy=Y(p.y-bob);v.r=p.r*S;v.z=t.z;v.sqx=1-sq;v.sqy=1+sq*.6;v.glow=clamp(o.glow*.95+o.mag*.16,0,1.2);v.wob=clamp(o.wob+bob*.01,-.12,.12);
-        v.wx=wx;v.fy=hy+(oy-hy)*pf(t.z);v.id=t.i;v.ca=palette[t.i][0];v.cb=palette[t.i][1];}
-      for(let j=depth.length;j<view.orbs.length;j++){const v=view.orbs[j];Object.assign(v,{sx:-100000,sy:-100000,r:1,z:0,sqx:1,sqy:1,glow:0,wob:0,wx:-100000,fy:-100000,id:j,ca:[0,0,0],cb:[0,0,0]});}
-      const sh=view.shock,age=T-s.shock.t0;sh.x=X(s.shock.x);sh.y=Y(s.shock.y);sh.age=age;sh.amp=age<1.4?s.shock.amp*(s.calm?.4:1):0;
+      view.W=W;view.H=H;view.time=T%3600;view.motion=s.calm?.35:1;view.waves=mapped;
+      view.ringAngle=(camX-LEFT)/PLAY_SPAN*Math.PI*2;view.ringBlend=depth;view.parallax=0;
+      const sh=view.shock,age=T-s.shock.t0,sp=menuPr(s.shock.x);sh.x=sp.x;sh.y=sp.fy+s.shock.y*sp.scale;sh.age=age;sh.amp=age<1.4?s.shock.amp*(s.calm?.4:1):0;
       const fl=s.flood,fd=view.flood;let fa=0;
-      if(fl){if(fl.remote&&!fl.done&&T-fl.t0>.65){fl.done=true;fl.t0=T;}const a=T-fl.t0,p=orbAt(fl.t,s,scratch[fl.t.i]);fa=fl.done?Math.max(0,.24*(1-a/.8)):Math.min(1,a/.27)*.24;if(fl.done&&fa<=0)s.flood=null;const col=palette[fl.t.i][0];fd[0]=col[0]*.42;fd[1]=col[1]*.38;fd[2]=col[2]*.52;
-        view.floodAt[0]=X(p.x);view.floodAt[1]=Y(p.y);view.floodAt[2]=(fl.done?1:Math.min(1,a/.27))*W*.35;}
+      if(fl){if(fl.remote&&!fl.done&&T-fl.t0>.65){fl.done=true;fl.t0=T;}const a=T-fl.t0,p=orbAt(fl.t,s,scratch[fl.t.i]);fa=fl.done?Math.max(0,.24*(1-a/.8)):Math.min(1,a/.27)*.24;if(fl.done&&fa<=0)s.flood=null;const col=palette[fl.t.i][0];fd[0]=col[0]*.42;fd[1]=col[1]*.38;fd[2]=col[2]*.52;const pr=menuPr(p.x);view.floodAt[0]=pr.x;view.floodAt[1]=pr.fy+p.y*pr.scale;view.floodAt[2]=(fl.done?1:Math.min(1,a/.27))*W*.35;}
       fd[3]=fa;
-      view.fighter.x=f?X(f.x):0;view.fighter.y=oy;view.fighter.on=f?clamp(1+f.y/140,0,1):0;
+      view.fighter.x=f?localPr.x:0;view.fighter.y=localPr.fy;view.fighter.on=f?clamp(1+f.y/140,0,1):0;
       view.charCanvas=f?refCv:null;
-      view.bub=bubbleView(w,s,X,Y,S,oy,hy);
-      let calm=true;for(const x of s.waves)if(x.amp>0){calm=false;break;}view.idle=!!game.paused&&!s.flood&&calm;
-      gl=GL.frame(view);
-      if(!gl&&!GL.available())s.lite=true;
+      const first=slimeProp(play||w),copy=play?.props.find(p=>p.kind==='slime'&&!p.dead&&p!==first);
+      view.bub=play?bubbleView(play,s,X,Y,S,oy,hy,first,primary,playPr):bubbleView(w,s,X,Y,S,oy,hy,first,primary,menuPr);
+      view.twin=copy?bubbleView(play,s,X,Y,S,oy,hy,copy,twin,playPr):null;
+      s.glSlimeIds=[first?.id,copy?.id];view.idle=!!game.paused&&!s.online&&!s.flood&&!mapped.some(x=>x.amp>0);
+      gl=GL.frame(view);if(!gl&&!GL.available())s.lite=true;
     }
     c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
-    if(gl)c.clearRect(0,0,W,H);else{GL?.hide();drawLite(c,W,H,cam,s,X,Y,T);}
+    if(gl)c.clearRect(0,0,W,H);else{GL?.hide();drawLite(c,W,H,cam,s,X,Y,T,mapped,view.orbs,{menu:menuPr,play:playPr});}
     s.glBubble=gl;
-    // Reuse native deployable and fighter art, with no second environment renderer.
-    c.save();c.translate(cx-600*S,oy);c.scale(S,S);
-    // A sprite straddling a seam is drawn on both sides, clipped to the
-    // periodic room. These are presentation copies, never extra bodies.
-    function drawPeriodic(p,draw){
-      const x=wrapX(p.x),half=Math.max(p.w||24,p.h||24)/2+4;
-      c.save();c.beginPath();c.rect(LEFT,-2000,SPAN,4000);c.clip();
-      draw(x===p.x?p:{...p,x});
-      if(x-half<LEFT)draw({...p,x:x+SPAN});
-      if(x+half>RIGHT)draw({...p,x:x-SPAN});
-      c.restore();
+    const withPr=(p,pr,fn)=>{if(!pr.visible)return;c.save();c.translate(pr.x-p.x*pr.scale,pr.fy);c.scale(pr.scale,pr.scale);fn(p);c.restore();};
+    const renderProp=(p,project,world)=>{const pr=project(p.x);withPr(p,pr,o=>{
+      if(o.kind==='slime'&&!drawsSlime(o))FT.Slime.draw2d(c,o,slimeState(s,o.id),Math.max(world.tick,rec?.displayTick||0));else r.drawPropPx(c,o);
+      if(o.kind==='slime'&&o.note&&!o.note.recall)FT.Janny.paper(c,o.x+6,o.y-29,7,o.note.slot);
+    });};
+    function props(world,project){if(!world)return;for(const p of world.props)if(!p.dead)renderProp(p,project,world);
+      for(const p of world.cushions)withPr(p,project(p.x),o=>r.drawCushion(c,o));
+      for(const n of world.nets){const x=(n.x0+n.x1)/2;withPr({x},project(x),()=>{r.drawNets(c,{...world,nets:[n]},()=>true);if(n.note&&!n.note.recall)FT.Janny.paper(c,n.x1-13,n.y0+5,7,n.note.slot);});}
     }
-    for(const p of w.props)if(!p.dead)drawPeriodic(p,o=>r.drawPropPx(c,o));
-    for(const p of w.cushions)drawPeriodic(p,o=>r.drawCushion(c,o));r.drawNets(c,w,()=>true);
-    if(s.ghost&&!gl&&FT.Slime){const gh=s.ghost;drawPeriodic({x:gh.x,y:gh.y,w:36,h:36},o=>FT.Slime.draw2d(c,o,gh.st,w.tick));}
-    if(s.online)for(const p of s.peers.values()){
-      for(const obj of p.netProps||[])drawPeriodic(obj,o=>r.drawPropPx(c,o));
-      const a=r.anim(p);if(FT.HairPhysics&&!a.hairState)a.hairState=FT.HairPhysics.create();if(FT.UniformCloth&&!a.clothState)a.clothState=FT.UniformCloth.create();
-      c.globalAlpha=seamAlpha(p.x);FT.drawFighter(c,p,{anim:a,world:w,t:w.tick/60,hairState:a.hairState,clothState:a.clothState,hairTime:w.tick/60,uniform:p.uniform,seat:p.seat,hasTromb:!p.tromb,volume:true,spatialCloth:true,spatialHair:true,spriteArt:FT.CanarySpatial?.mask(r.settings)||0});
-      c.globalAlpha=1;c.font='9px system-ui';c.textAlign='center';c.fillStyle=game.ncIsReady(p.seat)?'#a8e5cb':'#e0d8ea';c.fillText(p.label+(game.ncIsReady(p.seat)?' ✓':''),p.x,p.y-p.h-15);
+    props(w,menuPr);
+    if(!rec&&s.ghost&&!gl&&FT.Slime){const gh=s.ghost;withPr(gh,menuPr(gh.x),o=>FT.Slime.draw2d(c,o,gh.st,w.tick));}
+    const preview=f&&!depth&&seamPreview(f,w,r,s);if(preview){const p=preview.p,a=r.anim(p);if(FT.HairPhysics&&!a.hairState)a.hairState=FT.HairPhysics.create();if(FT.UniformCloth&&!a.clothState)a.clothState=FT.UniformCloth.create();c.globalAlpha=preview.alpha;withPr(p,menuPr(p.x),o=>FT.drawFighter(c,o,{anim:a,world:w,t:w.tick/60,hairState:a.hairState,clothState:a.clothState,hairTime:T,uniform:o.uniform,seat:o.seat,volume:true,spatialCloth:true,spatialHair:true,spriteArt:FT.CanarySpatial?.mask(r.settings)||0}));c.globalAlpha=1;}
+    const entries=[];
+    if(s.online)for(const [id,peer] of s.peers){const a=play?.fighters.find(p=>p.seat===id),d=eased(peer.drawDepth??peer.recess?.d??0),p=a||peer;entries.push({p,world:a?play:w,d,id,peer,pr:actorPr(p,a?1:0,d)});}
+    if(f)entries.push({p:f,world:fw,d:depth,local:true,pr:localPr});
+    entries.sort((a,b)=>a.pr.fy-b.pr.fy||a.pr.x-b.pr.x);
+    let drewFront=false;
+    for(const entry of entries){
+      const {p,world,d,local,peer,id,pr}=entry;
+      if(!drewFront&&d>=.95){props(play,playPr);drewFront=true;}
+      if(!pr.visible)continue;
+      if(local){const cr=view.charRect;if(!gl){c.save();c.globalAlpha=.13;c.translate(0,pr.fy*1.65);c.scale(1,-.65);c.drawImage(charCv,cr.x,cr.y);c.restore();}c.save();c.globalAlpha=d>0?1:seamAlpha(p.x);c.drawImage(charCv,cr.x,cr.y);c.restore();}
+      else{
+        if(world===w)for(const obj of peer.netProps||[])renderProp(obj,menuPr,w);
+        const a=(world===play&&rec?.fx||r).anim(p);if(FT.HairPhysics&&!a.hairState)a.hairState=FT.HairPhysics.create();if(FT.UniformCloth&&!a.clothState)a.clothState=FT.UniformCloth.create();
+        const cel=peer.recessCel||(peer.recessCel=g.document.createElement('canvas'));if(cel.width!==220){cel.width=220;cel.height=216;}
+        const cc=cel.getContext('2d');cc.setTransform(1,0,0,1,0,0);cc.clearRect(0,0,220,216);cc.translate(110-p.x,160-p.y);
+        FT.drawFighter(cc,FT.Recess?.walkingPose(p,world,peer.recess?.d,peer.recess?.t)||p,{anim:a,world,t:world.tick/60,hairState:a.hairState,clothState:a.clothState,hairTime:T,uniform:p.uniform,seat:p.seat,hasTromb:!p.tromb,volume:true,spatialCloth:true,spatialHair:true,spriteArt:FT.CanarySpatial?.mask(r.settings)||0});
+        withPr(p,pr,()=>{c.save();c.globalAlpha=.14;c.scale(1,-.65);c.drawImage(cel,p.x-110,p.y-160);c.restore();c.fillStyle='rgba(23,13,36,.32)';c.beginPath();c.ellipse(p.x,0,18,3.2,0,0,Math.PI*2);c.fill();c.globalAlpha=(.88+.12*d)*(1-.40*pr.far*(d>0?1:depth));c.drawImage(cel,p.x-110,p.y-160);c.globalAlpha=1;c.font='9px system-ui';c.textAlign='center';c.fillStyle=game.ncIsReady(id)?'#a8e5cb':'#e0d8ea';if(pr.far<.78||!depth)c.fillText(peer.label+(game.ncIsReady(id)?' ✓':''),p.x,p.y-p.h-15);});
+      }
+      withPr(p,pr,()=>{if(FT.Embodied?.active()){if(world===play)FT.Embodied.fighter(c,p,{localIds:local?[p.id]:[]},world);else if(local)FT.Embodied.fighter(c,p,{localIds:[p.id],abilityOnly:true},world);}if(s.online&&game.net?.mass)FT.GatheringChat?.bubble(c,p.x,p.y-p.h-29,local?game.net.room.local:id);});
     }
-    const preview=f&&seamPreview(f,w,r,s);if(preview){const p=preview.p,a=r.anim(p);if(FT.HairPhysics&&!a.hairState)a.hairState=FT.HairPhysics.create();if(FT.UniformCloth&&!a.clothState)a.clothState=FT.UniformCloth.create();c.globalAlpha=preview.alpha;FT.drawFighter(c,p,{anim:a,world:w,t:w.tick/60,hairState:a.hairState,clothState:a.clothState,hairTime:w.tick/60,uniform:p.uniform,seat:p.seat,volume:true,spatialCloth:true,spatialHair:true,spriteArt:FT.CanarySpatial?.mask(r.settings)||0});c.globalAlpha=1;}
-    c.restore();
-    if(f){c.globalAlpha=seamAlpha(f.x);c.drawImage(charCv,0,0,view.charRect.w,view.charRect.h,view.charRect.x,view.charRect.y,view.charRect.w,view.charRect.h);c.globalAlpha=1;}
-    if(s.wrap&&T-s.wrap.at<.32){const a=1-(T-s.wrap.at)/.32;for(const x of [LEFT,RIGHT]){const sx=X(x),g=c.createLinearGradient(sx-30*S,0,sx+30*S,0);g.addColorStop(0,'rgba(185,209,232,0)');g.addColorStop(.5,'rgba(185,209,232,'+a*.18+')');g.addColorStop(1,'rgba(185,209,232,0)');c.fillStyle=g;c.fillRect(sx-30*S,0,60*S,H);}}
-    if(s.gateway)for(const t of gatewayTargets){if(t.id!=='north'&&t.id!=='south')continue;const team=t.id==='south'?1:0,cv=schoolCrest(team);if(!cv)continue;const p=orbAt(t,s,scratch[t.i]),size=p.r*S*.91;c.globalAlpha=f?.team===team?.86:.55;c.imageSmoothingEnabled=false;c.drawImage(cv,X(p.x)-size/2,Y(p.y)-size/2,size,size);c.imageSmoothingEnabled=true;c.globalAlpha=1;}
+    if(!drewFront)props(play,playPr);
+    // Native effects stay in the original 2D world. Draw only the nearest periodic
+    // image of each effect; repeated images never alter the simulation or age.
+    if(rec?.fx&&play&&depth>.85){const anchor=wrapX(camX,PLAY_SPAN),scale=S*(1+NEAR_SCALE)*(0.5+depth*.5),center=depth?cx:playPr(anchor).x;
+      for(const shift of [-PLAY_SPAN,0,PLAY_SPAN]){const origin=anchor+shift;c.save();c.translate(center-origin*scale,oy+NEAR_OFFSET*S);c.scale(scale,scale);
+        const vis=(room,x)=>Number.isFinite(x)&&Math.abs(x-origin)<=PLAY_SPAN/2&&Math.abs((x-origin)*scale)<W/2+200*S;
+        rec.fx.drawFx(c,play,0,vis);rec.fx.drawResidualTrails(c,play,vis);c.restore();}
+      if(active){const pr=playPr(active.x);c.save();c.translate(pr.x-active.x*pr.scale,pr.fy);c.scale(pr.scale,pr.scale);
+        if(active.char==='dummy'){const localView={...rv,x:active.x-(pr.x/pr.scale),w:W/pr.scale};rec.fx.drawProjectedStrides(c,[active],{localIds:[active.id]},localView,play);}
+        if(FT.Embodied?.active())FT.Embodied.worldFx(c,play,0);c.restore();}
+    }
+    if(f?.char==='janny')FT.Janny.wheel(c,fw,f,clamp(localPr.x,82,W-82),clamp(localPr.fy+(f.y-f.h)*localPr.scale-70,85,H-90));
+    // Identity gate: one existing menu seam, not a physical barrier in Recess.
+    if(!depth){for(const x of [LEFT,RIGHT]){const sx=cx+(x-600)*S,a=s.wrap&&T-s.wrap.at<.32?1-(T-s.wrap.at)/.32:0;const g=c.createLinearGradient(sx-25*S,0,sx+25*S,0);g.addColorStop(0,'rgba(185,209,232,0)');g.addColorStop(.5,'rgba(185,209,232,'+(.035+a*.18)+')');g.addColorStop(1,'rgba(185,209,232,0)');c.fillStyle=g;c.fillRect(sx-25*S,hy-120*S,50*S,H-hy+120*S);}}
+    if(s.gateway)for(const t of gatewayTargets){if(t.id!=='north'&&t.id!=='south')continue;const team=t.id==='south'?1:0,cv=schoolCrest(team);if(!cv)continue;const p=orbAt(t,s,scratch[t.i]),pr=menuPr(p.x),v=orbDisplay.get(t.i),size=v.r*.91;c.globalAlpha=f?.team===team?.86:.55;c.imageSmoothingEnabled=false;c.drawImage(cv,v.sx-size/2,v.sy-size/2,size,size);c.imageSmoothingEnabled=true;c.globalAlpha=1;}
     // Labels: quiet at rest, clearer as the fighter approaches.
     const fs=Math.round(Math.max(10,8.2*S)),u=Math.min(W/1280,H/720),F=fonts(fs,u);
     c.textAlign='center';c.textBaseline='alphabetic';
-    for(const t of roomTargets(s)){const p=orbAt(t,s,scratch[t.i]),o=s.orbs[t.i],hot=s.pending===t.id,x=X(p.x),y=Y(p.y-p.r)-11*S,near=Math.min(1,o.mag*1.2);
-      c.font=F.label;c.letterSpacing=F.labelSp;c.fillStyle='#ece9fa';c.globalAlpha=Math.min(1,.62+.36*near+(hot?.1:0));c.fillText(s.online&&t.id==='ready'?(game.net.readyMe?'READY ✓':'READY'):s.gateway&&((t.id==='north'&&f?.team===0)||(t.id==='south'&&f?.team===1))?t.upper+' ✓':t.upper,x+fs*.1,y);
-      if(near>.04){c.font=F.detail;c.letterSpacing='0px';c.fillStyle='#c4c8e4';c.globalAlpha=.78*near;c.fillText(t.detail,x,y-fs*1.5);}
+    for(const t of roomTargets(s)){const p=orbAt(t,s,scratch[t.i]),o=s.orbs[t.i],hot=s.pending===t.id,pr=menuPr(p.x),v=orbDisplay.get(t.i),x=v.sx,y=v.sy-v.r*1.24-7*S,near=Math.min(1,o.mag*1.2);
+      c.font=F.label;c.letterSpacing=F.labelSp;c.fillStyle='#ece9fa';c.globalAlpha=Math.min(1,.62+.36*near+(hot?.1:0));c.fillText(s.online&&t.id==='ready'?(game.net.readyMe?'READY ✓':'READY'):s.gateway&&((t.id==='north'&&f?.team===0)||(t.id==='south'&&f?.team===1))?t.upper+' ✓':t.upper,x,y,Math.max(26*S,v.labelHalf*2));
+      if(t.id==='mass'){c.font=F.label;c.letterSpacing='0px';c.globalAlpha=.95;c.fillStyle='#e8d8ff';c.fillText(s.massCount===null?'—':String(s.massCount),x,y-fs*1.6);}
+      else if(near>.04){c.font=F.detail;c.letterSpacing='0px';c.fillStyle='#c4c8e4';c.globalAlpha=.78*near;c.fillText(t.detail,x,y-fs*1.5,Math.max(26*S,v.labelHalf*2));}
     }
     c.globalAlpha=1;
     c.letterSpacing='0px';
-    if(f&&game.settings.hitboxes){c.save();c.translate(cx-600*S,oy);c.scale(S,S);c.strokeStyle='#e8afbd';c.lineWidth=1/S*2;for(const b of FT.Fighter.activeBoxes(f))c.strokeRect(b.r.x0,b.r.y0,b.r.x1-b.r.x0,b.r.y1-b.r.y0);
+    if(f&&game.settings.hitboxes&&depth){withPr(f,localPr,()=>{c.strokeStyle='#e8afbd';c.lineWidth=2/localPr.scale;for(const b of FT.Fighter.activeBoxes(f))c.strokeRect(b.r.x0,b.r.y0,b.r.x1-b.r.x0,b.r.y1-b.r.y0);});}
+    if(f&&game.settings.hitboxes&&!depth){c.save();c.translate(cx-600*S,oy);c.scale(S,S);c.strokeStyle='#e8afbd';c.lineWidth=1/S*2;for(const b of FT.Fighter.activeBoxes(f))c.strokeRect(b.r.x0,b.r.y0,b.r.x1-b.r.x0,b.r.y1-b.r.y0);
       c.strokeStyle='#9fe3ff';for(const t of roomTargets(s)){const p=orbAt(t,s);c.beginPath();c.arc(p.x,p.y,p.r,0,Math.PI*2);c.stroke();}c.restore();}
     // Quiet typographic frame.
-    c.textAlign='left';c.font=F.title;c.letterSpacing=F.titleSp;c.fillStyle='rgba(228,224,246,.62)';c.fillText(s.online?'NON-CANNON / ROOM':s.gateway?'NON-CANNON / ONLINE':'NON-CANNON',30*u,40*u);
-    c.letterSpacing='0px';c.font=F.small;c.fillStyle='rgba(200,196,226,.36)';c.fillText(s.online?'Strike Ready or Team. Walk through either edge to change fighter.':s.gateway?'Strike Host or Join. Walk through either edge to change fighter.':'Walk through either edge to change fighter. Strike a sphere to begin.',30*u,58*u);
+    c.textAlign='left';c.font=F.title;c.letterSpacing=F.titleSp;c.fillStyle='rgba(228,224,246,.62)';c.fillText(s.online?(game.net?.mass?'NON-CANNON / GATHERING':'NON-CANNON / ROOM'):s.gateway?'NON-CANNON / ONLINE':'NON-CANNON',30*u,40*u);
+    c.letterSpacing='0px';c.font=F.small;c.fillStyle='rgba(200,196,226,.36)';c.fillText(depth?'Outer ring · Run a full lap in either direction.':s.online?'Strike Ready or Team. Cross the identity gate to change fighter.':s.gateway?'Strike Host or Join. Cross the identity gate to change fighter.':'Cross the identity gate to change fighter. Strike a sphere to begin.',30*u,58*u);
     const latest=FT.ReleaseNotes?.entries?.[0];
-    if(s.online){const net=game.net,slots=net.room.slots||[];c.textAlign='right';c.fillStyle='#d4d9e6';c.fillText('ROOM '+(net.room.code||'')+'  ·  '+slots.filter(k=>game.ncIsReady(k)).length+'/'+slots.length+' READY',W-30*u,40*u);c.fillText((net.profile.school?'Suncrest':'Northfield')+'  ·  '+(net.host?'HOST':'GUEST'),W-30*u,58*u);}
+    if(s.online){const net=game.net,slots=net.room.slots||[];c.textAlign='right';c.fillStyle='#d4d9e6';c.fillText((net.mass?'GATHERING · '+slots.length+' CONNECTED':'ROOM '+(net.room.code||''))+'  ·  '+slots.filter(k=>game.ncIsReady(k)).length+'/'+slots.length+' READY',W-30*u,40*u);c.fillText((net.profile.school?'Suncrest':'Northfield')+'  ·  '+(net.host?'HOST':'GUEST')+(s.soloWaiting?' · MATCH LIVE / LOCAL PRACTICE':''),W-30*u,58*u);}
     else if(s.gateway){c.textAlign='right';c.fillStyle='#d4d9e6';c.fillText((game.settings.name||'Player')+' · '+(f?.team?'Suncrest Wildcats':'Northfield Owls'),W-30*u,40*u);c.fillText(s.lan?'LAN · local network':'Online · private room',W-30*u,58*u);}
     else if(latest){if(F.latestFor!==latest){F.latestFor=latest;F.latest=('LATEST  ·  '+latest.title).toUpperCase();F.latestLine=(latest.items?.[0]||'').slice(0,86);}
       c.textAlign='right';c.font=F.tiny;c.letterSpacing=F.tinySp;c.fillStyle='rgba(228,224,246,.42)';c.fillText(F.latest,W-30*u,40*u,W*.45);
       c.letterSpacing='0px';c.font=F.small;c.fillStyle='rgba(200,196,226,.3)';c.fillText(F.latestLine,W-30*u,58*u,W*.45);}
-    if(s.gateway&&f){c.textAlign='center';c.font=F.small;c.fillStyle='#deddea';c.fillText(game.settings.name||'Player',X(f.x),Y(f.y-f.h)-12*S);}
+    if(s.gateway&&f){c.textAlign='center';c.font=F.small;c.fillStyle='#deddea';c.fillText(game.settings.name||'Player',localPr.x,localPr.fy+(f.y-f.h-12)*localPr.scale);}
     if(s.notice&&T<s.noticeUntil){c.textAlign='center';c.font=F.small;c.fillStyle='#e7d8c7';c.fillText(s.notice,W/2,82*u,W*.8);}
-    c.textAlign='center';c.font=F.small;c.fillStyle='rgba(214,210,236,.34)';c.fillText(hints(),W/2,H-28*u,W*.9);
-    c.textAlign='left';c.fillStyle='rgba(200,196,226,.28)';c.fillText(FT.ReleaseNotes?.version||FT.version,30*u,H-28*u);
+    c.textAlign='center';c.font=F.small;c.fillStyle='rgba(214,210,236,.34)';c.fillText(rec?(rec.exitPending?'Returning to menu after recovery…':depth?'Spar & juggle on the outer ring    ·    '+passLabel()+'  step onto the menu ring':hints()+'    '+passLabel()+'  step onto the outer ring'):hints(),W/2,H-28*u,W*.9);
+    c.textAlign='left';c.fillStyle='rgba(200,196,226,.28)';c.fillText(rec?FT.version+" · Recess":FT.ReleaseNotes?.version||FT.version,30*u,H-28*u);
     c.textAlign='right';c.fillText(f?FT.fighters[f.char].name:'',W-30*u,H-28*u);
   }
   // Text styles are rebuilt only when the canvas size changes; the key hint only when bindings change.
@@ -518,6 +656,7 @@
     F.fs=fs;F.u=u;F.label=`500 ${fs}px ${fam}`;F.labelSp=(fs*.2).toFixed(1)+'px';F.detail=`400 ${Math.round(fs*.92)}px ${fam}`;
     F.title=`500 ${Math.round(11*u)}px ${fam}`;F.titleSp=(3.4*u).toFixed(1)+'px';F.small=`400 ${Math.round(11*u)}px ${fam}`;F.tiny=`500 ${Math.round(10*u)}px ${fam}`;F.tinySp=(1.6*u).toFixed(1)+'px';return F;}
   let hintN=0,hintText='';
+  function passLabel(){return FT.Mobile?.settings.enabled?(G().hub.recess.target?'Menu':'Recess'):(FT.Input.keys?.()[0]?.pass||['KeyB']).map(FT.Input.label).join('/');}
   function hints(){if(hintText&&++hintN%90)return hintText;const keys=FT.Input.keys?.()[0]||{},key=k=>(keys[k]||[]).map(FT.Input.label).join('/')||k;
     {hintText=`${key('left')} ${key('right')}  move     ${key('jump')}  jump     ${key('light')} ${key('medium')} ${key('heavy')}  strike a sphere     Esc  options`;}return hintText;}
   function startWave(){const s=G()?.hub;if(!s?.online)return;const t=onlineTargets.find(t=>t.id==='start');ripple(s,t.x,t.z,1.6);s.flood={t,t0:now(),done:false,remote:true};Object.assign(s.shock,{x:t.x,y:t.y,t0:now(),amp:1});}
@@ -528,7 +667,7 @@
   Object.assign(old,{
     enter(o){return legacy()&&!o?.online?methods.enter(o):enter(o);},
     leave(){if(!current())return methods.leave();clearTimeout(G().hub.connectToken?.timer);hide();G().hub=null;G().hubOverlay=false;FT.Audio.urgency(0);},
-    filter(bits,w,f){return current()?bits:methods.filter(bits,w,f);},
+    filter(bits,w,f){return current()?(G().hub.recess?FT.Recess.input(G().hub,bits,f):bits):methods.filter(bits,w,f);},
     afterStep(w){return current()?afterStep(w):methods.afterStep(w);},
     screen(n,o){return current()?screen(n,o):methods.screen(n,o);},
     canWarp(){return current()?false:methods.canWarp();},
@@ -537,7 +676,7 @@
     say(m){if(!current())return methods.say(m);}
   });
   // render.js asks whether the environment shader is drawing a bubble (then the 2D prop pass skips it).
-  const drawsSlime=()=>{const s=current()&&G().hub;return !!(s&&s.glBubble&&!s.lite);};
+  const drawsSlime=(p)=>{const s=current()&&G().hub;return !!(s&&s.glBubble&&!s.lite&&(!s.recess||s.glSlimeIds?.includes(p.id)));};
   const slimeStateOf=p=>{const s=current()&&G().hub;return s?slimeState(s,p.id):null;};
-  FT.NonCannon={drawsSlime,slimeState:slimeStateOf,remoteSlime,ghostSnap,packSlime,cleanSlime,SLIME_HOME,targets,onlineTargets,gatewayTargets,roomTargets,setGateway,selectSchool,rosterNext,wrapX,wrapProps,cycleAtEdge,cleanPose,packPose,startWave,hitTarget,orbAt,pulse:(x,z=0,amp=.5)=>ripple(G()?.hub,x,z,amp),enter,draw,afterStep,active:current,screen,hide,layout:{FOCAL,EYE,pf,fighterRect,cameraFrame}};
+  FT.NonCannon={remoteOrbAnchor,separateOrbViews,span:SPAN,playSpan:PLAY_SPAN,playRight:PLAY_RIGHT,toPlay,toMenu,ringDelta,advanceCamera,sceneProjection,screenFloorPoint,floorPoint,floorPulse,playEvents,stepPlaySlime:stepSlime,drawsSlime,slimeState:slimeStateOf,remoteSlime,ghostSnap,packSlime,cleanSlime,SLIME_HOME,targets,onlineTargets,gatewayTargets,roomTargets,setGateway,selectSchool,rosterNext,wrapX,wrapProps,cycleAtEdge,cleanPose,packPose,startWave,hitTarget,orbAt,pulse:(x,z=0,amp=.5)=>ripple(G()?.hub,x,z,amp),enter,draw,afterStep,active:current,screen,hide,layout:{FOCAL,EYE,pf,fighterRect,cameraFrame}};
 })(globalThis);

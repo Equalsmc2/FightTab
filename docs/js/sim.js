@@ -1414,8 +1414,9 @@
         if(!recall&&p.team>=0&&f.team===p.team&&!this.opt.friendlyFire)continue;
         if(p.hitT[f.id]!==undefined&&this.tick-p.hitT[f.id]<40)continue;
         if(f.room!==(room>=0?room:p.room)&&Math.abs(f.x-p.x)>60)continue;
-        if(f.x+f.w/2<p.x-p.w/2||f.x-f.w/2>p.x+p.w/2||f.y-FT.Fighter.height(f)>p.y||f.y<p.y-p.h)continue;
-        if(!propOverlaps(p,{x0:f.x-f.w/2,x1:f.x+f.w/2,y0:f.y-FT.Fighter.height(f),y1:f.y}))continue;
+        const contactX=f.x+(this.recessSpan?Math.round((p.x-f.x)/this.recessSpan)*this.recessSpan:0);
+        if(contactX+f.w/2<p.x-p.w/2||contactX-f.w/2>p.x+p.w/2||f.y-FT.Fighter.height(f)>p.y||f.y<p.y-p.h)continue;
+        if(!propOverlaps(p,{x0:contactX-f.w/2,x1:contactX+f.w/2,y0:f.y-FT.Fighter.height(f),y1:f.y}))continue;
         const vx=p.vx,vy=p.vy, counter=f.state==="counter"&&f.counterLive;
         FT.Fighter.propHit(this,p,f,speed);hit=true;
         if(!recall||counter||p.carrier)return true;

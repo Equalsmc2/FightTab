@@ -19,12 +19,12 @@ test('share preview is static, public, square PNG and consistent across metadata
   assert.equal(png[25],6); // RGBA, not a baked background
   assert.ok(html.indexOf('property="og:image"')<html.indexOf('</head>'));
 });
-test('room invitation query and network edition preserved; no share redirect or canonical override',()=>{
+test('room invitation query preserved and Vastness network edition selected; no share redirect or canonical override',()=>{
   assert.equal(meta('og:url'),undefined);
   assert.doesNotMatch(html,/<meta[^>]+http-equiv="refresh"|<link[^>]+rel="canonical"/i);
   const util = fs.readFileSync(path.join(docs,'js/util.js'),'utf8');
-  assert.match(util,/FT\.edition = "fighttab-1\.54\.0-noncannon-gateway"/);
-  assert.match(util,/FT\.version = "1\.61\.0"/);
+  assert.match(util,/FT\.edition = "fighttab-1\.64\.0-convergence-1"/);
+  assert.match(util,/FT\.version = "1\.64\.0"/);
   const main = fs.readFileSync(path.join(docs,'js/main.js'),'utf8');
   assert.match(main,/connectGateway\('join',q\.get\('room'\)\)/);
 });
@@ -48,7 +48,7 @@ test('living orb routes expose static metadata and preserve all invite parameter
 });
 test('public room copy uses warm share page; LAN and non-Pages routes stay unchanged',()=>{
   const ui=fs.readFileSync(path.join(docs,'js/ui.js'),'utf8');
-  const code=ui.match(/if \(!net\.lan && location\.origin === "https:\/\/equalsmc2\.github\.io"[^\n]+\n\s*const url = base[^\n]+/)[0];
+  const code=ui.match(/if \(!net\.lan && location\.origin === "https:\/\/equalsmc2\.github\.io"[^\n]+\n\s*const url = net\.mass[^\n]+/)[0];
   for(const [href,lan,expected] of [
     ['https://equalsmc2.github.io/FightTab/',false,'https://equalsmc2.github.io/FightTab/share/room-orb-v3.html?room=ABCD2345EFGH'],
     ['https://equalsmc2.github.io/FightTab/index.html',false,'https://equalsmc2.github.io/FightTab/share/room-orb-v3.html?room=ABCD2345EFGH'],

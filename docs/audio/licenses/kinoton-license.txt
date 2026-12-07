@@ -1,0 +1,70 @@
+Pack downloaded from Freesound
+----------------------------------------
+
+"Foley"
+
+This Pack of sounds contains sounds by the following user:
+ - Kinoton ( https://freesound.org/people/Kinoton/ )
+
+You can find this pack online at: https://freesound.org/people/Kinoton/packs/20685/
+
+
+Licenses in this Pack (see below for individual sound licenses)
+---------------------------------------------------------------
+
+Creative Commons 0: http://creativecommons.org/publicdomain/zero/1.0/
+
+
+Sounds in this Pack
+-------------------
+
+  * 719963__kinoton__foley-grab-leather-soft.wav.wav
+    * url: https://freesound.org/s/719963/
+    * license: Creative Commons 0
+  * 719962__kinoton__foley-grab-leather-hard.wav.wav
+    * url: https://freesound.org/s/719962/
+    * license: Creative Commons 0
+  * 683823__kinoton__wooden-door-old-mansion.wav.wav
+    * url: https://freesound.org/s/683823/
+    * license: Creative Commons 0
+  * 656036__kinoton__plastic-lighter-with-fire-stone.wav.wav
+    * url: https://freesound.org/s/656036/
+    * license: Creative Commons 0
+  * 656033__kinoton__wooden-chair-stand-up.wav.wav
+    * url: https://freesound.org/s/656033/
+    * license: Creative Commons 0
+  * 586841__kinoton__power-kick-body-impact-7x.wav.wav
+    * url: https://freesound.org/s/586841/
+    * license: Creative Commons 0
+  * 546827__kinoton__footsteps-leather-concrete.wav.wav
+    * url: https://freesound.org/s/546827/
+    * license: Creative Commons 0
+  * 546826__kinoton__footsteps-sneaker-linoleum.wav.wav
+    * url: https://freesound.org/s/546826/
+    * license: Creative Commons 0
+  * 535410__kinoton__foley-rolling-glass-bottle.wav.wav
+    * url: https://freesound.org/s/535410/
+    * license: Creative Commons 0
+  * 535389__kinoton__wine-glass-foley.wav.wav
+    * url: https://freesound.org/s/535389/
+    * license: Creative Commons 0
+  * 503277__kinoton__face-punch-body-impact-4x.wav.wav
+    * url: https://freesound.org/s/503277/
+    * license: Creative Commons 0
+  * 419708__kinoton__footsteps-in-deep-snow.wav.wav
+    * url: https://freesound.org/s/419708/
+    * license: Creative Commons 0
+  * 399926__kinoton__carabiner-attach-to-harness.wav.wav
+    * url: https://freesound.org/s/399926/
+    * license: Creative Commons 0
+  * 397847__kinoton__leather-sofa-sit-down-stand-up.wav.wav
+    * url: https://freesound.org/s/397847/
+    * license: Creative Commons 0
+  * 368312__kinoton__drag-heavy-box-over-table-squeaking-noise.wav.wav
+    * url: https://freesound.org/s/368312/
+    * license: Creative Commons 0
+  * 347557__kinoton__rustling-leaves.wav.wav
+    * url: https://freesound.org/s/347557/
+    * license: Creative Commons 0
+
+

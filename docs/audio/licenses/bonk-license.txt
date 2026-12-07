@@ -1,0 +1,85 @@
+Pack downloaded from Freesound
+----------------------------------------
+
+"Fighting Sounds"
+
+This Pack of sounds contains sounds by the following user:
+ - studiobonk ( https://freesound.org/people/studiobonk/ )
+
+You can find this pack online at: https://freesound.org/people/studiobonk/packs/36052/
+
+
+Licenses in this Pack (see below for individual sound licenses)
+---------------------------------------------------------------
+
+Attribution 4.0: https://creativecommons.org/licenses/by/4.0/
+
+
+Sounds in this Pack
+-------------------
+
+  * 648521__studiobonk__fighting-whoosh-5.wav.wav
+    * url: https://freesound.org/s/648521/
+    * license: Attribution 4.0
+  * 648520__studiobonk__fighting-whoosh-1.wav.wav
+    * url: https://freesound.org/s/648520/
+    * license: Attribution 4.0
+  * 648519__studiobonk__fighting-whoosh-2.wav.wav
+    * url: https://freesound.org/s/648519/
+    * license: Attribution 4.0
+  * 648518__studiobonk__fighting-whoosh-3.wav.wav
+    * url: https://freesound.org/s/648518/
+    * license: Attribution 4.0
+  * 648517__studiobonk__fighting-whoosh-4.wav.wav
+    * url: https://freesound.org/s/648517/
+    * license: Attribution 4.0
+  * 648516__studiobonk__falling-on-ground-5.wav.wav
+    * url: https://freesound.org/s/648516/
+    * license: Attribution 4.0
+  * 648515__studiobonk__falling-on-ground-6.wav.wav
+    * url: https://freesound.org/s/648515/
+    * license: Attribution 4.0
+  * 648514__studiobonk__falling-on-ground-1.wav.wav
+    * url: https://freesound.org/s/648514/
+    * license: Attribution 4.0
+  * 648513__studiobonk__falling-on-ground-2.wav.wav
+    * url: https://freesound.org/s/648513/
+    * license: Attribution 4.0
+  * 648512__studiobonk__falling-on-ground-3.wav.wav
+    * url: https://freesound.org/s/648512/
+    * license: Attribution 4.0
+  * 648511__studiobonk__falling-on-ground-4.wav.wav
+    * url: https://freesound.org/s/648511/
+    * license: Attribution 4.0
+  * 648510__studiobonk__fighting-punch-7.wav.wav
+    * url: https://freesound.org/s/648510/
+    * license: Attribution 4.0
+  * 648509__studiobonk__fighting-punch-5.wav.wav
+    * url: https://freesound.org/s/648509/
+    * license: Attribution 4.0
+  * 648508__studiobonk__fighting-punch-6.wav.wav
+    * url: https://freesound.org/s/648508/
+    * license: Attribution 4.0
+  * 648507__studiobonk__fighting-punch-3.wav.wav
+    * url: https://freesound.org/s/648507/
+    * license: Attribution 4.0
+  * 648506__studiobonk__fighting-punch-4.wav.wav
+    * url: https://freesound.org/s/648506/
+    * license: Attribution 4.0
+  * 648505__studiobonk__fighting-punch-1.wav.wav
+    * url: https://freesound.org/s/648505/
+    * license: Attribution 4.0
+  * 648504__studiobonk__fighting-punch-2.wav.wav
+    * url: https://freesound.org/s/648504/
+    * license: Attribution 4.0
+  * 648502__studiobonk__clothing-fall-punch-1.wav.wav
+    * url: https://freesound.org/s/648502/
+    * license: Attribution 4.0
+  * 648501__studiobonk__clothing-fall-punch-2.wav.wav
+    * url: https://freesound.org/s/648501/
+    * license: Attribution 4.0
+  * 648500__studiobonk__clothing-fall-punch-3.wav.wav
+    * url: https://freesound.org/s/648500/
+    * license: Attribution 4.0
+
+

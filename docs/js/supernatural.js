@@ -69,7 +69,7 @@ function collect(world,view,room,anchors,events,settings={},clock=0,frozenViewer
     const wake=history.wake;if(wake){const fade=clamp(1-((world.tick??0)-wake.tick)/9);if(fade>.03&&power>.015)wakes.push({...wake,level:power*fade*.42,spectral:fade*strength*.45,ghost:true,id:f.id});}
   }
   const stop=(world.stops||[]).find(s=>s.room===room&&s.t>0&&s.kind==='full');
-  let time=null;if(stop){const f=world.fighters.find(f=>f.id===stop.owner),age=Math.max(0,(world.tick-stop.start)/60);time={x:f?.x??view.x+view.w/2,y:(f?.y??view.y+view.h/2)-40,age,amount:frozenViewer?1:smooth(age/.23),progress:frozenViewer?1:clamp(age/(FT.ENTRY_TRANSITION_FRAMES?FT.ENTRY_TRANSITION_FRAMES/60:.4)),strength,start:stop.start,world,room};}
+  let time=null;if(stop){const f=world.fighters.find(f=>f.id===stop.owner),age=Math.max(0,(world.tick-stop.start)/60);time={x:f?.x??view.x+view.w/2,y:(f?.y??view.y+view.h/2)-40,age,amount:frozenViewer?1:smooth(age/.23),progress:frozenViewer?1:FT.TemporalCue.entryProgress(age*60),strength,start:stop.start,world,room};}
   effects.sort((a,b)=>b.priority-a.priority);effects.length=Math.min(MAX,effects.length);
   fields.sort((a,b)=>(b.id===projection?.id)-(a.id===projection?.id)||b.level-a.level);fields.length=Math.min(2,fields.length);if(fields.length<2&&wakes.length)fields.push(wakes[0]);
   breaks.sort((a,b)=>b.tier-a.tier||a.age-b.age);breaks.length=Math.min(2,breaks.length);

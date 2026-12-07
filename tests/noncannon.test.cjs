@@ -102,7 +102,7 @@ test('lobby fighter crop follows full-height jumps and protects the entire chara
    assert.ok(top>=0&&bottom<=H,`viewport includes full cel at ${W}x${H} y=${y}`);
    assert.ok(oy<H,`ground remains visible at ${W}x${H} y=${y}`);
   }
-  const ground=cameraFrame(W,H,{y:0});assert.equal(ground.S,Math.min(W/880,H/490));assert.equal(ground.hy,Math.round(H*.585));
+  const ground=cameraFrame(W,H,{y:0});assert.equal(ground.S,Math.min(W/880,H/490));assert.equal(ground.hy,Math.round(H*.525));
  }
 });
 

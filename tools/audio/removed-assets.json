@@ -1,0 +1,623 @@
+[
+ {
+  "file": "docs/audio/airdash-1.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/airdash-2.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/ambush-heavy.mp3",
+  "formerOrigin": "Under Night In-Birth II",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/block-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/block-2.mp3",
+  "formerOrigin": "Under Night In-Birth II",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/can-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/canary-coat.mp3",
+  "formerOrigin": "unknown/not verified",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/canary-slap.mp3",
+  "formerOrigin": "unknown/not verified",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/canary-stomp.mp3",
+  "formerOrigin": "unknown/not verified",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/canary-throw-release.mp3",
+  "formerOrigin": "unknown/not verified",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/charge-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/clash-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/clash-2.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/cloth-1.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/cloth-2.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/counter-1.mp3",
+  "formerOrigin": "Under Night In-Birth II",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/crawl-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/crawl-2.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/crawl-3.mp3",
+  "formerOrigin": "Under Night In-Birth II",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/cushion-burst.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/dash-1.mp3",
+  "formerOrigin": "Under Night In-Birth II",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/deny-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/dodge-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/door-1.mp3",
+  "formerOrigin": "Under Night In-Birth II",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/glass-1.mp3",
+  "formerOrigin": "Under Night In-Birth II",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/grab-1.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/ground-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/ground-2.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/heavyland-1.mp3",
+  "formerOrigin": "Under Night In-Birth II",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/jump-1.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/kick1-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/kick1-2.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/kick2-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/kick3-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/kick3-2.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/kickwhoosh-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/kickwhoosh-2.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/ko-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/land-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/latch-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/led-paper-toss.mp3",
+  "formerOrigin": "unknown/not verified",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/ledhit-1.mp3",
+  "formerOrigin": "Under Night In-Birth II",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/metal-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/metal-2.mp3",
+  "formerOrigin": "Under Night In-Birth II",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/metalcontact-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/mini-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/parry-1-limbus.mp3",
+  "formerOrigin": "Limbus Company (user-supplied, no licence record)",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/parry-1.mp3",
+  "formerOrigin": "Under Night In-Birth II",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/parry-2-limbus.mp3",
+  "formerOrigin": "Limbus Company (user-supplied, no licence record)",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/parry-3-limbus.mp3",
+  "formerOrigin": "Limbus Company (user-supplied, no licence record)",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/parry-win-limbus.mp3",
+  "formerOrigin": "Limbus Company (user-supplied, no licence record)",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/pop-it-snap-v2.mp3",
+  "formerOrigin": "Under Night In-Birth II",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/punch1-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/punch1-2.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/punch2-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/punch2-2.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/punch3-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/punch3-2.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/recover-1.mp3",
+  "formerOrigin": "Under Night In-Birth II",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/resume-1.mp3",
+  "formerOrigin": "Unlicensed time-stop/resume clips (anime/JoJo-sourced)",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/slide-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/stagger-limbus-company.mp3",
+  "formerOrigin": "Limbus Company (user-supplied, no licence record)",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/step-1.mp3",
+  "formerOrigin": "Under Night In-Birth II",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/step-2.mp3",
+  "formerOrigin": "Under Night In-Birth II",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/stop-1.mp3",
+  "formerOrigin": "Unlicensed time-stop/resume clips (anime/JoJo-sourced)",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/swing1-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/swing1-2.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/swing2-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/swing2-2.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/swing3-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/swing3-2.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/throw-1.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/toss-1.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/ui-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/vent-clank.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/vent-cloth.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/vent-drop.mp3",
+  "formerOrigin": "Under Night In-Birth II",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/vent-grab.mp3",
+  "formerOrigin": "Under Night In-Birth II",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/wall-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/wire-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/wood-absorb-accent.mp3",
+  "formerOrigin": "Mixed layers from the above commercial games",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/wood-bounce.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/wood-cadence-high.mp3",
+  "formerOrigin": "Mixed layers from the above commercial games",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/wood-cadence-low.mp3",
+  "formerOrigin": "Mixed layers from the above commercial games",
+  "status": "removed from the runtime, not published",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md"
+ },
+ {
+  "file": "docs/audio/wood-capture-1.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/wood-capture-2.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/wood-counter.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/wood-crash.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/wood-punch.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/wood-release-1.mp3",
+  "formerOrigin": "Melty Blood Type Lumina",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/wood-release-2.mp3",
+  "formerOrigin": "BlazBlue Centralfiction",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/audio/wood-steer-accent.mp3",
+  "formerOrigin": "Mixed layers from the above commercial games",
+  "status": "original file removed; the same file name now holds a newly built licensed sound (see manifest)",
+  "replacement": "see docs/audio/audio-manifest.json and AUDIO_CHOREOGRAPHY.md",
+  "sameNameReplacement": true
+ },
+ {
+  "file": "docs/music/harrison-instrumental.mp3",
+  "formerOrigin": "Previous Harrison speed track(s) without a public redistribution licence",
+  "status": "removed",
+  "replacement": "docs/music/heavy-battle-1.mp3 (MintoDog, CC0)"
+ },
+ {
+  "file": "docs/music/harrison-yomotion.mp3",
+  "formerOrigin": "Previous Harrison speed track(s) without a public redistribution licence",
+  "status": "removed",
+  "replacement": "docs/music/heavy-battle-1.mp3 (MintoDog, CC0)"
+ }
+]

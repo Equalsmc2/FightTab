@@ -160,13 +160,28 @@
   function harrisonTension(ctx, f, w, local) {
     const bank = FT.Woodrow ? FT.Woodrow.bank(f) : 0, v = Math.hypot(f.vx, f.vy), tick = w.tick;
     const ro = FT.Woodrow.readout(f), cx = f.x, cy = f.y - 36;
-    if (v > 3.5 && !f.frozen) {   // velocity stretches the space behind him
-      const dx = f.vx / v, dy = f.vy / v, L = clamp(v * 2.6, 6, 40), n = 5;
-      ctx.save(); ctx.lineCap = 'round';
-      for (let i = -2; i <= 2; i++) {
-        const ox = -dy * i * 5, oy = dx * i * 5, len = L * (1 - Math.abs(i) * .22);
-        ctx.strokeStyle = `rgba(190,235,225,${clamp(.34 - Math.abs(i) * .08, .06, .4)})`; ctx.lineWidth = 1.1 - Math.abs(i) * .22;
-        ctx.beginPath(); ctx.moveTo(cx + ox - dx * 14, cy + oy - dy * 14); ctx.lineTo(cx + ox - dx * (14 + len), cy + oy - dy * (14 + len)); ctx.stroke();
+    const m = remember('ht' + f.id, () => ({wake: 0, t: -1}));
+    if (m.t !== tick) {
+      const target = !f.frozen ? clamp(Math.max((v - 7.2) / 11.5, (f.woodFlow || 0) / 30, f.woodChain ? .22 : 0), 0, 1) : 0;
+      m.wake += (target - m.wake) * (reduced() ? 1 : target > m.wake ? .28 : .14);
+      m.t = tick;
+    }
+    if (m.wake > .03 && v > .1 && !f.frozen) {   // space strains and sheds pressure only when speed is meaningful
+      const dx = f.vx / v, dy = f.vy / v, px = -dy, py = dx, a = Math.atan2(dy, dx), wake = m.wake;
+      const L = 12 + wake * 34 + Math.min(12, (f.woodFlow || 0) * .35), tail = 8 + wake * 8;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(a); ctx.lineCap = 'round';
+      for (const lane of [-1, 0, 1]) {
+        const off = lane * (5.5 + wake * 3), bend = lane * (4.8 + wake * 6.5), alpha = lane === 0 ? .30 + wake * .22 : .18 + wake * .18;
+        ctx.strokeStyle = `rgba(185,235,224,${alpha})`; ctx.lineWidth = lane === 0 ? 1.7 : 1.15;
+        ctx.beginPath(); ctx.moveTo(-6, off); ctx.quadraticCurveTo(-L * .34, off + bend * .35, -L, off + bend); ctx.stroke();
+      }
+      if (!reduced()) {
+        const dots = fieldDots(L * 6, tick, 0, false, 5);
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i], u = i / Math.max(1, dots.length - 1), off = (Math.sin(tick * .12 + i * .8) * (1 - u) * 2.2);
+          ctx.fillStyle = `rgba(238,248,243,${(.22 + wake * .22) * (1 - u * .55)})`;
+          ctx.beginPath(); ctx.arc(-tail - d.d * .62, off, Math.max(.75, d.r * .55), 0, 7); ctx.fill();
+        }
       }
       ctx.restore();
     }
@@ -175,6 +190,11 @@
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(a); ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(160,235,215,${.35 + kk * .5})`; ctx.lineWidth = 1.4;
       for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(0, 0, r + sh, s * .35, s * 1.05 + (s > 0 ? 0 : 0)); ctx.stroke(); }
       for (let i = 0; i < 3; i++) { const x = r + 5 + i * 4 * (1 + kk); ctx.globalAlpha = .75 - i * .2; ctx.beginPath(); ctx.moveTo(x, -3 + i); ctx.lineTo(x + 4, 0); ctx.lineTo(x, 3 - i); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+      if (!reduced()) {
+        ctx.strokeStyle = `rgba(245,255,250,${.18 + kk * .22})`; ctx.lineWidth = 1;
+        for (const y of [-6, 0, 6]) { ctx.beginPath(); ctx.moveTo(r - 7, y); ctx.lineTo(r - 1, y * .55); ctx.stroke(); }
+      }
       ctx.restore();
     }
     if (local && v > 8 && f.woodChain) {   // precise speed only when it matters
@@ -218,10 +238,10 @@
   function fighter(ctx, f, opt, world) {
     const w = world || FT.Game?.world; if (!w || f.state === 'ko') return;
     const local = !!(opt && opt.localIds && opt.localIds.includes(f.id));
-    drawHealth(ctx, f, w, local);
+    if (!opt?.abilityOnly) drawHealth(ctx, f, w, local);
     if (f.char === 'canary') canaryDial(ctx, f, w, local);
     else if (f.char === 'dummy' && FT.Woodrow) harrisonTension(ctx, f, w, local);
-    if (local) drawPrompt(ctx, f, w);
+    if (local && !opt?.abilityOnly) drawPrompt(ctx, f, w);
   }
 
   // ---------- compact personal readout (replaces the large card in embodied mode) ----------
@@ -328,9 +348,9 @@
 
   // ---------- sound as information (SND01 cues; pitch carries meaning; never the only channel) ----------
   function cue(action, scale, rate) { try { FT.Audio?.interfaceSound?.(action, scale, rate); } catch (_) {} }
-  let lastEvents = -1;
+  const lastEvents = new WeakMap();
   function events(w, me) {
-    if (!active() || !w || w.tick === lastEvents) return; lastEvents = w.tick;
+    if (!active() || !w || w.tick === lastEvents.get(w)) return; lastEvents.set(w,w.tick);
     for (const e of w.events || []) {
       const mine = me && e.id === me.id;
       if (e.t === 'woodexchange' && e.mode?.startsWith('release') && e.x !== undefined) { pushFx({kind: 'release', x: e.x, y: e.y - 30, a: e.angle ?? 0, t: w.tick, life: 16, room: e.room}); if (mine) cue('select', .8, 1.3); }

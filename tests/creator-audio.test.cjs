@@ -40,7 +40,7 @@ test('just-heard log names the sample or, for synthesized events, the event; syn
 test('SND01 cues use distinct shipped samples, fixed pitch and respect player audio settings',()=>{
   const routes={tap:'tap_',button:'button',select:'select',swipe:'swipe_',type:'type_',on:'toggle_on',off:'toggle_off',enter:'transition_up',back:'transition_down',disabled:'disabled',caution:'caution',success:'celebration',notice:'notification'};
   for(const [cue,stem] of Object.entries(routes)){
-    const before=A.heard.length;assert.equal(A.interfaceSound(cue),true,cue);const h=A.heard.at(-1);assert.ok(h.file.startsWith('snd01-'+stem),cue+': '+h.file);assert.equal(h.synth,false);assert.equal(lastSource().playbackRate.value,1);assert.ok(A.heard.length>=before);lastSource().onended?.();
+    const before=A.heard.length;assert.equal(A.interfaceSound(cue),true,cue);const h=A.heard.at(-1);assert.ok(h.file.startsWith('snd01-'+stem),cue+': '+h.file);assert.equal(h.synth,false);assert.equal(lastSource().playbackRate.value,1);assert.ok(gains().at(-1).gain.value>=(cue==='type'?.16:.38),cue+' audible level');assert.ok(A.heard.length>=before);lastSource().onended?.();
   }
   const before=A.heard.at(-1).seq, old={mute:A.S.mute,sfx:A.S.sfx,samples:A.S.samples};
   try{A.set('mute',true);assert.equal(A.interfaceSound('button'),false);A.set('mute',false);A.set('sfx',0);assert.equal(A.interfaceSound('button'),false);A.set('sfx',old.sfx);A.set('samples',false);assert.equal(A.interfaceSound('button'),false);assert.equal(A.heard.at(-1).seq,before);}finally{for(const [k,v] of Object.entries(old))A.set(k,v);}

@@ -11,6 +11,7 @@ const root=fileURLToPath(new URL("../docs/",import.meta.url));
 const lan=process.argv.includes("--lan"), safe=process.argv.includes("--safe"), creator=process.argv.includes("--creator")&&!lan;
 const host=lan?"0.0.0.0":"127.0.0.1";
 const rooms=new Map(), life=600000;
+let gathering=null;
 function addresses() {
   try{return Object.values(os.networkInterfaces()).flat().filter(a=>a?.family==="IPv4"&&!a.internal);}
   catch{return [];}
@@ -110,24 +111,37 @@ async function handle(req,res) {
     const ip=ips.find(a=>/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a.address))||ips[0];
     json(res,200,{lan,inviteBase:lan&&ip?"http://"+ip.address+":"+server.address().port+"/?lan=1":""});return;
   }
+  if(url.pathname==="/_fighttab/gathering"){
+    if(!lan)reject(404,"Run the LAN launcher.");
+    const origin=req.headers.origin;if(origin&&new URL(origin).host!==req.headers.host)reject(403,"Use the LAN game page.");
+    const key=req.headers["x-fighttab-session"];if(typeof key!=="string"||!/^[A-HJ-NP-Z2-9]{32}$/.test(key))reject(400,"Invalid session.");
+    if(gathering&&(gathering.expires<=Date.now()||!rooms.has(gathering.code)))gathering=null;
+    if(req.method==="GET"){json(res,200,gathering?{code:gathering.code,count:gathering.count}:{});return;}
+    const d=await body(req),r=rooms.get(d.code);
+    if(req.method==="POST"&&r?.host===key&&r.mass){if(gathering){json(res,200,{ok:false});return;}gathering={code:d.code,host:key,count:1,expires:Date.now()+90000};json(res,200,{ok:true});return;}
+    if(gathering?.host!==key||gathering.code!==d.code||!r?.mass)reject(403,"Not the Mass Lobby host.");
+    if(req.method==="PATCH"&&Number.isSafeInteger(d.count)&&d.count>=1){gathering.count=d.count;gathering.expires=Date.now()+90000;r.expires=Date.now()+life;json(res,200,{});return;}
+    if(req.method==="DELETE"){gathering=null;json(res,200,{});return;}reject(400,"Invalid Gathering update.");
+  }
   if(url.pathname.startsWith("/_fighttab/rooms/")){
     if(!lan)reject(404,"Run PLAY_FIGHTTAB.bat --lan to host a LAN room.");
     const origin=req.headers.origin;
     if(origin && new URL(origin).host!==req.headers.host)reject(403,"Use the LAN game page.");
-    const m=/^\/_fighttab\/rooms\/([A-HJ-NP-Z2-9]{12})(?:\/(seats)(?:\/([1-7]))?)?$/.exec(url.pathname);
+    const m=/^\/_fighttab\/rooms\/([A-HJ-NP-Z2-9]{12})(?:\/(seats)(?:\/([1-9][0-9]{0,8}))?)?$/.exec(url.pathname);
     const key=req.headers["x-fighttab-session"];if(!m||typeof key!=="string"||!/^[A-HJ-NP-Z2-9]{32}$/.test(key))reject(400,"Invalid room or session.");
     const [,code,seats,num]=m, n=Number(num), method=req.method, r=rooms.get(code);
     if(!seats&&method==="POST"){
       if(r&&r.expires>Date.now())reject(409,"Room exists. Try again.");
       if(rooms.size>=256)reject(429,"The LAN server is full.");
-      rooms.set(code,{host:key,open:true,down:"",expires:Date.now()+life,seats:new Map()});json(res,201,{});return;
+      const d=await body(req);if(rooms.has(code)&&rooms.get(code).expires>Date.now())reject(409,"Room exists. Try again.");
+      rooms.set(code,{host:key,open:true,down:"",expires:Date.now()+life,seats:new Map(),mass:d.mass===true,nextSeat:1});json(res,201,{});return;
     }
     if(!r || r.expires<=Date.now())reject(404,"This room is closed or has expired.");
     const owner=r.host===key;
     if(!seats) {
       if(method==="GET" && (r.open||owner||[...r.seats.values()].some(s=>s.owner===key))){json(res,200,{open:r.open,down:r.down});return;}
       if(owner && method==="PATCH"){
-        const d=await body(req);
+        const d=await body(req,70000);
         if(d.open===false)r.open=false;
         else if(typeof d.down==="string"&&d.down.length<=32000)r.down=d.down;
         else reject(400,"Invalid host update.");
@@ -137,7 +151,7 @@ async function handle(req,res) {
       if(owner && method==="DELETE"){rooms.delete(code);json(res,200,{});return;}
       reject(403,"This room is closed.");
     }
-    const publicSeat=s=>({slot:s.slot,nonce:s.nonce,offer:s.offer,answer:s.answer,mode:s.mode,up:s.up});
+    const publicSeat=s=>({slot:s.slot,nonce:s.nonce,offer:s.offer,answer:s.answer,mode:s.mode,up:s.up,...(r.mass?{priv:s.priv}: {})});
     if(!num && method==="GET" && owner){json(res,200,[...r.seats.values()].map(publicSeat));return;}
     if(!num && method==="POST" && r.open){
       const d=await body(req);
@@ -145,13 +159,15 @@ async function handle(req,res) {
       if(typeof d.offer!=="string"||d.offer.length>20000||!["direct","relay"].includes(d.mode)||
         (d.mode==="direct"&&!/^v=0/.test(d.offer))||!/^[A-HJ-NP-Z2-9]{20}$/.test(d.nonce))reject(400,"Invalid offer.");
       if([...r.seats.values()].some(s=>s.owner===key)||owner)reject(409,"Already in this room.");
-      const slot=[1,2,3,4,5,6,7].find(i=>!r.seats.has(i));if(!slot)reject(409,"This eight-player room is full.");
-      r.seats.set(slot,{owner:key,slot,offer:d.offer,nonce:d.nonce,answer:"",mode:d.mode,up:""});json(res,201,{slot});return;
+      const slot=r.mass?r.nextSeat++:[1,2,3,4,5,6,7].find(i=>!r.seats.has(i));if(!slot)reject(409,"This eight-player room is full.");
+      r.seats.set(slot,{owner:key,slot,offer:d.offer,nonce:d.nonce,answer:"",mode:d.mode,up:"",priv:""});json(res,201,{slot});return;
     }
+    if(!r.mass&&n>7)reject(403,"Seat unavailable.");
     const s=r.seats.get(n);if(!s||(!owner&&s.owner!==key))reject(403,"Seat unavailable.");
     if(method==="GET"){json(res,200,publicSeat(s));return;}
-    const d=await body(req);
+    const d=await body(req,70000);
     if(r.seats.get(n)!==s)reject(409,"Seat has changed.");
+    if(owner&&r.mass&&method==="PATCH"&&typeof d.priv==="string"&&d.priv.length<=32000){s.priv=d.priv;json(res,200,{});return;}
     if(!owner&&method==="PATCH"&&typeof d.up==="string"&&d.up.length<=8000){s.up=d.up;json(res,200,{});return;}
     if(!owner&&method==="PATCH"&&d.mode==="relay"&&r.open){s.mode="relay";json(res,200,{});return;}
     if(s.nonce!==d.nonce)reject(409,"Seat has changed.");

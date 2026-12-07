@@ -258,3 +258,16 @@ test('empty E never copies, holding Q previews without opening the recall wheel'
  const {w,f}=scene();grip(w,B.ability);grip(w,0);assert.equal(w.stickyPairs.length,0);assert.equal(w.props.length,1);
  for(let i=0;i<J.hold+3;i++)grip(w,B.taunt);assert.equal(f.stickyMode,1);assert.ok(f.stickyPreview);assert.equal(w.stickyPairs.length,0);grip(w,0);assert.equal(w.stickyPairs.length,1);
 });
+
+test('embodied note fan reaches directional positions even when hold counter saturates, and reopens after release',()=>{
+ const prior=FT.Embodied;FT.Embodied={active:()=>true,reduced:()=>false};
+ try{
+ const f={char:'janny',stickyHeld:J.hold,stickyDisplay:1|32,stickyMode:2};
+ const w={stickyReplica:true,tick:100};let x=0,y=0,labels=[],stack=[];
+ const ctx=new Proxy({save(){stack.push([x,y]);},restore(){[x,y]=stack.pop();},translate(a,b){x+=a;y+=b},fillText(t,a,b){labels.push([t,a+x,b+y])}},{get(o,k){return o[k]??(()=>{})}});
+ const top=()=>{labels=[];J.wheel(ctx,w,f,100,100);return labels.find(l=>l[0]==='W')?.[2];};
+ const first=top();w.tick=112;const last=top();assert.ok(first>last+20);assert.equal(last,49);assert.equal(f.stickyHeld,J.hold);
+ f.stickyHeld=0;w.tick++;assert.equal(top(),undefined);f.stickyHeld=J.hold;w.tick++;assert.equal(top(),first);
+ assert.equal(stack.length,0);
+ }finally{FT.Embodied=prior;}
+});

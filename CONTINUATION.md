@@ -1,3 +1,40 @@
+# 1.64.0 — Convergence
+
+Merged Embodied Materiality and Vastness. See CONVERGENCE_MERGE.md.
+
+# 1.61.0-recess.1 — Non-Cannon Recess
+
+The standalone Recess branch continues 1.61.0 Embodied Information. Press the lobby Pass binding (B by default) or tap Recess/Menu while idle to step between the menu and shared sparring floor. Janny can duplicate and recall the physical juggling ball and other playground objects. Start with RECESS_DEVELOPMENT.md for controls, artistic comparisons and the two-client regression results. RECESS_MERGE.md records the common baseline, network contract and Sonic Identity integration points. RECESS_MANIFEST.txt lists the complete delta. The current package passed 577 Node tests. Physical-device and cloud checks remain open.
+
+
+
+## 1.62.7 — Clear Pressure
+
+Harrison-only dash/release one-shot cleanup, stronger recorded barrier booms and brief ducking of both music tracks. No gameplay or art changes. 594/594 tests passed; 306 approved audio assets. See CLEAR_PRESSURE.md and CLEAR_PRESSURE_CHANGED_FILES.json. Recess merge pending.
+
+## 1.62.6 — Recorded Pressure
+
+Harrison pressure cues rebuilt exclusively from the ten supplied Freesound recordings. Existing launch thresholds, combat, movement, music, Canary and visual systems retained. Recess merge pending. See RECORDED_PRESSURE.md and RECORDED_PRESSURE_CHANGED_FILES.json. Rebuild final Harrison cues with tools/audio/harrison_recordings.py, not the retired synthesis builder.
+
+## 1.62.5 — Pressure Front
+
+Harrison-only audio overhaul. Actual launch events (`woodsonic`, `woodquickrelease`) are presentation-only additions in fighter.js. Existing thresholds, timings, physics, assets, music, rendering and Firebase preserved. See PRESSURE_FRONT.md and PRESSURE_FRONT_CHANGED_FILES.json. Recess merge pending.
+
+## 1.62.4 — Kinetic Foley
+
+Replaces all 132 remaining Shonen-derived runtime sounds plus 30 surface/footwork replacements (162 total rebuilt banks). Six new licensed source packs, per-file provenance, credit and publishing validation; old procedural score retired. Three licensed music tracks and CJspellsfish time-stop cues unchanged. See KINETIC_FOLEY.md. The previous builders are retired; use tools/audio/kinetic_foley.py for new banks. Recess merge pending.
+
+## 1.62.3 — Pause / Resume
+
+Canary now uses CJspellsfish’s CC0 recording. See PAUSE_RESUME.md for cue edits, sync design, credits and limitations. Recess merge pending; this is still the Sonic Identity branch.
+
+## 1.62.2 — Grounded Motion
+
+Refines movement sound and Canary time-stop/resume on the separate Sonic Identity branch. Read GROUNDED_MOTION.md; 584 tests passed, 300 audio/music files validated. Recess merge pending.
+
+## 1.62.0 — Sonic Identity
+Licensed combat audio library, manifest-driven uploader, Boogie Party/Heavy Battle 1 music, per-character and per-material sound routing. Read SONIC_IDENTITY.md first; AUDIO_CHOREOGRAPHY.md lists every move. Rebuild with tools/audio/build_runtime_audio.py (sources in audio-sources/, not uploaded). Nothing was auditioned by a human.
+
 # 1.61.0 — Embodied Information
 
 - Based on 1.60.0. New `docs/js/embodied.js` (`FT.Embodied`) plus small hooks: renderer label pass, HUD gating (`hudMode`: embodied/hybrid/classic), tracker drawing in `item-markers.js`, `FT.Fighter.interactCandidate`, Janny patterns/fan/thread, Settings (HUD mode, HUD scale, reduce motion). World-attached health, object-attached prompts that agree with the real interact logic, Canary clockwork dial, Janny paper fan, Harrison tension/glass, directional-force trackers, cloth CTF bar, SND01 cues with pitch, reduced motion. No gameplay, balance, input, timing or networking change; Firebase untouched.
@@ -1351,3 +1388,6 @@ Base: 1.19.87 Shoulder Carry. No combat or physics values changed.
 
 ## 1.59.0 — Non-Cannon Liquid
 Use this checkpoint after 1.58.0 Touch Rebuilt. See NON_CANNON_LIQUID.md for procedural share blobs, independent balanced rows, tests and verification limits.
+
+## 1.62.8 — Spatial Stagger
+Use 1.62.8 as the audio branch checkpoint. See SPATIAL_STAGGER.md. User identified voice in all three sonic releases and crash; retired shared aircraft source and rebuilt five cues from Kenney CC0 impacts. No gameplay or visual changes. Recess merge still pending.

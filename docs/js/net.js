@@ -38,10 +38,12 @@
     })().catch(e=>{firebasePromise=undefined;throw e;});
     return firebasePromise;
   }
-  async function cloudDirectory() {
+  async function cloudDirectory(mass=false) {
     const {F,db,uid,user}=await firebase();
-    const room=c=>F.doc(db,"fighttab_rooms_v2",c);
-    const seat=(c,n)=>F.doc(db,"fighttab_rooms_v2",c,"seats",String(n));
+    const collection=mass?"fighttab_gathering_rooms_v1":"fighttab_rooms_v2";
+    const room=c=>F.doc(db,collection,c);
+    const seat=(c,n)=>F.doc(db,collection,c,"seats",String(n));
+    const gathering=F.doc(db,"fighttab_gathering_v1","current");
     // createDocument is atomic even when an older project has more permissive rules.
     async function createOnly(collection,id,fields) {
       const url="https://firestore.googleapis.com/v1/projects/"+global.FightTabConfig.projectId+
@@ -54,19 +56,25 @@
     }
     const txt=stringValue=>({stringValue});
     return {
-      async create(c) { await createOnly("fighttab_rooms_v2",c,{host:txt(uid),version:{integerValue:String(signalVersion)},open:{booleanValue:true},down:txt(""),expires:{timestampValue:new Date(until()).toISOString()}}); },
+      async create(c) { await createOnly(collection,c,{host:txt(uid),version:{integerValue:String(signalVersion)},open:{booleanValue:true},down:txt(""),expires:{timestampValue:new Date(until()).toISOString()}}); },
       async check(c) {
         const doc=await F.getDocFromServer(room(c));
         if(!doc.exists() || !doc.data().open || doc.data().expires.toMillis()<=Date.now()) throw Error("This room is closed or has expired.");
         if(doc.data().version!==signalVersion) throw Error("Both players need the same FightTab version.");
       },
       async claim(c,data) {
-        for(let n=1;n<=7;n++) {
-          try { await createOnly("fighttab_rooms_v2/"+c+"/seats",String(n),{nonce:txt(data.nonce),offer:txt(data.offer),mode:txt(data.mode),up:txt(""),uid:txt(uid),answer:txt("")}); return n; }
+        for(let i=1;i<=(mass?12:7);i++) {
+          const n=mass?1+(crypto.getRandomValues(new Uint32Array(1))[0]%999999999):i;
+          try { await createOnly(collection+"/"+c+"/seats",String(n),{nonce:txt(data.nonce),offer:txt(data.offer),mode:txt(data.mode),up:txt(""),uid:txt(uid),answer:txt(""),...(mass?{priv:txt("")}:{})}); return n; }
           catch(e) { if(e.code!=="permission-denied"&&e.code!=="already-exists") throw e; }
         }
         throw Error("No open seat. The room may be full, closed, or missing the FightTab rules.");
       },
+      async discover(){const d=await F.getDocFromServer(gathering);const v=d.data();return v&&v.expires.toMillis()>Date.now()?{code:v.code,count:v.count}:null;},
+      async publish(c){return F.runTransaction(db,async tx=>{const d=await tx.get(gathering),v=d.data();if(v&&v.expires.toMillis()>Date.now())return false;tx.set(gathering,{host:uid,code:c,count:1,expires:F.Timestamp.fromMillis(Date.now()+90000)});return true;});},
+      async renew(c,count){await F.runTransaction(db,async tx=>{const d=await tx.get(gathering),v=d.data();if(!v||v.code!==c||v.host!==uid)throw Error("The Mass Lobby host lease ended.");tx.update(gathering,{count,expires:F.Timestamp.fromMillis(Date.now()+90000)});tx.update(room(c),{expires:F.Timestamp.fromMillis(until())});});},
+      async unpublish(c){await F.runTransaction(db,async tx=>{const d=await tx.get(gathering);if(d.data()?.code===c&&d.data()?.host===uid)tx.delete(gathering);});},
+      privateDown:(c,n,priv)=>F.updateDoc(seat(c,n),{priv}),
       watchSeats(c,fn,fail) {
         return F.onSnapshot(F.collection(room(c),"seats"),snap=>{
           fn(snap.docs.map(d=>({...d.data(),slot:Number(d.id)})));
@@ -92,14 +100,14 @@
       async destroy(c) {
         await F.updateDoc(room(c),{open:false});
         const docs=await F.getDocsFromServer(F.collection(room(c),"seats"));
-        const batch=F.writeBatch(db); docs.forEach(d=>batch.delete(d.ref)); batch.delete(room(c)); await batch.commit();
+        for(let i=0;i<docs.docs.length;i+=400){const batch=F.writeBatch(db);docs.docs.slice(i,i+400).forEach(d=>batch.delete(d.ref));await batch.commit();}await F.deleteDoc(room(c));
       }
     };
   }
-  function lanDirectory() {
+  function lanDirectory(mass=false) {
     const key=randomCode(32);
     async function api(c,path="",method="GET",data) {
-      const response=await fetch("/_fighttab/rooms/"+c+path,{method,cache:"no-store",
+      const response=await fetch((c==="gathering"?"/_fighttab/gathering":"/_fighttab/rooms/"+c)+path,{method,cache:"no-store",
         headers:{"Content-Type":"application/json","X-FightTab-Session":key},
         body:data===undefined?undefined:JSON.stringify(data),signal:AbortSignal.timeout(10000)});
       const result=await response.json();
@@ -111,7 +119,12 @@
         catch(e){if(live)fail(e);return;} await later(55);}})(); return ()=>{live=false;};
     }
     return {
-      create:c=>api(c,"","POST"), check:c=>api(c),
+      create:c=>api(c,"","POST",mass?{mass:true}:undefined), check:c=>api(c),
+      discover:async()=>{const v=await api("gathering");return v.code?v:null;},
+      publish:async c=>(await api("gathering","","POST",{code:c})).ok,
+      renew:(c,count)=>api("gathering","","PATCH",{code:c,count}),
+      unpublish:c=>api("gathering","","DELETE",{code:c}),
+      privateDown:(c,n,priv)=>api(c,"/seats/"+n,"PATCH",{priv}),
       claim:async(c,data)=>(await api(c,"/seats","POST",data)).slot,
       watchSeats:(c,fn,fail)=>watch(()=>api(c,"/seats"),fn,fail),
       watchSeat:(c,n,fn,fail)=>watch(()=>api(c,"/seats/"+n),fn,fail),
@@ -149,14 +162,15 @@
     return pc.localDescription.sdp;
   }
   class Room {
-    constructor(lan,callbacks,profile={}) {
+    constructor(lan,callbacks,profile={},mass=false) {
+      this.mass=mass;
       this.fighter=profile; this.fighters={};
       this.lan=lan; this.cb=callbacks; this.slots=[0]; this.local=-1; this.code=""; this.peers=new Map();
       this.closed=false; this.locked=false; this.ownsRoom=false; this.watches=[]; this.timers=new Set();
       this.relaying=false;this.outbox=null;this.beat=null;
     }
     async init() {
-      [this.dir,this.servers]=await Promise.all([this.lan?lanDirectory():cloudDirectory(),ice(this.lan).catch(()=>[])]);
+      [this.dir,this.servers]=await Promise.all([this.lan?lanDirectory(this.mass):cloudDirectory(this.mass),ice(this.lan).catch(()=>[])]);
       if(this.closed) throw Error("Room closed.");
     }
     timer(fn,ms) {const id=setTimeout(()=>{this.timers.delete(id);if(!this.closed)fn();},ms);this.timers.add(id);return id;}
@@ -165,10 +179,13 @@
     async host() {
       this.local=0; this.fighters[0]=this.fighter; await this.init(); this.code=randomCode();
       await this.dir.create(this.code); this.ownsRoom=true;
+      if(this.closed){await this.dir.destroy(this.code).catch(()=>{});this.ownsRoom=false;return;}
+      if(this.mass){if(!await this.dir.publish(this.code)){await this.dir.destroy(this.code).catch(()=>{});this.ownsRoom=false;throw Object.assign(Error("Another player opened Gathering first."),{gatheringRace:true});}this.published=true;if(this.closed){await this.dir.unpublish(this.code).catch(()=>{});await this.dir.destroy(this.code).catch(()=>{});this.ownsRoom=false;return;}this.lease=setInterval(()=>this.refreshMass(),25000);}
       if(this.closed) {await this.dir.destroy(this.code).catch(()=>{});return;}
       this.watches.push(this.dir.watchSeats(this.code,rows=>this.syncSeats(rows),e=>this.fail(e)));
-      this.untilOpen();this.cb.lobby(this.slots);
+      if(!this.mass)this.untilOpen();this.cb.lobby(this.slots);
     }
+    async refreshMass(){if(!this.mass||!this.ownsRoom||this.closed||this.renewing)return;this.renewing=true;try{await this.dir.renew(this.code,this.slots.length);}catch(e){if(!this.closed)this.fail(e);}finally{this.renewing=false;}}
     async join(code) {
       this.code=normalize(code);if(!valid(this.code))throw Error("Enter the twelve characters from the room invitation.");
       await this.init(); await this.dir.check(this.code); if(this.closed)return;
@@ -197,7 +214,7 @@
       try{await this.dir.switchRelay(this.code,this.local);if(!this.closed)this.guestRelay();}
       catch(e){this.fail(e);}
     }
-    dropTransport(n){const p=this.peers.get(n);if(p){this.peers.delete(n);clearTimeout(p.bye);p.pc?.close();}}
+    dropTransport(n){const p=this.peers.get(n);if(p){this.peers.delete(n);clearTimeout(p.bye);p.privateOut?.close();p.pc?.close();}}
     guestRelay(){
       this.relaying=true;this.cb.status(this.lan?"Joining the LAN host…":"Joining through Enter’s relay…");
       const reader=new FTRelay.Reader();this.lastHost=Date.now();
@@ -211,6 +228,7 @@
           this.cb.message(0,m);
         }))this.lastHost=Date.now();
       },disconnected));
+      if(this.mass){const priv=new FTRelay.Reader();this.watches.push(this.dir.watchSeat(this.code,this.local,row=>{if(!row||row.nonce!==this.nonce){disconnected();return;}priv.take(row.priv,m=>this.cb.message(0,m));},disconnected));}
       this.beat=setInterval(()=>{
         if(Date.now()-this.lastHost>45000){this.fail(Error("The host stopped responding."));return;}
         if(Date.now()-this.outbox.last>3500)this.outbox.push({t:"pulse"});
@@ -235,7 +253,7 @@
         if(!rows.some(r=>r.slot===n&&r.nonce===p.nonce))this.remove(n,p,false);
       }
       for(const r of rows) {
-        if(!Number.isInteger(r.slot)||r.slot<1||r.slot>7)continue;
+        if(!Number.isSafeInteger(r.slot)||r.slot<1||(!this.mass&&r.slot>7)||r.slot>999999999)continue;
         let existing=this.peers.get(r.slot);
         if(r.mode==="relay"){
           if(!existing?.relay){if(this.locked)continue;existing=this.hostRelay(r);}
@@ -287,7 +305,7 @@
     }
     remove(n,p,release) {
       if(this.peers.get(n)!==p)return;
-      this.peers.delete(n);clearTimeout(p.bye);p.pc?.close();
+      this.peers.delete(n);clearTimeout(p.bye);p.privateOut?.close();p.pc?.close();p.privateOut?.close();
       if(this.closed)return;
       if(this.local===0) {
         if(release&&(p.live||p.relay)&&(!this.locked||p.relay))this.dir.release(this.code,n,p.nonce).catch(()=>{});
@@ -301,9 +319,12 @@
       this.slots=m.slots;this.fighters=m.fighters||{};this.cb.lobby(this.slots);
     }
     roster() {
-      this.slots=[0,...[...this.peers].filter(([,p])=>p.live).map(([n])=>n).sort()];
+      this.slots=[0,...[...this.peers].filter(([,p])=>p.live).map(([n])=>n).sort((a,b)=>a-b)];
       this.broadcast({t:"roster",edition:FT.edition,slots:this.slots,fighters:{...this.fighters}});this.cb.lobby(this.slots);
     }
+    sendPrivate(n,m){const p=this.peers.get(n);if(!p?.live)return false;if(!p.relay){this.send(n,m);return true;}if(!this.mass)return false;
+      p.privateOut ||= new FTRelay.Writer(data=>this.dir.privateDown(this.code,n,data),this.lan?40:240,()=>{});p.privateOut.push(m);return true;}
+    kick(n){const p=this.peers.get(n);if(this.local!==0||!p)return false;this.remove(n,p,true);return true;}
     send(n,m,frames=false) {
       if(this.local>0&&this.relaying){this.outbox?.push(m);return;}
       const peer=this.peers.get(n),ch=frames?peer?.sim:peer?.ctl;
@@ -326,12 +347,12 @@
       }
     }
     close() {
-      if(this.closed)return;this.closed=true;this.stopWatch();this.outbox?.close();clearInterval(this.beat);
+      if(this.closed)return;this.closed=true;clearInterval(this.lease);if(this.published)this.dir.unpublish(this.code).catch(()=>{});this.stopWatch();this.outbox?.close();clearInterval(this.beat);
       for(const id of this.timers)clearTimeout(id);this.timers.clear();
       if(this.ownsRoom&&this.dir) this.dir.destroy(this.code).catch(()=>{});
       else if((!this.locked||this.relaying)&&this.local>0&&this.dir) this.dir.release(this.code,this.local,this.nonce).catch(()=>{});
       for(const [n,p] of [...this.peers])this.remove(n,p,false);
     }
   }
-  global.FTNet={Room,pretty,normalize,display,valid};
+  global.FTNet={Room,pretty,normalize,display,valid,findGathering:async lan=>(await (lan?lanDirectory(true):cloudDirectory(true))).discover()};
 })(globalThis);

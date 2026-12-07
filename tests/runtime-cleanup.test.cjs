@@ -6,8 +6,9 @@ test('every shipped sound is referenced by the active bank and every bank asset 
   const mapped=[...new Set(Object.values(globalThis.FT.sampleBank).flat())].sort();
   const actual=fs.readdirSync(path.join(docs,'audio')).filter(n=>/\.(mp3|ogg|wav)$/i.test(n)).sort();
   assert.deepEqual(actual,mapped);
-  const provenance=JSON.parse(fs.readFileSync(path.join(docs,'audio/sources.json'),'utf8'));
-  for(const name of ['wood-beat-1.mp3','wood-beat-2.mp3','wood-ready.mp3'])assert.ok(!(name in provenance));
+  const provenance=JSON.parse(fs.readFileSync(path.join(docs,'audio/audio-manifest.json'),'utf8')).files;
+  for(const name of mapped)assert.ok(provenance['docs/audio/'+name]?.publishable,name);
+  assert.ok(!('docs/audio/wood-ready.mp3' in provenance));
 });
 test('all local script references in game and authoring pages resolve after cleanup',()=>{
   for(const page of fs.readdirSync(docs).filter(n=>n.endsWith('.html'))){

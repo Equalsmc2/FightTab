@@ -1,0 +1,6 @@
+Foley
+Kinoton
+https://freesound.org/people/Kinoton/packs/20685/
+CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Processed for FightTab; see audio-manifest.json.

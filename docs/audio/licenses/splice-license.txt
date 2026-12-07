@@ -1,0 +1,37 @@
+Pack downloaded from Freesound
+----------------------------------------
+
+"Footsteps, Tile, Male Sneakers"
+
+This Pack of sounds contains sounds by the following user:
+ - SpliceSound ( https://freesound.org/people/SpliceSound/ )
+
+You can find this pack online at: https://freesound.org/people/SpliceSound/packs/10627/
+
+
+Licenses in this Pack (see below for individual sound licenses)
+---------------------------------------------------------------
+
+Creative Commons 0: http://creativecommons.org/publicdomain/zero/1.0/
+
+
+Sounds in this Pack
+-------------------
+
+  * 170506__splicesound__footsteps-tile-male-sneakers-slow-pace.wav.wav
+    * url: https://freesound.org/s/170506/
+    * license: Creative Commons 0
+  * 170505__splicesound__footsteps-tile-male-sneakers-fast-pace.wav.wav
+    * url: https://freesound.org/s/170505/
+    * license: Creative Commons 0
+  * 170504__splicesound__footsteps-tile-male-sneakers-jumping.wav.wav
+    * url: https://freesound.org/s/170504/
+    * license: Creative Commons 0
+  * 170503__splicesound__footsteps-tile-male-sneakers-medium-pace.wav.wav
+    * url: https://freesound.org/s/170503/
+    * license: Creative Commons 0
+  * 170502__splicesound__footsteps-tile-male-sneakers-scuffs.wav.wav
+    * url: https://freesound.org/s/170502/
+    * license: Creative Commons 0
+
+

@@ -98,11 +98,12 @@
     for(let i=0;i<2;i++){
       const held=wood?false:f.stickyMode===i+1,age=wood?0:f.stickyHeld||0,ready=held&&age>=(wood?FT.Woodrow.hold:FT.Janny.hold);
       const xx=x+i*110,ink=(wood&&preview&&((i===0&&preview.external)||(i===1&&!preview.external))&&f.woodPreviewT>0)?'#f4d6a0':ready?'#f4d6a0':accent;
-      ctx.fillStyle='#302a35';rr(ctx,xx,y+12,106,26,5);ctx.fill();
-      ctx.fillStyle=held||wood&&preview&&((i===0&&preview.external)||(i===1&&!preview.external))&&f.woodPreviewT>0?ink:'#d7d0c4';rr(ctx,xx+4,y+16,18,18,4);ctx.fill();ctx.fillStyle=INK;ctx.font=F(900,11);ctx.textAlign='center';ctx.fillText(i===0?q:e,xx+13,y+25,16);
-      ctx.textAlign='left';ctx.font=F(900,9);ctx.fillStyle='#fff9eb';ctx.fillText(wood?(i===0?'CAPTURE':'RELEASE'):(i===0?'COPY':'RECALL'),xx+27,y+20);
-      ctx.font=F(700,8);ctx.fillStyle=ink;const sub=wood?(i===0?(f.woodAbsorbing?'Absorbing':f.woodStored?'Momentum stored':'Tap on the beat'):(f.woodSteering?'Steering':'Aim · release')):(i===0?'Aim · release':ready?'Release selected':'Tap / hold wheel');ctx.fillText(sub,xx+27,y+30,75);
-      if(held){ctx.fillStyle=ink;ctx.fillRect(xx+27,y+36,75*Math.min(1,age/FT.Janny.hold),2);} else if(wood&&i===0&&f.woodChain&&!f.woodStored){const t=Math.min(1,(f.woodBeatAge||0)/FT.MomentumRecursion.last);ctx.fillStyle='#52625e';ctx.fillRect(xx+27,y+35,75,3);ctx.fillStyle=(f.woodBeatAge>=16)?'#fff1ac':'#9be0ca';ctx.fillRect(xx+27,y+35,75*t,3);ctx.fillStyle='#f4d6a0';ctx.fillRect(xx+87,y+34,1,5);}
+      ctx.fillStyle='rgba(48,42,53,.92)';rr(ctx,xx,y+12,106,26,7);ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.05)';rr(ctx,xx+1,y+13,104,9,6);ctx.fill();
+      ctx.fillStyle=held||wood&&preview&&((i===0&&preview.external)||(i===1&&!preview.external))&&f.woodPreviewT>0?ink:'#e6dfd2';rr(ctx,xx+5,y+17,17,17,4);ctx.fill();ctx.strokeStyle='rgba(29,26,34,.35)';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=INK;ctx.font=F(900,11);ctx.textAlign='center';ctx.fillText(i===0?q:e,xx+13.5,y+25,16);
+      ctx.textAlign='left';ctx.font=F(900,9);ctx.fillStyle='#fff9eb';ctx.fillText(wood?(i===0?'CAPTURE':'RELEASE'):(i===0?'COPY':'RECALL'),xx+28,y+20);
+      ctx.font=F(700,8);ctx.fillStyle=ink;const sub=wood?(i===0?(f.woodAbsorbing?'Absorbing':'Tap on the beat'):(f.woodSteering?'Steering':'Aim · release')):(i===0?'Throw note':'Hold to unfold');ctx.fillText(sub,xx+28,y+30,74);
+      if(held){ctx.fillStyle='rgba(82,98,94,.9)';ctx.fillRect(xx+28,y+35,74,3);ctx.fillStyle=ink;ctx.fillRect(xx+28,y+35,74*Math.min(1,age/FT.Janny.hold),3);} else if(wood&&i===0&&f.woodChain&&!f.woodStored){const t=Math.min(1,(f.woodBeatAge||0)/FT.MomentumRecursion.last);ctx.fillStyle='#52625e';ctx.fillRect(xx+28,y+35,74,3);ctx.fillStyle=(f.woodBeatAge>=16)?'#fff1ac':'#9be0ca';ctx.fillRect(xx+28,y+35,74*t,3);ctx.fillStyle='#f4d6a0';ctx.fillRect(xx+87,y+34,1,5);}
     }
     if(wood){
       const labels=['O PUNCH','O→ SCOOT','O↓ CATCH','O↑ BOUNCE'];

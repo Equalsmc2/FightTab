@@ -114,18 +114,41 @@ try {
                 Get-ChildItem -Force -LiteralPath $src | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $dest -Recurse -Force }
             } else { Copy-Item -LiteralPath $src -Destination (Join-Path $checkout $p) -Force }
         }
-        # Publish only explicitly approved integrated game audio. Keep uncleared assets local.
-        $approvedSnd = @('snd01-button.wav','snd01-caution.wav','snd01-celebration.wav','snd01-disabled.wav','snd01-notification.wav','snd01-select.wav','snd01-swipe_01.wav','snd01-swipe_02.wav','snd01-swipe_03.wav','snd01-swipe_04.wav','snd01-swipe_05.wav','snd01-tap_01.wav','snd01-tap_02.wav','snd01-tap_03.wav','snd01-tap_04.wav','snd01-tap_05.wav','snd01-toggle_off.wav','snd01-toggle_on.wav','snd01-transition_down.wav','snd01-transition_up.wav','snd01-type_01.wav','snd01-type_02.wav','snd01-type_03.wav','snd01-type_04.wav','snd01-type_05.wav')
-        $audioDir = Join-Path $checkout 'docs/audio'
-        $musicDir = Join-Path $checkout 'docs/music'
+        # Audio publishing is manifest-driven. Only files listed in docs/audio/audio-manifest.json with publishable=true
+        # AND a matching SHA-256 are published. Anything else (unlisted, edited, or unverified) is removed from this staged copy.
+        $manifestPath = Join-Path $checkout 'docs/audio/audio-manifest.json'
+        if (-not (Test-Path -LiteralPath $manifestPath)) { throw 'docs/audio/audio-manifest.json is missing. No upload was made.' }
+        $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        $approvedMap = @{}
+        foreach ($prop in $manifest.files.PSObject.Properties) { if ($prop.Value.publishable -eq $true -and $prop.Value.sha256) { $approvedMap[$prop.Name] = ([string]$prop.Value.sha256).ToLowerInvariant() } }
+        if ($approvedMap.Count -eq 0) { throw 'The audio manifest approves no files. No upload was made.' }
         $mediaExt = @('.mp3','.wav','.ogg','.m4a','.flac')
-        $approved = @()
-        foreach ($sample in @(Get-ChildItem -LiteralPath $audioDir -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in $mediaExt })) {
-            if ($sample.Name -in $approvedSnd) { $approved += ('docs/audio/' + $sample.Name) } else { Remove-Item -LiteralPath $sample.FullName -Force }
+        $checkoutFull = [System.IO.Path]::GetFullPath($checkout).TrimEnd('\','/')
+        $approved = @(); $withheld = @(); $mismatch = @()
+        foreach ($dirName in @('docs/audio','docs/music')) {
+            $dir = Join-Path $checkout $dirName
+            foreach ($sample in @(Get-ChildItem -LiteralPath $dir -File -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in $mediaExt })) {
+                $rel = ($sample.FullName.Substring($checkoutFull.Length).TrimStart('\','/') -replace '\\','/')
+                if ($approvedMap.ContainsKey($rel)) {
+                    $hash = (Get-FileHash -LiteralPath $sample.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+                    if ($hash -eq $approvedMap[$rel]) { $approved += $rel } else { $mismatch += $rel; Remove-Item -LiteralPath $sample.FullName -Force }
+                } else { $withheld += $rel; Remove-Item -LiteralPath $sample.FullName -Force }
+            }
         }
-        foreach ($sample in @(Get-ChildItem -LiteralPath $musicDir -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in $mediaExt })) {
-            if ($sample.Name -eq 'noncannon-clair-de-lune.mp3') { $approved += ('docs/music/' + $sample.Name) } else { Remove-Item -LiteralPath $sample.FullName -Force }
+        # Every runtime reference must resolve to an approved file that is present in the staged copy.
+        $missing = @()
+        foreach ($rel in $approvedMap.Keys) { if (-not (Test-Path -LiteralPath (Join-Path $checkout $rel))) { $missing += $rel } }
+        $bankPath = Join-Path $checkout 'docs/js/sample-bank.js'
+        if (Test-Path -LiteralPath $bankPath) {
+            foreach ($m in [regex]::Matches((Get-Content -LiteralPath $bankPath -Raw -Encoding UTF8), '"([^"/\\]+\.(?:mp3|wav|ogg))"')) { $rel = 'docs/audio/' + $m.Groups[1].Value; if (-not ($approved -contains $rel)) { $missing += ($rel + ' (referenced by the sample bank)') } }
         }
+        foreach ($rel in @('docs/music/boogie-party.mp3','docs/music/heavy-battle-1.mp3','docs/music/noncannon-clair-de-lune.mp3')) { if (-not ($approved -contains $rel)) { $missing += ($rel + ' (required music)') } }
+        if ($mismatch.Count -gt 0 -or $missing.Count -gt 0) {
+            if ($mismatch.Count -gt 0) { Write-Host ('Audio files that differ from the manifest (removed): ' + ($mismatch -join ', ')) -ForegroundColor Red }
+            if ($missing.Count -gt 0) { Write-Host ('Required audio that could not be published: ' + ($missing -join ', ')) -ForegroundColor Red }
+            throw 'Audio verification failed. No upload was made.'
+        }
+        Write-Host ('Audio: ' + $approved.Count + ' manifest-approved files will be published; ' + $withheld.Count + ' unlisted file(s) were withheld.')
         Native $git (@('add','-A','--') + $paths)
         foreach ($p in $retired) { if (Native-Succeeds $git @('ls-files','--error-unmatch','--',$p)) { Native $git @('add','-u','--',$p) } }
         foreach ($sample in $approved) { Native $git @('add','-f','--',$sample) }

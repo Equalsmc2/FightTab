@@ -12,6 +12,8 @@
   const FT = g.FT = g.FT || {};
   const WAVES = 16, ORBS = 7;
   const VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}";
+  // Expand the same material for each paired body on WebGL 1, where sampler indexing is restricted.
+  const paired=code=>code+'\n'+code.replace(/uBub|uNum|bubR|bubble/g,name=>name+'Twin');
   const FS = `
 #ifdef LOW
 #define WAVE_N 8
@@ -26,6 +28,7 @@ precision mediump float;
 uniform vec2 uRes;      // GL pixels
 uniform vec4 uCam;      // x of world 600, floor line y, horizon y, pixels per unit at depth 0
 uniform vec4 uCam2;     // focal (units), background parallax (px), time, motion scale (reduced motion)
+uniform vec2 uRing;     // camera angle, blend into the outer ring
 uniform vec4 uWave[${WAVES}]; // world x, depth z, age (s), amplitude
 uniform vec4 uOrb[${ORBS}];   // screen x, y, radius px, depth z
 uniform vec4 uOrbD[${ORBS}];  // squash x, squash y, glow, wobble
@@ -40,11 +43,13 @@ uniform vec4 uCharR;    // reflection texture rect (GL px): x, y, w, h
 uniform vec4 uFighter;  // screen x, feet y, presence, unused
 uniform sampler2D uChar;
 // Slime bubble (slime.js): a soft body whose outline is r(θ)=R0(1+a0+Σ a_k cos kθ + b_k sin kθ), k=2..6.
-uniform vec4 uBub;      // screen x, centre y, R0 px, presence
+${paired(`uniform vec4 uBub;      // screen x, centre y, R0 px, presence
 uniform vec4 uBub2;     // seam copy x offset px, copy presence, floor screen y under it, height above floor (R0 units)
 uniform vec4 uBubM[3];  // (a2,b2,a3,b3) (a4,b4,a5,b5) (a6,b6,a0,internal spin)
-uniform vec4 uBubE;     // internal disturbance, number alpha, streak ended 0..1, hit pulse
-uniform sampler2D uNum; // the streak number, drawn once per change
+uniform vec4 uBubE;     // internal disturbance, number alpha, streak ended 0..1, hit pulse`)}
+
+uniform sampler2D uNum;
+uniform sampler2D uNumTwin; // the streak number, drawn once per change
 
 // The original (1.50) purple room: an indigo-black zenith, a violet-magenta key glow on the horizon behind
 // the play area and a small peach core. The 1.51+ cool/warm fields remain as slow flank light.
@@ -71,7 +76,7 @@ vec3 horizon(float x){
   float lx=u+0.62,rx=u-0.60;
   float l=exp(-lx*lx*2.6),r=exp(-rx*rx*2.8);
   // the localized key light: brightest behind the play area, falling off toward the edges of the room
-  return DEEP+key()*exp(-u*u*2.2)*0.46+PEACH*exp(-u*u*9.0)*0.12+coolLight()*l*0.09+warmLight()*r*0.10;
+  return DEEP+key()*exp(-u*u*1.35)*0.46+PEACH*exp(-u*u*6.5)*0.12+coolLight()*l*0.09+warmLight()*r*0.10;
 }
 // Broad silk-like light sheets, with differing curvature and soft thickness. Their reflected image uses
 // exactly this same field, so floor displacements actually bend the luminous bands.
@@ -95,6 +100,14 @@ vec3 sky(vec2 p){
   float d3=(h-c3)/0.034;
   c+=VIOLET*exp(-d3*d3)*fade*0.07;
 #endif
+  // Quiet radial structure inside the same luminous atmosphere. The camera angle
+  // changes the apparent ribs continuously, including on a complete lap.
+  float arch=0.54-0.20*u.x*u.x;
+  float rim=exp(-pow((h-arch)/0.009,2.0));
+  float bearing=atan(u.x,0.65+h)+uRing.x*uRing.y*0.55;
+  float rib=exp(-pow(sin(bearing*8.0)/0.060,2.0));
+  float ceiling=smoothstep(0.18,0.44,h)*(1.0-smoothstep(arch-0.015,arch+0.015,h));
+  c+=key()*(rim*0.11+rib*ceiling*0.055);
   return c;
 }
 
@@ -104,11 +117,11 @@ vec3 waves(vec2 q){
   for(int i=0;i<WAVE_N;i++){
     vec4 w=uWave[i];
     if(w.w<=0.0)continue;
-    float lam=16.0+30.0*min(w.w,1.6);
+    float lam=20.0+36.0*min(w.w,1.6);
     vec2 d=q-w.xy; float r=length(d)+0.001;
-    float x=(r-w.z*165.0)/lam;
+    float x=(r-w.z*380.0)/lam;
     if(abs(x)>3.0)continue;
-    float env=exp(-1.7*x*x)*exp(-w.z*0.75)/(1.0+r/(6.0*lam));
+    float env=exp(-1.7*x*x)*exp(-w.z*0.42)/(1.0+r/(6.0*lam));
     float ph=6.2831853*x;
     float hgt=w.w*sin(ph)*env;
     float dr=w.w*env*(cos(ph)*6.2831853-sin(ph)*3.4*x)/lam;
@@ -189,7 +202,7 @@ vec4 orb(vec2 p,vec4 o,vec4 dd,vec4 of,vec4 dk,vec3 A,vec3 B,float refl){
 
 // The bubble's outline radius (fraction of R0) and its angular derivative, from complex powers of the
 // direction: no trigonometry per fragment.
-float bubR(vec2 u,out float dR){
+${paired(`float bubR(vec2 u,out float dR){
   vec2 z2=vec2(u.x*u.x-u.y*u.y,2.0*u.x*u.y),z3=cm(z2,u),z4=cm(z2,z2),z5=cm(z4,u),z6=cm(z3,z3);
   vec4 m0=uBubM[0],m1=uBubM[1],m2=uBubM[2];
   dR=2.0*(m0.y*z2.x-m0.x*z2.y)+3.0*(m0.w*z3.x-m0.z*z3.y)+4.0*(m1.y*z4.x-m1.x*z4.y)+5.0*(m1.w*z5.x-m1.z*z5.y)+6.0*(m2.y*z6.x-m2.x*z6.y);
@@ -232,7 +245,8 @@ vec4 bubble(vec2 p,vec2 c,float refl){
   col+=vec3(1.0,0.97,0.98)*sheen(n,7.3)*(1.0-refl*0.8);
   if(refl>0.5)col*=0.7;
   return vec4(col,alpha);
-}
+}`)}
+
 
 
 vec3 floorShade(vec2 p){
@@ -252,19 +266,20 @@ vec3 floorShade(vec2 p){
     refl=mix(refl,o.rgb*1.15,o.a*step(0.0,dy)*0.85*exp(-dy/(uOrb[i].z*3.2)));
   }
   // the bubble's image follows its live outline, so a dented or stretched body reflects dented or stretched
-  if(uBub.w>0.0&&p.y>uBub2.z){
+${paired(`  if(uBub.w>0.0&&p.y>uBub2.z){
     float dy=p.y-uBub2.z,fade=exp(-dy/(uBub.z*2.6))*0.8;
     vec4 bb=bubble(p+off*1.2,vec2(uBub.x,2.0*uBub2.z-uBub.y),1.0);
     refl=mix(refl,bb.rgb*1.1,bb.a*fade*uBub.w);
     if(uBub2.y>0.0){bb=bubble(p+off*1.2,vec2(uBub.x+uBub2.x,2.0*uBub2.z-uBub.y),1.0);refl=mix(refl,bb.rgb*1.1,bb.a*fade*uBub2.y);}
   }
+`)}
   // the fighter's reflection, sampled from the crisp 2D render and bent by the same slope
-  if(p.y>uCam.y&&uFighter.z>0.0){
-    vec2 cp=vec2(p.x,2.0*uCam.y-p.y)+off*1.4;
+  if(p.y>uFighter.y&&uFighter.z>0.0){
+    vec2 cp=vec2(p.x,2.0*uFighter.y-p.y)+off*1.4;
     vec2 cu=(cp-uCharR.xy)/uCharR.zw;
     if(cu.x>0.0&&cu.x<1.0&&cu.y>0.0&&cu.y<1.0){
       vec4 ch=texture2D(uChar,cu);
-      float fade=exp(-(p.y-uCam.y)/(uCam.w*46.0));
+      float fade=exp(-(p.y-uFighter.y)/(uCam.w*46.0));
       refl=mix(refl,ch.rgb*0.7,ch.a*fade*0.62);
     }
   }
@@ -286,6 +301,10 @@ vec3 floorShade(vec2 p){
   // mathematical structure of the surface: a fine lattice that stays near-silent at rest and is revealed
   // (and pushed) by passing waves
   vec2 g=(q+slope*28.0)/28.0;
+  // A continuously rotating floor lattice; the world-angle phase completes an
+  // integer number of periods per lap and remains continuous at the seam.
+  g.x+=uRing.y*uRing.x*(172.0/TAU);
+  g.y+=uRing.y*2.5*pow((p.x-uCam.x)/max(uRes.x*0.5,1.0),2.0);
   vec2 gf=0.5-abs(fract(g)-0.5);
   float px=1.0/(uCam.w*k)/28.0;
   float pzz=uCam2.x/(k*k*(uCam.y-uCam.z))/28.0;
@@ -305,13 +324,32 @@ vec3 floorShade(vec2 p){
   // The floor grid is always legible at rest (a quiet structural lattice under the purple key light) and
   // waves brighten and bend it further.
   float near=0.6+0.4*graze;
-  col+=mix(coolLight(),warmLight(),0.35)*(dotm*(0.05+energy*0.48)+lattice*(0.07*near+energy*0.12)+contour*energy*0.045)*dist;
+  col+=mix(coolLight(),warmLight(),0.35)*(dotm*(0.05+energy*0.48)+lattice*(0.085*near+energy*0.18)+contour*energy*0.045)*dist;
+  // Project the front and rear arcs of the two walkways onto the existing
+  // reflective floor, rather than painting a floating ring over the actors.
+  float radiusOuter=(4824.0/TAU)*1.12*uCam.w;
+  float radiusInner=(804.0/TAU)*mix(1.0,2.65,uRing.y)*uCam.w;
+  float ox=(p.x-uCam.x)/max(radiusOuter,1.0);
+  float ix=(p.x-uCam.x)/max(radiusInner,1.0);
+  float oc=sqrt(max(0.0,1.0-ox*ox));
+  float ic=sqrt(max(0.0,1.0-ix*ix));
+  float ob=uCam.y+70.0*uCam.w,ib=uCam.y,farY=uCam.z+19.0*uCam.w;
+  float on=ob-(ob-farY)*(1.0-oc)*0.5,of=ob-(ob-farY)*(1.0+oc)*0.5;
+  float inear=mix(ib,uCam.z+(45.0-23.0*(1.0-ic)*0.5)*uCam.w,uRing.y),ifar=mix(ib,uCam.z+(45.0-23.0*(1.0+ic)*0.5)*uCam.w,uRing.y);
+  float lw=max(1.0,1.7*uCam.w);
+  float outer=(exp(-pow((p.y-on)/lw,2.0))+exp(-pow((p.y-of)/lw,2.0)))*(1.0-smoothstep(0.94,1.04,abs(ox)));
+  float inner=(exp(-pow((p.y-inear)/lw,2.0))+uRing.y*exp(-pow((p.y-ifar)/lw,2.0)))*mix(1.0,1.0-smoothstep(0.94,1.04,abs(ix)),uRing.y);
+  col+=mix(key(),coolLight(),0.3)*(outer+inner)*0.09;
+  // The curved wall foot is a distant material boundary, not a hard horizon.
+  float edgeX=(p.x-uCam.x)/max(uRes.x*.5,1.0);
+  float wallArc=uCam.z+uCam.w*(7.0+12.0*edgeX*edgeX);
+  col+=key()*exp(-pow((p.y-wallArc)/max(2.0,3.0*uCam.w),2.0))*0.09;
   // glints where the surface tilts toward the horizon light
   col+=mix(PEACH,MAGENTA,0.3)*pow(clamp(-slope.y*7.0,0.0,1.0),2.0)*0.2*dist+CYAN*pow(clamp(slope.y*7.0,0.0,1.0),2.0)*0.06*dist;
   // contact shadows: the fighter, and the bubble (wider and fainter as it rises, flattened under a landing)
-  vec2 cs=(p-vec2(uFighter.x,uCam.y))/(vec2(26.0,5.0)*uCam.w);
+  vec2 cs=(p-uFighter.xy)/(vec2(26.0,5.0)*uCam.w);
   col*=1.0-0.55*uFighter.z*exp(-dot(cs,cs));
-  if(uBub.w>0.0){
+${paired(`  if(uBub.w>0.0){
     float hb=uBub2.w,spread=1.0+hb*0.22;
     vec2 bs=(p-vec2(uBub.x,uBub2.z))/(vec2(1.15,0.22)*uBub.z*spread);
     float sh=0.62*exp(-hb*0.5)*exp(-dot(bs,bs));
@@ -320,6 +358,7 @@ vec3 floorShade(vec2 p){
     col=col*(1.0-sh*uBub.w)+SA*exp(-dot(bp,bp))*0.035*(1.0+uBubE.x)*exp(-hb*0.35)*uBub.w;
     if(uBub2.y>0.0){bs.x=(p.x-uBub.x-uBub2.x)/(1.15*uBub.z*spread);col*=1.0-0.62*exp(-hb*0.5)*exp(-dot(bs,bs))*uBub2.y;}
   }
+`)}
   // atmospheric depth toward the horizon
   float fog=1.0-exp(-max(z,0.0)/1500.0);
   col=mix(col,horizon(p.x)*0.9,fog*0.85);
@@ -336,7 +375,7 @@ void main(){
     float x=(r-front)/(uCam.w*34.0);
     sp+=dv/r*exp(-x*x*2.0)*uShock.w*uCam.w*7.0*exp(-uShock.z*2.4);
   }
-  vec3 col=p.y<uCam.z?sky(sp):floorShade(sp);
+  vec3 col=p.y<uCam.z?sky(sp):mix(sky(vec2(sp.x,uCam.z)),floorShade(sp),smoothstep(0.0,12.0*uCam.w,p.y-uCam.z));
   // spheres, far to near (sorted on the CPU)
   for(int i=0;i<${ORBS};i++){
     vec4 o=orb(sp,uOrb[i],uOrbD[i],uOrbF[i],uOrbK[i],uOrbA[i],uOrbB[i],0.0);
@@ -344,12 +383,13 @@ void main(){
     col=mix(col,o.rgb,o.a);
   }
   // the bubble lives in the fighter's plane, in front of every destination
-  if(uBub.w>0.0){
+${paired(`  if(uBub.w>0.0){
     vec4 b=bubble(sp,uBub.xy,0.0);
     col+=b.rgb*(1.0-b.a)*step(b.a,0.0)*uBub.w;
     col=mix(col,b.rgb,b.a*uBub.w);
     if(uBub2.y>0.0){b=bubble(sp,uBub.xy+vec2(uBub2.x,0.0),0.0);col=mix(col,b.rgb,b.a*uBub2.y);}
   }
+`)}
   // the chosen destination floods the room with its colour during the hand-off
   if(uFlood.a>0.0){
     float fd=length(p-uFloodC.xy)-uFloodC.z;
@@ -364,7 +404,7 @@ void main(){
   gl_FragColor=vec4(col,1.0);
 }`;
 
-  let numTex = null, numKey = "";
+  let numTex = null, numKey = "", twinTex=null,twinKey="";
   let cv = null, gl = null, prog = null, buf = null, tex = null, U = null, failed = false, lost = false, visible = false;
   let q = 0.70, ema = 16.7, slow = 0, fast = 0, lastNow = 0, frames = 0, skip = false;
   const stats = { frames: 0, q: 0, ema: 0, w: 0, h: 0, tier: 0, fallback: false, reason: "" };
@@ -388,8 +428,9 @@ void main(){
     gl.deleteShader(vs); gl.deleteShader(fs);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
-    for (const n of ["uRes", "uCam", "uCam2", "uWave", "uOrb", "uOrbD", "uOrbF", "uOrbK", "uOrbA", "uOrbB", "uShock", "uFlood", "uFloodC", "uCharR", "uFighter", "uChar", "uBub", "uBub2", "uBubM", "uBubE", "uNum"]) u[n] = gl.getUniformLocation(p, n);
-    gl.useProgram(p); gl.uniform1i(u.uChar, 0); gl.uniform1i(u.uNum, 1);
+    for (const n of ["uRes", "uCam", "uCam2", "uRing", "uWave", "uOrb", "uOrbD", "uOrbF", "uOrbK", "uOrbA", "uOrbB", "uShock", "uFlood", "uFloodC", "uCharR", "uFighter", "uChar", "uBub", "uBub2", "uBubM", "uBubE", "uNum"]) u[n] = gl.getUniformLocation(p, n);
+    for(const n of ["uBubTwin","uBubTwin2","uBubTwinM","uBubTwinE","uNumTwin"])u[n]=gl.getUniformLocation(p,n);
+    gl.useProgram(p);gl.uniform1i(u.uNumTwin,2); gl.uniform1i(u.uChar, 0); gl.uniform1i(u.uNum, 1);
     // Draw once now so the driver finishes compiling before the player can interact.
     gl.viewport(0, 0, 1, 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
     return progs[t] = { p, u };
@@ -408,6 +449,10 @@ void main(){
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); numKey = "";
+    twinTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, twinTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); twinKey = "";
     gl.activeTexture(gl.TEXTURE0);
     const P = program(tier); prog = P.p; U = P.u;
   }
@@ -452,7 +497,7 @@ void main(){
     dst.fill(0);
     let count=0;
     for(const w of src){
-      if(!(w.amp>0)||!(w.age>=0)||w.age>7)continue;
+      if(!(w.amp>0)||!(w.age>=0)||w.age>8)continue;
       let at=count;
       while(at>0&&dst[(at-1)*4+2]>w.age){
         if(at<WAVES)dst.copyWithin(at*4,(at-1)*4,at*4);
@@ -479,6 +524,7 @@ void main(){
     gl.uniform2f(U.uRes, W, H);
     gl.uniform4f(U.uCam, c.cx * k, c.oy * k, c.hy * k, c.S * k);
     gl.uniform4f(U.uCam2, c.F, s.parallax * k, s.time, s.motion);
+    gl.uniform2f(U.uRing, s.ringAngle || 0, s.ringBlend || 0);
     packWaves(s.waves, wv);
     for (let i = 0; i < ORBS; i++) {
       const o = s.orbs[i] || {sx:-100000,sy:-100000,r:1,z:0,sqx:1,sqy:1,glow:0,wob:0,wx:-100000,fy:-100000,id:i,ca:[0,0,0],cb:[0,0,0]}, j = i * 4;
@@ -502,20 +548,23 @@ void main(){
       const r = s.charRect; gl.uniform4f(U.uCharR, r.x * k, r.y * k, r.w * k, r.h * k);
     }
     /* s.bub: {on, x, y, r (2D px), copyDx, copyOn, floorY, height (R0 units), m[12], energy, numA, ended, pulse, canvas, key} */
-    const b = s.bub;
+    function uploadBall(b,twin){
+      const unit=twin?gl.TEXTURE2:gl.TEXTURE1, texture=twin?twinTex:numTex;
     if (b && b.on > 0) {
-      gl.uniform4f(U.uBub, b.x * k, b.y * k, b.r * k, b.on);
-      gl.uniform4f(U.uBub2, b.copyDx * k, b.copyOn, b.floorY * k, b.height);
+      gl.uniform4f((twin?U.uBubTwin:U.uBub), b.x * k, b.y * k, b.r * k, b.on);
+      gl.uniform4f((twin?U.uBubTwin2:U.uBub2), b.copyDx * k, b.copyOn, b.floorY * k, b.height);
       for (let i = 0; i < 12; i++) bm[i] = b.m[i];
-      gl.uniform4fv(U.uBubM, bm); gl.uniform4f(U.uBubE, b.energy, b.numA, b.ended, b.pulse);
-      if (b.canvas && b.key !== numKey) {
-        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, numTex);
+      gl.uniform4fv((twin?U.uBubTwinM:U.uBubM), bm); gl.uniform4f((twin?U.uBubTwinE:U.uBubE), b.energy, b.numA, b.ended, b.pulse);
+      if (b.canvas && b.key !== (twin?twinKey:numKey)) {
+        gl.activeTexture(unit); gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b.canvas); numKey = b.key;
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b.canvas); if(twin)twinKey=b.key;else numKey=b.key;
         gl.activeTexture(gl.TEXTURE0);
       }
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, numTex); gl.activeTexture(gl.TEXTURE0);
-    } else gl.uniform4f(U.uBub, 0, 0, 1, 0);
+      gl.activeTexture(unit); gl.bindTexture(gl.TEXTURE_2D, texture); gl.activeTexture(gl.TEXTURE0);
+    } else gl.uniform4f((twin?U.uBubTwin:U.uBub), 0, 0, 1, 0);
+    }
+    uploadBall(s.bub,false);uploadBall(s.twin,true);
     gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     frames++; stats.frames++; stats.q = q; stats.ema = ema; stats.w = W; stats.h = H;

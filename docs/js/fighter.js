@@ -534,8 +534,8 @@
       if(!P.legacy && h && held(f,"down") && !held(f,"guard")){startSlide(w,f,P,h,true);return true;}
       // Sprint re-press must not replace an earned cadence velocity with the ordinary dash cap.
       if(P.momentum&&f.woodChain&&h*f.vx>P.dash.speed&&!held(f,"guard"))return false;
-      if (held(f, "guard") || !h) { setState(f, "dodge"); f.roll = held(f, "guard") ? h : 0; w.ev("dodge", { id: f.id, x: f.x, y: f.y, room: f.room }); }
-      else { f.face = h; setState(f, "dash"); w.ev("dash", { id: f.id, x: f.x, y: f.y, room: f.room, dir: h }); }
+      if (held(f, "guard") || !h) { setState(f, "dodge"); f.roll = held(f, "guard") ? h : 0; w.ev("dodge", { id: f.id, char: f.char, x: f.x, y: f.y, room: f.room }); }
+      else { f.face = h; setState(f, "dash"); w.ev("dash", { id: f.id, char: f.char, x: f.x, y: f.y, room: f.room, dir: h }); }
       return true;
     }
     if (held(f, "guard") && !f.carry) { setState(f, "guard"); f.guardT = 0; return true; }
@@ -672,7 +672,7 @@
     f.coyote=0;f.jumpCut=false;f.airDash--;
     if(!P.legacy){f.vx=f.adx*P.airDash.speed;f.vy=f.ady*P.airDash.speed;}
     setState(f, "airdash"); f.fastFall = false;if(P.momentum)woodNewImpulse(f,f.vy);
-    w.ev("airdash", { id: f.id, x: f.x, y: f.y, room: f.room, dir: f.face });
+    w.ev("airdash", { id: f.id, char: f.char, x: f.x, y: f.y, room: f.room, dir: f.face });
   }
   function doAirDash(w, f, P) {
     const A = P.airDash;
@@ -721,7 +721,7 @@
     if (f.banner >= 0 && has(f,"pass")) { use(f,"pass"); throwBanner(w,f); return; }
     if (has(f, "dash")) {
       use(f, "dash");
-      if (f.grounded) { setState(f, "dodge"); f.roll = horiz(f); w.ev("dodge", { id: f.id, x: f.x, y: f.y, room: f.room }); }
+      if (f.grounded) { setState(f, "dodge"); f.roll = horiz(f); w.ev("dodge", { id: f.id, char: f.char, x: f.x, y: f.y, room: f.room }); }
       else if(f.airDash>0 && f.banner<0){f.airDash--;setState(f,"adodge");f.inv=15;}
       return;
     }
@@ -852,7 +852,7 @@
     }
     if (f.state === "attack") {
       const m = P.moves[f.move];
-      if (m.air) { f.lag = (m.land || 6) + (f.sf>=m.s+m.a?whiffRecovery(f,m):0); setState(f, "land"); f.vx*=P.legacy?.5:P.retention; w.ev("land", { id: f.id, x: f.x, y: f.y, room: f.room }); }
+      if (m.air) { f.lag = (m.land || 6) + (f.sf>=m.s+m.a?whiffRecovery(f,m):0); setState(f, "land"); f.vx*=P.legacy?.5:P.retention; w.ev("land", { id: f.id, x: f.x, y: f.y, room: f.room, power: speed }); }
       return;
     }
     if (["air","airdash","adodge","recover","escape","lasso","wallslide","vault","mantle"].includes(f.state)) {
@@ -1649,7 +1649,7 @@
   }
   // Ordinary switches replace, never add, the body's velocity. The rhythm
   // technique is a separate bounded supernatural acceleration, not duplicated bank.
-  function woodBreakBeat(f){f.woodChain=0;f.woodBarrierPeak=0;f.woodBeatAge=0;f.woodPassage=false;f.woodStored=false;f.woodCaptureTick=null;f.woodCaptureVisual=null;}
+  function woodBreakBeat(f){f.woodAudioPeak=0;f.woodChain=0;f.woodBarrierPeak=0;f.woodBeatAge=0;f.woodPassage=false;f.woodStored=false;f.woodCaptureTick=null;f.woodCaptureVisual=null;}
   function woodStartBeat(f){f.woodChain=1;f.woodBarrierPeak=0;f.woodBeatAge=0;f.woodBeatRoom=f.room;f.woodPassage=false;}
   function woodAutoBits(f,b,raw,targeted){
     if(targeted){const dx=sign(b.x-f.x)||f.face||1;return (dx>0?B.right:B.left)|(raw&(B.up|B.down));}
@@ -1757,6 +1757,11 @@
     // A genuinely accumulated bank can cross barriers without a perfect Q.
     // This unlocks movement/music but does not spawn timing-only glass.
     if(f.woodChain){const n=spent/mass,tier=n>=56-1e-6?56:n>40+1e-6?40:n>26+1e-6?26:0,previous=f.woodBarrierPeak||0;if(tier>previous){f.woodBarrierPeak=tier;f.woodPassage=true;woodEvent(w,f,'woodbankbreak',{barrier:tier,speed:n,source:'bank'});}}
+    // Audio-only marker: the pressure front belongs to actual released velocity, not a banked projection.
+    // At most one new threshold per chain; lower re-releases and held inputs cannot spam it.
+    const sonicSpeed=spent/mass,sonicTier=f.woodChain?(sonicSpeed>=56-1e-6?56:sonicSpeed>40+1e-6?40:sonicSpeed>26+1e-6?26:0):0;
+    const sonic=sonicTier>(f.woodAudioPeak||0);
+    if(sonic){f.woodAudioPeak=sonicTier;woodEvent(w,f,'woodsonic',{barrier:sonicTier,speed:sonicSpeed,angle:Math.atan2(uy,ux)});}
     woodSetPreview(f,f,true,Math.atan2(uy,ux),spent/mass,false);
     if(!quick)woodEvent(w,f,'woodexchange',{tx:f.x,ty:f.y-f.h/2,before:v,after,mode:'releaseSelf',bank:f.woodBank,amount:spent,captured:0,target:f.id});
     return true;
@@ -2241,7 +2246,10 @@
           if(p.kind==="stickyNote")continue;
           if (p.room!==a.room || p.carrier || p.dead || a.hitIds.includes(-p.id)) continue;
           const pr = { x0: p.x - p.w / 2, x1: p.x + p.w / 2, y0: p.y - p.h, y1: p.y };
-          const contact=propStrikeContact(w,a,p,pr,r);if(!contact)continue;
+          const offset=w.recessSpan?Math.round((p.x-a.x)/w.recessSpan)*w.recessSpan:0;
+          const near=offset?{...a,x:a.x+offset,blitzPrev:a.blitzPrev?{...a.blitzPrev,x:a.blitzPrev.x+offset}:null}:a;
+          const rect=offset?{...r,x0:r.x0+offset,x1:r.x1+offset}:r;
+          const contact=propStrikeContact(w,near,p,pr,rect);if(!contact)continue;
           const {x:px,y:py}=contact;
           a.hitIds.push(-p.id);
           // Swatting a bulb primes it; its fuse only runs in its own time domain.
@@ -2285,7 +2293,7 @@
             markPersonal(w, owner, p);
             w.propImpact(p, impact, "strike");
           }
-          w.ev("strikeprop", { id:p.id, x:px, y:py, room:p.room, kind:p.kind, mat:p.mat, lvl, frozen:!!p.frozen, dir:a.face });
+          w.ev("strikeprop", { ...(w.opt.recess?{by:a.id}:{}), id:p.id, x:px, y:py, room:p.room, kind:p.kind, mat:p.mat, lvl, frozen:!!p.frozen, dir:a.face });
           if (!a.hitAny && !blitzMove(a) && a.ownerId===undefined) a.hitstop = Math.max(a.hitstop, 3);
         }
   }
@@ -2314,7 +2322,10 @@
           if (d.spawnInv > 0 || d.state === "door" && d.sf >= 7 || d.heldBy === a.id) continue;
           if (hb.otg && (!a.grounded || a.room !== d.room || segBlocked(w,a.x,a.y-8,d.x,d.y-8))) continue;
           if (d.state === "down" ? !stompReaches(w,a,d,hb) : d.inv > 0) continue;
-          const contact=sweptStrike(w,a,d,hb,r);
+          const offset=w.recessSpan?Math.round((d.x-a.x)/w.recessSpan)*w.recessSpan:0;
+          const near=offset?{...a,x:a.x+offset,blitzPrev:a.blitzPrev?{...a.blitzPrev,x:a.blitzPrev.x+offset}:null}:a;
+          const rect=offset?{...r,x0:r.x0+offset,x1:r.x1+offset}:r;
+          const contact=sweptStrike(w,near,d,hb,rect);
           if(contact)cand.push({a,d,hb,lvl,move:a.move,contact});
         }
         // Enemy rope net takes one damage per attack instance, not per active frame.
@@ -2401,7 +2412,7 @@
         w.ev("parry", { id: d.id, x: contact.x, y: contact.y, room: d.room });
         a.hitAny = true; a.blocked = true; return;
       }
-      setState(d, "gstun"); d.hs = hb.bs || 8; if(blitzMove(a)||hb.pulse!==undefined)d.blitzRestUntil=w.tick+d.hs+8; d.vx = sign(d.x - a.x || a.face) * (hb.blockPush ?? (1.6 + lvl * 0.9));
+      setState(d, "gstun"); d.hs = hb.bs || 8; if(blitzMove(a)||hb.pulse!==undefined)d.blitzRestUntil=w.tick+d.hs+8; d.vx = sign((w.recessSpan?FT.NonCannon.ringDelta(d.x,a.x,w.recessSpan):d.x-a.x)||a.face) * (hb.blockPush ?? (1.6 + lvl * 0.9));
       d.hitstop = 3 + lvl; a.hitstop = blitzMove(a)||hb.pulse!==undefined?0:d.hitstop; a.hitAny = true; a.blocked = true;
       w.ev("block", { id: d.id, x: contact.x, y: contact.y, room: d.room, lvl });
       return;
@@ -2508,7 +2519,8 @@
     if (p.token) for (const q of w.props) if (q.token === p.token && q !== p && q.kind!=="led") q.armed = 0;
     const src = owner || { id: 0, face: sign(p.vx) || 1, x: p.x - sign(p.vx) * 10, team: -1, hitIds: [], stats: { dmg: 0 }, vx: 0, hitstop: 0 };
     const fakeA = Object.assign({}, src, { face: sign(-p.vx) || src.face, x: p.x + (sign(p.vx) || 1) * 10, hitIds: [], stats: src.stats || { dmg: 0 } });
-    fakeA.face = d.x >= p.x ? 1 : -1; fakeA.x = d.x - fakeA.face * 10;
+    const nearestX=p.x+(w.recessSpan?Math.round((d.x-p.x)/w.recessSpan)*w.recessSpan:0);
+    fakeA.face = d.x >= nearestX ? 1 : -1; fakeA.x = d.x - fakeA.face * 10;
     if (guards(d, fakeA, hb)) {
       setState(d, "gstun"); d.hs = hb.bs; d.vx = fakeA.face * 2; d.hitstop = 4;
       w.ev("block", { id: d.id, x: p.x, y: p.y - p.h / 2, room: d.room, lvl });
@@ -2551,6 +2563,7 @@
     if(hp>d.hp)ledger.push({tick:w.tick,dmg:hp-d.hp});
   }
   function ko(w, d, a) {
+    if(w.opt.recess){d.hp=FT.fighters[d.char].hp;return;}
     if (d.state === "ko" || d.state === "dead") return;
     d.bodyThrow=null;
     dropCarry(w, d);

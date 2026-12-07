@@ -40,7 +40,8 @@
     FT.UI.init(Game);
     // invite links open the online/LAN join screen directly
     const q = new URLSearchParams(location.search);
-    if (q.get("room")&&!q.has('classic')&&!q.has('schoolhub')&&FT.NonCannon) { FT.NonCannon.enter();FT.NonCannon.setGateway(true,{lan:q.get('lan')==='1'});FT.UI.connectGateway('join',q.get('room')); }
+    if(q.get("mass")==="1"&&!q.has("classic")&&!q.has("schoolhub")){FT.NonCannon.enter();FT.NonCannon.setGateway(true,{lan:q.get("lan")==="1"});if(Game.settings.name)FT.UI.connectGateway("mass");else FT.NonCannon.screen("ncIdentity",{autoMass:true});}
+    else if (q.get("room")&&!q.has('classic')&&!q.has('schoolhub')&&FT.NonCannon) { FT.NonCannon.enter();FT.NonCannon.setGateway(true,{lan:q.get('lan')==='1'});FT.UI.connectGateway('join',q.get('room')); }
     else if (q.get("room")) FT.UI.show("online", { join: q.get("room"), lan: q.get("lan") === "1" });
     else if (q.get("lan") === "1"&&!q.has("classic")&&!q.has("schoolhub")&&FT.NonCannon) {FT.NonCannon.enter();FT.NonCannon.setGateway(true,{lan:true});}
     else if (q.get("lan") === "1") FT.UI.show("online", { lan: true });
@@ -174,9 +175,10 @@
     if (Game.mode === "menu") { Game.menuAcc=(Game.menuAcc||0)+Math.max(0,dt);let n=0;while(Game.menuAcc>=STEP&&n++<6){stepMenu();Game.menuAcc-=STEP;}if(n>6)Game.menuAcc=0;return; }
     if (Game.mode !== "match" || !Game.world) return;
     // system keys
-    if (!background) systemKeys();
+    if (!background&&!FT.GatheringChat?.focused()) systemKeys();
+    FT.GatheringChat?.sync();
     if (Game.net && !Game.net.host && !Game.hub) { guestTick(dt); return; }
-    if (Game.paused) { FT.Audio.fadeYOmotion(); FT.Input.discardTaps(); for(const s of Game.locals) FT.Input.bits(s.ctrl); return; }
+    if (Game.paused && !(Game.hub?.online && Game.hub.recess)) { FT.Audio.fadeYOmotion(); FT.Input.discardTaps(); for(const s of Game.locals) FT.Input.bits(s.ctrl); return; }
     Game.acc += dt;
     let n = 0;
     while (Game.acc + 1e-7 >= STEP && n < 6) { stepWorld(now-Game.acc+STEP); Game.acc = Math.max(0,Game.acc-STEP); n++; }
@@ -196,11 +198,14 @@
     if (FT.Input.sys("tools") && Game.practice) { Game.practice.tools = !Game.practice.tools; FT.UI.show(Game.practice.tools ? "tools" : null); }
   }
   function localBits(s,at) {
-    const bits = FT.Input.bits(s.ctrl,at); // sample even behind menus so taps cannot leak into play
+    const bits = FT.Input.bits(s.ctrl,at);
+    if(Game.paused||FT.GatheringChat?.focused())return 0; // sample even behind menus so taps cannot leak into play
     if (FT.UI.blocking()) return 0;
-    const me=Game.world?.fighters.find(f=>f.seat===s.seat);
-    if(me && Game.world.roomEntering(me.room))return bits; // input records held edges; the authoritative lock discards actions
-    if(me && Game.world.roomResuming(me.room))return 0;
+    const play=Game.hub?.recess, active=play&&FT.Recess.actor(play);
+    const inputWorld=active?play.world:Game.world;
+    const me=active||Game.world?.fighters.find(f=>f.seat===s.seat);
+    if(me && inputWorld.roomEntering(me.room))return bits; // input records held edges; the authoritative lock discards actions
+    if(me && inputWorld.roomResuming(me.room))return 0;
     if(me?.frozen){const watch=bits&B.ability;if(watch)Game.mapOpen=false;return watch;}
     if(Game.mapOpen)return 0;
     return bits | (Game.settings.autoCombos === false ? FT.util.NO_AUTO : 0);
@@ -428,7 +433,7 @@
         r.sightFrozen=false;
         // Fixed post-stop scene; only the releasing shutter treatment changes.
         ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;
-        const k=clamp(remaining/FT.RESUME_FRAMES,0,1),x=vp.x,y=vp.y,ww=vp.w,hh=vp.h;
+        const k=FT.TemporalCue.releaseStrength(FT.RESUME_FRAMES-remaining),x=vp.x,y=vp.y,ww=vp.w,hh=vp.h;
         ctx.beginPath();ctx.rect(x,y,ww,hh);ctx.clip();
         // Read the new environment immediately, without the reverse lens
         // hiding incoming props for part of the awareness window.
@@ -447,7 +452,7 @@
       const showEntry=()=>{
         if(!r.entryBase||!r.entryOverlay||(r.entryAuthoritative?!w.roomEntering(me.room):now>=r.entryUntil))return false;
         ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.beginPath();ctx.rect(vp.x,vp.y,vp.w,vp.h);ctx.clip();
-        const progress=clamp((w.tick-r.entryStartTick)/FT.ENTRY_TRANSITION_FRAMES,0,1);
+        const progress=FT.TemporalCue.entryProgress(w.tick-r.entryStartTick);
         // Both players see the same fixed entry pose while the lens travels outwards.
         // Once complete, blit the native-resolution final still; no more compositor work.
         if(progress>=1||Game.settings.supernatural===false||!FT.Supernatural?.entry){ctx.drawImage(r.lastSight,vp.x,vp.y,vp.w,vp.h);}
@@ -482,9 +487,9 @@
         // A subtle edge fade rides on the current frame, not a cached tableau.
         const age=r.thawTick==null?Infinity:w.tick-r.thawTick;
         if(age>=0&&age<FT.RESUME_FADE_FRAMES&&Game.settings.supernatural!==false){
-          const k=1-age/FT.RESUME_FADE_FRAMES,x=vp.x,y=vp.y,ww=vp.w,hh=vp.h;
+          const k=FT.TemporalCue.releaseStrength(FT.RESUME_FRAMES+age),x=vp.x,y=vp.y,ww=vp.w,hh=vp.h;
           ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.beginPath();ctx.rect(x,y,ww,hh);ctx.clip();
-          ctx.strokeStyle=`rgba(242,226,181,${.36*k})`;ctx.lineWidth=2;
+          ctx.strokeStyle=`rgba(242,226,181,${.85*k})`;ctx.lineWidth=2;
           const inset=5+age,len=14+8*k;
           for(const [cx,cy,dx,dy] of [[x+inset,y+inset,1,1],[x+ww-inset,y+inset,-1,1],[x+inset,y+hh-inset,1,-1],[x+ww-inset,y+hh-inset,-1,-1]]){ctx.beginPath();ctx.moveTo(cx+dx*len,cy);ctx.lineTo(cx,cy);ctx.lineTo(cx,cy+dy*len);ctx.stroke();}ctx.restore();
         }else r.thawTick=null;
@@ -531,33 +536,34 @@
   }
   // ---------------------------------------------------------------- networking
   // Host: authoritative simulation; guests send inputs, receive snapshots.
-  Game.hostRoom = async function (lan, profile, cb) {
+  Game.hostRoom = async function (lan, profile, cb, mass=false) {
     Game.endNet();
-    const net = Game.net = { host: true, lan, profile, slots: {}, ready: {}, inputs: {}, cfg: { size: 3, fill: true, diff: "normal", idleOnLeave: true }, sendT: 0 };
+    const net = Game.net = { host: true, lan, mass, profile, slots: {}, ready: {}, inputs: {}, cfg: { size: 3, fill: !mass, diff: "normal", idleOnLeave: true }, sendT: 0 };
     net.room = new FTNet.Room(lan, {
       lobby: slots => { if(Game.net!==net)return;net.slotsList = slots; cb.lobby(); },
       message: (slot, m) => {if(Game.net===net)hostMessage(slot,m,cb);},
       error: msg => {if(Game.net===net)cb.error(msg);}, status: s => {if(Game.net===net)cb.status(s);},
-      left: slot => { if(Game.net!==net)return;delete net.slots[slot]; delete net.ready[slot]; if(net.ncPoses)delete net.ncPoses[slot];hostLeft(slot); lobbyBroadcast();cb.lobby(); }
-    }, profile);
+      left: slot => { if(Game.net!==net)return;if(net.slots[slot])FT.GatheringChat?.system(net,net.slots[slot].name+" left.");net.chat?.rates.delete(slot);net.chat?.typing.delete(slot);delete net.inputs[slot];delete net.slots[slot]; delete net.ready[slot]; if(net.ncPoses)delete net.ncPoses[slot];hostLeft(slot); lobbyBroadcast();cb.lobby(); }
+    }, profile,mass);
     net.room.fighters[0] = profile; conditioner(net.room);
     await net.room.host();
     return net;
   };
   function hostMessage(slot, m, cb) {
     const net = Game.net; if (!net || !net.host) return;
-    if (!m||typeof m.t!=="string"||!Number.isInteger(slot)||slot<1||slot>7||!net.room.slots.includes(slot))return;
-    if (m.t === "ncPose") { if(net.ncWaiting&&m.round===(net.round||0)&&net.slots[slot])ncAcceptPose(net,slot,m);return; }
+    if (!m||typeof m.t!=="string"||!Number.isInteger(slot)||slot<1||(!net.mass&&slot>7)||!net.room.slots.includes(slot))return;
+    if(net.mass&&["chatSend","chatTyping"].includes(m.t)){FT.GatheringChat?.hostReceive(net,slot,m);return;}
+    if (m.t === "ncPose") { if((net.ncWaiting||net.mass&&!net.activeSlots?.has(slot))&&m.round===(net.round||0)&&net.slots[slot])ncAcceptPose(net,slot,m);return; }
     if (m.t === "ncSpar") { if(net.ncWaiting&&m.round===(net.round||0))ncHostSpar(slot,m.target);return; }
     if (m.t === "ncBubble") { if(net.ncWaiting&&m.round===(net.round||0)&&net.slots[slot])FT.NonCannon.remoteSlime(slot,m);return; }
     if (m.t === "hello") {
       if (m.edition !== FT.edition) { net.room.send(slot, { t: "reject", why: "edition" }); return; }
       const p = sanitizeProfile(m.fighter);
-      net.slots[slot] = p; net.room.fighters[slot] = p; net.ready[slot]=false; net.room.roster(); lobbyBroadcast(); cb.lobby(); return;
+      const first=!net.slots[slot];net.slots[slot] = p; net.room.fighters[slot] = p; net.ready[slot]=false; net.room.roster(); lobbyBroadcast(); if(net.mass&&first){FT.GatheringChat?.system(net,p.name+" joined.");net.room.refreshMass?.();}cb.lobby(); return;
     }
-    if (m.t === "sel") { if(net.round&&!net.ncWaiting||!net.slots[slot]||net.ncWaiting&&m.round!==(net.round||0))return; net.slots[slot] = sanitizeProfile(m.p); net.room.fighters[slot] = net.slots[slot]; net.ready[slot]=false;if(net.ncPoses)delete net.ncPoses[slot]; net.room.roster(); lobbyBroadcast(); cb.lobby(); return; }
-    if (m.t === "ready") { if(net.round&&!net.ncWaiting||!net.slots[slot]||net.ncWaiting&&m.round!==(net.round||0))return; net.ready[slot] = !!m.v; lobbyBroadcast(); cb.lobby(); return; }
-    if (m.t === "i") { if (m.round === net.round && Game.world?.opt.round === net.round) acceptInput(slot, m); return; }
+    if (m.t === "sel") { if(net.round&&!net.ncWaiting&&(!net.mass||net.activeSlots?.has(slot))||!net.slots[slot]||(net.ncWaiting||net.mass)&&m.round!==(net.round||0))return; net.slots[slot] = sanitizeProfile(m.p); net.room.fighters[slot] = net.slots[slot]; net.ready[slot]=false;if(net.ncPoses)delete net.ncPoses[slot]; net.room.roster(); lobbyBroadcast(); cb.lobby(); return; }
+    if (m.t === "ready") { if(net.round&&!net.ncWaiting&&(!net.mass||net.activeSlots?.has(slot))||!net.slots[slot]||(net.ncWaiting||net.mass)&&m.round!==(net.round||0))return; net.ready[slot] = !!m.v; lobbyBroadcast(); cb.lobby(); return; }
+    if (m.t === "i") { if ((!net.mass||net.activeSlots?.has(slot))&&m.round === net.round && Game.world?.opt.round === net.round) acceptInput(slot, m); return; }
     if (m.t === "ping" && Game.world && m.round === net.round) { const s = Game.seats.find(s => s.slot === slot); const f = s && Game.world.fighters.find(f => f.seat === s.seat); if (f && Number.isInteger(m.room) && C.rooms[m.room]) mapPing(Game.world, f, m.room); }
   }
   function sanitizeProfile(p) {
@@ -591,30 +597,33 @@
   }
   function lobbyBroadcast() {
     const net = Game.net; if (!net || !net.host) return;
-    net.room.broadcast({ t: "lobby", cfg: net.cfg, ready: net.ready, slots: net.slots, nc:!!net.ncWaiting,round:net.round||0 });
+    net.room.broadcast({ t: "lobby", cfg: net.cfg, ready: net.ready, slots: net.slots, nc:!!net.ncWaiting,round:net.round||0,...(net.mass?{mass:true,active:[...(net.activeSlots||[]) ]}:{}) });
   }
   Game.lobbyBroadcast = lobbyBroadcast;
 
   // Non-Cannon pre-match transport is intentionally separate from authoritative match inputs/snapshots.
   Game.ncProfile = slot => {const n=Game.net;if(!n)return null;return slot===n.room.local?n.profile:n.host?n.slots[slot]:n.room.fighters[slot]||n.lobby?.slots?.[slot];};
+  Game.ncLobbySlots = () => {const n=Game.net;return n?.mass?(n.room.slots||[]).filter(k=>!n.activeSlots?.has(k)):n?.room.slots||[];};
   Game.ncIsReady = slot => {const n=Game.net;return !!(n&&(slot===n.room.local?n.readyMe:n.host?n.ready[slot]:n.lobby?.ready?.[slot]));};
   Game.ncEnter = function(){const n=Game.net;if(!n||n.room.closed||n.room.local<0)return false;if(Game.hub?.online)return true;
     n.ncWaiting=true;n.ncPoses={};n.ncPoseSeq=0;n.ncStateSeq=-1;n.ncBroadcastSeq=0;n.ncSparAt={};n.readyMe=false;
-    if(n.host){n.ready={};for(const slot of n.room.slots)n.ready[slot]=false;n.room.fighters[0]=n.profile;}
+    if(n.host){n.activeSlots=null;n.ready={};for(const slot of n.room.slots)n.ready[slot]=false;n.room.fighters[0]=n.profile;}
     FT.NonCannon.enter({online:true});if(n.round){FT.NonCannon.pulse(Game.local().x,0,1.1);}if(n.host)lobbyBroadcast();else Game.sendReady(false);return true;};
   Game.ncSelect = function(char,school){const n=Game.net;if(!n?.ncWaiting)return;n.profile=sanitizeProfile({...n.profile,char,school});n.readyMe=false;n.room.fighter=n.profile;n.room.fighters[n.room.local]=n.profile;Game.settings.char=n.profile.char;Game.settings.school=n.profile.school;Game.saveSettings();
     if(n.host){n.ready[0]=false;delete n.ncPoses[0];n.room.roster();lobbyBroadcast();}else {Game.sendSel(n.profile);Game.sendReady(false);}};
   Game.ncReady = function(v){const n=Game.net;if(!n?.ncWaiting)return;n.readyMe=!!v;if(n.host){n.ready[0]=n.readyMe;lobbyBroadcast();}else Game.sendReady(n.readyMe);};
-  function ncAcceptPose(n,slot,m){if(!Number.isSafeInteger(m.seq)||m.seq<0||m.seq<=(n.ncPoses[slot]?.seq??-1))return false;const pose=FT.NonCannon.cleanPose(m.pose,Game.ncProfile(slot));if(!pose)return false;n.ncPoses[slot]={seq:m.seq,pose};return true;}
+  function ncAcceptPose(n,slot,m){n.ncPoses||={};if(!Number.isSafeInteger(m.seq)||m.seq<0||m.seq<=(n.ncPoses[slot]?.seq??-1))return false;const pose=FT.NonCannon.cleanPose(m.pose,Game.ncProfile(slot));if(!pose)return false;n.ncPoses[slot]={seq:m.seq,pose};return true;}
   Game.ncSendPose = function(pose){const n=Game.net;if(!n?.ncWaiting)return;const m={t:'ncPose',round:n.round||0,seq:++n.ncPoseSeq,pose};
-    if(n.host){ncAcceptPose(n,0,m);n.room.broadcast({t:'ncState',round:m.round,seq:++n.ncBroadcastSeq,poses:n.ncPoses},true);}else n.room.send(0,m,true);};
+    if(n.host){ncAcceptPose(n,0,m);n.room.broadcast({t:'ncState',round:m.round,seq:++n.ncBroadcastSeq,poses:Game.hub?.recess?Object.fromEntries(Object.entries(n.ncPoses).map(([id,v])=>[id,{seq:v.seq,pose:{...v.pose,recess:v.pose.recess?{d:v.pose.recess.d,t:v.pose.recess.t}:null}}])):n.ncPoses,recess:Game.hub?.recess?FT.Recess.snapshot(Game.hub):undefined},true);}else n.room.send(0,m,true);};
   function ncSparFx(slot,dir){const s=Game.hub;if(!s?.online||!Number.isInteger(slot))return;const local=slot===Game.net.room.local,f=local?Game.local():s.peers.get(slot);if(f){FT.NonCannon.pulse(f.x,0,.7);s.shock={x:f.x,y:f.y-40,t0:performance.now()/1000,amp:.7};if(local&&f.state!=='ko'&&f.state!=='dead'){f.vx=clamp(f.vx+(dir===-1?-3:3),-12,12);f.hitstop=Math.max(f.hitstop||0,2);}}}
-  function ncHostSpar(slot,target){const n=Game.net;if(!n?.ncWaiting||!Number.isInteger(target)||slot===target||!n.room.slots.includes(target))return;const a=n.ncPoses[slot]?.pose,b=n.ncPoses[target]?.pose,t=performance.now();if(!a||!b||Math.abs(a.x-b.x)>130||Math.abs(a.y-b.y)>100||t-(n.ncSparAt[slot]??-1e9)<240)return;n.ncSparAt[slot]=t;const dir=b.x<a.x?-1:1;ncSparFx(target,dir);n.room.broadcast({t:'ncSparFx',round:n.round||0,target,dir});}
+  function ncHostSpar(slot,target){const n=Game.net;if(!n?.ncWaiting||!Number.isInteger(target)||slot===target||!n.room.slots.includes(target))return;const a=n.ncPoses[slot]?.pose,b=n.ncPoses[target]?.pose,t=performance.now();if(Game.hub?.recess||!a||!b||Math.abs(a.x-b.x)>130||Math.abs(a.y-b.y)>100||t-(n.ncSparAt[slot]??-1e9)<240)return;n.ncSparAt[slot]=t;const dir=b.x<a.x?-1:1;ncSparFx(target,dir);n.room.broadcast({t:'ncSparFx',round:n.round||0,target,dir});}
   // Guests strike the host's slime bubble by request; the host validates range and rate and simulates it.
   Game.ncBubble = function(m){const n=Game.net;if(!n?.ncWaiting||n.host)return;n.room.send(0,{t:'ncBubble',round:n.round||0,face:m.face===-1?-1:1,lvl:Math.max(1,Math.min(3,m.lvl|0)),rise:!!m.rise,kind:String(m.kind||'punch').slice(0,8)});};
   Game.ncSpar = function(target){const n=Game.net;if(!n?.ncWaiting)return;if(n.host)ncHostSpar(0,target);else n.room.send(0,{t:'ncSpar',round:n.round||0,target});};
-  Game.ncPrepareStart = function(){const n=Game.net;if(n?.host&&n.ncWaiting&&n.room.slots.every(k=>n.ready[k])&&[0,1].every(team=>n.room.slots.filter(k=>Game.ncProfile(k)?.school===team).length<=n.cfg.size)&&(n.cfg.fill||n.room.slots.length>=2))n.room.broadcast({t:'ncStartFx',round:n.round||0});};
-  Game.ncReturn = function(){const n=Game.net;if(!n?.host||!Game.results||n.ncWaiting)return false;n.room.broadcast({t:'ncReturn',round:n.round});return Game.ncEnter();};
+  Game.ncPrepareStart = function(){const n=Game.net;if(n?.mass)return;if(n?.host&&n.ncWaiting&&n.room.slots.every(k=>n.ready[k])&&[0,1].every(team=>n.room.slots.filter(k=>Game.ncProfile(k)?.school===team).length<=n.cfg.size)&&(n.cfg.fill||n.room.slots.length>=2))n.room.broadcast({t:'ncStartFx',round:n.round||0});};
+  Game.ncReturn = function(force=false){const n=Game.net;if(!n?.host||(!Game.results&&!(n.mass&&force===true))||n.ncWaiting)return false;n.room.broadcast({t:'ncReturn',round:n.round});n.activeSlots=null;return Game.ncEnter();};
+  Game.massBalance=function(){const n=Game.net;if(!n?.mass||!n.host||!n.ncWaiting)return false;const people=n.room.slots.filter(k=>n.ready[k]&&Game.ncProfile(k));const counts=[0,0];for(const id of people){const p=Game.ncProfile(id),team=counts[0]===counts[1]?p.school:counts[0]<counts[1]?0:1;counts[team]++;p.school=team;if(id===0){const f=Game.local();if(f)f.team=f.uniform=f.school=team;Game.settings.school=team;Game.seats[0].team=team;Game.saveSettings();n.room.fighters[0]=p;}else n.room.fighters[id]=p;}n.room.roster();lobbyBroadcast();return true;};
+  Game.massKick=slot=>{const n=Game.net;if(n?.host&&n.mass&&Number.isSafeInteger(slot)&&slot>0)return n.room.kick(slot);return false;};
   function startHostRound(net) {
     net.round = (net.round || 0) + 1;
     net.inputs = {}; net.sendT = 0; net.eventHistory = []; net.eventSerial = 0; net.sentEnd = false;
@@ -622,31 +631,35 @@
   }
   Game.hostStart = function () {
     const net = Game.net; if (!net || !net.host) return "Only the host can start the match.";
-    const people = [{ slot: 0, ...sanitizeProfile(net.profile) }, ...Object.entries(net.slots).map(([k, p]) => ({ slot: +k, ...p }))].filter(p => net.room.slots.includes(p.slot));
-    if(net.ncWaiting){if(people.length!==net.room.slots.length||!people.every(p=>net.ready[p.slot]))return 'Everyone must strike Ready first.';}
-    const size = net.cfg.size;
+    let people = [{ slot: 0, ...sanitizeProfile(net.profile) }, ...Object.entries(net.slots).map(([k, p]) => ({ slot: +k, ...p }))].filter(p => net.room.slots.includes(p.slot));
+    if(net.mass){if(!net.ncWaiting)return "A match is already in progress.";if(!net.ready[0])return "Host: strike Ready before starting.";people=people.filter(p=>net.ready[p.slot]);if(people.length<2)return "At least two ready players are needed.";if(people.length>16)return "This build supports 16 active fighters. Ask extras to unready for this round.";if(!people.some(p=>p.school===0)||!people.some(p=>p.school===1))return "Both schools need a ready player. Switch Team or use Balance.";}
+    else if(net.ncWaiting){if(people.length!==net.room.slots.length||!people.every(p=>net.ready[p.slot]))return 'Everyone must strike Ready first.';}
+    const size = net.mass?Math.max(...[0,1].map(t=>people.filter(p=>p.school===t).length)):net.cfg.size;
     const teams = [people.filter(p => p.school === 0), people.filter(p => p.school === 1)];
     if (teams[0].length > size || teams[1].length > size) return `Each school has room for ${size}. Ask someone to switch schools or pick ${size === 3 ? "4v4" : "a larger match"}.`;
     if (!net.cfg.fill && teams[0].length + teams[1].length < 2) return "Need at least two players, or allow CPU seats.";
     const seats = []; let n = 0;
     for (const team of [0, 1]) {
       const list = teams[team];
-      const count = net.cfg.fill ? size : list.length;
+      const count = !net.mass&&net.cfg.fill ? size : list.length;
       for (let i = 0; i < count; i++) {
         const p = list[i];
         seats.push(p ? { seat: n++, team, name: p.name, char:FT.characterId(p.char), ctrl: p.slot === 0 ? "kb1+pad" : "remote", slot: p.slot } : { seat: n++, team, name: NAMES[(n + 5) % NAMES.length], ctrl: "cpu" });
       }
     }
     const seed = (Date.now() & 0xffffff) >>> 0;
-    net.room.seal().catch(() => {});
+    if(!net.mass)net.room.seal().catch(() => {});
+    if(net.mass){net.activeSlots=new Set(people.map(p=>p.slot));net.massMatchTeams=Object.fromEntries(people.map(p=>[p.slot,p.school]));net.ncBroadcastSeq=0;net.ready={};}
     net.ncWaiting=false;net.ncPoses={};
     const round = startHostRound(net);
     net.room.broadcast({ t: "start", round, seats: seats.map(s => ({ seat: s.seat, team: s.team, name: s.name, char:FT.characterId(s.char), slot: s.slot ?? -1, cpu: s.ctrl === "cpu" })), seed, size, diff: net.cfg.diff });
     begin({ seats, seed, round, diff: net.cfg.diff, mode: "rivalry", size });
+    if(net.mass)lobbyBroadcast();
     return "";
   };
   Game.hostRematch = function () {
     const net = Game.net; if (!net || !net.host || !Game.cfg) return;
+    if(net.mass)return Game.ncReturn(true);
     const seats = Game.cfg.seats.filter(s => !s.left || s.ctrl === "cpu");
     const seed = (Date.now() & 0xffffff) >>> 0;
     const round = startHostRound(net);
@@ -674,7 +687,7 @@
     const P = w.props.filter(p => !viewer || roomVisible(p.room, viewer.room) || p.kind === "trombone" || (!p.dead && p.kitOwner===viewer.id && ["springboard","scooter"].includes(p.kind))).map(p => [p.id, p.kind, q(p.x), q(p.y), Math.round(p.ang * 10000) / 10000, p.room, p.carrier, p.ext ? 1 : 0, p.variant, p.personal, p.owner, p.school, p.flip || 0, p.carrier && p.cdx !== undefined ? q(p.cdx) : null, p.carrier && p.cdy !== undefined ? q(p.cdy) : null, ...(p.frozen || p.kind==="led" || p.kitOwner ? [p.frozen?1:0,p.stopImpacts?.length||0,q(p.vx),q(p.vy),p.ledFuse||0] : []),...(p.kitOwner?[p.kitOwner,p.life||0,p.grounded?1:0]:[])]);
     const propIds=w.stickyPairs.length?new Set(P.map(p=>p[0])):null;
     return {
-      t: "state", bd:w.backgroundDoors, rt:(w.residualTrails||[]).filter(e=>!viewer||roomVisible(e.room,viewer.room)).map(({hitIds,...e})=>e), round: w.opt.round || 0, k: w.tick, a: ack, f: F, p: P, jt: (viewer?[viewer]:w.fighters).flatMap(f=>FT.Janny.tracks(w,f).map(t=>({...t,owner:f.id,x:q(t.x),y:q(t.y)}))), sn:w.stickyPairs.flatMap(p=>p.recall?[]:[[p.a,p.slot],[p.b,p.slot]]).filter(([id])=>propIds.has(id)), cc:w.cushions.filter(c=>!viewer||c.owner===viewer.id||roomVisible(c.room,viewer.room)).map(c=>({id:c.id,owner:c.owner,team:c.team,x:q(c.x),y:q(c.y),room:c.room,ang:c.ang,queued:c.queued,carrier:c.carrier||0,target:c.target||0,prop:c.prop||0,lift:c.lift??-1,fall:!!c.fall,resting:!!c.resting,surface:!!c.surface,recallBody:!!c.recallBody,note:c.note&&!c.note.recall?{slot:c.note.slot}:null})), nn: w.nets.filter(n=>!viewer||roomVisible(n.room,viewer.room)).map(n=>({id:n.id,owner:n.owner,team:n.team,room:n.room,x0:n.x0,x1:n.x1,y0:n.y0,y1:n.y1,life:n.life,age:n.age,hp:n.hp,maxHp:n.maxHp,ax:n.ax,ay:n.ay})),
+      t: "state", bd:w.backgroundDoors, rt:(w.residualTrails||[]).filter(e=>!viewer||roomVisible(e.room,viewer.room)).map(({hitIds,...e})=>e), round: w.opt.round || 0, k: w.tick, a: ack, f: F, p: P, jt: (viewer?[viewer]:w.fighters).flatMap(f=>FT.Janny.tracks(w,f).map(t=>({...t,owner:f.id,x:q(t.x),y:q(t.y)}))), sn:w.stickyPairs.flatMap(p=>p.recall?[]:[[p.a,p.slot],[p.b,p.slot]]).filter(([id])=>propIds.has(id)), cc:w.cushions.filter(c=>!viewer||c.owner===viewer.id||roomVisible(c.room,viewer.room)).map(c=>({id:c.id,owner:c.owner,team:c.team,x:q(c.x),y:q(c.y),room:c.room,ang:c.ang,queued:c.queued,carrier:c.carrier||0,target:c.target||0,prop:c.prop||0,lift:c.lift??-1,fall:!!c.fall,resting:!!c.resting,surface:!!c.surface,recallBody:!!c.recallBody,note:c.note&&!c.note.recall?{slot:c.note.slot}:null})), nn: w.nets.filter(n=>!viewer||roomVisible(n.room,viewer.room)).map(n=>({id:n.id,owner:n.owner,team:n.team,room:n.room,x0:n.x0,x1:n.x1,y0:n.y0,y1:n.y1,life:n.life,age:n.age,hp:n.hp,maxHp:n.maxHp,ax:n.ax,ay:n.ay,...(w.opt.recess&&n.note?{note:{slot:n.note.slot,recall:n.note.recall}}:{})})),
       d: w.doors.map(d => [d.state[0], d.hp, d.dir,d.glass!==false?1:0,d.open??0]), br: w.breaks.map(b => [b.broken ? 1 : 0, b.hp]), l: w.lifts.map(l => [q(l.y), q(l.target)]),
       b: w.banners.map(b => [b.state[0], q(b.x), q(b.y), b.carrier, b.room, b.timer, b.cdx ?? null, b.cdy ?? null, b.frozen ? 1 : 0, q(b.vx||0), q(b.vy||0), b.face||1,b.ang||0]), rr: {...w.resumeRooms}, st: w.stops.map(s => [s.owner, s.room, s.t, s.max, s.kind[0], s.start,s.entryUntil||0]),
       m: [w.match.score[0], w.match.score[1], w.match.time, w.match.over ? 1 : 0, w.match.winner], sp: w.spills.map(s => [s.x0, s.x1, s.y, s.room, s.kind[0], s.life]),
@@ -687,6 +700,7 @@
     // Repeat a bounded recent history so a dropped unreliable snapshot does not erase effects.
     net.eventHistory = (net.eventHistory || []).concat(w.events.map(e => ({...e, _eid: ++net.eventSerial}))).filter(e=>w.tick-e.tick<=24).slice(-40);
     if (++net.sendT % 3 !== 0) return; // 20 Hz
+    if(net.mass&&net.sendT%15===0){const poses=Object.fromEntries(Object.entries(net.ncPoses||{}).filter(([id])=>!net.activeSlots?.has(+id)).map(([id,v])=>[id,{seq:v.seq,pose:{...v.pose,recess:v.pose.recess?{d:v.pose.recess.d,t:v.pose.recess.t}:null}}]));net.room.broadcast({t:"massPoses",round:net.round,seq:++net.ncBroadcastSeq,poses},true);}
     const evs = net.eventHistory;
     let relayViewer = null;
     for (const s of Game.seats) {
@@ -707,14 +721,14 @@
     if (!w.match.over) net.sentEnd = false;
   }
   // Guest
-  Game.joinRoom = async function (lan, code, profile, cb) {
+  Game.joinRoom = async function (lan, code, profile, cb, mass=false) {
     Game.endNet();
-    const net = Game.net = { host: false, lan, profile, seq: 0, hist: [], snaps: [], lastHeld: 0 };
+    const net = Game.net = { host: false, lan, mass, profile, seq: 0, hist: [], snaps: [], lastHeld: 0 };
     net.room = new FTNet.Room(lan, {
       lobby: slots => { if(Game.net!==net)return;net.slotsList = slots; cb.lobby(); },
       message: (slot, m) => {if(Game.net===net)guestMessage(m,cb);},
       error: msg => {if(Game.net===net)cb.error(msg);}, status: s => {if(Game.net===net)cb.status(s);}, left: () => {}
-    }, profile);
+    }, profile,mass);
     conditioner(net.room);
     await net.room.join(code);
     return net;
@@ -723,16 +737,19 @@
   Game.sendReady = v => { if (Game.net && !Game.net.host) Game.net.room.send(0, { t: "ready", v,round:Game.net.round||0 }); };
   function guestMessage(m, cb) {
     const net = Game.net; if (!net || net.host) return;
-    if (m.t === "ncState") {if(net.ncWaiting&&m.round===(net.round||0)&&Number.isSafeInteger(m.seq)&&m.seq>(net.ncStateSeq??-1)){net.ncStateSeq=m.seq;const next={};for(const slot of net.room.slots){const v=m.poses?.[slot];if(v&&Number.isSafeInteger(v.seq)){const pose=FT.NonCannon.cleanPose(v.pose,Game.ncProfile(slot));if(pose)next[slot]={seq:v.seq,pose};}}net.ncPoses=next;}return;}
+    if(net.mass&&["chatMessage","chatTyping","chatAck"].includes(m.t)){FT.GatheringChat?.receive(net,m);return;}
+    if(net.mass&&m.t==="massPoses"){if(net.ncWaiting&&m.round===net.round&&Number.isSafeInteger(m.seq)&&m.seq>(net.ncStateSeq??-1)){net.ncStateSeq=m.seq;const poses={};for(const slot of Game.ncLobbySlots()){const v=m.poses?.[slot],p=v&&FT.NonCannon.cleanPose(v.pose,Game.ncProfile(slot));if(p)poses[slot]={seq:v.seq,pose:p};}net.ncPoses=poses;}return;}
+    if (m.t === "ncState") {if(net.ncWaiting&&m.round===(net.round||0)&&Number.isSafeInteger(m.seq)&&m.seq>(net.ncStateSeq??-1)){net.ncStateSeq=m.seq;const next={};for(const slot of net.room.slots){const v=m.poses?.[slot];if(v&&Number.isSafeInteger(v.seq)){const pose=FT.NonCannon.cleanPose(v.pose,Game.ncProfile(slot));if(pose)next[slot]={seq:v.seq,pose};}}net.ncPoses=next;if(Game.hub?.recess)FT.Recess.receive(Game.hub,m.recess);}return;}
     if (m.t === "ncSparFx") {if(net.ncWaiting&&m.round===(net.round||0))ncSparFx(m.target,m.dir);return;}
     if(m.t==='ncStartFx'){if(net.ncWaiting&&m.round===(net.round||0))FT.NonCannon.startWave();return;}
-    if (m.t === "ncReturn") {if(!net.ncWaiting&&net.round&&m.round===net.round){Game.ncEnter();}return;}
-    if (m.t === "lobby") { if(m.nc&&m.round!==(net.round||0))return;net.lobby = m; if(net.ncWaiting)net.readyMe=!!m.ready?.[net.room.local];cb.lobby(); return; }
+    if (m.t === "ncReturn") {if(net.round&&m.round===net.round){if(net.mass){net.activeSlots=null;if(Game.hub?.online){FT.Hub.leave();}net.ncWaiting=false;}if(!net.ncWaiting)Game.ncEnter();}return;}
+    if (m.t === "lobby") { if(net.mass){if(m.round<(net.round||0))return;net.activeSlots=new Set(m.active||[]);if(net.ncWaiting&&m.round!==(net.round||0)){net.round=m.round;net.ncPoseSeq=0;net.ncStateSeq=-1;net.ncPoses={};}if(net.ncWaiting&&m.slots?.[net.room.local]){const p=sanitizeProfile(m.slots[net.room.local]);if(p.school!==net.profile.school){net.profile.school=p.school;const f=Game.local();if(f)f.team=f.uniform=f.school=p.school;Game.settings.school=p.school;Game.seats[0].team=p.school;Game.saveSettings();}}}else if(m.nc&&m.round!==(net.round||0))return;net.lobby = m; if(net.ncWaiting)net.readyMe=!!m.ready?.[net.room.local];cb.lobby(); return; }
     if (m.t === "reject") { cb.error("The host is running a different FightTab build."); return; }
     if (m.t === "start") {
       if (!Number.isSafeInteger(m.round) || m.round <= (net.round || 0)) return;
+      if(net.mass){net.activeSlots=new Set((m.seats||[]).filter(s=>!s.cpu&&s.slot>=0).map(s=>s.slot));if(!net.activeSlots.has(net.room.local)){net.round=m.round;net.ncPoseSeq=0;net.ncStateSeq=-1;net.ncPoses={};net.readyMe=false;net.ncWaiting=true;if(Game.hub?.online){FT.Hub.leave();FT.NonCannon.enter({online:true});}return;}}
       net.ncWaiting=false;net.ncPoses={};net.round=m.round; net.seq=0; net.hist=[]; net.log=[]; net.acc=0; net.lastSent=undefined; net.lastSentSeq=0; net.lastSnapAt=0; net.seenEffects=new Set();
-      const seats = (m.seats || []).slice(0, 8).map(s => ({ seat: s.seat | 0, team: s.team ? 1 : 0, name: String(s.name || "").slice(0, 14), char:FT.characterId(s.char), slot: s.slot, ctrl: s.cpu ? "cpu-remote" : "remote" }));
+      const seats = (m.seats || []).slice(0, net.mass?16:8).map(s => ({ seat: s.seat | 0, team: s.team ? 1 : 0, name: String(s.name || "").slice(0, 14), char:FT.characterId(s.char), slot: s.slot, ctrl: s.cpu ? "cpu-remote" : "remote" }));
       net.snaps = []; net.applied=null; net.mine = seats.find(s => s.slot === net.room.local);
       begin({ seats, seed: m.seed >>> 0, round:m.round, diff: m.diff, mode: "rivalry", size: m.size });
       Game.locals = net.mine ? [Object.assign({}, net.mine, { ctrl: "kb1+pad" })] : [];
@@ -830,7 +847,9 @@
     if (Math.abs(me.x - ox) < 24 && Math.abs(me.y - oy) < 24) { me.x = ox + (me.x - ox) * 0.5; me.y = oy + (me.y - oy) * 0.5; if (me.grounded) w.follow(me); }
     me.predicted = true; me.tx = me.x; me.ty = me.y; me.lastPX = me.x; me.lastPY = me.y;
   }
-  function applySnap(w, s) {
+  Game.ncWorldSnapshot=(w,events)=>snapFor(w,null,events);
+  Game.ncApplyWorld=(w,s)=>applySnap(w,s,true);
+  function applySnap(w, s, lobby=false) {
     w.stickyReplica=true;
     w.tick = s.k;
     w.resumeRooms = s.rr || {};
@@ -882,6 +901,7 @@
     // The reveal must show the authoritative final positions, never interpolated old ones.
     for(const o of [...w.fighters,...w.props])if((o.frozen||w.roomLocked(o.room))&&o.tx!==undefined){o.x=o.tx;o.y=o.ty;o.predicted=false;o.frozen=true;}
     w.events = s.e || [];
+    if(lobby)return;
     reconcile(w, s);
     afterStep(w);
   }
@@ -895,7 +915,7 @@
       setTimeout(() => orig(n, m, frames), (lat || 0) / 2 + Math.random() * (jit || 0));
     };
   }
-  Game.endNet = function () { if (Game.net) { try { Game.net.room.close(); } catch (_) {} Game.net = null; } };
+  Game.endNet = function () { if (Game.net) { FT.GatheringChat?.reset();try { Game.net.room.close(); } catch (_) {} Game.net = null; } };
   g.addEventListener("beforeunload", () => Game.endNet());
   FT.Game = Game;
   g.addEventListener("DOMContentLoaded", boot);

@@ -11,7 +11,8 @@
   const available = (w,f) => !f.frozen && !f.hitstop && !f.heldBy && !f.carry && !disabled.has(f.state) && !w.roomPaused(f.room);
   const cy = p => p.y-p.h/2;
   const offMap = p => !Number.isFinite(p.x+p.y) || p.x<-60 || p.x>FT.campus.TOTAL+60 || p.y>600;
-  const touches = (a,b,gap=0) => Math.abs(a.x-b.x)<=(a.w+b.w)/2+gap && Math.abs(cy(a)-cy(b))<=(a.h+b.h)/2+gap;
+  const dxRing=(w,x,origin)=>w?.recessSpan?FT.NonCannon.ringDelta(x,origin,w.recessSpan):x-origin;
+  const touches = (a,b,gap=0,w=null) => Math.abs(dxRing(w,a.x,b.x))<=(a.w+b.w)/2+gap && Math.abs(cy(a)-cy(b))<=(a.h+b.h)/2+gap;
   const owns = (w,f) => w.stickyPairs.filter(pair=>pair.owner===f.id);
 
   function clear(w,x,y,tx,ty,ignore) {
@@ -28,26 +29,61 @@
     let x=(mask&B.right?1:0)-(mask&B.left?1:0),y=(mask&B.down?1:0)-(mask&B.up?1:0);
     if(!x&&!y)x=f.face||1;const n=Math.hypot(x,y);return [x/n,y/n];
   }
-  function touching(f,p){return touches({x:f.x,y:f.y,w:f.w||24,h:FT.Fighter.height(f)},p,4);}
+  function touching(f,p,w){return touches({x:f.x,y:f.y,w:f.w||24,h:FT.Fighter.height(f)},p,4,w);}
   function target(w,f,mask=0,recall=false) {
     if(!available(w,f))return null;
     const y=f.y-FT.Fighter.height(f)*.46-1,[ax,ay]=aimVector(f,mask),candidates=[];
     for(const p of candidatesFor(w)){
-      if(p.room!==f.room||(recall?(!p.note||p.note.owner!==f.id||p.note.recall||p.dead):!eligible(p)))continue;
-      const dx=p.x-f.x,dy=cy(p)-y,d=Math.hypot(dx,dy),dot=(dx*ax+dy*ay)/(d||1),close=touching(f,p);
+      if(p.room!==f.room||(recall?(!p.note||p.note.owner!==f.id||p.note.recall||p.dead):!eligible(p,w)))continue;
+      const dx=dxRing(w,p.x,f.x),dy=cy(p)-y,d=Math.hypot(dx,dy),dot=(dx*ax+dy*ay)/(d||1),close=touching(f,p,w);
       if(d>range||(!close&&dot<.38))continue;
       if(close&&dot<-.25&&mask)continue;
       candidates.push({p,score:d+(1-dot)*110-(close?100:0)});
     }
     candidates.sort((a,b)=>a.score-b.score||a.p.id-b.p.id);
-    for(const {p} of candidates)if(clear(w,f.x,y,p.x,cy(p),[p,p.cushion&&w.prop(p.cushion.prop)]))return p;
+    for(const {p} of candidates)if(clear(w,f.x,y,f.x+dxRing(w,p.x,f.x),cy(p),[p,p.cushion&&w.prop(p.cushion.prop)]))return p;
     return null;
   }
 
-  const eligible=(p)=>p&&!p.dead&&!p.note&&!p.frozen&&!p.carrier&&!excluded.has(p.kind)&&(!p.life||p.kitOwner||p.kind==="trombone")&&(!p.personal||p.kind==="trombone"||p.kitOwner);
+  const eligible=(p,w)=>p&&!p.dead&&!p.note&&!p.frozen&&!p.carrier&&(w.opt.recess
+    ? p.kind!=="stickyNote"&&p.kind!=="cushionBody"
+    : !excluded.has(p.kind)&&(!p.life||p.kitOwner||p.kind==="trombone")&&(!p.personal||p.kind==="trombone"||p.kitOwner));
   const cushionView=(w,c)=>({id:c.id,kind:"cushion",x:c.x,y:c.y+6,w:24,h:12,room:c.room,ang:c.ang||0,note:c.note,carrier:c.carrier,dead:c.spent||c.queued||c.recallBody,frozen:w.roomPaused(c.room),cushion:c});
-  const candidatesFor=w=>[...w.props,...(w.cushions||[]).map(c=>cushionView(w,c))];
-  const findTarget=(w,id)=>w.prop(id)||(w.cushions||[]).map(c=>cushionView(w,c)).find(c=>c.id===id);
+  function netView(w,n){
+    return {id:n.id,kind:'net',x:(n.x0+n.x1)/2,y:n.y1,w:n.x1-n.x0,h:n.y1-n.y0,
+      room:n.room,net:n,note:n.note,dead:n.life<=0,frozen:w.roomPaused(n.room)};
+  }
+  const candidatesFor=w=>[...w.props,...(w.cushions||[]).map(c=>cushionView(w,c)),...(w.opt.recess?w.nets.map(n=>netView(w,n)):[])];
+  const findTarget=(w,id)=>w.prop(id)||candidatesFor(w).find(p=>p.id===id);
+  function placeNet(w,f,p,slot){
+    const n=p.net;
+    for(const offset of [f.face*(p.w+6),-f.face*(p.w+6)]){
+      const x=FT.NonCannon.wrapX(p.x+offset,w.recessSpan),dx=x-p.x;
+      if(w.blockers(null,x-p.w/2,n.y0,x+p.w/2,n.y1,[]).length)continue;
+      const twin={...n,id:w.nextId++,x0:n.x0+dx,x1:n.x1+dx,escaped:[]};
+      delete twin.ax;delete twin.ay;
+      const pair={owner:f.id,team:f.team,slot,a:n.id,b:twin.id,kind:'net',recall:false,stall:0};
+      n.note=twin.note=pair;w.nets.push(twin);w.stickyPairs.push(pair);
+      w.ev('stickyPlace',{x,y:cy(p),room:n.room,slot});return true;
+    }
+    return false;
+  }
+  function netPair(w,pair,after){
+    const nets=[pair.a,pair.b].map(id=>w.nets.find(n=>n.id===id&&n.life>0));
+    if(nets.some(n=>!n)){
+      for(const n of nets)if(n)delete n.note;
+      for(const id of [pair.a,pair.b]){const body=w.prop(id);if(body)body.dead=true;}
+      pair.done=true;return false;
+    }
+    if(!pair.recall||w.roomPaused(nets[0].room))return false;
+    for(const n of nets){
+      const p=netView(w,n);let body=w.prop(n.id);
+      if(!body){body=w.addProp('cushionBody',p.x,cy(p),{owner:n.owner,team:n.team});body.id=n.id;body.note=pair;}
+      const dx=body.x-p.x,dy=body.y-cy(p);
+      n.x0+=dx;n.x1+=dx;n.y0+=dy;n.y1+=dy;delete n.ax;delete n.ay;
+    }
+    return true;
+  }
   function animate(w,f,slot,dx,dy,contact=false){
     f.stickyToss={age:0,slot,dx,dy,contact};
   }
@@ -78,7 +114,8 @@
     return colors.findIndex((_,i)=>!owns(w,f).some(pair=>pair.slot===i)&&!w.props.some(p=>!p.dead&&p.kind==="stickyNote"&&p.owner===f.id&&Number(p.variant)===i));
   }
   function place(w,f,p=target(w,f),slot=freeSlot(w,f)) {
-    if(slot<0||!eligible(p)||owns(w,f).some(pair=>pair.slot===slot))return false;
+    if(slot<0||!eligible(p,w)||owns(w,f).some(pair=>pair.slot===slot))return false;
+    if(p.net)return placeNet(w,f,p,slot);
     if(p.cushion)return placeCushion(w,f,p,slot);
     const dx=p.w+3, dy=p.h+3;
     for(const [x,y] of [[p.x+f.face*dx,p.y],[p.x-f.face*dx,p.y],[p.x,p.y-dy]]){
@@ -87,6 +124,7 @@
       if(w.fighters.some(q=>FT.Fighter.alive(q)&&touches(ghost,q)))continue;
       if(w.blockers(ghost,x-p.w/2+.1,y-p.h+.1,x+p.w/2-.1,y-.1,[]).length)continue;
       const copy=w.addProp(p.kind,x,y,{ang:p.ang,av:p.av,vx:p.vx,vy:p.vy,hp:p.hp,variant:p.variant,school:p.school,flip:p.flip,owner:p.owner,team:p.team,kitOwner:p.kitOwner,life:p.life,instrumentOwner:p.instrumentOwner,ext:p.ext,armed:p.armed});
+      if(w.opt.recess&&p.kind==="led")Object.assign(copy,{ledFuse:p.ledFuse,ledCause:p.ledCause,ledFuseTick:p.ledFuseTick});
       const pair={owner:f.id,team:f.team,slot,a:p.id,b:copy.id,recall:false,stall:0};
       w.stickyPairs.push(pair);
       p.note=copy.note=pair;
@@ -100,9 +138,9 @@
     if(!available(w,f))return false;
     const slot=freeSlot(w,f);if(slot<0)return false;
     const selected=target(w,f,mask);
-    if(selected&&touching(f,selected)&&place(w,f,selected,slot)){const [dx,dy]=aimVector(f,mask);animate(w,f,slot,dx,dy,true);return true;}
+    if(selected&&touching(f,selected,w)&&place(w,f,selected,slot)){const [dx,dy]=aimVector(f,mask);animate(w,f,slot,dx,dy,true);return true;}
     let [dx,dy]=aimVector(f,mask);
-    if(selected){const tx=selected.x-f.x,ty=cy(selected)-(f.y-FT.Fighter.height(f)*.46-1),n=Math.hypot(tx,ty)||1;dx=tx/n;dy=ty/n;}
+    if(selected){const tx=dxRing(w,selected.x,f.x),ty=cy(selected)-(f.y-FT.Fighter.height(f)*.46-1),n=Math.hypot(tx,ty)||1;dx=tx/n;dy=ty/n;}
     // Start inside the thrower's footprint; do not spawn beyond a wall.
     const sy=f.y-FT.Fighter.height(f)*.46-1,tx=f.x+dx*12,ty=sy+dy*12;
     const handClear=clear(w,f.x,sy,tx,ty,[]);
@@ -115,8 +153,8 @@
     if(p.frozen||w.roomPaused(p.room))return;
     const f=w.fighter(p.owner);if(!f||--p.life<=0||offMap(p)){p.dead=true;return;}
     const q=p.guide&&findTarget(w,p.guide);
-    if(q&&eligible(q)){
-      const dx=q.x-p.x,dy=cy(q)-cy(p),n=Math.hypot(dx,dy)||1;
+    if(q&&eligible(q,w)){
+      const dx=dxRing(w,q.x,p.x),dy=cy(q)-cy(p),n=Math.hypot(dx,dy)||1;
       const vx=p.vx*.65+dx/n*17*.35,vy=p.vy*.65+dy/n*17*.35,mag=Math.hypot(vx,vy)||1;
       p.vx=vx/mag*17;p.vy=vy/mag*17;
     }else p.guide=0;
@@ -129,10 +167,11 @@
       if(p.vy>0&&w.plats().some(q=>x>=q.x0&&x<=q.x1&&p.y<=w.surfaceY(q,x)&&y>=w.surfaceY(q,x))){p.dead=true;return;}
       // Small nonblocking charges take precedence over their host only when
       // the swept paper actually intersects the charge itself.
-      const overlaps=q=>q!==p&&!q.dead&&q.kind!=="stickyNote"&&q.kind!=="debris"&&(q.cushion||FT.propOverlaps(q,box))&&q.x+q.w/2>box.x0&&q.x-q.w/2<box.x1&&q.y>box.y0&&q.y-q.h<box.y1;
+      const overlaps=q=>q!==p&&!q.dead&&q.kind!=="stickyNote"&&(w.opt.recess||q.kind!=="debris")&&(q.cushion||FT.propOverlaps(q,box))&&q.x+q.w/2>box.x0&&q.x-q.w/2<box.x1&&q.y>box.y0&&q.y-q.h<box.y1;
       let hit=null;
       for(const c of w.cushions||[]){const q=cushionView(w,c);if(overlaps(q)&&(!hit||q.id<hit.id))hit=q;}
       if(!hit)hit=w.props.find(overlaps);
+      if(!hit&&w.opt.recess)hit=w.nets.map(n=>netView(w,n)).find(q=>x>=q.net.x0&&x<=q.net.x1&&y>=q.net.y0&&y<=q.net.y1);
       p.x=x;p.y=y;if(room>=0)p.room=room;
       if(hit){place(w,f,hit,Number(p.variant));p.dead=true;return;}
     }
@@ -221,6 +260,11 @@
       if(b.carrier){const f=w.fighter(b.carrier);if(f?.carry?.id===b.id)FT.Fighter.dropCarry(w,f);}
       b.dead=true;
     }
+    if(pair.kind==='net'){
+      const original=w.nets.find(n=>n.id===pair.a);if(original)delete original.note;
+      w.nets=w.nets.filter(n=>n.id!==pair.b);
+      if(a)a.dead=true;if(b)b.dead=true;
+    }
     if(pair.kind==="cushion"){
       const ca=w.cushions.find(c=>c.id===pair.a),cb=w.cushions.find(c=>c.id===pair.b);
       const live=a&&!a.dead?ca:b&&!b.dead?cb:null;
@@ -233,7 +277,7 @@
 
   function drive(w,p,q,pair) {
     if(p.carrier){const f=w.fighter(p.carrier);if(f?.carry?.id===p.id)FT.Fighter.dropCarry(w,f);}
-    const dx=q.x-p.x;
+    const dx=dxRing(w,q.x,p.x);
     let dy=cy(q)-cy(p);
     // Try lifting over a low obstacle after direct pursuit stops closing the gap.
     if(pair.stall>36 && pair.stall%96<24 && Math.abs(dy)<45)dy-=65;
@@ -251,16 +295,17 @@
 
   function update(w,after) {
     for(const pair of w.stickyPairs){
+      if(pair.kind==="net"&&!netPair(w,pair,after))continue;
       if(pair.kind==="cushion"&&!cushionPair(w,pair,after))continue;
       const a=w.prop(pair.a), b=w.prop(pair.b);
       if(!a || !b || a.dead || b.dead){finish(w,pair,a,b,false);continue;}
       if(a.frozen||b.frozen||w.roomPaused(a.room)||w.roomPaused(b.room))continue;
       if(!w.fighter(pair.owner)||offMap(a)||offMap(b)){finish(w,pair,a,b,false);continue;}
       if(!pair.recall)continue;
-      if(touches(a,b,.65)&&clear(w,a.x,cy(a),b.x,cy(b),[a,b])){finish(w,pair,a,b,true);continue;}
+      if(touches(a,b,.65,w)&&clear(w,a.x,cy(a),a.x+dxRing(w,b.x,a.x),cy(b),[a,b])){finish(w,pair,a,b,true);continue;}
       if(after){
-        const progress=Math.hypot(a.x-pair.ax,cy(a)-pair.ay)+Math.hypot(b.x-pair.bx,cy(b)-pair.by);
-        const gap=Math.hypot(a.x-b.x,cy(a)-cy(b));
+        const progress=Math.hypot(dxRing(w,a.x,pair.ax),cy(a)-pair.ay)+Math.hypot(dxRing(w,b.x,pair.bx),cy(b)-pair.by);
+        const gap=Math.hypot(dxRing(w,a.x,b.x),cy(a)-cy(b));
         if(gap<(pair.best??Infinity)-2){pair.best=gap;pair.stall=0;}
         else pair.stall+=progress>.8?1:2;
         // A solid enclosure has no physical reunion path. Release its slot and clean up the copy.
@@ -290,11 +335,19 @@
       default:ctx.moveTo(-h,h*.4);ctx.lineTo(-h*.5,-h*.4);ctx.lineTo(0,h*.4);ctx.lineTo(h*.5,-h*.4);ctx.lineTo(h,h*.4);ctx.stroke();  // zigzag
     }ctx.restore();
   }
+  function notePath(ctx,w,h,fold) {
+    const hw=w/2, hh=h/2, curl=Math.max(2,Math.min(fold,Math.min(hw,hh)-1));
+    ctx.beginPath();
+    ctx.moveTo(-hw,-hh);ctx.lineTo(hw,-hh);ctx.lineTo(hw,hh-curl);ctx.lineTo(hw-curl,hh);ctx.lineTo(-hw,hh);ctx.closePath();
+  }
   function paper(ctx,x,y,size,slot) {
-    ctx.fillStyle="#322532";ctx.fillRect(x-1,y-1,size+2,size+2);
-    ctx.fillStyle=colors[slot];ctx.fillRect(x,y,size,size);
-    pattern(ctx,slot,x+size/2,y+size/2,size*.62);
-    ctx.fillStyle="#fffa";ctx.fillRect(x+size*.76,y+size*.76,size*.24,size*.24);
+    const s=size, cx=x+s/2, cy=y+s/2, fold=Math.max(2,s*.24);
+    ctx.save();ctx.translate(cx,cy);
+    ctx.fillStyle='rgba(23,17,27,.30)';notePath(ctx,s+2,s+2,fold+1);ctx.translate(.9,1.3);ctx.fill();ctx.translate(-.9,-1.3);
+    ctx.fillStyle=colors[slot];ctx.strokeStyle='#322532';ctx.lineWidth=1;notePath(ctx,s,s,fold);ctx.fill();ctx.stroke();
+    pattern(ctx,slot,0,-s*.02,s*.62);
+    ctx.fillStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.moveTo(s/2-fold,s/2);ctx.lineTo(s/2,s/2-fold);ctx.lineTo(s/2,s/2);ctx.closePath();ctx.fill();
+    ctx.restore();
   }
   // Owner-only tracker metadata. No hidden fighters or unrelated props are sent.
   function tracks(w,f){
@@ -348,23 +401,44 @@
     const clamp=FT.util.clamp;
     return [clamp((f.x-view.x)*scale,88,Math.max(88,W-88)),clamp((f.y-(f.h||60)-view.y)*scale-60,100,Math.max(100,H-185))];
   }
+  // The gameplay hold counter saturates at `hold`; animate from presentation time instead.
+  const fanClock=new WeakMap();
   function wheel(ctx,w,f,x,y,key="E"){
-    if(f.char!=="janny"||f.stickyHeld<hold||f.stickyMode===1)return;
-    const mask=display(w,f)&255;if(!mask)return;
-    const list=tracks(w,f),selected=selectedSlot(w,f),r=60,em=FT.Embodied?.active(),open=em&&!FT.Embodied.reduced()?Math.min(1,(f.stickyHeld-hold+1)/9):1,eo=1-Math.pow(1-open,3);
+    if(!f)return;
+    if(f.char!=="janny"||f.stickyHeld<hold||f.stickyMode===1){fanClock.delete(f);return;}
+    const mask=display(w,f)&255;if(!mask){fanClock.delete(f);return;}
+    const list=tracks(w,f),selected=selectedSlot(w,f),em=FT.Embodied?.active(),tick=Number(w.tick)||0;
+    let state=fanClock.get(f);
+    if(!state||state.world!==w||tick<state.last||tick-state.last>20){state={world:w,born:tick,last:tick};fanClock.set(f,state);}
+    state.last=tick;
+    const open=em&&!FT.Embodied.reduced()?Math.min(1,(tick-state.born+1)/12):1,eo=1-Math.pow(1-open,3);
+    const slots=[];for(let i=0;i<8;i++)if(mask&(1<<i))slots.push(i);
+    if(!slots.length)return;
+    const pivotY=y+12,stackLift=14*eo,noteW=30,noteH=32;
     ctx.save();ctx.font='800 10px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
-    // Dark corkboard-like dial with eight fixed paper tabs, not a floating debug grid.
-    ctx.fillStyle='rgba(32,26,36,.88)';ctx.strokeStyle='#c8b6a2';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,79,0,Math.PI*2);ctx.fill();ctx.stroke();
-    ctx.fillStyle='#f6f1e7';ctx.font='italic 900 12px Arial';ctx.fillText('RECALL',x,y-7);ctx.font='700 9px Arial';ctx.fillText('RELEASE '+key,x,y+9,58);
-    for(let i=0;i<8;i++){
-      const angle=i*Math.PI/4,rr=r*eo,active=!!(mask&(1<<i)),chosen=i===selected&&active,peel=em&&chosen?7:0,xx=x+Math.sin(angle)*(rr+peel),yy=y-Math.cos(angle)*(rr+peel);
-      ctx.save();ctx.translate(xx,yy);if(em)ctx.rotate((1-eo)*(i-3.5)*.4+(chosen?Math.sin(angle)*.14:0));   // notes fan outward from a shared pivot; the chosen one peels away
-      ctx.globalAlpha=active?1:.24;ctx.fillStyle=active?colors[i]:'#d0c0b0';ctx.strokeStyle=chosen?'#fff8e7':'#201a26';ctx.lineWidth=chosen?3:1.5;
-      ctx.beginPath();ctx.moveTo(-15,-16);ctx.lineTo(15,-16);ctx.lineTo(15,10);ctx.lineTo(9,16);ctx.lineTo(-15,16);ctx.closePath();ctx.fill();ctx.stroke();
-      const curl=em&&chosen?10:6;ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.moveTo(15-curl,16-curl);ctx.lineTo(15,16-curl);ctx.lineTo(15-curl,16);ctx.closePath();ctx.fill();   // folded corner (larger when peeling)
-      if(active){const t=list.find(t=>t.slot===i);if(!icon(ctx,t,0,-4,18)){ctx.fillStyle='#2b2430';ctx.fillRect(-7,-7,14,2);ctx.fillRect(-7,-2,9,2);}ctx.fillStyle='#2b2430';ctx.font='900 9px Arial';ctx.fillText(labels[i],0,9);pattern(ctx,i,-9,-11,7);}
+    // Shared paper stack: the notes themselves become the interface rather than sitting on a dark wheel.
+    for(let s=0;s<Math.min(3,slots.length);s++){
+      ctx.save();ctx.translate(x+s*.8,y+3+s*.9);ctx.rotate((-0.14+s*.07)*(1-eo));ctx.globalAlpha=.32-.07*s;
+      ctx.fillStyle='#f6f1e7';ctx.strokeStyle='rgba(32,26,36,.32)';ctx.lineWidth=1;notePath(ctx,noteW,noteH,6);ctx.fill();ctx.stroke();ctx.restore();
+    }
+
+    for(let idx=0;idx<slots.length;idx++){
+      const i=slots[idx],angle=i*Math.PI/4;
+      const chosen=i===selected,peel=(chosen?10:0)*eo,lift=(chosen?5:0)*eo,dist=8+(52+peel)*eo;
+      const xx=x+Math.sin(angle)*dist,yy=y-Math.cos(angle)*dist+lift;
+      const rot=(1-eo)*(-.32+idx*.05)+Math.sin(angle)*.08+(chosen?-0.08:0);
+      ctx.save();
+      if(eo>.05){ctx.strokeStyle='rgba(110,90,100,'+(.18+.18*eo)+')';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,pivotY-8);ctx.lineTo(xx,yy+8);ctx.stroke();}
+      ctx.translate(xx,yy);ctx.rotate(rot);
+      ctx.globalAlpha=Math.min(1,.72+.28*eo+(chosen?.06:0));
+      ctx.fillStyle='rgba(23,17,27,.24)';notePath(ctx,noteW+2,noteH+2,7);ctx.translate(1.1,1.5);ctx.fill();ctx.translate(-1.1,-1.5);
+      ctx.fillStyle=colors[i];ctx.strokeStyle=chosen?'#fff8e7':'#201a26';ctx.lineWidth=chosen?2.4:1.4;notePath(ctx,noteW,noteH,6);ctx.fill();ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.56)';ctx.beginPath();ctx.moveTo(noteW/2-7,noteH/2);ctx.lineTo(noteW/2,noteH/2-7);ctx.lineTo(noteW/2,noteH/2);ctx.closePath();ctx.fill();
+      const t=list.find(t=>t.slot===i);if(!icon(ctx,t,0,-5,18)){ctx.fillStyle='#2b2430';ctx.fillRect(-7,-8,14,2);ctx.fillRect(-7,-3,9,2);}ctx.fillStyle='#2b2430';ctx.font='900 9px Arial';ctx.fillText(labels[i],0,9);pattern(ctx,i,-9,-11,7);
+      if(chosen){ctx.strokeStyle='rgba(255,248,231,.92)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-noteW/2+4,-noteH/2+5);ctx.lineTo(-noteW/2+4,noteH/2-10);ctx.stroke();}
       ctx.restore();
-    }ctx.restore();
+    }
+    ctx.restore();
   }
   FT.Janny={input,botInput,update,target,place,throwNote,flight,choose,display,wheel,paper,colors,labels,directions,hold,tracks,selectedSlot,highlight,icon,recent,wheelAnchor};
 })(globalThis);

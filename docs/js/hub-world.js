@@ -172,10 +172,10 @@
   const TRACKDEF={...MATCH,track:true,trackStart:TRACK_START,TOTAL:1e12,rooms:[trackRoom],areas:[trackRoom],areaList:[trackRoom],areaId:()=>0,solids:[],plats:[],doors:[],backgroundDoors:[],backgroundDoorLeaves:[],backgroundDoorPrimary:[],backgroundDoorRooms:{},breakables:[],ladders:[],lifts:[],switches:[],anchors:[],decor:[],props:[],buildings:[],nav:{nodes:[],edges:[]},navIndex:{},spawns:[spawn,spawn],stands:[spawn[0],spawn[0]],flagSpawns:[[spawn[0]],[spawn[0]]],trackFloor:{kind:"ground",mat:"ground",x0:-Infinity,x1:Infinity,y0:0,y1:400}};
 
   // Non-Cannon is an isolated campus; the original school and editor layouts remain intact.
-  const ncRoom={id:0,name:"Non-Cannon",short:"Non-Cannon",school:0,theme:"hall",outdoor:false,x0:0,x1:1200,y0:-380,y1:1};
+  const ncRoom={id:0,name:"Non-Cannon",short:"Non-Cannon",school:0,theme:"hall",outdoor:false,x0:0,x1:5400,y0:-380,y1:1};
   const ncSpawn=Array.from({length:8},()=>({x:600,y:0}));
-  const NCDEF={...TRACKDEF,track:false,hub:false,noncannon:true,TOTAL:1200,rooms:[ncRoom],areas:[ncRoom],areaList:[ncRoom],areaId:()=>0,
-    solids:[{x0:0,x1:1200,y0:0,y1:80,kind:"ground",mat:"ground"},{x0:200,x1:1004,y0:-412,y1:-380,kind:"ceiling",mat:"concrete"}],
+  const NCDEF={...TRACKDEF,track:false,hub:false,noncannon:true,TOTAL:5400,rooms:[ncRoom],areas:[ncRoom],areaList:[ncRoom],areaId:()=>0,
+    solids:[{x0:0,x1:5400,y0:0,y1:80,kind:"ground",mat:"ground"},{x0:0,x1:5400,y0:-412,y1:-380,kind:"ceiling",mat:"concrete"}],
     plats:[],spawns:[ncSpawn,ncSpawn],stands:[ncSpawn[0],ncSpawn[0]],flagSpawns:[[ncSpawn[0]],[ncSpawn[0]]]};
   const CampusSet = {
     current: "match", match: MATCH, hub: HUBDEF, noncannon: NCDEF,

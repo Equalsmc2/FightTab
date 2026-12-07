@@ -70,7 +70,7 @@
     let contact = null;
     // Floor contact: downward travel stopped or reversed at the floor. Ceiling: upward travel reversed.
     const onFloor = p.grounded || (p.y >= -0.5 && st.lastVy > 0.6 && vy <= 0);
-    if (!p.carrier && onFloor && st.lastVy > 0.6) contact = { speed: st.lastVy, top: false };
+    if (!p.carrier && onFloor && st.lastVy > 0.6 && st.hitTick !== tick) contact = { speed: st.lastVy, top: false };
     // Gravity alone cannot turn -2 into >= 0 in one tick, so this is a collision overhead (the ceiling).
     if (!p.carrier && st.lastVy < -2 && vy >= 0 && p.y - (p.h || 36) < -330) contact = { speed: -st.lastVy, top: true };
     if (contact) {
@@ -152,7 +152,7 @@
   }
   // What the material shows: {text, alpha, ended (0..1), pulse (0..1)}. Deterministic from the tick.
   function display(st, tick) {
-    const since = tick - st.endTick, hit = Math.max(0, 1 - (tick - st.hitTick) / 14);
+    const since = Math.max(0,tick - st.endTick), hit = clamp(1 - (tick - st.hitTick) / 14,0,1);
     if (st.n > 0) return { text: String(st.n), alpha: 0.9, ended: 0, pulse: hit, prev: null, mix: 1 };
     if (since < HOLD) return { text: String(st.final), alpha: 0.9, ended: Math.min(1, since / 10), pulse: 0, prev: null, mix: 1 };
     if (since < HOLD + FADE) { const u = (since - HOLD) / FADE, e = u * u * (3 - 2 * u); return { text: "0", alpha: 0.42 + 0.48 * (1 - e), ended: 1, pulse: 0, prev: String(st.final), mix: e }; }
@@ -163,13 +163,13 @@
   function numberCanvas(d) {
     if (!g.document) return null;
     if (!numCv) { numCv = g.document.createElement("canvas"); numCv.width = numCv.height = 128; numCx = numCv.getContext("2d"); }
-    const key = d.text + "|" + (d.prev || "") + "|" + d.mix.toFixed(2) + "|" + d.ended.toFixed(2);
+    const key = d.text + "|" + (d.prev || "") + "|" + d.mix.toFixed(2);
     if (key === numKey) return numCv;
     numKey = key;
     const c = numCx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 128, 128);
     const put = (txt, a, scale) => {
       if (a <= 0.004) return;
-      const size = (txt.length >= 3 ? 50 : txt.length === 2 ? 62 : 72) * scale;
+      const size = Math.min(txt.length >= 3 ? 50 : txt.length === 2 ? 62 : 72, 155/Math.max(1,txt.length)) * scale;
       c.font = `600 ${size.toFixed(1)}px "Segoe UI",system-ui,sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
       c.globalAlpha = a; c.shadowColor = "rgba(255,255,255,.9)"; c.shadowBlur = 7; c.fillStyle = "#fff"; c.fillText(txt, 64, 68);
       c.shadowBlur = 0; c.fillText(txt, 64, 68);

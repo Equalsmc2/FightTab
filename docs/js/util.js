@@ -2,9 +2,9 @@
 (function (g) {
   "use strict";
   const FT = g.FT || (g.FT = {});
-  // Share-only release: same simulation and handshake as 1.54.0.
-  FT.edition = "fighttab-1.54.0-noncannon-gateway";
-  FT.version = "1.61.0";
+  // Convergence: both branches share this new network edition.
+  FT.edition = "fighttab-1.64.0-convergence-1";
+  FT.version = "1.64.0";
   // Authoritative authored impulse profile, sampled on Harrison's local clock.
   // Dimensionless capturable impulse (not a second bank or real-world free energy).
   const impulseSamples=Object.freeze([0,0,0,0,0,0,0,0,.01,.03,.06,.12,.22,.38,.57,.75,.89,.97,1,.96,.87,.63,.36,.12,0]);
@@ -162,6 +162,23 @@
   FT.RESUME_FRAMES = 30; // 0.5 s room-local awareness at 60 Hz.
   FT.RESUME_TRANSITION_FRAMES = 1; // Reveal immediately; cosmetic only.
   FT.RESUME_FADE_FRAMES = 12; // Cosmetic live-frame fade only; never a lock.
+  // CJspellsfish pause/resume: presentation-only clock, aligned with the edited
+  // 1.2 s entry and 0.7 s release. The original simulation locks are unchanged.
+  FT.TemporalCue = Object.freeze({
+    entryFrames: FT.ENTRY_FRAMES, resumeFrames: FT.RESUME_FRAMES,
+    tailFrames: FT.RESUME_FADE_FRAMES,
+    entryProgress(age) {
+      // Immediate impact, then a measured expanding front during the first 24 ticks.
+      const u=Math.max(0,Math.min(1,age/FT.ENTRY_TRANSITION_FRAMES));
+      return 1-Math.pow(1-u,1.65);
+    },
+    releaseStrength(age) {
+      // The first hit restores color immediately; resonance recedes over the pose
+      // and the existing live-frame tail, never extending room awareness.
+      const u=Math.max(0,Math.min(1,age/(FT.RESUME_FRAMES+FT.RESUME_FADE_FRAMES)));
+      return Math.pow(1-u,1.3);
+    }
+  });
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const lerp = (a, b, t) => a + (b - a) * t;
   const sign = v => (v > 0 ? 1 : v < 0 ? -1 : 0);
