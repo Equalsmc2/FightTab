@@ -256,7 +256,7 @@
   function stepAbsorb(s,w,f){const a=s.absorb;if(!a)return false;const p=++a.age/a.duration,bodyY=a.cy+f.h*.48,enter=smooth(p/.31),leave=smooth((p-.68)/.32),endX=clamp(a.cx+a.releaseDir*75,LEFT+20,RIGHT-20);f.x=a.x+(a.cx-a.x)*enter+(endX-a.cx)*leave;f.y=a.y+(bodyY-a.y)*enter+(-25-bodyY)*leave;f.vx=f.vy=0;f.grounded=false;f.state='air';f.sf=0;f.move='';const o=s.orbs[a.t.i];o.sq=-.15*Math.sin(Math.PI*clamp(p,0,1));o.glow=.9;
     if(p>=.48&&!a.switched){a.switched=true;if(teamAllowed(s,a.team)&&f.team===a.oldTeam){if(s.online){G().ncSelect(f.char,a.team);f.team=f.uniform=f.school=a.team;G().seats[0].team=a.team;}else selectSchool(a.team);FT.Audio.interfaceSound?.('on');}else{s.notice='School unavailable; selection unchanged.';s.noticeUntil=now()+3;}}
     if(p>=1){s.absorb=null;cancelIntent(s);f.vx=a.releaseDir*2;f.vy=2;FT.Input.clear();floorPulse(s,a.cx,0,.55);}return true;}
-  const previewImages=new Map(),imageFor=id=>({training:'training',track:'track',bots:'bots',online:'online',gatewayBack:'gallery',exit:'gallery',host:'online',join:'online',mass:'gallery'}[id]);
+  const previewImages=new Map(),imageFor=id=>({training:'training',track:'track',bots:'bots',online:'online',gatewayBack:'gallery',gallery:'gallery',exit:'gallery',host:'online',join:'online',mass:'gallery'}[id]);
   function getPreview(id){const name=imageFor(id);if(!name||!g.Image)return null;if(!previewImages.has(name)){const im=new g.Image();im.src='data/intent-previews/'+name+'.png';previewImages.set(name,im);}const im=previewImages.get(name);return im.complete&&im.naturalWidth?im:null;}
   // Compact, nearly square aperture; the adjacent projected orbs own their own space.
   function membraneGeometry(v,a,W,H,rect,vv=null,neighbors=[]){
@@ -365,12 +365,57 @@
       case 'credits':screen('ncCredits');break;
     }
   }
-  function trainingPortal(w){const room=FT.campus.rooms[1];return {id:'track',x:room.x0+240,y:room.y1-44,r:37,room:room.id,a:'#aec7ff',b:'#26409b',symbol:'≋'};}
-  function trainingStep(w,f,P){if(!P||P.track||!f)return false;const t=trainingPortal(w),q=P.trackOrb||(P.trackOrb={lift:0,opened:false,serial:-1,age:0,jump:false});if(f.room!==t.room||Math.abs(f.x-t.x)>170){q.opened=false;q.jump=false;}q.lift+=(Number(q.opened)-q.lift)*.22;if(f.room!==t.room)return false;
-    if(q.opened){q.age++;if(f.grounded||f.frozen||f.heldBy||f.carry||['hit','tumble','down','dead','ko','carried','grabbed','netted','climb','door','spawn'].includes(f.state))q.jump=false;else if(q.age>=20&&w.events.some(e=>e.id===f.id&&e.t==='jump'))q.jump=true;
-      const spec=portalJumpSpec(f),cy=t.y+(spec.center+FT.campus.rooms[1].y1-t.y)*q.lift,R=t.r*(1+.5*q.lift);if(q.age>=20&&q.jump&&f.y-FT.campus.rooms[1].y1<=-spec.entry&&f.vy<0&&((f.x-t.x)/(R*.78+Math.min(10,f.w*.22)))**2+((f.y-f.h*.48-cy)/(R*.78+f.h*.16))**2<=1){q.jump=false;q.opened=false;const game=G();game.paused=true;FT.Input.clear();const valid=()=>game.world===w&&game.practice===P;const commit=()=>{if(valid())game.startTrack({char:f.char,school:f.team});};const anchor=q.anchor||{x:.5,y:.5};if(!FT.PortalRefraction?.begin(game,anchor,t.a,commit,valid))commit();return true;}}
-    if(!q.opened&&q.serial!==f.atkSerial&&FT.Fighter.activeBoxes(f).some(({r})=>{const dx=clamp(t.x,r.x0,r.x1)-t.x,dy=clamp(t.y,r.y0,r.y1)-t.y;return dx*dx+dy*dy<=t.r*t.r;})){q.serial=f.atkSerial;q.opened=true;q.age=0;q.jump=false;FT.Audio.interfaceSound?.('tap');}return false;}
-  function drawTrainingPortal(c,w,f,view){const P=G()?.practice;if(!P||P.track||!f||G().hub)return;const t=trainingPortal(w);if(f.room!==t.room||t.x<view.x-100||t.x>view.x+view.w+100)return;const q=P.trackOrb||{lift:0},a=clamp(q.lift,0,1),y=t.y+(portalJumpSpec(f).center+FT.campus.rooms[1].y1-t.y)*a,R=t.r*(1+.5*a);if(P.trackOrb)P.trackOrb.anchor={x:(t.x-view.x)/view.w,y:(y-view.y)/view.h};c.save();const grad=c.createRadialGradient(t.x-R*.3,y-R*.36,R*.07,t.x,y,R);grad.addColorStop(0,'#e5efff');grad.addColorStop(.42,t.a);grad.addColorStop(1,t.b);c.fillStyle=grad;c.beginPath();c.arc(t.x,y,R,0,Math.PI*2);c.fill();const inner=R*.82*a;if(inner>1){c.save();c.beginPath();c.arc(t.x,y,inner,0,Math.PI*2);c.clip();c.fillStyle='#16182c';c.fillRect(t.x-inner,y-inner,inner*2,inner*2);const im=getPreview('track');if(im){const side=Math.min(im.naturalWidth,im.naturalHeight);c.drawImage(im,(im.naturalWidth-side)/2,(im.naturalHeight-side)/2,side,side,t.x-inner,y-inner,2*inner,2*inner);}c.restore();}c.fillStyle='#edf2ff';c.strokeStyle='#192339';c.lineWidth=3;c.textAlign='center';c.font='600 15px system-ui';c.strokeText('TRACK',t.x,y-R-10);c.fillText('TRACK',t.x,y-R-10);c.restore();}
+  // Practice destinations use one anchored, world-space interaction system.
+  // Track stays unbounded; the return orb is fixed near the starting line.
+  const practiceOrb=(id,label,x,room,a,b)=>({id,label,x,y:room.y1-44,floor:room.y1,r:37,room:room.id,a,b});
+  function trainingPortal(w){const room=FT.campus.rooms[1];return practiceOrb('track','TRACK',room.x0+240,room,'#aec7ff','#26409b');}
+  function practicePortals(w,P){
+    if(P.portalTargets)return P.portalTargets;
+    if(P.track){const room=FT.campus.rooms[0];return P.portalTargets=[practiceOrb('training','TRAINING',FT.campus.trackStart-140,room,'#a4eedb','#1b6673')];}
+    const room=FT.campus.rooms[1];return P.portalTargets=[trainingPortal(w),practiceOrb('gallery','NON-CANNON',room.x0+80,room,'#c9c3ff','#3d3391')];
+  }
+  const practiceOrbState=(P,t)=>{const key=t.id==='track'?'trackOrb':'returnOrb';return P[key]||(P[key]={lift:0,opened:false,serial:-1,age:0,jump:false});};
+  function closePracticeOrb(q){q.opened=false;q.jump=false;}
+  function trainingStep(w,f,P){
+    if(!P||!f||G().hub||G().net||G().world!==w)return false;
+    const targets=practicePortals(w,P);
+    // No active-box calculation away from the little portal area (especially on Track).
+    let boxes=null;
+    for(const t of targets){
+      const q=practiceOrbState(P,t),near=f.room===t.room&&Math.abs(f.x-t.x)<=170;
+      if(!near){closePracticeOrb(q);if(q.lift>.001)q.lift*=.78;else q.lift=0;continue;}
+      q.lift+=(Number(q.opened)-q.lift)*.22;
+      if(q.opened){
+        q.age++;
+        if(f.grounded||f.frozen||f.heldBy||f.carry||['hit','tumble','down','dead','ko','carried','grabbed','netted','climb','door','spawn'].includes(f.state))q.jump=false;
+        else if(q.age>=20&&w.events.some(e=>e.id===f.id&&e.t==='jump'))q.jump=true;
+        const spec=portalJumpSpec(f),cy=t.y+(spec.center+t.floor-t.y)*q.lift,R=t.r*(1+.5*q.lift);
+        if(q.age>=20&&q.jump&&f.y-t.floor<=-spec.entry&&f.vy<0&&((f.x-t.x)/(R*.78+Math.min(10,f.w*.22)))**2+((f.y-f.h*.48-cy)/(R*.78+f.h*.16))**2<=1){
+          closePracticeOrb(q);const game=G(),char=f.char,school=f.team;game.paused=true;FT.Input.clear();
+          const valid=()=>game.world===w&&game.practice===P;
+          const commit=()=>{if(!valid())return;if(t.id==='track')game.startTrack({char,school});else if(t.id==='training')game.startPractice({char,school,dummyChar:char==='dummy'?'canary':'dummy'});else{game.settings.char=char;game.settings.school=school;game.saveSettings?.();enter();}};
+          if(!FT.PortalRefraction?.begin(game,q.anchor||{x:.5,y:.5},t.a,commit,valid))commit();return true;
+        }
+      }
+      if(!q.opened&&!f.frozen&&P.portalSerial!==f.atkSerial&&(boxes??=FT.Fighter.activeBoxes(f)).some(({r})=>{const dx=clamp(t.x,r.x0,r.x1)-t.x,dy=clamp(t.y,r.y0,r.y1)-t.y;return dx*dx+dy*dy<=t.r*t.r;})){
+        P.portalSerial=q.serial=f.atkSerial;
+        for(const other of targets)if(other!==t)closePracticeOrb(practiceOrbState(P,other));
+        q.opened=true;q.age=0;q.jump=false;FT.Audio.interfaceSound?.('tap');
+      }
+    }
+    return false;
+  }
+  function drawTrainingPortal(c,w,f,view){
+    const P=G()?.practice;if(!P||!f||G().hub||G().world!==w)return;
+    for(const t of practicePortals(w,P)){
+      if(f.room!==t.room||t.x<view.x-100||t.x>view.x+view.w+100)continue;
+      const q=practiceOrbState(P,t),a=clamp(q.lift,0,1),y=t.y+(a>0?portalJumpSpec(f).center+t.floor-t.y:0)*a,R=t.r*(1+.5*a);
+      q.anchor={x:(t.x-view.x)/view.w,y:(y-view.y)/view.h};
+      c.save();const grad=c.createRadialGradient(t.x-R*.3,y-R*.36,R*.07,t.x,y,R);grad.addColorStop(0,'#e5efff');grad.addColorStop(.42,t.a);grad.addColorStop(1,t.b);c.fillStyle=grad;c.beginPath();c.arc(t.x,y,R,0,Math.PI*2);c.fill();
+      const inner=R*.82*a;if(inner>1){c.save();c.beginPath();c.arc(t.x,y,inner,0,Math.PI*2);c.clip();c.fillStyle='#16182c';c.fillRect(t.x-inner,y-inner,inner*2,inner*2);const im=getPreview(t.id);if(im){const side=Math.min(im.naturalWidth,im.naturalHeight);c.drawImage(im,(im.naturalWidth-side)/2,(im.naturalHeight-side)/2,side,side,t.x-inner,y-inner,2*inner,2*inner);}c.restore();}
+      c.fillStyle='#edf2ff';c.strokeStyle='#192339';c.lineWidth=3;c.textAlign='center';c.font='600 15px system-ui';c.strokeText(t.label,t.x,y-R-10);c.fillText(t.label,t.x,y-R-10);c.restore();
+    }
+  }
   // Springs for every sphere: magnetic lean toward a nearby fighter, elastic recoil and squash after a strike.
   function stepOrbs(s,f){
     for(const t of roomTargets(s)){
@@ -1006,5 +1051,5 @@
   // render.js asks whether the environment shader is drawing a bubble (then the 2D prop pass skips it).
   const drawsSlime=(p)=>{const s=current()&&G().hub;return !!(s&&s.glBubble&&!s.lite&&(!s.recess||s.glSlimeIds?.includes(p.id)));};
   const slimeStateOf=p=>{const s=current()&&G().hub;return s?slimeState(s,p.id):null;};
-  FT.NonCannon={studies,studyIndex,chooseStudy,boundX,left:LEFT,center:CENTER,stageDiagnostics,span:SPAN,playSpan:PLAY_SPAN,playRight:PLAY_RIGHT,toPlay,toMenu,ringDelta,advanceCamera,sceneProjection,screenFloorPoint,floorPoint,floorPulse,effectClock,ageWaves,rippleCrest,playEvents,stepPlaySlime:stepSlime,drawsSlime,slimeState:slimeStateOf,remoteSlime,ghostSnap,packSlime,cleanSlime,SLIME_HOME,targets,onlineTargets,gatewayTargets,roomTargets,setGateway,selectSchool,cancelIntent,intentInput,intentReady,intentFocused,membraneGeometry,portalGeometry,portalJumpSpec,trainingPortal,trainingStep,drawTrainingPortal,teamAllowed,rosterNext,wrapX,containProps,wrapProps:containProps,containFighter,cycleGalleryEdge,selectFighter,cleanPose,packPose,startWave,hitTarget,orbAt,pulse:(x,z=0,amp=.5)=>ripple(G()?.hub,x,z,amp),enter,draw,afterStep,active:current,screen,hide,portalBounds,layout:{FOCAL,EYE,BACK_Z,pf,fighterRect,cameraFrame,virtualCameraFrame,virtualPoint,virtualPlane,gridVertex,prepareGridWaves,boundsForFrame}};
+  FT.NonCannon={studies,studyIndex,chooseStudy,boundX,left:LEFT,center:CENTER,stageDiagnostics,span:SPAN,playSpan:PLAY_SPAN,playRight:PLAY_RIGHT,toPlay,toMenu,ringDelta,advanceCamera,sceneProjection,screenFloorPoint,floorPoint,floorPulse,effectClock,ageWaves,rippleCrest,playEvents,stepPlaySlime:stepSlime,drawsSlime,slimeState:slimeStateOf,remoteSlime,ghostSnap,packSlime,cleanSlime,SLIME_HOME,targets,onlineTargets,gatewayTargets,roomTargets,setGateway,selectSchool,cancelIntent,intentInput,intentReady,intentFocused,membraneGeometry,portalGeometry,portalJumpSpec,trainingPortal,practicePortals,trainingStep,drawTrainingPortal,teamAllowed,rosterNext,wrapX,containProps,wrapProps:containProps,containFighter,cycleGalleryEdge,selectFighter,cleanPose,packPose,startWave,hitTarget,orbAt,pulse:(x,z=0,amp=.5)=>ripple(G()?.hub,x,z,amp),enter,draw,afterStep,active:current,screen,hide,portalBounds,layout:{FOCAL,EYE,BACK_Z,pf,fighterRect,cameraFrame,virtualCameraFrame,virtualPoint,virtualPlane,gridVertex,prepareGridWaves,boundsForFrame}};
 })(globalThis);

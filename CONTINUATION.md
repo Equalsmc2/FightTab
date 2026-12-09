@@ -1,3 +1,11 @@
+# 1.65.30 — Return Paths
+
+See RETURN_PATHS.md for the Track → Training → Non-Cannon return orbs, test results, limitations and rollback.
+
+# 1.65.29 — Coherence III
+
+See COHERENCE_III.md for the previous release-readiness pass.
+
 # 1.65.28 — Suspended Surface
 
 See SUSPENDED_SURFACE.md for ripple suspension, circular time-stop front repair, verification and rollback.

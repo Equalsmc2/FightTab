@@ -177,3 +177,31 @@ test('online team availability uses room capacity but Gathering permits uneven t
 test('Track inside training uses real strike and fresh full jump, preserving selected fighter',()=>{const G=setup('janny');close();const w=G.world=new FT.World({seed:7,mode:'practice',noProps:true});const f=w.addFighter({seat:0,team:1,char:'janny',human:true});G.practice={};const t=FT.NonCannon.trainingPortal(w);let calls=0;G.startTrack=cfg=>{calls++;assert.deepEqual(cfg,{char:'janny',school:1});};Object.assign(f,{x:t.x-56,y:0,room:1,face:1,grounded:true});const step=b=>{w.step({0:b});FT.NonCannon.trainingStep(w,f,G.practice);};for(let i=0;i<65;i++)step(i===0?B.light:0);assert.equal(G.practice.trackOrb.opened,true);assert.equal(calls,0);f.x=t.x;for(let i=0;i<40&&!calls;i++)step(B.jump);assert.equal(calls,1);});
 test('environmental ripple age freezes through full and mini stops and resumes without catch-up',()=>{const G=setup(),N=FT.NonCannon,w=G.world,f=G.local(),s=G.hub;try{for(const kind of ['full','mini']){s.effectClocks=[];N.ageWaves(s,100);const packet=s.waves[0];Object.assign(packet,{t0:100,amp:1,ring:null});N.ageWaves(s,100.25);assert.equal(packet.age,.25);const stop=w.beginStop(f,kind,90);N.ageWaves(s,100.25);N.ageWaves(s,104.25);assert.equal(packet.age,.25);assert.equal(packet.amp,1);const before=s.wi;N.pulse(600,0,.8);assert.equal(s.wi,before);w.endStop(stop,'manual');N.ageWaves(s,105);assert.equal(packet.age,.25);w.resumeRooms={};N.ageWaves(s,106);assert.equal(packet.age,.25);N.ageWaves(s,106.5);assert.equal(packet.age,.75);}}finally{close();}});
 test('independent floor clock does not freeze a separate active floor',()=>{const G=setup(),N=FT.NonCannon,s=G.hub;try{const a={roomPaused:()=>true},b={roomPaused:()=>false};s.effectClocks=[];N.effectClock(s,0,10,a);N.effectClock(s,1,10,b);assert.equal(N.effectClock(s,0,12,a).time,10);assert.equal(N.effectClock(s,1,12,b).time,12);}finally{close();}});
+
+test('return orbs use fixed destinations and real full jumps for every fighter',()=>{
+ const N=FT.NonCannon;
+ for(const char of ['canary','dummy','janny'])for(const track of [true,false]){
+  const G=setup(char);close();FT.CampusSet.use(track?'track':'match');
+  const w=G.world=new FT.World({seed:7,mode:'practice',track,noProps:true}),f=w.addFighter({seat:0,team:1,char,human:true}),P=G.practice=track?{track:true}:{};
+  try{
+   const ts=N.practicePortals(w,P),t=ts.find(x=>x.id===(track?'training':'gallery'));
+   assert.ok(t);assert.equal(ts.length,track?1:2);if(track)assert.equal(t.x,FT.campus.trackStart-140);else assert.ok(Math.abs(t.x-ts[0].x)>2*37*1.5);
+   let calls=0;G.startPractice=cfg=>{calls++;assert.deepEqual(cfg,{char,school:1,dummyChar:char==='dummy'?'canary':'dummy'});};
+   Object.assign(f,{x:t.x-56,y:t.floor,room:t.room,face:1,grounded:true});
+   const step=b=>{w.step({0:b});return N.trainingStep(w,f,P);};
+   for(let i=0;i<65;i++)step(i===0?B.light:0);
+   assert.equal(P.returnOrb.opened,true,char+' strike '+t.id);assert.equal(calls,0);assert.equal(G.hub,null);
+   f.x=t.x;for(let i=0;i<12;i++)step(0);assert.equal(calls,0);assert.equal(G.hub,null);
+   let committed=false;for(let i=0;i<45&&!committed;i++)committed=step(B.jump);
+   assert.equal(committed,true,char+' jump '+t.id);
+   if(track){assert.equal(calls,1);assert.equal(G.paused,true);}else{assert.equal(G.hub.noncannon,true);assert.equal(G.local().char,char);assert.equal(G.local().team,1);assert.equal(G.settings.char,char);assert.equal(G.settings.school,1);assert.equal(G.practice,null);}
+  }finally{if(G.hub)close();else FT.CampusSet.use('match');}
+ }
+});
+test('practice portal previews cancel on walking away or selecting the other orb; Track return stays fixed',()=>{
+ const G=setup();close();const N=FT.NonCannon,w=G.world=new FT.World({seed:7,mode:'practice',noProps:true}),f=w.addFighter({seat:0,team:0,char:'canary',human:true}),P=G.practice={};
+ const [a,b]=N.practicePortals(w,P);const step=b=>{w.step({0:b});N.trainingStep(w,f,P);};
+ for(const t of [a,b]){Object.assign(f,{x:t.x-56,y:0,room:1,face:1,grounded:true,vx:0,vy:0,state:'stand'});for(let i=0;i<65;i++)step(i===0?B.light:0);assert.equal((t===a?P.trackOrb:P.returnOrb).opened,true);}
+ assert.equal(P.trackOrb.opened,false);Object.assign(f,{x:b.x+500,vx:0});step(0);assert.equal(P.returnOrb.opened,false);assert.equal(P.returnOrb.jump,false);
+ FT.CampusSet.use('track');const tw=G.world=new FT.World({seed:7,mode:'practice',track:true,noProps:true}),tf=tw.addFighter({seat:0,team:0,char:'canary',human:true}),TP=G.practice={track:true};const targets=N.practicePortals(tw,TP),x=targets[0].x;tf.x+=50000;assert.equal(N.trainingStep(tw,tf,TP),false);assert.equal(N.practicePortals(tw,TP),targets);assert.equal(targets[0].x,x);assert.equal(TP.returnOrb.opened,false);FT.CampusSet.use('match');
+});
