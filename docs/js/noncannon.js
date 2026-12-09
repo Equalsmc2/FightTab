@@ -21,7 +21,7 @@
   }}
   const definitions=[
     {id:'updates',label:'Updates',detail:'Release notes',x:268,y:-64,z:120,r:38,a:'#c9c3ff',b:'#3d3391',note:329.63,symbol:'+'},
-    {id:'training',label:'Training',detail:'Practice your moves',x:381,y:-44,z:20,r:37,a:'#a4eedb',b:'#1b6673',note:293.66,symbol:'◎'},
+    {id:'training',label:'Training',detail:'Combat and Track practice',x:381,y:-44,z:0,r:37,a:'#a4eedb',b:'#1b6673',note:293.66,symbol:'◎'},
     {id:'bots',label:'Bot Match',detail:'Offline rivalry',x:494,y:-58,z:90,r:38,a:'#ffb9d3',b:'#72235b',note:369.99,symbol:'×'},
     {id:'track',label:'Track',detail:'Find your limit',x:607,y:-42,z:0,r:37,a:'#aec7ff',b:'#26409b',note:440,symbol:'≋'},
     {id:'online',label:'Online',detail:'Host or join',x:720,y:-62,z:150,r:39,a:'#a3e3ff',b:'#1b5886',note:493.88,symbol:'◉'},
@@ -44,18 +44,17 @@
     const margin=92*SPAN/1400,x=items.length===1?(LEFT+RIGHT)/2:LEFT+margin+i*(SPAN-2*margin)/(items.length-1);
     return {...d,x,x0:x-d.r,x1:x+d.r,y0:d.y-d.r,y1:d.y+d.r};
   });
-  const targets=balancedRow(definitions.map((d,i)=>{const r=d.r*ORB_SCALE;return {...d,y:Math.min(d.y,-r-5),i,upper:d.label.toUpperCase(),color:d.a,r};}));
-  const onlineTargets=balancedRow(targets.slice(0,6).map((t,i)=>({...t,...[
+  const targets=balancedRow(definitions.filter(d=>d.id!=='track').map((d,i)=>{const r=d.r*ORB_SCALE;return {...d,y:Math.min(d.y,-r-5),i,upper:d.label.toUpperCase(),color:d.a,r};}));
+  const onlineTargets=balancedRow(targets.slice(0,5).map((t,i)=>({...t,...[
     {id:'exit',label:'Exit',detail:'Return to main lobby'}, {id:'team',label:'Team',detail:'Switch schools'},
     {id:'ready',label:'Ready',detail:'Toggle readiness'}, {id:'start',label:'Start',detail:'Host only'},
-    {id:'settings',label:'Room',detail:'Invite and match settings'}, {id:'invite',label:'Invite',detail:'Room code and roster'}][i]})).map(t=>({...t,upper:t.label.toUpperCase()})));
+    {id:'settings',label:'Room',detail:'Invite, roster and settings'}][i]})).map(t=>({...t,upper:t.label.toUpperCase()})));
   // The gateway reuses the proven hit circles and material renderer; its row is independently balanced.
-  const gatewayTargets=balancedRow(targets.slice(0,7).map((t,i)=>({...t,...[
+  const gatewayTargets=balancedRow(targets.slice(0,6).map((t,i)=>({...t,...[
     {id:'gatewayBack',label:'Back',detail:'Return to main lobby'},
-    {id:'north',label:'Northfield',detail:'Owls · choose school',a:'#b8d1ff',b:'#314c98'},
+    {id:'team',label:'Team',detail:'Switch schools'},
     {id:'host',label:'Host',detail:'Create a room'},
     {id:'join',label:'Join',detail:'Enter invitation code'},
-    {id:'south',label:'Suncrest',detail:'Wildcats · choose school',a:'#ffcf91',b:'#89582e'},
     {id:'identity',label:'Name',detail:'Edit name or choose LAN'},
     {id:'mass',label:'Mass Lobby',detail:'Join the shared Gathering',a:'#dcbcff',b:'#594096'}][i]})).map(t=>({...t,upper:t.label.toUpperCase()})));
   const roomTargets=s=>s?.online?onlineTargets:s?.gateway?gatewayTargets:targets;
@@ -146,10 +145,16 @@
   const scratch=targets.map(()=>({x:0,y:0,r:0}));
   function orbAt(t,s,out={x:0,y:0,r:0}){const o=s?.orbs?.[t.i];if(!o){out.x=t.x;out.y=t.y;out.r=t.r;return out;}out.x=t.x+o.dx;out.y=t.y+o.dy+Math.sin((s.t||0)*.019+t.i*1.9)*1.6;out.r=t.r*(1+.035*o.mag);return out;}
   // Circle (the visible sphere) against an attack's hit rectangle; returns the contact point.
-  function contact(t,s,r){const p=orbAt(t,s),nx=clamp(p.x,r.x0,r.x1),ny=clamp(p.y,r.y0,r.y1);return (nx-p.x)**2+(ny-p.y)**2<=p.r*p.r?{x:nx,y:ny}:null;}
+  // Match the discrete normal-jump integrator (including the softer apex gravity).
+  // All current gallery fighters share these jump parameters; using the local
+  // profile also keeps custom movement presets and future fighters reachable.
+  function jumpApex(P){let v=Number(P?.jump)||-13.8,y=1-v;for(let i=0;i<100&&v<0;i++){v+=P?.legacy?(P.gravity||.68):Math.abs(v)<1.9?(P?.apex||.4):(P?.rise||.6);if(v<0)y-=v;}return y;}
+  function portalJumpSpec(f=G()?.local?.()){const P=f?.practiceProfile||FT.fighters[f?.char]||FT.fighters.canary,apex=jumpApex(P);return {apex,center:-(apex*.90+(P.h||72)*.48),entry:apex*.72};}
+  function portalGeometry(t,s,p=orbAt(t,s)){const lift=clamp(s?.orbs?.[t.i]?.lift||0,0,1.06),info=INFO_IDS.has(t.id),a=Math.min(1,lift*8),h=info?t.y-t.r-42:lift>0?portalJumpSpec().center:t.y;return {x:p.x+(t.x-p.x)*a,y:p.y+(t.y-p.y)*a+lift*(h-t.y),r:p.r*(1+lift*(info?.38:.50))};}
+  function contact(t,s,r){const p=portalGeometry(t,s);const nx=clamp(p.x,r.x0,r.x1),ny=clamp(p.y,r.y0,r.y1);return (nx-p.x)**2+(ny-p.y)**2<=p.r*p.r?{x:nx,y:ny}:null;}
   let lastContact=null;
   const hitTarget=(f,boxes)=>{const s=G()?.hub;for(const t of roomTargets(s))for(const b of boxes){const c=contact(t,s,b.r);if(c){lastContact=c;return t;}}return null;};
-  function newOrbs(){return targets.map(()=>({dx:0,dy:0,vx:0,vy:0,sq:0,sv:0,wob:0,wv:0,glow:0,mag:0,dent:0,dentV:0,kx:-1,ky:0,sharp:4,stiff:.2,damp:.85,touch:false}));}
+  function newOrbs(){return targets.map(()=>({dx:0,dy:0,vx:0,vy:0,sq:0,sv:0,wob:0,wv:0,glow:0,mag:0,dent:0,dentV:0,kx:-1,ky:0,sharp:4,stiff:.2,damp:.85,touch:false,lift:0,liftV:0}));}
   /* Attack families on the liquid destinations: a punch is a sharp, quick local dent with a fast high ring;
      a kick a broad, deep compression with a slower recovery; a sweep strikes the underside and shears it;
      a thrown bubble splashes wide without activating anything. */
@@ -161,8 +166,27 @@
   function denter(o,ux,uy,kind,force){const h=ORB_HIT[kind]||ORB_HIT.punch,l=Math.hypot(ux,uy)||1;o.kx=-ux/l;o.ky=-uy/l;o.sharp=h.sharp;o.stiff=h.stiff;o.damp=h.damp;o.dentV+=h.dent*force*Math.sqrt(h.stiff/.2)*.9;
     o.vx+=ux/l*h.push*force;o.vy+=uy/l*h.push*.6*force;o.sv+=h.sq*force;o.wv+=h.wob*force*(kind==='sweep'?Math.sign(ux||1):1);}
   function newWaves(){return Array.from({length:16},()=>({x:0,z:0,t0:-1e9,amp:0,age:0}));}
-  // Ripple sources write into a fixed ring of 16 packets (no allocation, bounded shader cost).
-  function ripple(s,x,z,amp,ring=null){if(!s?.waves)return;const w=s.waves[s.wi=(s.wi+1)%16];w.x=x;w.z=z;w.ring=ring;w.amp=amp*1.28*(s.calm?.72:1);w.t0=now();}
+  // Presentation clocks are scoped to the two independent simulation floors.
+  // Sample at simulation boundaries AND drawing, so no frozen wall time can leak
+  // into wave age on resume, even when no ripple was emitted during the stop.
+  function effectClock(s,layer=0,wall=now(),world=layer?s?.recess?.world:G()?.world){
+    const clocks=s.effectClocks||(s.effectClocks=[]),paused=!!world?.roomPaused?.(0);
+    const c=clocks[layer]||(clocks[layer]={time:wall,last:wall,paused});
+    if(!c.paused)c.time+=Math.max(0,wall-c.last);
+    c.last=Math.max(c.last,wall);c.paused=paused;return c;
+  }
+  const waveLayer=w=>w.ring?.d>0?1:0;
+  function ageWaves(s,wall=now()){
+    const clocks=[effectClock(s,0,wall),effectClock(s,1,wall)];
+    for(const w of s.waves){w.age=Math.max(0,clocks[waveLayer(w)].time-w.t0);if(w.age>8)w.amp=0;}
+    return clocks;
+  }
+  // Keep the fixed shader packet budget. Never evict a suspended wave from the
+  // other floor, and do not enqueue footsteps that would burst out on resume.
+  function ripple(s,x,z,amp,ring=null){if(!s?.waves)return;const layer=ring?.d>0?1:0,clocks=ageWaves(s);if(clocks[layer].paused)return;
+    for(let i=1;i<=s.waves.length;i++){const index=(s.wi+i)%s.waves.length,w=s.waves[index];if(w.amp>0&&clocks[waveLayer(w)].paused)continue;
+      s.wi=index;w.x=x;w.z=z;w.ring=ring;w.amp=amp*1.28*(s.calm?.72:1);w.t0=clocks[layer].time;w.age=0;return;}}
+
   function enter(opts={}){
     const game=G(),online=!!opts.online&&!!game.net;
     if(!online)game.endNet();if(game.hub)FT.Hub.leave();
@@ -178,6 +202,7 @@
     game.renderers=[new FT.Renderer(game.cv,game.settings)];game.mode='match';game.practice=null;game.mapOpen=false;
     game.hub={noncannon:true,online,peers:new Map(),pending:null,hitTick:-Infinity,lastSerial:null,land:null,t:0,orbs:newOrbs(),waves:newWaves(),wi:0,shock:{x:0,y:0,t0:-1e9,amp:0},flood:null,steps:null,slimes:new Map(),ghost:null,slimeSerial:null,slimeOut:[],slimeIn:[],bubbleView:false,calm:!!g.matchMedia?.('(prefers-reduced-motion: reduce)').matches};game.hubOverlay=false;game.settings.hitboxes=false;game.hub.study=studyIndex(new URLSearchParams(g.location?.search||'').get('ncstudy'));const camParam=new URLSearchParams(g.location?.search||'').get('nccamera');game.hub.virtualCamera=camParam===null?true:camParam==='1';
     FT.Recess?.init(game.hub,w);
+    ageWaves(game.hub);
     FT.Input.clear();FT.UI.clearStack();FT.UI.show(null);FT.Audio.resetEffects();FT.Audio.music('noncannon');
     game.acc=0;game.last=performance.now();game.renderPacer.reset();game.fpsSample=null;
     return game.hub;
@@ -185,14 +210,125 @@
   function setGateway(on=true,opts={}){
     const game=G(),s=game.hub;if(!s?.noncannon||s.online)return false;
     if(!on&&s.connecting){clearTimeout(s.connectToken?.timer);s.connecting=false;s.connectToken=null;game.endNet();}
-    s.gateway=on;s.lan=!!opts.lan;s.massCount=null;s.massPollAt=0;s.connecting=false;s.notice='';s.noticeUntil=0;s.pending=null;s.orbs=newOrbs();for(const o of s.orbs){o.sq=.24;o.glow=.65;}s.flood=null;
+    cancelIntent(s);s.gateway=on;s.lan=!!opts.lan;s.massCount=null;s.massPollAt=0;s.connecting=false;s.notice='';s.noticeUntil=0;s.pending=null;s.orbs=newOrbs();for(const o of s.orbs){o.sq=.24;o.glow=.65;}s.flood=null;
     game.paused=false;game.hubOverlay=false;FT.Input.clear();FT.UI.clearStack();FT.UI.show(null);
     ripple(s,game.local().x,0,.85);return true;
   }
   function selectSchool(team){const game=G(),f=game.local();if(!f||!game.hub?.gateway)return;f.team=f.uniform=f.school=team;game.seats[0].team=team;game.settings.school=team;game.saveSettings?.();}
-  function screen(name,opts={}){const game=G();game.paused=true;game.hubOverlay=true;FT.Input.clear();FT.UI.clearStack();FT.UI.show(name,opts);}
+  // Local presentation only: a strike reveals, a fresh explicit action commits.
+  const INFO_IDS=new Set(['credits','updates','feedback','settings']);
+  const intentTarget=s=>roomTargets(s).find(t=>t.id===s?.pending);
+  const intentAway=s=>!!(s?.recess&&(s.recess.depth||s.recess.target||s.recess.exitPending));
+  let intentNode=null, intentOwner=null, intentId=null;
+  function intentFocused(){return !!(intentNode&&intentNode.contains(g.document?.activeElement));}
+  function removeIntentNode(){if(intentNode){if(intentFocused())FT.Input.clear();intentNode.feedbackCleanup?.();intentNode.remove();}intentNode=null;intentOwner=null;intentId=null;}
+  function intentEngaged(s){return intentOwner===s&&!!intentNode&&(intentNode.matches(':hover')||intentFocused()||intentNode.dataset.sending==='true');}
+  function cancelIntent(s=G()?.hub){if(!s?.pending)return false;s.pending=null;s.intentJump=false;s.intentTick=-Infinity;s.intentNonce=(s.intentNonce||0)+1;if(intentOwner===s)removeIntentNode();return true;}
+  function intentReady(s){return !!(s?.pending&&!s.absorb&&!s.committing&&!s.connecting&&!G()?.paused&&!intentAway(s)&&s.t-s.intentTick>=20);}
+  function confirmIntent(s=G()?.hub,id=s?.pending,nonce=s?.intentNonce){
+    const game=G(),t=intentTarget(s);if(game.hub!==s||!t||t.id!==id||nonce!==s.intentNonce||!intentReady(s)||INFO_IDS.has(id))return false;
+    if(Math.abs(game.local().x-t.x)>170)return false;
+    if(id==='team')return beginAbsorb(s,t,game.local());
+    s.committing=true;game.paused=true;FT.Input.clear();
+    if(s.online&&id==='start'&&game.net?.host)game.ncPrepareStart();
+    const valid=()=>game.hub===s&&s.committing;
+    const commit=()=>{if(!valid())return;cancelIntent(s);s.committing=false;activate(id);};
+    if(!FT.PortalRefraction?.sceneIds.has(id)||!FT.PortalRefraction.begin(game,s.intentAnchor,t.a,commit,valid)){cancelIntent(s);setTimeout(commit,s.online&&id==='start'&&game.net?.host?280:0);}
+    return true;
+  }
+  // Only a native, fresh jump launched after the preview is ready can enter.
+  // Grounded movement, F, pointer input, falling and knockback never commit.
+  function intentInput(s,bits,w,f){return s.absorb||intentOwner===s&&intentFocused()?0:bits;}
+  function jumpIntoIntent(s,w,f){
+    const t=intentTarget(s);if(!t||INFO_IDS.has(t.id)||!intentReady(s)||!f)return false;
+    if(f.grounded||f.frozen||f.heldBy||f.carry||['hit','tumble','down','dead','ko','carried','grabbed','netted','climb','door','spawn'].includes(f.state)){s.intentJump=false;return false;}
+    if(w.events.some(e=>e.id===f.id&&(e.t==='jump'||e.t==='jump2')))s.intentJump=true;
+    if(!s.intentJump||f.y> -portalJumpSpec(f).entry||f.vy>=0)return false;
+    const p=portalGeometry(t,s),x=f.x,y=f.y-f.h*.48,rx=p.r*.78+Math.min(10,f.w*.22),ry=p.r*.78+f.h*.16;
+    if(((x-p.x)/rx)**2+((y-p.y)/ry)**2>1)return false;
+    s.intentJump=false;const o=s.orbs[t.i];if(o){o.sq=-.11;o.glow=Math.max(o.glow,.75);}return confirmIntent(s,t.id,s.intentNonce);
+  }
+  const schoolColors=[['#b8d1ff','#314c98'],['#ffcf91','#89582e']];
+  function teamAllowed(s,team){const game=G(),n=game.net;if(!s.online)return !!s.gateway;if(!n?.ncWaiting)return false;if(n.mass)return true;const size=Number((n.host?n.cfg:n.lobby?.cfg)?.size)||3;return (n.room.slots||[]).filter(k=>k!==n.room.local&&game.ncProfile(k)?.school===team).length<size;}
+  function teamMaterial(t,s){if(t.id!=='team')return t;const team=s.absorb?.team??(1-(G().local()?.team||0)),[a,b]=schoolColors[team];return {...t,a,b,label:team?'Join Suncrest':'Join Northfield',upper:team?'SUNCREST':'NORTHFIELD'};}
+  function beginAbsorb(s,t,f){if(s.absorb||!f)return false;const team=1-f.team;if(!teamAllowed(s,team)){s.notice='That school is full or unavailable.';s.noticeUntil=now()+3;cancelIntent(s);FT.Audio.interfaceSound?.('disabled');return false;}const p=portalGeometry(t,s);s.absorb={team,oldTeam:f.team,t,x:f.x,y:f.y,cx:p.x,cy:p.y,age:0,switched:false,releaseDir:f.x<=t.x?1:-1,duration:s.calm||G().settings.reduceMotion?12:35};FT.Input.clear();FT.Audio.interfaceSound?.('select');return true;}
+  const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+  function stepAbsorb(s,w,f){const a=s.absorb;if(!a)return false;const p=++a.age/a.duration,bodyY=a.cy+f.h*.48,enter=smooth(p/.31),leave=smooth((p-.68)/.32),endX=clamp(a.cx+a.releaseDir*75,LEFT+20,RIGHT-20);f.x=a.x+(a.cx-a.x)*enter+(endX-a.cx)*leave;f.y=a.y+(bodyY-a.y)*enter+(-25-bodyY)*leave;f.vx=f.vy=0;f.grounded=false;f.state='air';f.sf=0;f.move='';const o=s.orbs[a.t.i];o.sq=-.15*Math.sin(Math.PI*clamp(p,0,1));o.glow=.9;
+    if(p>=.48&&!a.switched){a.switched=true;if(teamAllowed(s,a.team)&&f.team===a.oldTeam){if(s.online){G().ncSelect(f.char,a.team);f.team=f.uniform=f.school=a.team;G().seats[0].team=a.team;}else selectSchool(a.team);FT.Audio.interfaceSound?.('on');}else{s.notice='School unavailable; selection unchanged.';s.noticeUntil=now()+3;}}
+    if(p>=1){s.absorb=null;cancelIntent(s);f.vx=a.releaseDir*2;f.vy=2;FT.Input.clear();floorPulse(s,a.cx,0,.55);}return true;}
+  const previewImages=new Map(),imageFor=id=>({training:'training',track:'track',bots:'bots',online:'online',gatewayBack:'gallery',exit:'gallery',host:'online',join:'online',mass:'gallery'}[id]);
+  function getPreview(id){const name=imageFor(id);if(!name||!g.Image)return null;if(!previewImages.has(name)){const im=new g.Image();im.src='data/intent-previews/'+name+'.png';previewImages.set(name,im);}const im=previewImages.get(name);return im.complete&&im.naturalWidth?im:null;}
+  // Compact, nearly square aperture; the adjacent projected orbs own their own space.
+  function membraneGeometry(v,a,W,H,rect,vv=null,neighbors=[]){
+    const sx=rect.width/W,sy=rect.height/H,R=v.r,margin=10;
+    const l=Math.max(rect.left,vv?.offsetLeft??rect.left),top=Math.max(rect.top,vv?.offsetTop??rect.top),right=Math.min(rect.right,vv?vv.offsetLeft+vv.width:rect.right),bottom=Math.min(rect.bottom,vv?vv.offsetTop+vv.height:rect.bottom);
+    const anchor=rect.left+v.sx*sx,baseY=rect.top+v.sy*sy;
+    let lo=l+margin,hi=right-margin;
+    for(const n of neighbors){if(n===v||!Number.isFinite(n.sx)||n.sx===v.sx)continue;const nx=rect.left+n.sx*sx,clear=Math.max(8,n.r*sx*.72)+7;
+      if(nx<anchor)lo=Math.max(lo,Math.min(anchor-4,nx+clear));else hi=Math.min(hi,Math.max(anchor+4,nx-clear));}
+    // If an edge/camera crops the entire slot, fit the visible viewport instead.
+    if(hi-lo<24){lo=l+margin;hi=right-margin;}
+    let fullW=Math.min(232,Math.max(20,R*sx*5.0),Math.max(20,hi-lo));
+    // On portrait/small views a literal horizontal slot is too narrow to type.
+    // Use the empty vertical space above the entire row instead, still anchored
+    // to the struck target, with no overlap with its neighbors' actual bodies.
+    const compact=(hi-lo<158||right-l<520)&&right-l>=190;
+    let ceiling=bottom-margin;
+    if(compact){lo=l+margin;hi=right-margin;fullW=Math.min(210,hi-lo);for(const n of neighbors){if(n===v||!Number.isFinite(n.sy))continue;ceiling=Math.min(ceiling,rect.top+(n.sy-n.r-(n.labelHeight||12))*sy-8);}}
+    const fullH=Math.min(236,fullW*1.06,Math.max(20,bottom-top-2*margin));
+    const w=Math.min(fullW,2*R*sx+(fullW-2*R*sx)*a),h=Math.min(fullH,2*R*sy+(fullH-2*R*sy)*a);
+    const x=clamp(anchor,lo+w/2,hi-w/2),maxY=compact&&ceiling-top-margin>=h?Math.min(bottom-margin-h/2,ceiling-h/2):bottom-margin-h/2;
+    const y=clamp(baseY-a*(Math.max(0,h/2-R*sy*.38)+18),top+margin+h/2,Math.max(top+margin+h/2,maxY));
+    const short=Math.min(w,h),corner=short/2*(1-a)+Math.min(37.5,short*.24)*a;
+    // Match the corresponding portal's 18% radius lip, not the much wider panel.
+    // The radius is projected from the info orb (1.38x) rather than a portal (1.50x).
+    const hw=w/(2*sx),hh=h/(2*sy),rr=corner/sx;
+    const rim=Math.min(R*(1+.50*a)/(1+.38*a)*.18,Math.min(hw,hh)*.17,rr*.40)*a*sx;
+    return {x:(x-rect.left)/sx,y:(y-rect.top)/sy,hw:w/(2*sx),hh:h/(2*sy),corner:corner/sx,rim:rim/sx,left:x-w/2,top:y-h/2,width:w,height:h,cssCorner:corner,cssRim:rim,open:a};
+  }
+  // Shaded cross-section, not a flat border: the outside and inside normals
+  // face opposite directions, and a bright crown runs between them.
+  function drawMembrane2D(c,shape,t,cy,reflection,gl){
+    const x=shape.x,hw=shape.hw,hh=shape.hh,rr=shape.corner,rim=shape.rim;
+    const mix=(a,b,k)=>{const v=i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-k)+parseInt(b.slice(i,i+2),16)*k);return `rgb(${v(1)},${v(3)},${v(5)})`;};
+    const append=d=>c.roundRect(x-hw+d,cy-hh+d,Math.max(.1,2*(hw-d)),Math.max(.1,2*(hh-d)),Math.max(0,rr-d*.55));
+    const alpha=reflection?.10:1;c.globalAlpha=alpha;
+    const body=c.createRadialGradient(x-hw*.4,cy-hh*.4,1,x,cy,Math.max(hw,hh)*1.2);body.addColorStop(0,mix(t.a,'#ffffff',.42));body.addColorStop(.55,t.a);body.addColorStop(1,t.b);
+    if(rim<.5){c.beginPath();append(0);c.fillStyle=body;c.fill();return;}
+    // The reflection is a single translucent ring; avoid opacity accumulation.
+    if(reflection){c.beginPath();append(0);append(rim);c.fillStyle=body;c.fill('evenodd');return;}
+    // Opaque overlapping contours avoid antialiasing seams in the liquid crown.
+    for(let i=0;i<10;i++){const f=(i+.5)/10,d=rim*i/10,crown=Math.sin(Math.PI*f),inner=f*f;
+      const grad=c.createLinearGradient(x-hw,cy-hh,x+hw,cy+hh);grad.addColorStop(0,mix(t.b,'#fff4ea',Math.min(.87,.27+.55*crown+gl*.07)));grad.addColorStop(.32,mix(t.b,t.a,.25+.72*crown));grad.addColorStop(.66,mix(t.b,t.a,.20+.47*crown+.16*inner));grad.addColorStop(1,mix(t.b,'#f8d8f7',.12+.47*crown));c.beginPath();append(d);c.fillStyle=grad;c.fill();}
+    c.beginPath();append(rim);if(shape.open<.999){c.globalAlpha=alpha*(1-shape.open);c.fillStyle=body;c.fill();}c.globalAlpha=alpha*shape.open;c.fillStyle='#11101e';c.fill();
+  }
+  function drawIntent(c,cv,s,display,depth,aperture=false){
+    const t=intentTarget(s);if(!t||depth||(G().paused&&!s.committing)||G().hubOverlay||s.connecting){if(intentOwner===s)removeIntentNode();return;}
+    const v=display.get(t.i),o=s.orbs[t.i],a=clamp(o.lift||0,0,1),info=INFO_IDS.has(t.id),ready=intentReady(s);
+    if(!v)return;if(!info)s.intentAnchor={x:v.sx/cv.width,y:v.sy/cv.height};const R=v.r,inner=R*.82*a;
+    if(aperture&&!info&&t.id!=='team'&&inner>1){c.save();c.globalAlpha=Math.min(1,a*1.5);c.beginPath();c.arc(v.sx,v.sy,inner,0,Math.PI*2);c.clip();c.fillStyle='#11101e';c.fillRect(v.sx-inner,v.sy-inner,inner*2,inner*2);
+      const im=getPreview(t.id);if(im){const side=Math.min(im.naturalWidth,im.naturalHeight),sx=(im.naturalWidth-side)/2,sy=(im.naturalHeight-side)/2;c.drawImage(im,sx,sy,side,side,v.sx-inner,v.sy-inner,inner*2,inner*2);}else{c.fillStyle=t.a;c.font=`${Math.max(10,R*.7)}px system-ui`;c.textAlign='center';c.textBaseline='middle';c.fillText(t.symbol,v.sx,v.sy);}
+      const shade=c.createRadialGradient(v.sx-inner*.12,v.sy-inner*.18,inner*.40,v.sx,v.sy,inner);shade.addColorStop(0,'rgba(12,9,25,0)');shade.addColorStop(.70,'rgba(15,10,33,.13)');shade.addColorStop(1,'rgba(9,5,22,.80)');c.fillStyle=shade;c.fillRect(v.sx-inner,v.sy-inner,inner*2,inner*2);c.restore();c.save();c.strokeStyle=t.a;c.globalAlpha=.42*a;c.lineWidth=Math.max(1,R*.035);c.beginPath();c.arc(v.sx,v.sy,inner,0,Math.PI*2);c.stroke();c.restore();} 
+    if(aperture)return;
+    if(!info){if(intentOwner===s)removeIntentNode();c.save();c.globalAlpha=Math.min(1,a*1.4);c.textAlign='center';c.textBaseline='top';c.shadowColor='#090412';c.shadowBlur=5;c.fillStyle='#f0e7ff';c.font=`600 ${Math.max(9,R*.37)}px system-ui`;c.fillText(t.id==='team'?(s.absorb?'Changing school…':teamMaterial(t,s).label):t.label,v.sx,v.sy+R+4);c.fillStyle=t.a;c.font=`${Math.max(8,R*.27)}px system-ui`;if(s.committing)c.fillText('Entering…',v.sx,v.sy+R+Math.max(16,R*.53));else if(!s.absorb&&ready&&Math.abs((G().local()?.x??-999)-t.x)<95){c.globalAlpha=.52*a;c.font=`${Math.max(8,R*.19)}px system-ui`;c.fillText('↑  Hold jump',v.sx,v.sy+R+Math.max(14,R*.50));}c.restore();return;}
+    const doc=g.document;if(!doc?.body||!cv.getBoundingClientRect||!FT.UI.intentContent)return;
+    const m=v.membrane;if(!m)return;
+    if(intentOwner!==s||intentId!==t.id){removeIntentNode();const n=doc.createElement('section');intentNode=n;intentOwner=s;intentId=t.id;n.className='nc-intent nc-intent-info';n.setAttribute('aria-label',t.label);n.style.setProperty('--intent-a',t.a);n.style.setProperty('--intent-b',t.b);
+      n.tabIndex=0;const markup=FT.UI.intentContent(t.id);n.innerHTML=markup;if(t.id==='settings'){n.roomMarkup=markup;n.roomRefresh=g.performance.now();}const close=doc.createElement('button');close.className='nc-intent-close';close.textContent='×';close.setAttribute('aria-label','Close '+t.label);close.onclick=()=>cancelIntent(s);n.prepend(close);
+      n.addEventListener('wheel',e=>{e.stopPropagation();if(!s.calm&&!G().settings.reduceMotion&&((e.deltaY<0&&n.scrollTop<=0)||(e.deltaY>0&&n.scrollTop+n.clientHeight>=n.scrollHeight-1))){o.wv+=clamp(e.deltaY*.00006,-.016,.016);}}, {passive:true});
+      n.addEventListener('focusin',()=>{FT.Input.clear();o.glow=Math.max(o.glow,.28);});n.addEventListener('focusout',()=>FT.Input.clear());
+      n.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing){e.stopPropagation();e.preventDefault();cancelIntent(s);}else e.stopPropagation();});
+      n.addEventListener('pointerdown',e=>e.stopPropagation());n.addEventListener('pointerup',e=>e.stopPropagation());
+      if(t.id==='settings')FT.UI.bindIntentRoom?.(n);
+      if(t.id==='feedback')FT.UI.bindIntentFeedback(n,()=>{o.glow=Math.max(o.glow,.85);o.wv+=.035;});
+      doc.body.append(n);}
+    const n=intentNode;if(t.id==='settings')FT.UI.refreshIntentRoom?.(n);n.style.opacity=String(clamp((a-.55)/.45,0,1));n.style.pointerEvents=ready?'auto':'none';n.inert=!ready;
+    const rim=m.cssRim+1;Object.assign(n.style,{left:(m.left+rim)+'px',top:(m.top+rim)+'px',width:Math.max(1,m.width-rim*2)+'px',height:Math.max(1,m.height-rim*2)+'px',borderRadius:Math.max(2,m.cssCorner-m.cssRim*.55-1)+'px'});
+
+  }
+  function screen(name,opts={}){const game=G();cancelIntent(game.hub);game.paused=true;game.hubOverlay=true;FT.Input.clear();FT.UI.clearStack();FT.UI.show(name,opts);}
   function activate(id){const game=G(),f=game.local();if(!current())return;
-    const t=roomTargets(game.hub).find(t=>t.id===id);if(t)game.hub.flood={t,t0:now(),done:true};
+    const t=roomTargets(game.hub).find(t=>t.id===id);if(t)game.hub.flood={t,t0:effectClock(game.hub).time,done:true};
     const cue=(name)=>FT.Audio.interfaceSound?.(name);
     if(game.hub.online){
       const net=game.net;if(!net){game.toMenu();return;}
@@ -200,9 +336,9 @@
       switch(id){
         case 'exit':cue('back');game.toMenu();break;
         case 'ready':game.ncReady(!net.readyMe);cue(net.readyMe?'on':'off');break;
-        case 'team':cue('select');game.ncSelect(f.char,1-f.team);f.team=f.uniform=f.school=1-f.team;game.seats[0].team=f.team;break;
+        case 'team':break; // handled by local absorption, not by scene activation
         case 'start':{const err=game.hostStart();if(err){cue('disabled');game.hub.notice=err;game.hub.noticeUntil=now()+4;}else cue('enter');break;}
-        case 'settings':if(!net.host){cue('disabled');game.hub.notice='Only the host can configure the match.';game.hub.noticeUntil=now()+4;}else{cue('enter');screen('lobby');}break;
+        case 'settings':break; // shared in-world Room membrane
         case 'invite':cue('enter');screen('ncInvite');break;
       }return;
     }
@@ -211,7 +347,7 @@
       if(id==='gatewayBack'){cue('back');setGateway(false);return;}
       if(s.connecting){cue('disabled');return;}
       switch(id){
-        case 'north':case 'south':selectSchool(id==='south'?1:0);cue('select');break;
+        case 'team':break;
         case 'host':cue('enter');FT.UI.connectGateway('host');break;
         case 'mass':cue('enter');FT.UI.connectGateway('mass');break;
         case 'join':cue('enter');screen('ncJoin');break;
@@ -225,14 +361,22 @@
       case 'track':game.startTrack({char:f.char,school:f.team});break;
       case 'online':setGateway(true);break;
       case 'updates':screen('ncUpdates');if(location.protocol!=='file:'){const old=document.querySelector('script[data-nc-notes]');old?.remove();const script=document.createElement('script');script.dataset.ncNotes='1';script.src='data/release-notes.js?t='+Date.now();script.onload=()=>{if(current()&&FT.UI.current==='ncUpdates')FT.UI.show('ncUpdates');};document.head.append(script);}break;
-      case 'feedback':screen('ncFeedback');break;
+      case 'feedback':break; // local membrane; never a destination
       case 'credits':screen('ncCredits');break;
     }
   }
+  function trainingPortal(w){const room=FT.campus.rooms[1];return {id:'track',x:room.x0+240,y:room.y1-44,r:37,room:room.id,a:'#aec7ff',b:'#26409b',symbol:'≋'};}
+  function trainingStep(w,f,P){if(!P||P.track||!f)return false;const t=trainingPortal(w),q=P.trackOrb||(P.trackOrb={lift:0,opened:false,serial:-1,age:0,jump:false});if(f.room!==t.room||Math.abs(f.x-t.x)>170){q.opened=false;q.jump=false;}q.lift+=(Number(q.opened)-q.lift)*.22;if(f.room!==t.room)return false;
+    if(q.opened){q.age++;if(f.grounded||f.frozen||f.heldBy||f.carry||['hit','tumble','down','dead','ko','carried','grabbed','netted','climb','door','spawn'].includes(f.state))q.jump=false;else if(q.age>=20&&w.events.some(e=>e.id===f.id&&e.t==='jump'))q.jump=true;
+      const spec=portalJumpSpec(f),cy=t.y+(spec.center+FT.campus.rooms[1].y1-t.y)*q.lift,R=t.r*(1+.5*q.lift);if(q.age>=20&&q.jump&&f.y-FT.campus.rooms[1].y1<=-spec.entry&&f.vy<0&&((f.x-t.x)/(R*.78+Math.min(10,f.w*.22)))**2+((f.y-f.h*.48-cy)/(R*.78+f.h*.16))**2<=1){q.jump=false;q.opened=false;const game=G();game.paused=true;FT.Input.clear();const valid=()=>game.world===w&&game.practice===P;const commit=()=>{if(valid())game.startTrack({char:f.char,school:f.team});};const anchor=q.anchor||{x:.5,y:.5};if(!FT.PortalRefraction?.begin(game,anchor,t.a,commit,valid))commit();return true;}}
+    if(!q.opened&&q.serial!==f.atkSerial&&FT.Fighter.activeBoxes(f).some(({r})=>{const dx=clamp(t.x,r.x0,r.x1)-t.x,dy=clamp(t.y,r.y0,r.y1)-t.y;return dx*dx+dy*dy<=t.r*t.r;})){q.serial=f.atkSerial;q.opened=true;q.age=0;q.jump=false;FT.Audio.interfaceSound?.('tap');}return false;}
+  function drawTrainingPortal(c,w,f,view){const P=G()?.practice;if(!P||P.track||!f||G().hub)return;const t=trainingPortal(w);if(f.room!==t.room||t.x<view.x-100||t.x>view.x+view.w+100)return;const q=P.trackOrb||{lift:0},a=clamp(q.lift,0,1),y=t.y+(portalJumpSpec(f).center+FT.campus.rooms[1].y1-t.y)*a,R=t.r*(1+.5*a);if(P.trackOrb)P.trackOrb.anchor={x:(t.x-view.x)/view.w,y:(y-view.y)/view.h};c.save();const grad=c.createRadialGradient(t.x-R*.3,y-R*.36,R*.07,t.x,y,R);grad.addColorStop(0,'#e5efff');grad.addColorStop(.42,t.a);grad.addColorStop(1,t.b);c.fillStyle=grad;c.beginPath();c.arc(t.x,y,R,0,Math.PI*2);c.fill();const inner=R*.82*a;if(inner>1){c.save();c.beginPath();c.arc(t.x,y,inner,0,Math.PI*2);c.clip();c.fillStyle='#16182c';c.fillRect(t.x-inner,y-inner,inner*2,inner*2);const im=getPreview('track');if(im){const side=Math.min(im.naturalWidth,im.naturalHeight);c.drawImage(im,(im.naturalWidth-side)/2,(im.naturalHeight-side)/2,side,side,t.x-inner,y-inner,2*inner,2*inner);}c.restore();}c.fillStyle='#edf2ff';c.strokeStyle='#192339';c.lineWidth=3;c.textAlign='center';c.font='600 15px system-ui';c.strokeText('TRACK',t.x,y-R-10);c.fillText('TRACK',t.x,y-R-10);c.restore();}
   // Springs for every sphere: magnetic lean toward a nearby fighter, elastic recoil and squash after a strike.
   function stepOrbs(s,f){
     for(const t of roomTargets(s)){
-      const o=s.orbs[t.i],d=f?f.x-t.x:1e3,near=Math.max(0,1-Math.abs(d)/130),lean=Math.sign(d)*Math.min(4.5,Math.abs(d)*.06)*near;
+      const o=s.orbs[t.i],open=s.pending===t.id;
+      const goal=open?1:0;if(s.calm||G().settings.reduceMotion){o.lift=goal;o.liftV=0;}else{o.liftV=((o.liftV||0)+(goal-(o.lift||0))*.16)*.66;o.lift=clamp((o.lift||0)+o.liftV,0,1.06);}
+      const d=f?f.x-t.x:1e3,near=Math.max(0,1-Math.abs(d)/130),lean=Math.sign(d)*Math.min(4.5,Math.abs(d)*.06)*near;
       o.vx=(o.vx+(lean-o.dx)*.08)*.86;o.dx+=o.vx;o.vy=(o.vy+(-1.5*near-o.dy)*.08)*.86;o.dy+=o.vy;
       o.sv=(o.sv-o.sq*.2)*.82;o.sq+=o.sv;o.wv=(o.wv-o.wob*.28)*.88;o.wob+=o.wv;
       o.dentV=(o.dentV-o.dent*o.stiff)*o.damp;o.dent=clamp(o.dent+o.dentV,-.08,.34);
@@ -286,8 +430,8 @@
   // leave the network, reset the playground ball or move the camera.
   function selectFighter(char,wrap=null){
     const game=G(),s=game?.hub,w=game?.world,f=game?.local();
-    if(!s?.noncannon||!f||s.connecting||s.pending||s.recess&&(s.recess.depth||s.recess.target||s.recess.exitPending))return false;
-    if(!Object.hasOwn(FT.fighters,char)||char===f.char)return false;
+    if(!s?.noncannon||!f||s.connecting||s.committing||s.absorb||s.recess&&(s.recess.depth||s.recess.target||s.recess.exitPending))return false;
+    if(!Object.hasOwn(FT.fighters,char)||char===f.char)return false;cancelIntent(s);
     const p=FT.fighters[char],x=wrap?wrap.x:edgeClamp(f.x,portalBounds(s,w));
     const vx=wrap?f.vx||0:0,vy=f.vy||0,y=f.y,face=f.face,grounded=f.grounded,held=f.held||0,id=f.id;
     // Clear transient loadouts on character change. Nothing from a waiting room is saved into a match.
@@ -310,7 +454,7 @@
   // ring projection or wall-triggered ripple. Preserve velocity and carried furniture.
   function cycleGalleryEdge(w,s,f){
     const b=portalBounds(s,w);if(!Number.isFinite(f.x)||f.x>=b.left&&f.x<=b.right)return false;
-    if(w.opt.recess||s.connecting||s.pending||G().paused||s.recess&&(s.recess.depth||s.recess.target||s.recess.exitPending))return containFighter(w,f);
+    if(w.opt.recess||s.connecting||s.committing||G().paused||s.recess&&(s.recess.depth||s.recess.target||s.recess.exitPending))return containFighter(w,f);
     const dir=f.x>b.right?1:-1,x=edgeWrap(f.x,b),char=rosterNext(f.char,dir);
     if(!selectFighter(char,{x}))return containFighter(w,f);
     // Screen wrapping changes the actor, never the camera or dome.
@@ -392,7 +536,7 @@
         slimeHit(s,p,st,e.x,e.y,kind,tick,hitter?.seat??(s.online?game.net?.room?.local:0),w);
         // An attack spent on the bubble in flight is play, not navigation: it cannot also activate a destination.
         // A bubble resting on the floor never blocks a strike at the sphere above it.
-        if(!s.recess&&f&&!s.pending&&(st.airTicks>0||st.restTicks===0))s.lastSerial=f.atkSerial;}
+        if(!s.recess&&f&&!s.committing&&(st.airTicks>0||st.restTicks===0))s.lastSerial=f.atkSerial;}
       // Strikes relayed by guests (host only): validated, rate-limited, and given the same native-like impulse.
       for(const m of s.slimeIn.splice(0)){const peer=s.peers.get(m.slot);if(!peer||Math.abs(peer.x-p.x)>140||Math.abs(peer.y-p.y)>140)continue;
         const lvl=clamp(m.lvl|0,1,3),face=m.face===-1?-1:1,rise=!!m.rise,kind=['punch','kick','sweep'].includes(m.kind)?m.kind:'punch';
@@ -428,7 +572,7 @@
         gh.vx=f.face*(rise?1.6:3+2.6*lvl);gh.vy=rise?-(8+2.2*lvl):-(5+1.2*lvl);gh.grounded=false;
         const im=FT.Slime.strike(st,gh,cx,cy,kind,tick);gh.pred={tick,n:(gh.hostN||0)+1};st.hitTick=tick;st.n=Math.max(st.n,gh.pred.n);
         FT.Audio.slimeImpact?.(.3+im.amount*.8,SND_RATE[kind]||1);
-        game.ncBubble?.({face:f.face,lvl,rise,kind});if(!s.pending&&flying)s.lastSerial=f.atkSerial;}}
+        game.ncBubble?.({face:f.face,lvl,rise,kind});if(!s.committing&&flying)s.lastSerial=f.atkSerial;}}
   }
   // Host snapshot → ghost (guests only). Bounded values; the host is the only source.
   function ghostSnap(s,v,tick){
@@ -452,12 +596,13 @@
   function remoteSlime(slot,m){const s=current()&&G().hub;if(s?.recess||!s?.online||!G().net?.host||!Number.isInteger(slot))return false;
     const t=s.t;s.slimeAt||={};if(t-(s.slimeAt[slot]??-1e9)<8)return false;s.slimeAt[slot]=t;
     if(s.slimeIn.length<8)s.slimeIn.push({slot,face:m?.face,lvl:m?.lvl,rise:m?.rise,kind:m?.kind});return true;}
-  function afterStep(w){const game=G(),s=game.hub,f=game.local();if(!f)return;s.t++;
+  function afterStep(w){const game=G(),s=game.hub,f=game.local();if(!f)return;s.t++;const floorClock=effectClock(s,0,now(),w);
     if(s.gateway&&!s.connecting&&!s.massPollBusy&&g.FTNet?.findGathering&&Date.now()>=(s.massPollAt||0)){s.massPollBusy=true;s.massPollAt=Date.now()+15000;const lan=s.lan;FTNet.findGathering(lan).then(v=>{if(game.hub===s&&s.lan===lan)s.massCount=v?.count??0;},()=>{if(game.hub===s&&s.lan===lan)s.massCount=null;}).finally(()=>s.massPollBusy=false);}
     if(s.online&&game.net?.mass&&!game.net.host&&game.net.activeSlots?.size&&!s.soloWaiting){s.soloWaiting=true;const r=s.recess;if(r){r.world.fighters=[];r.world.props=[];r.world.stickyPairs=[];r.world.cushions=[];r.world.nets=[];r.world.stops=[];r.world.resumeRooms={};r.world.addProp('slime',toPlay(SLIME_HOME),0,{grounded:true});r.target=r.depth=0;r.exitPending=false;}}
-    if(f.grounded&&!s.grounded&&s.t>2)s.land={x:f.x,t:s.t};s.grounded=f.grounded;
+    if(f.grounded&&!s.grounded&&s.t>2&&!floorClock.paused)s.land={x:f.x,t:floorClock.time};s.grounded=f.grounded;
     f.hp=FT.fighters[f.char].hp;
     if(f.state==='ko'||f.state==='dead'){f.state=f.grounded?'stand':'air';f.sf=0;f.respawn=0;f.hs=0;f.hitstop=0;}
+    if(s.absorb){stepOrbs(s,f);stepAbsorb(s,w,f);syncPeers(w,s);return;}
     if(s.recess)FT.Recess.tick(s,f);
     const away=s.recess&&(s.recess.depth||s.recess.target||s.recess.exitPending);
     if(!away){if(s.wasAway){f.x=edgeClamp(f.x,portalBounds(s,w));}else cycleGalleryEdge(w,s,f);}s.wasAway=!!away;containProps(w,s);syncPeers(w,s);
@@ -472,19 +617,21 @@
     }
     stepOrbs(s,away?null:f);
     if(!s.recess&&FT.Slime)stepSlime(w,s,f);
-    if(s.pending){if(s.t-s.hitTick>=(s.online&&s.pending==='start'&&game.net?.host?30:16)){const id=s.pending;s.pending=null;s.hitTick=s.t;game.paused=true;setTimeout(()=>{if(game.hub===s){activate(id);}},0);}return;}
-    if(away||game.paused)return;
+    if(s.committing)return;
+    if(s.pending){const target=roomTargets(s).find(t=>t.id===s.pending);if(!target||away||game.paused||s.connecting||(!(INFO_IDS.has(target.id)&&intentEngaged(s))&&Math.abs(f.x-target.x)>170))cancelIntent(s);}
+    if(away||game.paused||s.connecting)return;
+    if(jumpIntoIntent(s,w,f))return;
     if(!s.recess&&s.online&&f.atkSerial!==s.sparSerial){const boxes=FT.Fighter.activeBoxes(f);for(const [slot,p] of s.peers){if(boxes.some(b=>b.r.x1>=p.x-p.w/2&&b.r.x0<=p.x+p.w/2&&b.r.y1>=p.y-p.h&&b.r.y0<=p.y)){s.sparSerial=f.atkSerial;game.ncSpar(slot);ripple(s,p.x,0,.55);break;}}}
     if(s.t-s.hitTick<24||f.atkSerial===s.lastSerial)return;
     const t=hitTarget(f,FT.Fighter.activeBoxes(f));if(!t)return;
     const c=lastContact,p=orbAt(t,s),o=s.orbs[t.i],lvl=FT.fighters[f.char]?.moves?.[f.move]?.lvl||1,force=clamp(.8+.2*lvl,.8,1.4);
-    s.pending=t.id;s.lastSerial=f.atkSerial;s.hitTick=s.t;s.hitX=t.x;
+    if(s.pending!==t.id){cancelIntent(s);s.pending=t.id;s.intentTick=s.t;s.intentJump=false;s.intentNonce=(s.intentNonce||0)+1;}
+    s.lastSerial=f.atkSerial;s.hitTick=s.t;s.hitX=t.x;
     const dx=p.x-c.x,dy=p.y-c.y,dl=Math.hypot(dx,dy)||1,ux=dl>1?dx/dl:f.face,uy=dl>1?dy/dl:0;
     denter(o,ux,uy,familyOf(f),force);o.glow=1;
     ripple(s,600+(c.x-600)/pf(t.z),t.z,force*1.40);
-    Object.assign(s.shock,{x:c.x,y:c.y,t0:now(),amp:force});
-    s.flood={t,t0:now(),done:false};
-    if(s.online&&t.id==='start'&&game.net?.host)game.ncPrepareStart();
+    if(!floorClock.paused){Object.assign(s.shock,{x:c.x,y:c.y,t0:floorClock.time,amp:force});
+    s.flood={t,t0:floorClock.time,done:true};}
     strikeSound(t,force);
   }
 
@@ -611,11 +758,11 @@
     // its displaced vertices; impacts brighten the cells they actually cross.
     drawReactiveGrid(c,W,H,cam,mapped);
     if(behindOrbs)behindOrbs();
-    for(const [j,t] of depthTargets(s).entries()){const p=orbAt(t,s,scratch[t.i]),o=s.orbs[t.i],v=orbViews?.[j],x=v?.sx??X(p.x),y=v?.sy??Y(p.y),R=v?.r??p.r*S,fy=v?.fy??hy+(oy-hy)*pf(t.z),gl=Math.min(1,o.glow+o.mag*.2);
+    for(const [j,base] of depthTargets(s).entries()){const t=teamMaterial(base,s),p=orbAt(t,s,scratch[t.i]),o=s.orbs[t.i],v=orbViews?.[j],x=v?.sx??X(p.x),y=v?.sy??Y(p.y),R=v?.r??p.r*S,fy=v?.fy??hy+(oy-hy)*pf(t.z),gl=Math.min(1,o.glow+o.mag*.2);
       const pool=c.createRadialGradient(x,fy,0,x,fy,R*1.8);pool.addColorStop(0,t.a+(gl>.5?'30':'10'));pool.addColorStop(1,t.a+'00');c.fillStyle=pool;c.beginPath();c.ellipse(x,fy,R*1.8,R*.45,0,0,Math.PI*2);c.fill();
-      for(const m of [-1,1]){const cy=m>0?y:2*fy-y;c.globalAlpha=m>0?1:.1;const sp=c.createRadialGradient(x-R*.3,cy-R*.35*m,R*.1,x,cy,R);sp.addColorStop(0,gl>.5?'#ffffff':t.a);sp.addColorStop(.55,t.a);sp.addColorStop(1,t.b);c.fillStyle=sp;c.beginPath();c.ellipse(x,cy,R*(1-o.sq*.5),R*(1+o.sq*.3),0,0,Math.PI*2);c.fill();}
+      for(const m of [-1,1]){const shape=v?.membrane;if(shape){drawMembrane2D(c,shape,t,m>0?shape.y:2*fy-shape.y,m<0,gl);continue;}const cy=m>0?y:2*fy-y;c.globalAlpha=m>0?1:.1;const sp=c.createRadialGradient(x-R*.3,cy-R*.35*m,R*.1,x,cy,R);sp.addColorStop(0,gl>.5?'#ffffff':t.a);sp.addColorStop(.55,t.a);sp.addColorStop(1,t.b);c.fillStyle=sp;c.beginPath();c.ellipse(x,cy,R*(1-o.sq*.5),R*(1+o.sq*.3),0,0,Math.PI*2);c.fill();}
       c.globalAlpha=1;}
-    if(s.land){const a=s.t-s.land.t;if(a<30){c.strokeStyle='rgba(212,220,255,'+(.46*(1-a/32))+')';c.lineWidth=.9*S;c.beginPath();c.ellipse(X(s.land.x),cam.menuFloor,(8+a*4)*S,(1.5+a*.3)*S,0,0,Math.PI*2);c.stroke();}}
+    if(s.land){const a=Math.max(0,(s.effectClocks[0].time-s.land.t)*60);if(a<30){c.strokeStyle='rgba(212,220,255,'+(.46*(1-a/32))+')';c.lineWidth=.9*S;c.beginPath();c.ellipse(X(s.land.x),cam.menuFloor,(8+a*4)*S,(1.5+a*.3)*S,0,0,Math.PI*2);c.stroke();}}
   }
   function roomLight(s,time,calm){
     const light=s.light||(s.light={value:0,music:0,last:time,next:0});
@@ -625,7 +772,7 @@
       light.next=time+.25;
     }
     const dt=Math.min(.3,Math.max(0,time-light.last));light.last=time;
-    const activity=s.waves.reduce((v,w)=>Math.max(v,w.amp*Math.exp(-Math.max(0,time-w.t0)*.75)),0);
+    const activity=s.waves.reduce((v,w)=>Math.max(v,w.amp*Math.exp(-Math.max(0,w.age||0)*.75)),0);
     const target=calm?0:Math.min(1,light.music*.8+activity*.22);
     light.value+=(target-light.value)*(1-Math.exp(-dt*.42));
     return light.value;
@@ -649,8 +796,9 @@
     if(f){anim=(active&&rec.fx||r).anim(f);if(FT.HairPhysics&&!anim.hairState)anim.hairState=FT.HairPhysics.create();if(FT.UniformCloth&&!anim.clothState)anim.clothState=FT.UniformCloth.create();
       const n=anim.stepCount|0;if(!active&&s.steps!==null&&n!==s.steps&&f.grounded&&s.stepActor===f.id)floorPulse(s,f.x,0,.19);s.steps=n;s.stepActor=f.id;}
     // Map the physical source to exactly the same screen-space floor point as its actor.
+    const floorTime=ageWaves(s,T)[0].time;
     const mapped=s.projectedWaves||(s.projectedWaves=s.waves.map(()=>({})));for(let i=0;i<s.waves.length;i++){
-      const v=s.waves[i];v.age=T-v.t0;if(v.age>8)v.amp=0;const o=mapped[i];Object.assign(o,v);
+      const v=s.waves[i];const o=mapped[i];Object.assign(o,v);
       if(v.amp>0){if(experimental){o.x=v.ring?v.ring.x:600+(v.x-600)*pf(v.z);o.z=v.ring?v.ring.d*BACK_Z:0;continue;}let pr,fy;
         if(v.ring){pr=v.ring.d>0?playPr(v.ring.x):menuPr(v.ring.x);fy=pr.fy;}
         else{const x=600+(v.x-600)*pf(v.z);pr=menuPr(x);fy=experimental?pr.fy:hy+(pr.fy-hy)*pf(v.z);}
@@ -660,24 +808,33 @@
     // Keep the original native cel and its reflection texture in exact agreement.
     if(f)fighterLayer(FT.Recess?.walkingPose(f,fw,rec?.depth,rec?.target)||f,fw,r,anim,localPr.scale,localPr.x-(f.x-600)*localPr.scale,localPr.fy);
     const GL=FT.NonCannonGL;let gl=false;
+    // Compute the plan once, before drawing either layer. The native GL scene
+    // can grade itself, avoiding a synchronous GL-to-2D full-frame transfer.
+    const optical=active?rec?.fx:r,ow=active?play:w,project=active?playPr:menuPr,SN=FT.Supernatural;
+    const prOpt=project(camX),ov={x:camX-cx/prOpt.scale,y:-prOpt.fy/prOpt.scale,w:W/prOpt.scale,h:H/prOpt.scale};
+    const plan=optical&&ow&&SN&&(!rec||rec.depth===rec.target)&&game.settings.supernatural!==false?SN.collect(ow,ov,0,optical.superAnchors,optical.superEvents||[],game.settings,ow.tick/60,!!f?.frozen,{id:f?.id,elastic:optical.woodElastic,galleryEntry:true}):null;
+    const galleryMask=SN?.galleryStop(plan,ov,W,H);view.temporal=galleryMask;
+
     const row=depthTargets(s),palette=s.gateway?gatewayCols:cols;
     for(let j=0;j<row.length;j++){
-      const t=row[j],p=orbAt(t,s,scratch[t.i]),o=s.orbs[t.i],v=view.orbs[j],sq=clamp(o.sq,-.3,.35),pr=menuPr(p.x),fy=hy+(pr.fy-hy)*pf(t.z),q=screenFloorPoint(pr.x,fy,cx,oy,hy,S,cam.F),bob=clamp(waveHeight(s,q.x,q.z,mapped),-2.5,2.5);
-      const sy=pr.fy+p.y*pr.scale,rad=p.r*pr.scale,floorY=experimental?pr.fy:Math.max(fy,sy+rad*(1+Math.max(0,sq)*.6)+2*S);
+      const t=row[j],p=orbAt(t,s,scratch[t.i]),o=s.orbs[t.i],v=view.orbs[j],sq=clamp(o.sq,-.3,.35),lift=clamp(o.lift||0,0,1.06),pg=portalGeometry(t,s,p),pr=menuPr(pg.x),fy=hy+(pr.fy-hy)*pf(t.z),q=screenFloorPoint(pr.x,fy,cx,oy,hy,S,cam.F),bob=clamp(waveHeight(s,q.x,q.z,mapped),-2.5,2.5);
+      const sy=pr.fy+pg.y*pr.scale,rad=pg.r*pr.scale,floorY=experimental?pr.fy:Math.max(fy,sy+rad*(1+Math.max(0,sq)*.6)+2*S);
       Object.assign(q,screenFloorPoint(pr.x,floorY,cx,oy,hy,S,cam.F));
-      Object.assign(v,{sx:pr.x,sy,r:rad,far:pr.far,labelHalf:Math.max(rad,t.upper.length*3.3*S*(1-.35*depth)),labelHeight:30*S*(1-.3*depth),z:q.z,sqx:1-sq,sqy:1+sq*.6,glow:clamp(o.glow*.95+o.mag*.16,0,1.2),wob:clamp(o.wob+bob*.01,-.12,.12),wx:q.x,fy:floorY,id:t.i,ca:palette[t.i][0],cb:palette[t.i][1],kx:o.kx,ky:o.ky,dent:o.dent,sharp:o.sharp});
+      Object.assign(v,{sx:pr.x,sy,r:rad,far:pr.far,labelHalf:Math.max(rad,t.upper.length*3.3*S*(1-.35*depth)),labelHeight:30*S*(1-.3*depth),z:q.z,sqx:1-sq,sqy:1+sq*.6,glow:clamp(o.glow*.95+o.mag*.16,0,1.2),wob:clamp(o.wob+bob*.01,-.12,.12),wx:q.x,fy:floorY,id:t.i,ca:t.id==='team'?rgb(teamMaterial(t,s).a):palette[t.i][0],cb:t.id==='team'?rgb(teamMaterial(t,s).b):palette[t.i][1],kx:o.kx,ky:o.ky,dent:o.dent,sharp:o.sharp});
     }
+    const surface=cv.getBoundingClientRect?.()||{left:0,top:0,right:W,bottom:H,width:W,height:H};
+    for(let j=0;j<row.length;j++){const t=row[j],v=view.orbs[j],a=clamp(s.orbs[t.i].lift||0,0,1);v.membrane=INFO_IDS.has(t.id)&&a>.001?membraneGeometry(v,a,W,H,surface,intentFocused()&&t.id===s.pending?g.visualViewport:null,view.orbs.slice(0,row.length)):null;}
     for(let j=0;j<row.length;j++){const v=view.orbs[j];if(depth){const q=screenFloorPoint(v.sx,v.fy,cx,oy,hy,S,cam.F);v.wx=q.x;v.z=q.z;}}
     const orbDisplay=new Map(row.map((t,j)=>[t.i,view.orbs[j]]));
-    for(let j=row.length;j<view.orbs.length;j++)Object.assign(view.orbs[j],{sx:-100000,sy:-100000,r:1,z:0,sqx:1,sqy:1,glow:0,wob:0,wx:-100000,fy:-100000,id:j,ca:[0,0,0],cb:[0,0,0],dent:0});
-    cam.light=roomLight(s,T,s.calm||game.settings.reduceMotion);
+    for(let j=row.length;j<view.orbs.length;j++)Object.assign(view.orbs[j],{sx:-100000,sy:-100000,r:1,z:0,membrane:null,sqx:1,sqy:1,glow:0,wob:0,wx:-100000,fy:-100000,id:j,ca:[0,0,0],cb:[0,0,0],dent:0});
+    cam.light=roomLight(s,floorTime,s.calm||game.settings.reduceMotion);
     if(GL&&!s.lite){
-      view.W=W;view.H=H;view.time=T%3600;view.motion=s.calm?.35:1;view.waves=mapped;
+      view.W=W;view.H=H;view.time=floorTime%3600;view.motion=s.calm?.35:1;view.waves=mapped;
       view.light=cam.light;view.study=s.study??3;
       view.parallax=0;view.cameraX=600; // shader-local optical coordinate, not a world camera
-      const sh=view.shock,age=T-s.shock.t0,sp=menuPr(s.shock.x);sh.x=sp.x;sh.y=sp.fy+s.shock.y*sp.scale;sh.age=age;sh.amp=age<1.4?s.shock.amp*(s.calm?.4:1):0;
+      const sh=view.shock,age=floorTime-s.shock.t0,sp=menuPr(s.shock.x);sh.x=sp.x;sh.y=sp.fy+s.shock.y*sp.scale;sh.age=age;sh.amp=age<1.4?s.shock.amp*(s.calm?.4:1):0;
       const fl=s.flood,fd=view.flood;let fa=0;
-      if(fl){if(fl.remote&&!fl.done&&T-fl.t0>.65){fl.done=true;fl.t0=T;}const a=T-fl.t0,p=orbAt(fl.t,s,scratch[fl.t.i]);fa=fl.done?Math.max(0,.24*(1-a/.8)):Math.min(1,a/.27)*.24;if(fl.done&&fa<=0)s.flood=null;const col=palette[fl.t.i][0];fd[0]=col[0]*.42;fd[1]=col[1]*.38;fd[2]=col[2]*.52;const pr=menuPr(p.x);view.floodAt[0]=pr.x;view.floodAt[1]=pr.fy+p.y*pr.scale;view.floodAt[2]=(fl.done?1:Math.min(1,a/.27))*W*.35;}
+      if(fl){if(fl.remote&&!fl.done&&floorTime-fl.t0>.65){fl.done=true;fl.t0=floorTime;}const a=floorTime-fl.t0,p=orbAt(fl.t,s,scratch[fl.t.i]);fa=fl.done?Math.max(0,.24*(1-a/.8)):Math.min(1,a/.27)*.24;if(fl.done&&fa<=0)s.flood=null;const col=palette[fl.t.i][0];fd[0]=col[0]*.42;fd[1]=col[1]*.38;fd[2]=col[2]*.52;const pr=menuPr(p.x);view.floodAt[0]=pr.x;view.floodAt[1]=pr.fy+p.y*pr.scale;view.floodAt[2]=(fl.done?1:Math.min(1,a/.27))*W*.35;}
       fd[3]=fa;
       view.fighter.x=f?localPr.x:0;view.fighter.y=localPr.fy;view.fighter.on=f?clamp(1+f.y/140,0,1):0;view.fighter.scale=localPr.scale/S;
       view.charCanvas=f?refCv:null;
@@ -710,6 +867,7 @@
           c.ellipse(v.sx,v.sy,Math.max(0,v.r*v.sqx*.94),Math.max(0,v.r*v.sqy*.94),0,0,Math.PI*2);c.clip('evenodd');}
         backgroundSlimes();c.restore();}
     }else{GL?.hide();drawLite(c,W,H,cam,s,X,Y,T,mapped,view.orbs,backgroundSlimes);}
+    drawIntent(c,cv,s,orbDisplay,depth,true);
     function props(world,project){if(!world)return;for(const p of world.props)if(!p.dead&&!(world===play&&p.kind==='slime'))renderProp(p,project,world);
       for(const p of world.cushions)withPr(p,project(p.x),o=>r.drawCushion(c,o));
       for(const n of world.nets){const x=(n.x0+n.x1)/2;withPr({x},project(x),()=>{r.drawNets(c,{...world,nets:[n]},()=>true);if(n.note&&!n.note.recall)FT.Janny.paper(c,n.x1-13,n.y0+5,7,n.note.slot);});}
@@ -740,6 +898,7 @@
       withPr(p,pr,()=>{if(FT.Embodied?.active()){if(world===play)FT.Embodied.fighter(c,p,{localIds:local?[p.id]:[]},world);else if(local)FT.Embodied.fighter(c,p,{localIds:[p.id],abilityOnly:true},world);}if(s.online&&game.net?.mass)FT.GatheringChat?.bubble(c,p.x,p.y-p.h-29,local?game.net.room.local:id);});
     }
     
+    if(s.absorb&&!depth){const a=s.absorb,v=orbDisplay.get(a.t.i),p=a.age/a.duration;if(v){const t=teamMaterial(a.t,s),r=v.r;const opacity=.68*Math.sin(Math.PI*clamp(p,0,1));c.save();c.beginPath();c.ellipse(v.sx,v.sy,r*v.sqx,r*v.sqy,0,0,Math.PI*2);c.clip();const liquid=c.createRadialGradient(v.sx-r*.3,v.sy-r*.36,0,v.sx,v.sy,r);liquid.addColorStop(0,t.a);liquid.addColorStop(.55,t.a);liquid.addColorStop(1,t.b);c.globalAlpha=opacity;c.fillStyle=liquid;c.fillRect(v.sx-r*2,v.sy-r*2,r*4,r*4);c.restore();}}
     if(!drewGalleryProps)props(w,menuPr);
     // Both simulation worlds emit native effects. No camera-depth threshold drops
     // particles when the spectator stands on the other floor.
@@ -749,36 +908,37 @@
       const visible=(room,x,y)=>room===0&&Number.isFinite(x)&&x>=v.x-160&&x<=v.x+v.w+160&&(!Number.isFinite(y)||y>=v.y-160&&y<=v.y+v.h+160);
       c.save();c.translate(cx-camX*pr.scale,pr.fy);c.scale(pr.scale,pr.scale);
       renderer.drawSpeedEchoes(c,world.fighters,visible,v);renderer.drawResidualTrails(c,world,visible);renderer.drawStoredForce(c,world,visible);
-      renderer.drawFx(c,world,0,visible,!!game.paused);
+      renderer.drawFx(c,world,0,visible,!!game.paused,true);
       if(local&&(!rec||rec.depth===rec.target)){renderer.drawProjectedStrides(c,[local],{localIds:[local.id],hairFrozen:!!game.paused},v,world);if(FT.Embodied?.active())FT.Embodied.worldFx(c,world,0);}
       // Native stop timer and mini-stop waves; the full optical palette is
       // composed below for the listener's own plane only.
-      for(const stop of world.stops){const owner=world.fighter(stop.owner);if(!owner||!visible(owner.room,owner.x,owner.y))continue;c.save();c.strokeStyle='#f4c430';c.lineWidth=2;c.beginPath();c.arc(owner.x,owner.y-104,6,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(stop.t/Math.max(1,stop.max),0,1));c.stroke();c.restore();}
+      for(const stop of world.stops){const owner=world.fighter(stop.owner);if(!owner||!visible(owner.room,owner.x,owner.y)||(owner.char==='canary'&&owner===local&&FT.Embodied?.active()))continue;c.save();c.strokeStyle='#f4c430';c.lineWidth=2;c.beginPath();c.arc(owner.x,owner.y-104,6,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(stop.t/Math.max(1,stop.max),0,1));c.stroke();c.restore();}
       for(const e of renderer.stopFx||[])if(e.kind==='mini'&&e.t<24&&visible(e.room,e.x,e.y)){c.save();c.strokeStyle='#f4e1ae';c.globalAlpha=.65*(1-e.t/24);c.lineWidth=1.5;c.beginPath();c.arc(e.x,e.y,12+e.t*3,0,Math.PI*2);c.stroke();c.restore();}
       c.restore();
+      renderer.drawStrikeFlares(c,world,visible,(ctx,e,paint)=>{const pr=project(e.x);withPr(e,pr,paint);});
       return v;
     }
-    const backView=drawWorldFx(play,rec?.fx,playPr,active);
-    const frontView=drawWorldFx(w,r,menuPr,!active?menu:null);
-    // Native optical compositor needs the actual scene, not a transparent
-    // overlay. Sample the existing GL background only while an ability is active.
-    const optical=active?rec?.fx:r,ov=active?backView:frontView,ow=active?play:w;
-    const SN=FT.Supernatural;
-    if(optical&&ov&&SN&&(!rec||rec.depth===rec.target)&&game.settings.supernatural!==false){
-      const plan=SN.collect(ow,ov,0,optical.superAnchors,optical.superEvents||[],game.settings,ow.tick/60,!!f?.frozen,{id:f?.id,elastic:optical.woodElastic});
-      if(plan){const scene=s.opticalCanvas||(s.opticalCanvas=g.document.createElement('canvas'));if(scene.width!==W||scene.height!==H){scene.width=W;scene.height=H;}const sc=scene.getContext('2d');sc.setTransform(1,0,0,1,0,0);sc.clearRect(0,0,W,H);if(gl&&GL.canvas)sc.drawImage(GL.canvas,0,0,W,H);sc.drawImage(cv,0,0);let image=SN.travel(scene,plan,ov);if(plan.time||plan.effects.length)image=SN.apply(image,plan,ov,game.settings.supernaturalGPU===true);c.clearRect(0,0,W,H);c.drawImage(image,0,0,W,H);}
+    drawWorldFx(play,rec?.fx,playPr,active);
+    drawWorldFx(w,r,menuPr,!active?menu:null);
+    if(galleryMask){
+      // Only the transparent 2D layer (or the single fallback canvas) needs a
+      // filtered copy. The thin refracted edge was visually negligible here.
+      if(galleryMask.progress>0){const scratch=s.opticalCanvas||(s.opticalCanvas=g.document.createElement('canvas'));SN.galleryGrade(c,cv,galleryMask,scratch);}
+    }else if(plan){
+      // Preserve the existing optical pipeline for genuine mixed/speed effects.
+      const scene=s.opticalCanvas||(s.opticalCanvas=g.document.createElement('canvas'));if(scene.width!==W||scene.height!==H){scene.width=W;scene.height=H;}const sc=scene.getContext('2d');sc.setTransform(1,0,0,1,0,0);sc.clearRect(0,0,W,H);if(gl&&GL.canvas)sc.drawImage(GL.canvas,0,0,W,H);sc.drawImage(cv,0,0);let image=SN.travel(scene,plan,ov);if(plan.time||plan.effects.length)image=SN.apply(image,plan,ov,game.settings.supernaturalGPU===true);c.clearRect(0,0,W,H);c.drawImage(image,0,0,W,H);
     }
     if(f?.char==='janny')FT.Janny.wheel(c,fw,f,clamp(localPr.x,82,W-82),clamp(localPr.fy+(f.y-f.h)*localPr.scale-70,85,H-90));
-    if(s.gateway)for(const t of gatewayTargets){if(t.id!=='north'&&t.id!=='south')continue;const team=t.id==='south'?1:0,cv=schoolCrest(team);if(!cv)continue;const v=orbDisplay.get(t.i),size=v.r*.91;c.globalAlpha=f?.team===team?.86:.55;c.imageSmoothingEnabled=false;c.drawImage(cv,v.sx-size/2,v.sy-size/2,size,size);c.imageSmoothingEnabled=true;c.globalAlpha=1;}
+    if(s.gateway||s.online)for(const t of roomTargets(s)){if(t.id!=='team'||s.absorb||s.pending===t.id)continue;const cv=schoolCrest(1-(menu?.team||0));if(!cv)continue;const v=orbDisplay.get(t.i),size=v.r*.91;c.globalAlpha=.85;c.imageSmoothingEnabled=false;c.drawImage(cv,v.sx-size/2,v.sy-size/2,size,size);c.imageSmoothingEnabled=true;c.globalAlpha=1;}
     // Labels: quiet at rest, clearer as the fighter approaches.
     const fs=Math.round(Math.max(8,Math.min(16,15*S))),u=Math.min(W/1280,H/720),F=fonts(fs,u);
     c.textAlign='center';c.textBaseline='alphabetic';
     const labelRow=roomTargets(s),labelPitch=(labelRow[1].x-labelRow[0].x)*S;
-    for(const t of labelRow){const o=s.orbs[t.i],hot=s.pending===t.id,v=orbDisplay.get(t.i),x=v.sx,y=v.sy-v.r*1.24-7*S,near=Math.min(1,o.mag*1.2);
+    for(const t of labelRow){if(s.pending===t.id)continue;const o=s.orbs[t.i],hot=s.pending===t.id,v=orbDisplay.get(t.i),x=v.sx,y=v.sy-v.r*1.24-7*S,near=Math.min(1,o.mag*1.2);
       const width=Math.max(1,Math.min(labelPitch-10,2*x-8,2*(W-x)-8));
-      c.font=F.label;c.letterSpacing=F.labelSp;c.fillStyle='#ece9fa';c.globalAlpha=Math.min(1,.62+.36*near+(hot?.1:0));c.fillText(s.online&&t.id==='ready'?(game.net.readyMe?'READY ✓':'READY'):s.gateway&&((t.id==='north'&&f?.team===0)||(t.id==='south'&&f?.team===1))?t.upper+' ✓':t.upper,x,y,width);
+      c.font=F.label;c.letterSpacing=F.labelSp;c.fillStyle='#ece9fa';c.globalAlpha=Math.min(1,.62+.36*near+(hot?.1:0));c.fillText(s.online&&t.id==='ready'?(game.net.readyMe?'READY ✓':'READY'):s.gateway&&((t.id==='north'&&f?.team===0)||(t.id==='south'&&f?.team===1))?t.upper+' ✓':t.id==='team'?teamMaterial(t,s).upper:t.upper,x,y,width);
       if(t.id==='mass'){c.font=F.label;c.letterSpacing='0px';c.globalAlpha=.95;c.fillStyle='#e8d8ff';c.fillText(s.massCount===null?'—':String(s.massCount),x,y-fs*1.6);}
-      else if(near>.04){c.font=F.detail;c.letterSpacing='0px';c.fillStyle='#c4c8e4';c.globalAlpha=.78*near;c.fillText(t.detail,x,y-fs*1.5,width);}
+      else if(near>.04){c.font=F.detail;c.letterSpacing='0px';c.fillStyle='#c4c8e4';c.globalAlpha=.78*near;c.fillText(t.id==='team'?'Jump to switch school':t.detail,x,y-fs*1.5,width);}
     }
     c.globalAlpha=1;
     c.letterSpacing='0px';
@@ -787,7 +947,7 @@
       c.strokeStyle='#9fe3ff';for(const t of roomTargets(s)){const p=orbAt(t,s);c.beginPath();c.arc(p.x,p.y,p.r,0,Math.PI*2);c.stroke();}c.restore();}
     // Quiet typographic frame.
     c.textAlign='left';c.font=F.title;c.letterSpacing=F.titleSp;c.fillStyle='rgba(228,224,246,.62)';c.fillText(s.online?(game.net?.mass?'NON-CANNON / GATHERING':'NON-CANNON / ROOM'):s.gateway?'NON-CANNON / ONLINE':'NON-CANNON',30*u,40*u);
-    c.letterSpacing='0px';c.font=F.small;c.fillStyle='rgba(200,196,226,.36)';c.fillText(depth?'Playground · Spar and juggle.':s.online?'Strike Ready or Team. Cross an edge to change fighter.':s.gateway?'Strike Host or Join. Cross an edge to change fighter.':'Cross an edge to change fighter. Strike a sphere to begin.',30*u,58*u);
+    c.letterSpacing='0px';c.font=F.small;c.fillStyle='rgba(200,196,226,.36)';c.fillText(depth?'Playground · Spar and juggle.':s.online?'Strike to preview. Jump into ring.':s.gateway?'Strike to preview. Jump into ring.':'Cross an edge to change fighter. Strike a sphere to preview.',30*u,58*u);
 
     if(s.online){const net=game.net,slots=net.room.slots||[];c.textAlign='right';c.fillStyle='#d4d9e6';c.fillText((net.mass?'GATHERING · '+slots.length+' CONNECTED':'ROOM '+(net.room.code||''))+'  ·  '+slots.filter(k=>game.ncIsReady(k)).length+'/'+slots.length+' READY',W-30*u,115*u);c.fillText((net.profile.school?'Suncrest':'Northfield')+'  ·  '+(net.host?'HOST':'GUEST')+(s.soloWaiting?' · MATCH LIVE / LOCAL PRACTICE':''),W-30*u,133*u);}
     else if(s.gateway){c.textAlign='right';c.fillStyle='#d4d9e6';c.fillText((game.settings.name||'Player')+' · '+(f?.team?'Suncrest Wildcats':'Northfield Owls'),W-30*u,115*u);c.fillText(s.lan?'LAN · local network':'Online · private room',W-30*u,133*u);}
@@ -799,6 +959,7 @@
     c.textAlign='left';c.fillStyle='rgba(220,219,233,.62)';c.fillText('F9  ·  '+(studies[s.study]||studies[3]).name+'  /  '+((s.study??3)+1)+' of '+studies.length,30*u,78*u);
     c.fillText('F10 · '+(experimental?'Perspective lab':'Classic framing'),30*u,94*u);
     if(s.inspect)drawInspector(c,stageDiagnostics(W,H,depth,s,r,rec?.fx));
+    drawIntent(c,cv,s,orbDisplay,depth);
   }
   function stageDiagnostics(W,H,depth=0,s=G()?.hub,frontRenderer=G()?.renderers?.[0],backRenderer=s?.recess?.fx){
     const frame=s?.virtualCamera?virtualCameraFrame(W,H,depth):cameraFrame(W,H,null,depth),{S,cx,oy,hy}=frame;
@@ -826,15 +987,15 @@
   function passLabel(){return FT.Mobile?.settings.enabled?(G().hub.recess.target?'Menu':'Recess'):(FT.Input.keys?.()[0]?.pass||['KeyB']).map(FT.Input.label).join('/');}
   function hints(){if(hintText&&++hintN%90)return hintText;const keys=FT.Input.keys?.()[0]||{},key=k=>(keys[k]||[]).map(FT.Input.label).join('/')||k;
     {hintText=`${key('left')} ${key('right')}  move     ${key('jump')}  jump     ${key('light')} ${key('medium')} ${key('heavy')}  strike a sphere     Esc  options`;}return hintText;}
-  function startWave(){const s=G()?.hub;if(!s?.online)return;const t=onlineTargets.find(t=>t.id==='start');ripple(s,t.x,t.z,1.6);s.flood={t,t0:now(),done:false,remote:true};Object.assign(s.shock,{x:t.x,y:t.y,t0:now(),amp:1});}
-  function hide(){FT.NonCannonGL?.hide();}
+  function startWave(){const s=G()?.hub;if(!s?.online)return;const t=onlineTargets.find(t=>t.id==='start');ripple(s,t.x,t.z,1.6);const clock=effectClock(s);if(!clock.paused){s.flood={t,t0:clock.time,done:false,remote:true};Object.assign(s.shock,{x:t.x,y:t.y,t0:clock.time,amp:1});}}
+  function hide(){removeIntentNode();FT.NonCannonGL?.hide();}
   // Retain the old school hub as an explicit ?schoolhub=1 compatibility route.
   const legacy=()=>new URLSearchParams(g.location.search).has('schoolhub');
   const methods={...old};
   Object.assign(old,{
     enter(o){return legacy()&&!o?.online?methods.enter(o):enter(o);},
     leave(){if(!current())return methods.leave();clearTimeout(G().hub.connectToken?.timer);hide();G().hub=null;G().hubOverlay=false;FT.Audio.urgency(0);},
-    filter(bits,w,f){return current()?(G().hub.recess?FT.Recess.input(G().hub,bits,f):bits):methods.filter(bits,w,f);},
+    filter(bits,w,f){if(current()&&G().hub.absorb)return 0;return current()?(G().hub.recess?FT.Recess.input(G().hub,intentInput(G().hub,bits,w,f),f):intentInput(G().hub,bits,w,f)):methods.filter(bits,w,f);},
     afterStep(w){return current()?afterStep(w):methods.afterStep(w);},
     screen(n,o){return current()?screen(n,o):methods.screen(n,o);},
     canWarp(){return current()?false:methods.canWarp();},
@@ -845,5 +1006,5 @@
   // render.js asks whether the environment shader is drawing a bubble (then the 2D prop pass skips it).
   const drawsSlime=(p)=>{const s=current()&&G().hub;return !!(s&&s.glBubble&&!s.lite&&(!s.recess||s.glSlimeIds?.includes(p.id)));};
   const slimeStateOf=p=>{const s=current()&&G().hub;return s?slimeState(s,p.id):null;};
-  FT.NonCannon={studies,studyIndex,chooseStudy,boundX,left:LEFT,center:CENTER,stageDiagnostics,span:SPAN,playSpan:PLAY_SPAN,playRight:PLAY_RIGHT,toPlay,toMenu,ringDelta,advanceCamera,sceneProjection,screenFloorPoint,floorPoint,floorPulse,rippleCrest,playEvents,stepPlaySlime:stepSlime,drawsSlime,slimeState:slimeStateOf,remoteSlime,ghostSnap,packSlime,cleanSlime,SLIME_HOME,targets,onlineTargets,gatewayTargets,roomTargets,setGateway,selectSchool,rosterNext,wrapX,containProps,wrapProps:containProps,containFighter,cycleGalleryEdge,selectFighter,cleanPose,packPose,startWave,hitTarget,orbAt,pulse:(x,z=0,amp=.5)=>ripple(G()?.hub,x,z,amp),enter,draw,afterStep,active:current,screen,hide,portalBounds,layout:{FOCAL,EYE,BACK_Z,pf,fighterRect,cameraFrame,virtualCameraFrame,virtualPoint,virtualPlane,gridVertex,prepareGridWaves,boundsForFrame}};
+  FT.NonCannon={studies,studyIndex,chooseStudy,boundX,left:LEFT,center:CENTER,stageDiagnostics,span:SPAN,playSpan:PLAY_SPAN,playRight:PLAY_RIGHT,toPlay,toMenu,ringDelta,advanceCamera,sceneProjection,screenFloorPoint,floorPoint,floorPulse,effectClock,ageWaves,rippleCrest,playEvents,stepPlaySlime:stepSlime,drawsSlime,slimeState:slimeStateOf,remoteSlime,ghostSnap,packSlime,cleanSlime,SLIME_HOME,targets,onlineTargets,gatewayTargets,roomTargets,setGateway,selectSchool,cancelIntent,intentInput,intentReady,intentFocused,membraneGeometry,portalGeometry,portalJumpSpec,trainingPortal,trainingStep,drawTrainingPortal,teamAllowed,rosterNext,wrapX,containProps,wrapProps:containProps,containFighter,cycleGalleryEdge,selectFighter,cleanPose,packPose,startWave,hitTarget,orbAt,pulse:(x,z=0,amp=.5)=>ripple(G()?.hub,x,z,amp),enter,draw,afterStep,active:current,screen,hide,portalBounds,layout:{FOCAL,EYE,BACK_Z,pf,fighterRect,cameraFrame,virtualCameraFrame,virtualPoint,virtualPlane,gridVertex,prepareGridWaves,boundsForFrame}};
 })(globalThis);

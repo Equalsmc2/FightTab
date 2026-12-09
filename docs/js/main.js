@@ -147,7 +147,7 @@
     try {
       tick(now, false); // Never throttle input, simulation, network or event delivery.
       if(Game.renderPacer.due(now,Game.settings.renderCap)){
-        const drawStart=performance.now();draw(now);const cost=performance.now()-drawStart;Game.drawCost=Game.drawCost==null?cost:Game.drawCost*.90+cost*.10;Game.framePressure=Game.framePressure?Game.drawCost>9:Game.drawCost>14; Game.renderSerial++; rendered=true;
+        const drawStart=performance.now();if(!FT.PortalRefraction?.holdingFrame())draw(now);FT.PortalRefraction?.advance(now);const cost=performance.now()-drawStart;Game.drawCost=Game.drawCost==null?cost:Game.drawCost*.90+cost*.10;Game.framePressure=Game.framePressure?Game.drawCost>9:Game.drawCost>14; Game.renderSerial++; rendered=true;
         FT.PixCampus?.trimCaches();
       }
       updateFPS(now,rendered);
@@ -175,8 +175,9 @@
     if (Game.mode === "menu") { Game.menuAcc=(Game.menuAcc||0)+Math.max(0,dt);let n=0;while(Game.menuAcc>=STEP&&n++<6){stepMenu();Game.menuAcc-=STEP;}if(n>6)Game.menuAcc=0;return; }
     if (Game.mode !== "match" || !Game.world) return;
     // system keys
-    if (!background&&!FT.GatheringChat?.focused()) systemKeys();
+    if (!background&&!FT.PortalRefraction?.active()&&!FT.GatheringChat?.focused()) systemKeys();
     FT.GatheringChat?.sync();
+    if (FT.PortalRefraction?.active()&&!Game.net) { FT.Input.clear(); Game.acc=0; return; }
     if (Game.net && !Game.net.host && !Game.hub) { guestTick(dt); return; }
     if (Game.paused && !(Game.hub?.online && Game.hub.recess)) { FT.Audio.fadeYOmotion(); FT.Input.discardTaps(); for(const s of Game.locals) FT.Input.bits(s.ctrl); return; }
     Game.acc += dt;
@@ -188,7 +189,8 @@
   Game.stepOnce = function () { if (Game.mode === "match" && Game.world && !(Game.net && !Game.net.host)) stepWorld(performance.now()); };
   function systemKeys() {
     if (FT.Input.sys("pause")) {
-      if (Game.mapOpen) Game.mapOpen = false;
+      if (Game.hub?.noncannon&&FT.NonCannon.cancelIntent()) {}
+      else if (Game.mapOpen) Game.mapOpen = false;
       else if (Game.results) {}
       else if (Game.hub?.gateway&&!Game.hubOverlay&&!Game.paused) {FT.NonCannon.setGateway(false);}
       else if (!Game.net || Game.hub) { if(Game.hubOverlay){Game.hubOverlay=false;Game.paused=false;FT.UI.clearStack();FT.UI.show(null);}else {Game.paused = !Game.paused; FT.UI.show(Game.paused ? "pause" : null);} }
@@ -199,7 +201,7 @@
   }
   function localBits(s,at) {
     const bits = FT.Input.bits(s.ctrl,at);
-    if(Game.paused||FT.GatheringChat?.focused())return 0; // sample even behind menus so taps cannot leak into play
+    if(Game.paused||FT.PortalRefraction?.active()||FT.GatheringChat?.focused()||FT.NonCannon?.intentFocused())return 0; // sample even behind menus so taps cannot leak into play
     if (FT.UI.blocking()) return 0;
     const play=Game.hub?.recess, active=play&&FT.Recess.actor(play);
     const inputWorld=active?play.world:Game.world;
@@ -243,7 +245,7 @@
     if(!inPlay){FT.Mobile?.feedback(w.events);FT.Embodied?.events(w, me);}
     if(!recess)FT.Audio.sync(w, me ? me.room : -1, me, !Game.net && !Game.hub && Game.locals.length === 1);
     for (const e of w.events) feedEvent(w, e);
-    if(Game.practice)practiceTrack(w);
+    if(Game.practice){if(FT.NonCannon?.trainingStep(w,me,Game.practice))return;practiceTrack(w);}
     if(Game.hub)FT.Hub.afterStep(w);
     for (const it of Game.feed) it.life--;
     Game.feed = Game.feed.filter(i => i.life > 0);

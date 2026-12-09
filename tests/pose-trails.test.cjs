@@ -18,3 +18,23 @@ for(const char of ['canary','janny','dummy'])test(`${char}: speed trail keeps or
  a.echoClock=snap.born+5;r.drawSpeedEchoes(ctx,[f],()=>true,{x:0,w:960});assert(ctx.globalAlpha<alpha);assert.deepEqual(snap.cv.pixels,['uniform','hair','leg','arm']);
  }finally{global.document=prior;}
 });
+
+for(const name of ['canary-art','canary-spatial-art','hair-physics','new-girl-art','char-reforged','canary-anim'])require('../docs/js/'+name+'.js');
+test('Harrison strike flares originate from the actual striking joint and tip for both faces and alternating pulses',()=>{
+ const prior=global.document;global.document={createElement:()=>canvas()};
+ try{
+  const A=FT.CanaryAnim,C=FT.CharReforged;
+  const moves=Object.entries(FT.fighters.dummy.moves).filter(([id,m])=>m.kinetic&&m.hit?.length);
+  for(const family of ['punch','kick'])for(const kind of ['impulse','barrage'])for(const face of [-1,1]){
+   const [id,m]=moves.find(([id,m])=>m.kinetic===kind&&A.harrisonStyle(id,m).family===family);
+   const r=Object.create(R);r.settings={intense:true};r.anims=new Map();const a={};
+   const f={id:1,char:'dummy',face,room:0,x:400,y:120,vx:0,vy:0,state:'attack',move:id,atkSerial:1,grounded:!m.air,banner:-1};
+   for(let pi=0;pi<Math.min(2,m.hit.length);pi++){
+    f.sf=m.hit[pi].f0+(kind==='impulse'?4:0);const pose=A.pose(f,{anim:{}});const cv=canvas();
+    r.speedEcho(f,a,{pose,sprite:{cv,x:f.x,y:f.y,w:150,h:100,face}},1/60);
+    const e=a.strikeFx.at(-1),limb=(kind==='barrage'&&pi%2?'f':'n')+(family==='kick'?'l':'a');
+    assert.equal(e.limb,limb);assert.deepEqual([e.x,e.y],C.attackTip(f,pose,limb));assert.deepEqual([e.bx,e.by],C.attackTip(f,pose,limb,family==='kick'?'k':'e'));
+   }
+  }
+ }finally{global.document=prior;}
+});

@@ -33,11 +33,14 @@ uniform float uMedia;
 uniform float uLight;
 uniform float uStudy; // art-only: chamber, vastness, continuity, original purple
 uniform float uTravel;  // translation of the camera along the gallery
+uniform vec4 uTemporal; // center, radius, progress in GL pixels
 uniform float uBallBack; // 1: playground slime behind gallery destinations
 uniform vec4 uWave[${WAVES}]; // world x, depth z, age (s), amplitude
 uniform vec4 uOrb[${ORBS}];   // screen x, y, radius px, depth z
 uniform vec4 uOrbD[${ORBS}];  // squash x, squash y, glow, wobble
 uniform vec4 uOrbF[${ORBS}];  // world x, depth z, floor screen y, identity
+uniform vec4 uOrbM[${ORBS}]; // membrane half extents, corner, opening
+uniform vec2 uOrbMC[${ORBS}]; // membrane center
 uniform vec4 uOrbK[${ORBS}];  // directional dent: unit direction (centre to contact) x, y, depth, sharpness
 uniform vec3 uOrbA[${ORBS}];
 uniform vec3 uOrbB[${ORBS}];
@@ -203,7 +206,26 @@ float sheen(vec3 n,float id){
 vec2 cm(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
 
 // One target sphere. refl=1 evaluates its mirror image in the floor (softer, inverted lighting).
-vec4 orb(vec2 p,vec4 o,vec4 dd,vec4 of,vec4 dk,vec3 A,vec3 B,float refl){
+float roundedBox(vec2 d,vec2 h,float r){vec2 q=abs(d)-h+r;return length(max(q,0.0))+min(max(q.x,q.y),0.0)-r;}
+vec4 orb(vec2 p,vec4 o,vec4 dd,vec4 of,vec4 dk,vec3 A,vec3 B,vec4 mem,vec2 mc,float refl){
+  if(mem.w>0.001){
+    vec2 d=p-mc;if(refl>0.5)d.y=2.0*of.z-p.y-mc.y;
+    float sd=roundedBox(d,mem.xy,mem.z);
+    if(sd>2.0)return vec4(0.0);
+    float alpha=1.0-smoothstep(-1.4,0.5,sd);
+    // Same portal-derived thickness as membraneGeometry, including reflection pass.
+    float rim=min(o.z*(1.0+0.50*mem.w)/(1.0+0.38*mem.w)*0.18,min(min(mem.x,mem.y)*0.17,mem.z*0.40))*mem.w;
+    float innerSD=roundedBox(d,mem.xy-vec2(rim),max(0.0,mem.z-rim*0.55));
+    vec2 q=clamp(d/mem.xy,-1.0,1.0);vec2 grad=vec2(roundedBox(d+vec2(1.,0.),mem.xy,mem.z)-sd,roundedBox(d+vec2(0.,1.),mem.xy,mem.z)-sd);
+    float edge=clamp(1.0+2.0*sd/max(1.0,innerSD-sd),-1.0,1.0);vec2 u=length(grad)>0.001?normalize(grad):vec2(0.0,1.0);
+    vec3 n=vec3(u*edge,sqrt(max(0.0,1.0-edge*edge)));
+    vec3 col=liquid(n,q,A,B,of.w*1.31,dd.z,0.0,0.0)+vec3(1.0,0.96,0.98)*sheen(n,of.w*1.31);
+    col*=0.76+0.24*n.z;col+=mix(A,vec3(1.0,0.96,0.94),0.55)*pow(n.z,3.0)*0.11;
+    float inside=(1.0-smoothstep(-1.0,1.0,innerSD))*mem.w;
+    col=mix(col,vec3(0.055,0.047,0.086),inside);
+    if(refl>0.5)col*=0.72;
+    return vec4(col,alpha);
+  }
   vec2 c=o.xy;
   if(refl>0.5)c.y=2.0*of.z-c.y;
   vec2 d=(p-c)/o.z;
@@ -306,7 +328,7 @@ ${paired(`  if(uBub.w>0.0&&p.y>uBub2.z){
 `)}
   }
   for(int i=0;i<${ORBS};i++){
-    vec4 o=orb(p+off,uOrb[i],uOrbD[i],uOrbF[i],uOrbK[i],uOrbA[i],uOrbB[i],1.0);
+    vec4 o=orb(p+off,uOrb[i],uOrbD[i],uOrbF[i],uOrbK[i],uOrbA[i],uOrbB[i],uOrbM[i],uOrbMC[i],1.0);
     float dy=p.y-uOrbF[i].z;
     refl=mix(refl,o.rgb*1.15,o.a*step(0.0,dy)*0.85*exp(-dy/(uOrb[i].z*3.2)));
   }
@@ -422,7 +444,7 @@ ${paired(`  if(uBub.w>0.0){
   }
   // spheres, far to near (sorted on the CPU)
   for(int i=0;i<${ORBS};i++){
-    vec4 o=orb(sp,uOrb[i],uOrbD[i],uOrbF[i],uOrbK[i],uOrbA[i],uOrbB[i],0.0);
+    vec4 o=orb(sp,uOrb[i],uOrbD[i],uOrbF[i],uOrbK[i],uOrbA[i],uOrbB[i],uOrbM[i],uOrbMC[i],0.0);
     col+=o.rgb*(1.0-o.a)*step(o.a,0.0);
     col=mix(col,o.rgb,o.a);
   }
@@ -447,6 +469,16 @@ ${paired(`  if(uBub.w>0.0){
   col=col/(1.0+col*0.22);
   col=pow(max(col,0.0),vec3(0.94));
   col+=(hash(p)-0.5)/255.0;
+  // The same invert(90%) sepia(28%) hue-rotate(192deg) as Still Hour.
+  // Evaluate directly on the native background rather than reading it back.
+  if(uTemporal.w>0.0){
+    float cover=uTemporal.w>=1.0?1.0:1.0-smoothstep(uTemporal.z-.65,uTemporal.z+.65,length(p-uTemporal.xy));
+    vec3 a=vec3(.9)-clamp(col,0.0,1.0)*.8;
+    vec3 b=clamp(vec3(dot(a,vec3(.83004,.21532,.05292)),dot(a,vec3(.09772,.91208,.04704)),dot(a,vec3(.07616,.14952,.75668))),0.0,1.0);
+    float co=-.9781476,si=-.2079117;
+    vec3 hue=vec3(dot(b,vec3(.213+.787*co-.213*si,.715-.715*co-.715*si,.072-.072*co+.928*si)),dot(b,vec3(.213-.213*co+.143*si,.715+.285*co+.140*si,.072-.072*co-.283*si)),dot(b,vec3(.213-.213*co-.787*si,.715-.715*co+.715*si,.072+.928*co+.072*si)));
+    col=mix(col,clamp(hue,0.0,1.0),cover);
+  }
   gl_FragColor=vec4(col,1.0);
 }`;
 
@@ -455,7 +487,7 @@ ${paired(`  if(uBub.w>0.0){
   let q = 0.70, ema = 16.7, slow = 0, fast = 0, lastNow = 0, frames = 0, skip = false;
   const stats = { frames: 0, q: 0, ema: 0, w: 0, h: 0, tier: 0, fallback: false, reason: "" };
   const wv = new Float32Array(WAVES * 4), ob = new Float32Array(ORBS * 4), od = new Float32Array(ORBS * 4),
-    of = new Float32Array(ORBS * 4), ok = new Float32Array(ORBS * 4), bm = new Float32Array(12), oa = new Float32Array(ORBS * 3), obb = new Float32Array(ORBS * 3);
+    om = new Float32Array(ORBS * 4), omc = new Float32Array(ORBS * 2), of = new Float32Array(ORBS * 4), ok = new Float32Array(ORBS * 4), bm = new Float32Array(12), oa = new Float32Array(ORBS * 3), obb = new Float32Array(ORBS * 3);
   const qMin = 0.40, qMax = 1.0;
 
   function forced() { try { return new URLSearchParams(g.location.search).get("ncgl") === "0"; } catch (e) { return false; } }
@@ -475,7 +507,7 @@ ${paired(`  if(uBub.w>0.0){
     gl.deleteShader(vs); gl.deleteShader(fs);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
-    for (const n of ["uRes", "uCam", "uCam2", "uTravel", "uBallBack", "uLight", "uStudy", "uMedia", "uPanorama", "uWave", "uOrb", "uOrbD", "uOrbF", "uOrbK", "uOrbA", "uOrbB", "uShock", "uFlood", "uFloodC", "uCharR", "uFighter", "uChar", "uBub", "uBub2", "uBubM", "uBubE", "uNum"]) u[n] = gl.getUniformLocation(p, n);
+    for (const n of ["uRes", "uTemporal", "uCam", "uCam2", "uTravel", "uBallBack", "uLight", "uStudy", "uMedia", "uPanorama", "uWave", "uOrb", "uOrbD", "uOrbF", "uOrbM", "uOrbMC", "uOrbK", "uOrbA", "uOrbB", "uShock", "uFlood", "uFloodC", "uCharR", "uFighter", "uChar", "uBub", "uBub2", "uBubM", "uBubE", "uNum"]) u[n] = gl.getUniformLocation(p, n);
     for(const n of ["uBubTwin","uBubTwin2","uBubTwinM","uBubTwinE","uNumTwin"])u[n]=gl.getUniformLocation(p,n);
     gl.useProgram(p);gl.uniform1i(u.uPanorama,3);gl.uniform1i(u.uNumTwin,2); gl.uniform1i(u.uChar, 0); gl.uniform1i(u.uNum, 1);
     // Draw once now so the driver finishes compiling before the player can interact.
@@ -561,7 +593,7 @@ ${paired(`  if(uBub.w>0.0){
     const now = g.performance.now(); adapt(now);
     if (!gl || failed) return false;
     // When paused behind a panel and nothing moves, half rate keeps the room alive at half the cost.
-    skip = s.idle ? !skip : false;
+    skip = s.idle&&!s.temporal ? !skip : false;
     if (skip && visible) return true;
     const cssW = cv.clientWidth || g.innerWidth, cssH = cv.clientHeight || g.innerHeight;
     const W = Math.max(2, Math.round(cssW * q)), H = Math.max(2, Math.round(cssH * q));
@@ -580,6 +612,7 @@ ${paired(`  if(uBub.w>0.0){
     prog=selected.p;U=selected.u;
     gl.viewport(0, 0, W, H); gl.useProgram(prog);
     gl.uniform2f(U.uRes, W, H);
+    const tm=s.temporal;gl.uniform4f(U.uTemporal,(tm?.cx||0)*k,(tm?.cy||0)*k,(tm?.radius||0)*k,tm?.progress||0);
     gl.uniform4f(U.uCam, c.cx * k, c.oy * k, c.hy * k, c.S * k);
     gl.uniform4f(U.uCam2, c.F, s.parallax * k, s.time, s.motion);
     if(opacity)gl.uniform1f(U.uMedia,opacity);
@@ -590,13 +623,14 @@ ${paired(`  if(uBub.w>0.0){
     for (let i = 0; i < ORBS; i++) {
       const o = s.orbs[i] || {sx:-100000,sy:-100000,r:1,z:0,sqx:1,sqy:1,glow:0,wob:0,wx:-100000,fy:-100000,id:i,ca:[0,0,0],cb:[0,0,0]}, j = i * 4;
       ob[j] = o.sx * k; ob[j + 1] = o.sy * k; ob[j + 2] = o.r * k; ob[j + 3] = o.z;
+      const m=o.membrane;om[j]=(m?.hw||0)*k;om[j+1]=(m?.hh||0)*k;om[j+2]=(m?.corner||0)*k;om[j+3]=m?.open||0;omc[i*2]=(m?.x||0)*k;omc[i*2+1]=(m?.y||0)*k;
       od[j] = o.sqx; od[j + 1] = o.sqy; od[j + 2] = o.glow; od[j + 3] = o.wob;
       ok[j] = o.kx || 0; ok[j + 1] = o.ky || 0; ok[j + 2] = o.dent || 0; ok[j + 3] = o.sharp || 4;
       of[j] = o.wx; of[j + 1] = o.z; of[j + 2] = o.fy * k; of[j + 3] = o.id;
       oa[i * 3] = o.ca[0]; oa[i * 3 + 1] = o.ca[1]; oa[i * 3 + 2] = o.ca[2];
       obb[i * 3] = o.cb[0]; obb[i * 3 + 1] = o.cb[1]; obb[i * 3 + 2] = o.cb[2];
     }
-    gl.uniform4fv(U.uWave, wv); gl.uniform4fv(U.uOrb, ob); gl.uniform4fv(U.uOrbD, od); gl.uniform4fv(U.uOrbF, of); gl.uniform4fv(U.uOrbK, ok);
+    gl.uniform4fv(U.uWave, wv); gl.uniform4fv(U.uOrb, ob); gl.uniform4fv(U.uOrbD, od); gl.uniform4fv(U.uOrbF, of); gl.uniform4fv(U.uOrbK, ok); gl.uniform4fv(U.uOrbM, om); gl.uniform2fv(U.uOrbMC, omc);
     gl.uniform3fv(U.uOrbA, oa); gl.uniform3fv(U.uOrbB, obb);
     const sh = s.shock; gl.uniform4f(U.uShock, sh.x * k, sh.y * k, sh.age, sh.amp);
     gl.uniform4f(U.uFlood, s.flood[0], s.flood[1], s.flood[2], s.flood[3]);

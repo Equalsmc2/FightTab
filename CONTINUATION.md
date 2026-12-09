@@ -1,3 +1,23 @@
+# 1.65.28 — Suspended Surface
+
+See SUSPENDED_SURFACE.md for ripple suspension, circular time-stop front repair, verification and rollback.
+
+# 1.65.27 — Quiet Hour
+
+See QUIET_HOUR.md for the optimized time-stop rendering path.
+
+# 1.65.26 — Material Hierarchy
+
+See MATERIAL_HIERARCHY.md for nested Track, Team absorption, combined Room membrane, verification and rollback.
+
+# 1.65.25 — Thin Membrane
+
+See THIN_MEMBRANE.md for portal-matched lip thickness, corner geometry, verification and rollback.
+
+# 1.65.24 — Surface Tension
+
+See SURFACE_TENSION.md for compact information membranes, revised rim shading, verification and rollback.
+
 # 1.65.7 — Non-Cannon Reconstruction
 
 See RECONSTRUCTION.md for the fixed-stage architecture, optical lifecycle, F8 inspector, 651-test result, actual Canvas2D captures, merge scope and limitations. Separate 1.66.0 Work Mode branch was unavailable.
@@ -1439,3 +1459,34 @@ See DEPTH_ORDER.md. Fixed playground slime vs foreground destination compositing
 
 ## 1.65.17 — Maintenance
 See MAINTENANCE_1.65.17.md and MAINTENANCE_ARCHIVED_MEDIA.json. Conservative dead-local cleanup and exact cached Canvas2D grid wave constants; 179 obsolete generated review media files archived separately. Source assets and public links retained. 659/659 tests and perspective raster check passed. Network edition remains 1.65.16 for compatibility. No gameplay changes intended; hardware FPS not measured.
+
+## 1.65.18 — Material Intent
+See MATERIAL_INTENT.md. Anchored strike-to-preview, explicit confirmation, scrollable information. Original 1.65.17 retained as rollback.
+
+## 1.65.19 — Limb & Contact
+See LIMB_AND_CONTACT.md and MATERIAL_INTENT.md. Harrison kinetic flares use actual joint geometry and footstep cadence respects active locomotion. 664/664 tests pass.
+
+## 1.65.20 — Leap of Intent
+
+Continue from LEAP_OF_INTENT.md. Jump into smaller anchored portals; F/click no longer commit. Harrison flare foreground pass corrected. 664/664 tests passed; controlled Chromium Track entry, credits and rapid strikes checked. Rollback: 1.65.19 Limb & Contact.
+
+## 1.65.21 — Spatial Refraction
+See SPATIAL_REFRACTION.md. Character-sized unfolded rings, portal-centered 490 ms optical contraction/expansion and reduced-motion dissolve. 666/666 tests pass; actual Chromium Track jump and capture verified. Rollback: 1.65.20 Leap of Intent. Live multiplayer and hardware/mobile performance remain unverified.
+
+## 1.65.22 — Circular Fold
+See CIRCULAR_FOLD.md. Jump-height anchored expanded portals, circular 560 ms optical transition, momentum-biased lens, sound resonance and local arrival ripple. 668/668 tests passed; real Chromium Track and Training entry recorded with staged alignment. Rollback: 1.65.21 Spatial Refraction. Hardware FPS, actual audio listening, live online and mobile remain unverified.
+
+## 1.65.23 — Morphological Continuity
+See MORPHOLOGICAL_CONTINUITY.md. Ideas becomes an editable local information membrane; Credits and Updates use the native rounded rectangular liquid frame and retain scrolling. Existing inbox, draft recovery, input isolation and jump portals retained. 671/671 tests passed; Canvas2D Chromium interaction verified with mocked feedback responses. WebGL runtime and live Firebase/mobile remain unverified. Rollback: 1.65.22 Circular Fold.
+
+## 1.65.24–1.65.26
+See SURFACE_TENSION.md, THIN_MEMBRANE.md and MATERIAL_HIERARCHY.md for compact information frames, portal-matched rims and consolidated gallery/team/room orbs.
+
+## 1.65.27 — Quiet Hour
+See QUIET_HOUR.md. Non-Cannon-only time-stop grade optimization, minor redundant fringe/timer removal, actual staged visual breakdown, 679/679 tests. Controlled Canvas2D draw-call comparison improved; hardware WebGL and gameplay FPS unverified. Rollback: 1.65.26 Material Hierarchy.
+
+## 1.65.28 — Suspended Surface
+See SUSPENDED_SURFACE.md: frozen environmental effects and restored time-stop expansion; 682 automated tests. Rollback: 1.65.27 Quiet Hour.
+
+## 1.65.29 — Coherence III
+See COHERENCE_III.md and review/coherence-iii. Conservative static halo, disabled-touch and Room refresh optimization plus independent touch cancellation ownership. No gameplay/art/audio/network changes intended. 684/684 tests; 12,542 attack pose and 2,400 seeded physical-state samples identical to 1.65.28. Asset checks clean. Browser navigation blocked; hardware, memory and live multiplayer acceptance pending. No deployment. Rollback: 1.65.28 Suspended Surface.

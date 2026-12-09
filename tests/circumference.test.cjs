@@ -60,7 +60,7 @@ test('all four studies are local art presets and preserve the same physical stag
 
 test('spatial reference preserves requested width, lane separation and original orb radii',()=>{
  assert.equal(N.span,1070);assert.equal(N.layout.BACK_Z,350);
- const base=[38,37,38,37,39,35,34];
+ const base=[38,37,38,39,35,34];
  for(let i=0;i<N.targets.length;i++){const t=N.targets[i];near(t.r,base[i]);assert.ok(t.y+t.r<=-5+1e-9);}
 });
 test('classic fallback keeps a stable horizontal scale and fits both lanes',()=>{

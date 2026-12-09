@@ -274,22 +274,17 @@
         while(se.length&&(a.echoClock-se[0].born>11||se.length>5||se[0].room!==f.room))se.shift();
         const pi=mm&&(mm.kinetic==='barrage'||mm.kinetic==='impulse')&&mm.hit?.length?mm.hit.findIndex(h=>{const d=mm.kinetic==='impulse'?4:0;return f.sf>=h.f0+d&&f.sf<=h.f0+d+1;}):-1;   /* barrages: every pulse; impulse moves (kicks/heavy punches): the contact frame, +4 ticks so the flare lands as the displayed leg/arm reaches full extension */
         if(pi>=0&&info?.sprite&&g.document&&!opt.yoFixed){const key=f.atkSerial+':'+pi;
-          if(a.strikeKey!==key){a.strikeKey=key;{const hb=mm.hit[pi],fx=a.strikeFx??=[];
-            /* anchor the flare to the limb tip that is actually drawn (forward-most opaque pixels of the real sprite), not the hitbox tip: a crouched whiff no longer fires a beam far ahead of the foot, and a high/low hitbox offset no longer floats above the limb */
-            let tx=f.face*(hb.x1-5),ty=(hb.y0+hb.y1)/2;
-            try{const sp=info.sprite,sw=sp.cv.width,sh=sp.cv.height,sxs=sp.w/sw,sys=sp.h/sh,d=sp.cv.getContext('2d').getImageData(0,0,sw,sh).data;
-              let best=-1,sumY=0,nY=0,r0=0,r1=sh;
-              /* look for the tip near the hitbox height first (the striking limb), so a leaning head or lead hand is not mistaken for it; fall back to the whole sprite */
-              const hy=(f.y+(hb.y0+hb.y1)/2-sp.y)/sys,band=24/sys;
-              for(const [a0,a1] of [[Math.max(0,Math.floor(hy-band)),Math.min(sh,Math.ceil(hy+band))],[0,sh]]){
-                if(a1<=a0)continue;r0=a0;r1=a1;best=-1;
-                for(let c=sw-1;c>=0&&best<0;c--)for(let r=a0;r<a1;r++)if(d[(r*sw+c)*4+3]>60){best=c;break;}
-                if(best>=0)break;}
-              if(best>=0){for(let c=Math.max(0,best-2);c<=best;c++)for(let r=r0;r<r1;r++)if(d[(r*sw+c)*4+3]>60){sumY+=r;nY++;}
-                const wx=sp.face>0?sp.x+(best+1)*sxs:sp.x-(best+1)*sxs,wy=sp.y+(nY?sumY/nY:sh/2)*sys,fwd=Math.min(hb.x1-5,Math.abs(wx-f.x)+1);
-                tx=f.face*Math.max(8,fwd);ty=wy-f.y;}}catch(e){}
+          if(a.strikeKey!==key){a.strikeKey=key;{const fx=a.strikeFx??=[];
+            // The authored Harrison strike alternates near/far limbs on barrage pulses.
+            // Use the projected joints of the actual rendered pose, never opaque sprite
+            // pixels (helmet, tie and smear can be farther forward than the hand/foot).
+            const family=FT.CanaryAnim.harrisonStyle(f.move,mm).family;
+            const limb=(mm.kinetic==='barrage'&&pi%2?'f':'n')+(family==='kick'?'l':'a');
+            const R=FT.CharReforged,tip=R.attackTip(f,info.pose,limb),base=R.attackTip(f,info.pose,limb,family==='kick'?'k':'e');
             const whiff=!f.hitAny&&!(f.hitIds&&f.hitIds.length);
-            fx.push({x:f.x+tx,y:f.y+ty,ox:tx,oy:ty,bx:f.x+f.face*6,by:f.y-46,bxo:f.face*6,face:f.face,room:f.room,born:a.echoClock,big:pi===mm.hit.length-1||mm.kind==='kick'||mm.lvl===2,whiff,seed:(f.atkSerial*7+pi*13)%97});while(fx.length>8)fx.shift();}const src=info.sprite,cv=g.document.createElement('canvas');cv.width=src.cv.width;cv.height=src.cv.height;cv.getContext('2d').drawImage(src.cv,0,0);se.push({cv,x:src.x,y:src.y,w:src.w,h:src.h,face:src.face,born:a.echoClock,room:f.room,root:[f.x,f.y]});}}
+            if(tip&&base&&[...tip,...base].every(Number.isFinite)){
+              fx.push({x:tip[0],y:tip[1],bx:base[0],by:base[1],limb,face:f.face,room:f.room,born:a.echoClock,big:pi===mm.hit.length-1||family==='kick',whiff,seed:(f.atkSerial*7+pi*13)%97});while(fx.length>8)fx.shift();
+            }}const src=info.sprite,cv=g.document.createElement('canvas');cv.width=src.cv.width;cv.height=src.cv.height;cv.getContext('2d').drawImage(src.cv,0,0);se.push({cv,x:src.x,y:src.y,w:src.w,h:src.h,face:src.face,born:a.echoClock,room:f.room,root:[f.x,f.y]});}}
         else if(!mm)a.strikeKey=null;}
       if(f.char==='dummy'&&!FT.ProjectionFX.aboveSprint(FT.ProjectionFX.visualSpeed(f))){while(echoes.length){const e=echoes.shift();if(pool.length<5)pool.push(e.cv);}a.echoLast=null;return;}
       const woodBurst=f.char==='dummy'&&(f.woodFlow>0||speed>profile.dash.speed*.98);
@@ -372,6 +367,7 @@
       if (this.fx.length > 260) this.fx.splice(0, this.fx.length - 260);
     }
     dust(x, y, room, n) { n = vfxN(this, n); for (let i = 0; i < n; i++) this.fx.push({ x: x + (Math.random() - 0.5) * 20, y: y - 2, vx: (Math.random() - 0.5) * 2, vy: -Math.random() * 1.2, life: 22, max: 22, col: "rgba(230,220,200,.8)", kind: "dust", room, r: 4 + Math.random() * 4, g: -0.02 }); }
+    arrivalRipple(x,y,room,col){this.fx.push({kind:"arrivalRipple",x,y,room,col:col||"#bca3e0",life:18,max:18,r:48});}
     ring(x, y, room, r, col) { this.fx.push({ x, y, life: 12, max: 12, col, kind: "ring", room, r: r * vfxK(this, "size") }); }
     pop(s, x, y, room, col, scale = 1) { scale *= vfxK(this, "text"); if (!(scale > 0)) return; this.pops.push({ s, x, y, room, col, life: 50, max: 50, scale }); if (this.pops.length > 12) this.pops.shift(); }
     // ---------------------------------------------------------------- camera
@@ -715,6 +711,7 @@
         return x > curR.x0 - 50 && x < curR.x1 + 50 && y > curR.y0 - 40 && y < curR.y1 + 40;
       };
       if(FT.RoomArt?.dynamic) this.withArt(ctx,pen=>{for(const r of visRooms)if(!outdoorCur&&!r.outdoor)FT.RoomArt.dynamic(pen,r,view,world);});
+      FT.NonCannon?.drawTrainingPortal(ctx,world,focus,view);
       // Carried props are drawn once, by their carrier, between the body and the gripping hand.
       for (const p of world.props) if (!(p.carrier && world.fighter(p.carrier)) && visible(p.room, p.x, p.y) && p.x > view.x - 80 && p.x < view.x + view.w + 80) this.drawPropPx(ctx, opt.interp ? Object.assign({}, p, opt.interp(p)) : p);
       for(const c of world.cushions||[])if(!c.carrier&&!c.target&&visible(c.room,c.x,c.y)&&c.x>view.x-30&&c.x<view.x+view.w+30)this.drawCushion(ctx,c);
@@ -784,8 +781,9 @@
       if(opt.captureEntry&&plan?.time)plan={effects:[],time:{...plan.time,age:.6,amount:1,progress:1}};
       this.superPlan=plan;
       const fxVisible=(room,x,y)=>visible(room,x,y)&&x>view.x-160&&x<view.x+view.w+160&&y>view.y-160&&y<view.y+view.h+160;
-      const hasFx=this.fx.length>0;
-      const shownFx=hasFx&&this.fx.some(p=>p.life>0&&fxVisible(p.room,p.x,p.y));
+      const hasStrikeFx=[...this.anims.values()].some(a=>a.strikeFx?.some(e=>(a.echoClock||0)-e.born<=12&&fxVisible(e.room,e.x,e.y)));
+      const hasFx=this.fx.length>0||hasStrikeFx;
+      const shownFx=hasStrikeFx||this.fx.some(p=>p.life>0&&fxVisible(p.room,p.x,p.y));
       const paintFx=c=>{c.save();if(!outdoorCur){c.beginPath();c.rect(curR.x0,curR.y0-40,curR.x1-curR.x0,curR.y1-curR.y0+80);c.clip();}this.drawFx(c,world,opt.fxDt??dt,fxVisible,!!opt.hairFrozen);c.restore();};
       const combine=shownFx&&(opt.captureEntry||opt.captureResume);
       if(combine){
@@ -1312,22 +1310,20 @@
       this.impact=Math.max(0,this.impact-ticks);
     }
     // Contact flares + streaks (visual only): energy burst at each strike's contact point, spikes, an expanding ring, and bright streaks
-    // linking successive contacts so a string draws a zig-zag of light (Projection-Sorcery / Smash-flare look).
-    drawStrikeFlares(ctx,world,visible){
+    // rooted in each authored striking forearm or shin (Projection-Sorcery / Smash-flare look).
+    drawStrikeFlares(ctx,world,visible,project=null){
       if(!this.anims)return;
       for(const [id,a] of this.anims){const list=a.strikeFx;if(!list?.length)continue;const clk=a.echoClock||0;
         while(list.length&&clk-list[0].born>12)list.shift();
-        // anchor to the fighter's live position (the kick tip travels with a lunging body) instead of a fixed world point
-        const own0=world.fighter?.(id),own=own0&&(FT.YOmotion?.render?.(own0)||own0);if(own&&own0.room!==undefined)for(const e of list){if(e.room===own0.room){e.x=own.x+e.ox;e.y=own.y+e.oy;e.bx=own.x+e.bxo;e.by=own.y-46;}}
+        // Contact history stays in world space; a later lean, turn or retraction
+        // cannot drag an old stroke through the helmet or across rooms.
         const live=list.filter(e=>visible(e.room,e.x,e.y));if(!live.length)continue;
-        ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
-        for(let i=0;i<live.length;i++){const e=live[i],t=clk-e.born,k=clamp(1-t/9,0,1),wk=e.whiff?.55:1,fade=clamp(1-t/12,0,1)*(e.whiff?.6:1);
-          // streak from the body to the contact, and from the previous contact to this one
-          const prev=live[i-1];
-          for(const [x0,y0,w] of [[e.bx,e.by,2.2],...(prev&&e.born-prev.born<=7?[[prev.x,prev.y,1.4]]:[])]){
+        for(let i=0;i<live.length;i++){const e=live[i];const paint=()=>{ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';const t=clk-e.born,k=clamp(1-t/9,0,1),wk=e.whiff?.55:1,fade=clamp(1-t/12,0,1)*(e.whiff?.6:1);
+          // Draw only from the actual striking limb's joint to its tip.
+          for(const [x0,y0,w] of [[e.bx,e.by,2.2]]){
             ctx.strokeStyle=`rgba(150,200,255,${.55*fade})`;ctx.lineWidth=w*2.6;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(e.x,e.y);ctx.stroke();
             ctx.strokeStyle=`rgba(255,255,255,${.9*fade})`;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(e.x,e.y);ctx.stroke();}
-          if(k<=0)continue;
+          if(k<=0){ctx.restore();return;}
           const R=(e.big?17:11)*wk*(.55+.45*k),g0=ctx.createRadialGradient(e.x,e.y,0,e.x,e.y,R);
           g0.addColorStop(0,`rgba(255,255,255,${.95*k})`);g0.addColorStop(.35,`rgba(190,170,255,${.75*k})`);g0.addColorStop(1,'rgba(90,60,255,0)');
           ctx.fillStyle=g0;ctx.beginPath();ctx.arc(e.x,e.y,R,0,7);ctx.fill();
@@ -1336,11 +1332,11 @@
           for(let j=0;j<n;j++){const ang=j/n*6.283+e.seed*.37,len=(e.big?26:16)*wk*(.4+.6*k)*(.6+.4*((e.seed+j*5)%7)/6);ctx.beginPath();ctx.moveTo(e.x+Math.cos(ang)*R*.35,e.y+Math.sin(ang)*R*.35);ctx.lineTo(e.x+Math.cos(ang)*len,e.y+Math.sin(ang)*len);ctx.stroke();}
           // expanding ring
           ctx.strokeStyle=`rgba(170,210,255,${.55*k})`;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(e.x,e.y,(e.big?30:20)*wk*(1-k)+4,0,7);ctx.stroke();
-        }
-        ctx.restore();}
+          ctx.restore();};if(project)project(ctx,e,paint);else paint();
+        }}
     }
-    drawFx(ctx, world, dt, visible, paused=false) {
-      this.drawStrikeFlares(ctx,world,visible);
+    drawFx(ctx, world, dt, visible, paused=false,skipStrikeFlares=false) {
+      if(!skipStrikeFlares)this.drawStrikeFlares(ctx,world,visible);
       const stopped = new Set(world.stops.map(s => s.room)),synced=this.motionWorld===world&&this.motionTick===world.tick;
       for (const p of this.fx) {
         const fr=this.effectFrozen(p,world,stopped,paused);
@@ -1430,6 +1426,7 @@
           ctx.fillStyle = p.col; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = "#221c26"; ctx.stroke();
           ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, 7); ctx.fill();
         } else if (p.kind === "contact") { ctx.translate(p.x,p.y); ctx.scale(p.dir,1); ctx.fillStyle=p.col; ctx.beginPath(); ctx.moveTo(-p.r*.3,0); ctx.lineTo(p.r*(1.3-k*.4),-p.r*.24); ctx.lineTo(p.r*.55,0); ctx.lineTo(p.r*(1.3-k*.4),p.r*.24); ctx.closePath(); ctx.fill(); } else if (p.kind === "streak") { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.4 * k; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.dir * p.len * (1.4 - k), p.y); ctx.stroke(); }
+        else if(p.kind === "arrivalRipple") {const r=p.r*(.3+1.1*(1-k));ctx.globalAlpha=k*k*.38;ctx.strokeStyle=p.col;ctx.lineWidth=Math.max(.6,k*1.2);ctx.beginPath();ctx.ellipse(p.x,p.y,r,Math.max(1,r*.17),0,0,Math.PI*2);ctx.stroke();}
         else if (p.kind === "ring") { ctx.strokeStyle = p.col; ctx.lineWidth = 2.5 * k; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.3 - k * 0.6), 0, 7); ctx.stroke(); }
         else if (p.kind === "spark") { ctx.strokeStyle = p.col; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 2.5, p.y - p.vy * 2.5); ctx.stroke(); }
         else if (p.kind === "dust") {const r=(p.r||4)*(1.5-k*.5);ctx.globalAlpha=k*k*.45;ctx.fillStyle=p.col;ctx.beginPath();ctx.ellipse(p.x,p.y,r*1.4,r*.55,Math.atan2(p.vy||0,p.vx||1)*.25,0,Math.PI*2);ctx.fill();}

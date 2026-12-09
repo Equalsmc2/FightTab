@@ -30,7 +30,7 @@ test('Non-Cannon hit debounce and activation route preserve character selection'
  const t=FT.NonCannon.targets.find(x=>x.id==='training');Object.assign(f,{x:t.x-56,y:0,face:1});let calls=0;
  G.startPractice=cfg=>{calls++;assert.deepEqual(cfg,{char:'janny',school:0,dummyChar:'dummy'});};
  for(let i=0;i<45;i++){w.step({0:i===0?B.light:0});FT.NonCannon.afterStep(w);}
- await new Promise(r=>setTimeout(r,10));assert.equal(calls,1);assert.equal(G.paused,true);
+ assert.equal(calls,0);jumpIntent(G);await new Promise(r=>setTimeout(r,10));assert.equal(calls,1);assert.equal(G.paused,true);
  }finally{close()}
 });
 test('committed change note categories omit raw values and unpublished metadata',async()=>{
@@ -45,18 +45,18 @@ test('local feedback validation, persistence, and bounds',()=>{
 });
 test('Kinetic Materialism layout: spheres are spread in height and depth and stay in reach',()=>{
  const T=FT.NonCannon.targets,{pf}=FT.NonCannon.layout;
- assert.equal(T.length,7);assert.deepEqual(T.map(t=>t.id),['updates','training','bots','track','online','feedback','credits']);
- assert.ok(new Set(T.map(t=>t.y)).size>=5,'not a single row of equal heights');assert.ok(new Set(T.map(t=>t.z)).size===7,'every sphere at its own depth');
+ assert.equal(T.length,6);assert.deepEqual(T.map(t=>t.id),['updates','training','bots','online','feedback','credits']);
+ assert.ok(new Set(T.map(t=>t.y)).size>=5,'not a single row of equal heights');assert.ok(new Set(T.map(t=>t.z)).size===6,'every sphere at its own depth');
  for(const t of T){assert.ok(Math.abs(t.r-t.r/pf(t.z)*pf(t.z))<1e-9);assert.ok(t.x-56>=L+12,'approach space inside the room walls: '+t.id);assert.ok(t.x0===t.x-t.r&&t.y1===t.y+t.r);}
  for(let i=1;i<T.length;i++)assert.ok(T[i].x-T[i-1].x>T[i].r+T[i-1].r+40,'spheres never overlap');
 });
 test('hit geometry is the visible circle, not its bounding box',()=>{
  const G=setup('canary');try{
-  const t=FT.NonCannon.targets.find(x=>x.id==='track'),p=FT.NonCannon.orbAt(t,G.hub),d=p.r*Math.SQRT1_2;
+  const t=FT.NonCannon.targets.find(x=>x.id==='bots'),p=FT.NonCannon.orbAt(t,G.hub),d=p.r*Math.SQRT1_2;
   const corner={r:{x0:p.x+d+1,x1:p.x+p.r,y0:p.y+d+1,y1:p.y+p.r}};   // inside the square, outside the circle
   const edge={r:{x0:p.x+p.r-2,x1:p.x+p.r+10,y0:p.y-1,y1:p.y+1}};      // touches the circle's rim
   assert.equal(FT.NonCannon.hitTarget(G.local(),[corner]),null);
-  assert.equal(FT.NonCannon.hitTarget(G.local(),[edge])?.id,'track');
+  assert.equal(FT.NonCannon.hitTarget(G.local(),[edge])?.id,'bots');
  }finally{close()}
 });
 test('walking, running and jumping through every sphere never activates one',()=>{
@@ -66,11 +66,11 @@ test('walking, running and jumping through every sphere never activates one',()=
   assert.ok(f.x>=L&&f.x<=FT.NonCannon.playRight,'the player stays inside the finite room');
  }finally{close()}}
 });
-test('one strike, one transition: attacks during the hand-off are ignored',async()=>{
+test('repeated strikes never transition; explicit confirmation commits once',async()=>{
  const G=setup('dummy'),w=G.world,f=G.local();try{
   const t=FT.NonCannon.targets.find(x=>x.id==='training');Object.assign(f,{x:t.x-56,y:0,face:1});let calls=0;G.startPractice=()=>{calls++;};
   for(let i=0;i<80;i++){w.step({0:i%6===0?B.light:0});FT.NonCannon.afterStep(w);}
-  await new Promise(r=>setTimeout(r,10));assert.equal(calls,1);
+  await new Promise(r=>setTimeout(r,10));assert.equal(calls,0);jumpIntent(G);await new Promise(r=>setTimeout(r,10));assert.equal(calls,1);
  }finally{close()}
 });
 test('ripples are bounded and come from real events',()=>{
@@ -130,7 +130,7 @@ test('boundary contact is silent, does not select or remove equipment; explicit 
 test('held ordinary chair stays attached at the finite boundary',()=>{
  const G=setup(),w=G.world,f=G.local(),s=G.hub;try{f.x=(FT.NonCannon.playRight+3);const p=w.addProp('chair',(FT.NonCannon.playRight+23),-12,{carrier:f.id,cdx:20,cdy:-12,carryFor:f.id});f.carry={type:'prop',id:p.id,mass:p.mass};FT.NonCannon.containFighter(w,f);assert.equal(f.x,(FT.NonCannon.playRight));assert.equal(p.x,(FT.NonCannon.playRight+20));assert.equal(p.carrier,f.id);assert.equal(f.carry.id,p.id);assert.equal(w.props[0],p);assert.equal(FT.NonCannon.wrapProps(w,s),0);}finally{close();}
 });
-test('Credits sphere opens the native credits screen without exiting the lobby',async()=>{const G=setup('canary'),f=G.local(),w=G.world,t=FT.NonCannon.targets.find(t=>t.id==='credits');let seen;FT.UI.show=n=>{seen=n;};try{Object.assign(f,{x:t.x-56,y:0,face:1,grounded:true});for(let i=0;i<80;i++){w.step({0:i===0?B.light:0});FT.NonCannon.afterStep(w);}await new Promise(r=>setTimeout(r,10));assert.equal(seen,'ncCredits');assert.equal(G.hub.noncannon,true);assert.equal(G.hubOverlay,true);}finally{close();}});
+test('Credits sphere reveals local information without pausing or navigating',async()=>{const G=setup('canary'),f=G.local(),w=G.world,t=FT.NonCannon.targets.find(t=>t.id==='credits');let seen;FT.UI.show=n=>{seen=n;};try{Object.assign(f,{x:t.x-56,y:0,face:1,grounded:true});for(let i=0;i<80;i++){w.step({0:i===0?B.light:0});FT.NonCannon.afterStep(w);}await new Promise(r=>setTimeout(r,10));assert.equal(seen,undefined);assert.equal(G.hub.pending,'credits');jumpIntent(G);assert.equal(G.hub.pending,'credits');assert.equal(G.hub.noncannon,true);assert.equal(G.hubOverlay,false);assert.equal(G.paused,false);}finally{close();}});
 
 test('all Non-Cannon room rows are independently centered with symmetric seam approach and current hit circles',()=>{
  for(const ts of [FT.NonCannon.targets,FT.NonCannon.gatewayTargets,FT.NonCannon.onlineTargets]){
@@ -151,3 +151,29 @@ test('gallery seam preserves momentum, carried props and camera anchor, with a s
  s.gateway=true;s.connecting=true;f.x=L-1;assert.ok(FT.NonCannon.cycleGalleryEdge(w,s,f));assert.equal(f.x,L);assert.equal(cues.length,1);
  }finally{close();}
 });
+
+function intentStep(G,b=0){const w=G.world,f=G.local();w.step({0:FT.NonCannon.intentInput(G.hub,b,w,f)});FT.NonCannon.afterStep(w);}
+function aimIntent(G,id){const t=FT.NonCannon.roomTargets(G.hub).find(t=>t.id===id);Object.assign(G.local(),{x:t.x-56,y:0,face:1,grounded:true});return t;}
+function jumpIntent(G){for(let i=0;i<55&&!G.local().grounded||i<55&&G.local().state==='attack';i++)intentStep(G);const t=FT.NonCannon.roomTargets(G.hub).find(t=>t.id===G.hub.pending);G.local().x=t.x;for(let i=0;i<20&&!G.paused&&G.hub.pending;i++)intentStep(G,B.jump);}
+test('F and grounded walking cannot commit; a new jump into the ready ring can',async()=>{const G=setup();let calls=0;G.startPractice=()=>calls++;try{const t=aimIntent(G,'training');for(let i=0;i<70;i++)intentStep(G,i===0?B.light:0);assert.equal(G.hub.pending,'training');G.local().x=t.x;for(let i=0;i<20;i++)intentStep(G,B.interact);assert.equal(calls,0);intentStep(G,0);jumpIntent(G);await new Promise(r=>setTimeout(r,5));assert.equal(calls,1);}finally{close();}});
+test('jump away from ring, cancel, and falling do not activate',()=>{const G=setup();try{const t=aimIntent(G,'bots');for(let i=0;i<70;i++)intentStep(G,i===0?B.light:0);const s=G.hub;assert.ok(FT.NonCannon.intentReady(s));G.local().x=t.x-90;for(let i=0;i<30;i++)intentStep(G,B.jump);assert.equal(s.pending,'bots');assert.equal(G.paused,false);assert.equal(FT.NonCannon.cancelIntent(s),true);assert.equal(s.pending,null);assert.equal(G.paused,false);}finally{close();}});
+test('walking away closes a preview and a different strike replaces it',()=>{const G=setup();try{const t=aimIntent(G,'training');for(let i=0;i<65;i++)intentStep(G,i===0?B.light:0);assert.equal(G.hub.pending,'training');G.local().x=t.x+200;intentStep(G);assert.equal(G.hub.pending,null);aimIntent(G,'bots');for(let i=0;i<70;i++)intentStep(G,i===0?B.light:0);assert.equal(G.hub.pending,'bots');assert.equal(G.paused,false);}finally{close();}});
+
+test('full jump portal height follows actual roster physics; short hops cannot commit',async()=>{for(const char of ['canary','dummy','janny']){const G=setup(char);let calls=0;G.startPractice=()=>calls++;try{const t=aimIntent(G,'training');for(let i=0;i<70;i++)intentStep(G,i===0?B.light:0);const s=G.hub,sp=FT.NonCannon.portalJumpSpec(G.local());assert.ok(sp.apex>100);assert.ok(FT.NonCannon.portalGeometry(t,s).y<t.y-100);G.local().x=t.x;intentStep(G,B.jump);for(let i=0;i<60;i++)intentStep(G);assert.equal(calls,0);assert.equal(G.paused,false);jumpIntent(G);await new Promise(r=>setTimeout(r,5));assert.equal(calls,1,char);}finally{close();}}});
+test('Ideas remains local information through a full held jump',()=>{const G=setup();try{aimIntent(G,'feedback');for(let i=0;i<70;i++)intentStep(G,i===0?B.light:0);assert.equal(G.hub.pending,'feedback');jumpIntent(G);assert.equal(G.hub.pending,'feedback');assert.equal(G.paused,false);assert.equal(G.hubOverlay,false);}finally{close();}});
+test('membrane geometry stays anchored until viewport edge requires correction',()=>{const geom=FT.NonCannon.membraneGeometry,rect={left:0,top:0,right:960,bottom:540,width:960,height:540};const v={sx:480,sy:350,r:40};const a=geom(v,0,960,540,rect),b=geom(v,1,960,540,rect);assert.equal(a.x,480);assert.equal(a.y,350);assert.equal(b.x,480);assert.ok(b.y<350&&b.hw>a.hw);assert.ok(b.cssCorner<b.width/2);const c=geom({...v,sx:930},1,960,540,rect);assert.ok(c.left+c.width<=950.01);const d=geom(v,1,960,540,rect,{offsetLeft:0,offsetTop:0,width:390,height:250});assert.ok(d.left>=10&&d.top>=10&&d.top+d.height<=240.01);});
+test('feedback draft survives failed submission and concurrent sends are blocked',async()=>{const F=FT.Feedback,original=F.send;try{F.setDraft('unfinished thought');F.send=async()=>{throw Error('offline')};await assert.rejects(F.submitDraft('online',F.draft()),/offline/);assert.equal(F.draft(),'unfinished thought');let resolve,calls=0;F.send=()=>{calls++;return new Promise(r=>resolve=r);};const pending=F.submitDraft('online',F.draft());assert.equal(F.busy(),true);await assert.rejects(F.submitDraft('online',F.draft()),/already in progress/);resolve();await pending;assert.equal(F.draft(),'');assert.equal(calls,1);assert.equal(F.busy(),false);}finally{F.send=original;F.setDraft('');}});
+
+test('compact membrane respects neighboring projected orb footprints and avoids skinny aspect',()=>{const geom=FT.NonCannon.membraneGeometry,rect={left:0,top:0,right:960,bottom:540,width:960,height:540};const v={sx:480,sy:350,r:44},neighbors=[{sx:345,r:34},v,{sx:615,r:34}];for(const a of [.1,.4,.7,1]){const m=geom(v,a,960,540,rect,null,neighbors);assert.ok(m.left>=345+34*.72+7-.01);assert.ok(m.left+m.width<=615-34*.72-7+.01);assert.equal(m.x,480);assert.ok(m.width<=232&&m.height<=236);assert.ok(m.width/m.height>.75&&m.width/m.height<1.4);assert.ok(m.cssRim<m.cssCorner);}});
+
+test('narrow viewport membrane uses empty space above the neighboring row for a usable aperture',()=>{const geom=FT.NonCannon.membraneGeometry,rect={left:0,top:0,right:390,bottom:844,width:390,height:844};const v={sx:300,sy:445,r:15},neighbors=[{sx:250,sy:480,r:13,labelHeight:10},v,{sx:350,sy:485,r:13,labelHeight:10}];const m=geom(v,1,390,844,rect,null,neighbors);assert.ok(m.width>=180&&m.height>=180);assert.ok(m.left>=10&&m.left+m.width<=380.01);assert.ok(m.top+m.height<=449.01);});
+
+
+test('info membrane lip matches the corresponding portal radius, not the panel width',()=>{const geom=FT.NonCannon.membraneGeometry,rect={left:0,top:0,right:960,bottom:540,width:960,height:540};for(const r of [15,32,44,60]){const v={sx:480,sy:350,r};for(const a of [0,.25,.75,1]){const m=geom(v,a,960,540,rect);const expected=Math.min(r*(1+.50*a)/(1+.38*a)*.18,Math.min(m.hw,m.hh)*.17,m.corner*.40)*a;assert.ok(Math.abs(m.rim-expected)<1e-8);assert.ok(m.rim<=Math.min(m.hw,m.hh)*.17);assert.ok(m.corner-m.rim*.55>=0);}const m=geom(v,1,960,540,rect);assert.ok(m.cssRim<=r*1.5/1.38*.18+1e-8);assert.ok(m.cssRim<Math.min(m.width,m.height)*.085);}});
+
+test('Material Hierarchy leaves stage width intact and merges all three rows',()=>{const N=FT.NonCannon;assert.equal(N.span,1070);assert.deepEqual(N.targets.map(t=>t.id),['updates','training','bots','online','feedback','credits']);assert.deepEqual(N.gatewayTargets.map(t=>t.id),['gatewayBack','team','host','join','identity','mass']);assert.deepEqual(N.onlineTargets.map(t=>t.id),['exit','team','ready','start','settings']);});
+test('gateway team absorption changes only once and releases even if jump remains held',()=>{const G=setup();try{FT.NonCannon.setGateway(true);const t=aimIntent(G,'team');for(let i=0;i<70;i++)intentStep(G,i===0?B.light:0);assert.equal(G.hub.pending,'team');assert.equal(G.local().team,0);jumpIntent(G);assert.ok(G.hub.absorb);let switched=0,last=0;for(let i=0;i<90;i++){intentStep(G,B.jump);if(G.local().team!==last){switched++;last=G.local().team;}}assert.equal(switched,1);assert.equal(G.local().team,1);assert.equal(G.settings.school,1);assert.equal(G.hub.absorb,null);assert.equal(G.hub.pending,null);assert.equal(G.paused,false);assert.ok(Number.isFinite(G.local().x));}finally{close();}});
+test('online team availability uses room capacity but Gathering permits uneven teams',()=>{const G=setup();try{G.net={ncWaiting:true,host:true,cfg:{size:3},room:{local:0,slots:[0,1,2,3]}};G.ncProfile=k=>({school:k?1:0});assert.equal(FT.NonCannon.teamAllowed({online:true},1),false);G.net.mass=true;assert.equal(FT.NonCannon.teamAllowed({online:true},1),true);G.net.ncWaiting=false;assert.equal(FT.NonCannon.teamAllowed({online:true},1),false);}finally{close();}});
+test('Track inside training uses real strike and fresh full jump, preserving selected fighter',()=>{const G=setup('janny');close();const w=G.world=new FT.World({seed:7,mode:'practice',noProps:true});const f=w.addFighter({seat:0,team:1,char:'janny',human:true});G.practice={};const t=FT.NonCannon.trainingPortal(w);let calls=0;G.startTrack=cfg=>{calls++;assert.deepEqual(cfg,{char:'janny',school:1});};Object.assign(f,{x:t.x-56,y:0,room:1,face:1,grounded:true});const step=b=>{w.step({0:b});FT.NonCannon.trainingStep(w,f,G.practice);};for(let i=0;i<65;i++)step(i===0?B.light:0);assert.equal(G.practice.trackOrb.opened,true);assert.equal(calls,0);f.x=t.x;for(let i=0;i<40&&!calls;i++)step(B.jump);assert.equal(calls,1);});
+test('environmental ripple age freezes through full and mini stops and resumes without catch-up',()=>{const G=setup(),N=FT.NonCannon,w=G.world,f=G.local(),s=G.hub;try{for(const kind of ['full','mini']){s.effectClocks=[];N.ageWaves(s,100);const packet=s.waves[0];Object.assign(packet,{t0:100,amp:1,ring:null});N.ageWaves(s,100.25);assert.equal(packet.age,.25);const stop=w.beginStop(f,kind,90);N.ageWaves(s,100.25);N.ageWaves(s,104.25);assert.equal(packet.age,.25);assert.equal(packet.amp,1);const before=s.wi;N.pulse(600,0,.8);assert.equal(s.wi,before);w.endStop(stop,'manual');N.ageWaves(s,105);assert.equal(packet.age,.25);w.resumeRooms={};N.ageWaves(s,106);assert.equal(packet.age,.25);N.ageWaves(s,106.5);assert.equal(packet.age,.75);}}finally{close();}});
+test('independent floor clock does not freeze a separate active floor',()=>{const G=setup(),N=FT.NonCannon,s=G.hub;try{const a={roomPaused:()=>true},b={roomPaused:()=>false};s.effectClocks=[];N.effectClock(s,0,10,a);N.effectClock(s,1,10,b);assert.equal(N.effectClock(s,0,12,a).time,10);assert.equal(N.effectClock(s,1,12,b).time,12);}finally{close();}});

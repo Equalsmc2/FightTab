@@ -657,8 +657,8 @@
   }
   function fadeYOmotion() { setYOmotionLevel(0); }
   // Non-Cannon owns its own licensed HTML media track; no generative score or speed music overlaps.
-  let lobbyTrack=null,lobbyPending=false,lobbyToken=0,lobbyFade=0;
-  function applyLobbyVolume(){if(lobbyTrack){lobbyTrack.muted=S.mute;lobbyTrack.volume=Math.max(0,Math.min(1,S.music*MIX.music*.65*lobbyFade));}}
+  let lobbyTrack=null,lobbyPending=false,lobbyToken=0,lobbyFade=0,portalGain=1;
+  function applyLobbyVolume(){if(lobbyTrack){lobbyTrack.muted=S.mute;lobbyTrack.volume=Math.max(0,Math.min(1,S.music*MIX.music*.65*lobbyFade*portalGain));}}
   function startLobby(){if(mode!=='noncannon'||!started||g.document?.hidden||typeof g.Audio!=='function')return;
     if(!lobbyTrack){lobbyTrack=new g.Audio(new URL('music/noncannon-clair-de-lune.mp3',g.document.baseURI).href);lobbyTrack.loop=true;lobbyTrack.preload='auto';lobbyTrack.volume=0;}
     if(lobbyPending||!lobbyTrack.paused)return;
@@ -685,7 +685,7 @@
   const combatXfActive = a => cel && cel[0] !== a && combatXf >= 0;
   function combatPause() { if (!cel) return; for (const a of cel) a.pause(); }
   function sonicMusicGain(){return 1-.65*Math.max(0,Math.min(1,(sonicDuckUntil-(ac?.currentTime||0))/.22));}
-  function combatVolume(a, k) { a.muted = S.mute; a.volume = Math.max(0, Math.min(1, S.music * MIX.music * .46 * combatFade * k * sonicMusicGain() * (1 - combatDuck * .45) * (LP.stopped ? .38 : 1))); }
+  function combatVolume(a, k) { a.muted = S.mute; a.volume = Math.max(0, Math.min(1, S.music * MIX.music * .46 * combatFade * k * portalGain * sonicMusicGain() * (1 - combatDuck * .45) * (LP.stopped ? .38 : 1))); }
   function serviceCombat() {
     const now = g.performance?.now?.() ?? Date.now(), dt = Math.min(.25, Math.max(.01, (now - (combatLast || now - 60)) / 1000)); combatLast = now;
     combatDuck *= Math.pow(.18, dt);
@@ -733,7 +733,12 @@
     if(cel)for(const a of cel)add('boogie-party',a);
     return tracks;
   }
+  // Presentation-only gain envelope on the native media elements; no rerouting,
+  // no changes to user volume settings, and restored on every exit/cancellation.
+  function portalEnvelope(a){portalGain=1-.72*Math.max(0,Math.min(1,a||0));applyLobbyVolume();if(cel){combatVolume(cel[0],combatXf<0?1:1-combatXf);combatVolume(cel[1],combatXf<0?0:combatXf);}}
+  function portalCue(dir){if(!ac||ac.state!=='running'||!started||S.mute||S.sfx<=0)return;const entering=dir==='in';tone('sine',entering?190:82,entering?82:190,.24,.055,0,sfxBus,.035);noise('bandpass',entering?900:180,entering?180:900,.23,.033,0,.8);}
   FT.Audio = {
+    portalEnvelope,portalCue,
     musicSnapshot,
     tables:{canarySlaps:[...canarySlaps],canaryCoats:[...canaryCoats],legs:[...legs]},
     route:(f,t)=>route(f,t),movementSurface,slimeImpact, matImpact: (e,t,p)=>matImpact(e,t,p), matName, harrisonVoice, combat:()=>({fade:combatFade,owns:combatOwns(),err:combatErr,xf:combatXf,t:cel?cel[0].currentTime:0,paused:cel?cel[0].paused:true,duck:combatDuck}),

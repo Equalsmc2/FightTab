@@ -24,7 +24,7 @@ test('room invitation query preserved and Spatial Studies network edition select
   assert.doesNotMatch(html,/<meta[^>]+http-equiv="refresh"|<link[^>]+rel="canonical"/i);
   const util = fs.readFileSync(path.join(docs,'js/util.js'),'utf8');
   assert.match(util,/FT\.edition = "fighttab-1\.65\.16-depth-order"/);
-  assert.match(util,/FT\.version = "1\.65\.17"/);
+  assert.match(util,/FT\.version = "1\.65\.29"/);
   const main = fs.readFileSync(path.join(docs,'js/main.js'),'utf8');
   assert.match(main,/connectGateway\('join',q\.get\('room'\)\)/);
 });

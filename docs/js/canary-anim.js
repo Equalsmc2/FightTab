@@ -3254,7 +3254,11 @@
     const sp = Math.abs(f.vx || 0), run = (FT.fighters.canary.run || 6);
     if (f.state === "crawl") return sp > 0.6 ? CRAWL_LEN / 2 : 0;   // diagonal-pair contacts twice per cycle
     if (f.state === "stopwind") return sp > 0.4 ? CYCLE_LEN.rev / 2 : 0;
-    if (f.state !== "stand" || sp <= 0.6 || a.phase === "brake") return 0;
+    if (f.state !== "stand" || sp <= 0.6 || a.phase === "brake" || sp>0 && f.face && Math.sign(f.vx)!==f.face || a.recoverT>0) return 0;
+    // Harrison's retained momentum is not a new running footfall. Brake,
+    // coast, drift and settle must not emit the high-speed contact sample.
+    if (f.char==='dummy' && a.phase==='coast') return 0;
+    if (a.phase==='coast' && sp<1.6 || a.landPower>4 && a.landT<(a.landPower>10?5:3)) return 0;
     if (f.carry && FT.Carry && FT.Carry.STANCE && f.carry.type === "fighter") return CYCLE_LEN.shuffle / 2;
     const loaded = !!f.carry || f.banner >= 0;
     if (!loaded && (a.gaitPhysics?.walk > 0 || a.gaitPhysics?.sprint > 0 || a.gaitPhysics?.woodRun > 0)) return a.gaitPhysics.length / 2;

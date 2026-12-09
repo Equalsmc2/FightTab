@@ -20,5 +20,8 @@
   async function owner(email,password){const {A,F,auth,db}=await sdk();const u=(await A.signInWithEmailAndPassword(auth,email,password)).user;return u.uid;}
   async function remote(){const {F,auth,db}=await sdk();if(!auth.currentUser||auth.currentUser.isAnonymous)throw Error('Sign in with the configured owner account.');const q=F.query(F.collection(db,COL),F.orderBy('createdAt','desc'),F.limit(200));const snap=await F.getDocsFromServer(q);return snap.docs.map(d=>{const x=d.data();return {id:d.id,text:x.text,version:x.version,createdAt:x.createdAt?.toDate?.().toISOString()||''};});}
   async function signOut(){const {A,auth}=await sdk();await A.signOut(auth);}
-  FT.Feedback={normalize,local,saveLocal,send,owner,remote,signOut};
+  const DRAFT=KEY+'.draft';let draft='',busy=false;const listeners=new Set();const notify=()=>{for(const f of listeners)f();};try{draft=localStorage.getItem(DRAFT)||'';}catch(_){}
+  function setDraft(text){draft=String(text??'').slice(0,2000);try{localStorage.setItem(DRAFT,draft);}catch(_){}return draft;}
+  async function submitDraft(kind,text){if(busy)throw Error('A submission is already in progress.');const msg=normalize(text);busy=true;notify();try{if(kind==='local')saveLocal(msg);else await FT.Feedback.send(msg);if(draft.trim()===msg)setDraft('');return kind;}finally{busy=false;notify();}}
+  FT.Feedback={normalize,local,saveLocal,send,owner,remote,signOut,draft:()=>draft,setDraft,submitDraft,busy:()=>busy,subscribe:f=>{listeners.add(f);return ()=>listeners.delete(f);}};
 })(globalThis);

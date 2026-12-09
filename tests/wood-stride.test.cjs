@@ -66,3 +66,14 @@ test('stance anchor survives variable travel and releases instead of stretching'
  }
  assert(locked>10&&air>100);
 });
+
+test('Harrison footfalls require active ground gait; momentum, braking and slides do not emit steps',()=>{
+ const f=make('dummy',42),a={dist:0};
+ function sample(n){let steps=0;for(let i=0;i<n;i++){a.dist+=Math.abs(f.vx);C.track(a,f,1/60,Math.abs(f.vx));if(a.footstep)steps++;}return steps;}
+ assert.ok(sample(120)>0,'running emits contacts');
+ f.held=0;assert.equal(sample(120),0,'coasting');
+ f.held=FT.util.B.left;assert.equal(sample(120),0,'braking');
+ f.held=FT.util.B.right;f.state='slide';assert.equal(sample(120),0,'slide');
+ f.state='air';f.grounded=false;assert.equal(sample(120),0,'air');
+ f.state='stand';f.grounded=true;assert.ok(sample(120)>0,'running resumes');
+});

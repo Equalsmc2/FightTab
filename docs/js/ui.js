@@ -278,6 +278,8 @@
         <p>Northfield Academy, Suncrest High and Maple Junction are fictional. Online rooms use the existing FightTab website and Firebase project.</p>
         <div class="row end"><button class="btn" data-act="back">Back</button></div></div>`
   };
+  // Reuse exactly the existing credits and release-note templates, without modal navigation.
+  UI.intentContent = id => {const host=document.createElement('div');host.innerHTML=(id==='credits'?SCREENS.ncCredits:id==='feedback'?SCREENS.ncFeedback:id==='settings'?SCREENS.lobby:SCREENS.ncUpdates)({});host.querySelectorAll('[data-act="back"]').forEach(el=>el.remove());if(id==='settings'){host.querySelector('.panel')?.classList.add('nc-room-compact');}if(id==='feedback'){host.querySelector('.panel').classList.add('nc-idea-compact');host.querySelector('.nc-eyebrow').remove();host.querySelector('h1').textContent='Ideas';host.querySelector('p.sub').textContent='Suggestions or bugs. No personal info.';host.querySelector('[data-act="ncLocal"]').textContent='Save locally';const status=host.querySelector('[role=status]');host.querySelector('.row').after(status);}return host.innerHTML;};
   function padLabel(a) {
     const n = { 0: "A", 1: "B", 2: "X", 3: "Y", 4: "LB", 5: "RB", 6: "LT", 7: "RT", 11: "R3 / right stick", 12: "D-pad ↑", 13: "D-pad ↓", 14: "D-pad ←", 15: "D-pad →" };
     if (["left", "right", "up", "down"].includes(a)) return "Left stick";
@@ -344,9 +346,9 @@
       case "back": back(); break;
       case "school": G.settings.school = +el.dataset.v; G.saveSettings(); UI.show("setup"); break;
       case "startLocal": stack = []; G.startLocal({ size: +G.settings.size, school: G.settings.school, diff: G.settings.diff, char: G.settings.char }); break;
-      case "track": stack=[]; G.startTrack(); break;
+      case "track": stack=[]; G.startTrack(G.practice&&G.local()?{char:G.local().char,school:G.local().team}:{}); break;
       case "trackReset": stack=[]; G.startTrack({char:G.world.fighters[0].char,school:G.world.fighters[0].team});break;
-      case "practice": stack = []; G.startPractice({ school: G.settings.school,char:G.settings.char,dummyChar:G.settings.char==="dummy"?"canary":"dummy" }); break;
+      case "practice": stack = []; G.startPractice({ school: G.practice&&G.local()?G.local().team:G.settings.school,char:G.practice&&G.local()?G.local().char:G.settings.char,dummyChar:(G.practice&&G.local()?G.local().char:G.settings.char)==="dummy"?"canary":"dummy" }); break;
       case "startVersus": {
         const v = id => document.getElementById(id).value;
         const err=G.startLocal({ size: +v("vsize"), diff: "normal", locals: [{ device: v("v1d"), team: +v("v1s"), char:v("v1c"), name: "Player 1" }, { device: v("v2d"), team: +v("v2s"), char:v("v2c"), name: "Player 2" }] });
@@ -409,6 +411,22 @@
     if(k==="char"){if(G.hub?.online){G.settings.char=G.local().char;G.saveSettings();return;}if(G.hub?.noncannon&&UI.current==="pause"){const gateway=G.hub.gateway,lan=G.hub.lan;if(G.hub.connecting){G.settings.char=G.local().char;G.saveSettings();return;}FT.NonCannon.enter();if(gateway)FT.NonCannon.setGateway(true,{lan});return;}UI.show(UI.current,UI.opts);}
     G.renderers.forEach(r => Object.assign(r.settings, G.settings));
   }
+  UI.bindIntentRoom=n=>{n.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled||!G.net)return;const a=b.dataset.act;if(a==='copy'){await act(a,b);return;}if(!G.net.host)return;if(a==='massBalance'){G.massBalance();UI.refreshIntentRoom(n,true);}else if(a==='massKick'){G.massKick(+b.dataset.v);UI.refreshIntentRoom(n,true);}});n.addEventListener('change',e=>{const b=e.target.closest('[data-set]'),net=G.net;if(!b||!net?.host)return;const key=b.dataset.set.replace('net.','');if(!['size','fill','diff'].includes(key))return;net.cfg[key]=key==='size'?+b.value:key==='fill'?b.value==='1':b.value;G.lobbyBroadcast();UI.refreshIntentRoom(n,true);});};
+  UI.refreshIntentRoom=(n,force=false)=>{if(!G.net)return;const now=performance.now();if(!force&&(now-(n.roomRefresh||0)<500||n.contains(document.activeElement)))return;n.roomRefresh=now;const html=UI.intentContent('settings');if(html===n.roomMarkup)return;n.roomMarkup=html;const scroll=n.scrollTop;const old=n.querySelector('.panel');if(old){const prior=old.querySelector('#ostatus')?.textContent;old.outerHTML=html;const status=n.querySelector('#ostatus');if(status&&prior?.startsWith('Invite link copied'))status.textContent=prior;}n.scrollTop=scroll;};
+  UI.bindIntentFeedback=(n,onSuccess)=>{
+    const input=n.querySelector('textarea'),status=n.querySelector('[role=status]'),buttons=[...n.querySelectorAll('[data-act=ncSend],[data-act=ncLocal]')];
+    input.value=FT.Feedback.draft();input.rows=3;input.setAttribute('aria-label','Your idea');status.textContent='';
+    const count=document.createElement('small');count.className='nc-idea-count';input.after(count);
+    const refresh=()=>{count.textContent=input.value.length+' / 2000';buttons.forEach(b=>b.disabled=!input.value.trim()||FT.Feedback.busy());};
+    input.addEventListener('input',()=>{FT.Feedback.setDraft(input.value);refresh();});n.feedbackCleanup=FT.Feedback.subscribe(()=>{input.readOnly=FT.Feedback.busy();if(!FT.Feedback.busy())input.value=FT.Feedback.draft();refresh();});input.readOnly=FT.Feedback.busy();refresh();
+    for(const b of buttons)b.addEventListener('click',async()=>{
+      if(FT.Feedback.busy()||!input.value.trim())return;
+      const local=b.dataset.act==='ncLocal',msg=input.value;FT.Feedback.setDraft(msg);n.dataset.sending='true';input.readOnly=true;buttons.forEach(x=>x.disabled=true);status.textContent=local?'Saving locally…':'Sending…';
+      try{await FT.Feedback.submitDraft(local?'local':'online',msg);input.value=FT.Feedback.draft();status.textContent=local?'Saved on this browser only.':'Idea received. Thank you!';FT.Audio.interfaceSound(local?'select':'success');if(n.isConnected){n.classList.remove('nc-idea-delivered');void n.offsetWidth;n.classList.add('nc-idea-delivered');if(!FT.Game?.settings.reduceMotion&&!g.matchMedia?.('(prefers-reduced-motion: reduce)').matches){const drop=document.createElement('span');drop.className='nc-idea-droplet';drop.setAttribute('aria-hidden','true');input.after(drop);drop.addEventListener('animationend',()=>drop.remove(),{once:true});}onSuccess?.();}}
+      catch(e){status.textContent=(local?'Could not save: ':'Not sent: ')+(e.message||'Service unavailable')+'. Your draft is kept; you can retry.';FT.Audio.interfaceSound('caution');}
+      finally{n.dataset.sending='false';input.readOnly=false;refresh();}
+    });
+  };
   UI.act = (a, el) => act(a, el || { dataset: {} });
   UI.clearStack = () => { stack = []; };
   FT.UI = UI;

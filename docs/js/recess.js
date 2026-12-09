@@ -117,6 +117,7 @@
         else{p.x+=(p.tx-p.x)*.42;p.y+=(p.ty-p.y)*.42;}
       }
     }
+    FT.NonCannon.effectClock(s,1,undefined,w);
     if(a)f.x=FT.NonCannon.toMenu(a.x);
     if(w.fighters.length&&!r.fx&&G.cv?.getContext)r.fx=new FT.Renderer(G.cv,G.settings);
     if(!host){w.events=r.incoming.splice(0);r.displayTick=Math.min(w.tick+6,Math.max(w.tick,r.displayTick)+1);}else r.displayTick=w.tick;

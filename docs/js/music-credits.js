@@ -190,7 +190,7 @@
   const doc=g.document,root=doc.getElementById('music-resonance');if(!root)return;
   const cv=root.querySelector('canvas'),ctx=cv.getContext('2d'),button=root.querySelector('button'),text=root.querySelector('.music-credit-text'),title=root.querySelector('.music-credit-title'),artist=root.querySelector('.music-credit-artist'),details=root.querySelector('.music-credit-details'),source=details.querySelector('a'),fields=Array.from(details.querySelectorAll('[data-credit]'));
   const state=createState(),motion={open:0,v:0,energy:0,bass:0,mid:0,high:0,transient:0,wave:Array(24).fill(0)};
-  let pinned=false,hover=false,hoverSince=0,previous=0,lastDraw=0,displayId=null;
+  let pinned=false,hover=false,hoverSince=0,previous=0,lastDraw=0,displayId=null,staticPaintKey=null;
   const touch={x:0,y:0,strength:0,target:0};
   const contact=e=>{const rect=cv.getBoundingClientRect();touch.x=e.clientX-rect.left;touch.y=e.clientY-rect.top;touch.target=1;};
   button.addEventListener('click',()=>{pinned=!pinned;button.setAttribute('aria-expanded',String(pinned));});
@@ -202,9 +202,11 @@
   root.addEventListener('keydown',e=>{if(e.key==='Escape'&&pinned){pinned=false;button.setAttribute('aria-expanded','false');e.stopPropagation();}});
   function draw(meta,open,reduced,full){
     const w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(2,g.devicePixelRatio||1);if(!w||!h)return;
-    if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
-    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
     const active=full&&!reduced,preset=materials[meta.material]||materials.ribbon;
+    const pw=Math.round(w*dpr),ph=Math.round(h*dpr),key=active?null:[w,h,dpr,open,motion.size,meta.material].join('|');
+    if(key!==null&&key===staticPaintKey&&cv.width===pw&&cv.height===ph)return;
+    if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}
+    staticPaintKey=key;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
     const optic=opticalGeometry(w,h,open,motion,active,motion.phase,motion.clock,motion.size,preset,touch);
     paintOptics(ctx,optic,preset);
   }
@@ -217,16 +219,18 @@
     const strain=reduced?0:Math.sin(Math.PI*reveal);
     return {reveal,credit,titleSpace:.085+.052*strain,artistSpace:.065+.025*strain,light:reduced?.25:.25+clamp(energy)*.5};
   }
+  const styleValues=new Map();
+  function setStyle(name,value){if(styleValues.get(name)===value)return;styleValues.set(name,value);root.style.setProperty(name,value);}
   function applyTypography(meta,open,reduced,full){
     const preset=materials[meta.material]||materials.ribbon;
     const t=typographyState(open,reduced,full?motion.energy:0);
-    root.style.setProperty('--music-track-rgb',preset.light.join(','));
-    root.style.setProperty('--music-core-rgb',preset.core.join(','));
-    root.style.setProperty('--music-title-space',t.titleSpace.toFixed(3)+'em');
-    root.style.setProperty('--music-artist-space',t.artistSpace.toFixed(3)+'em');
-    root.style.setProperty('--music-reveal',t.reveal.toFixed(3));
-    root.style.setProperty('--music-credit-reveal',t.credit.toFixed(3));
-    root.style.setProperty('--music-surface-light',t.light.toFixed(3));
+    setStyle('--music-track-rgb',preset.light.join(','));
+    setStyle('--music-core-rgb',preset.core.join(','));
+    setStyle('--music-title-space',t.titleSpace.toFixed(3)+'em');
+    setStyle('--music-artist-space',t.artistSpace.toFixed(3)+'em');
+    setStyle('--music-reveal',t.reveal.toFixed(3));
+    setStyle('--music-credit-reveal',t.credit.toFixed(3));
+    setStyle('--music-surface-light',t.light.toFixed(3));
     root.classList.toggle('music-reduced',reduced);
   }
 
@@ -236,11 +240,11 @@
     const game=FT.Game,setting=game?.settings?.musicCredits||'full';
     if(now-lastDraw<(game?.settings?.renderCap==='30'?33:32))return;lastDraw=now;
     const dt=clamp((now-(previous||now-33))/1000,.01,.06);previous=now;
-    const rows=FT.Audio?.musicSnapshot?.()||[],audible=updateState(state,rows,now);
+    const rows=setting==='off'?[]:(FT.Audio?.musicSnapshot?.()||[]),audible=updateState(state,rows,now);
     const modal=doc.getElementById('ui')?.classList.contains('on');
     const split=(game?.locals?.length||0)>1;
     const visible=audible&&setting!=='off'&&!modal&&!game?.mapOpen&&!split;
-    if(!visible){root.hidden=true;pinned=false;hover=false;touch.strength=touch.target=0;motion.open=motion.v=0;button.setAttribute('aria-expanded','false');return;}
+    if(!visible){if(!root.hidden){root.hidden=true;button.setAttribute('aria-expanded','false');}pinned=false;hover=false;touch.strength=touch.target=0;motion.open=motion.v=0;return;}
     root.hidden=false;const meta=tracks[state.id];
     if(displayId!==state.id){displayId=state.id;root.dataset.material=meta.material||'ribbon';title.textContent=meta.title;artist.textContent=meta.artist;for(const field of fields)field.textContent=meta[field.dataset.credit]||'';source.href=meta.source;pinned=false;button.setAttribute('aria-expanded','false');motion.open=motion.v=0;button.setAttribute('aria-label','Music credits: '+meta.title+' by '+meta.artist);}
     // Match feed has priority over the top-right music ribbon. Practice panel starts at 70 HUD units.
@@ -251,10 +255,10 @@
     const practice=game?.practice&&!game?.world?.opt?.track&&!game?.hub;
     const feedBottom=feed?Math.ceil((rivalry&&narrow?122:14)*scale+feed*24*scale+4):12;
     const offset=practice&&(feed||70*scale<70)?Math.ceil(268*scale):game?.mode==='match'&&!game?.hub&&feed?feedBottom:rivalry&&narrow?Math.ceil(102*scale):12;
-    root.style.setProperty('--music-top',offset+'px');
+    setStyle('--music-top',offset+'px');
     const reduced=!!game?.settings?.reduceMotion||!!g.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     motion.size=clamp(scale*(narrow?.92:1),.8,1.23);
-    root.style.setProperty('--music-size',motion.size.toFixed(3));
+    setStyle('--music-size',motion.size.toFixed(3));
     motion.clock=now/1000;
     touch.strength=mix(touch.strength,touch.target,1-Math.exp(-dt*16));
     const open=pinned||(hover&&now-hoverSince>360)||now-state.started<6200;
@@ -265,7 +269,7 @@
     motion.transient=full&&!reduced?Math.max(motion.transient*Math.exp(-dt*5),clamp(((s?.energy||0)-motion.energy)*2.4)):0;
     for(const k of ['energy','bass','mid','high'])motion[k]=mix(motion[k],s?.[k]||0,1-Math.exp(-dt*({energy:7,bass:4,mid:9,high:15}[k])));
     for(let k=0;k<24;k++)motion.wave[k]=mix(motion.wave[k],s?.wave[k]||0,1-Math.exp(-dt*12));
-    root.style.setProperty('--music-open',motion.open.toFixed(3));
+    setStyle('--music-open',motion.open.toFixed(3));
     text.style.visibility=motion.open>.12?'visible':'hidden';details.hidden=!pinned;
     root.classList.toggle('music-minimal',!full);applyTypography(meta,motion.open,reduced,full);draw(meta,motion.open,reduced,full);
   }

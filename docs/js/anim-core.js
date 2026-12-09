@@ -249,12 +249,13 @@
     a.ffT = f.fastFall ? (a.ffT || 0) + t : 0;
     // Footsteps on the drawn foot contacts: the stance switches every half cycle of the character's gait.
     const d = def(f), L = grounded && d && d.stepLength ? d.stepLength(f, a) : 0;
-    if(f.char==='dummy'&&a.gaitPhysics?.woodRun>.95&&f.state==='stand'){
+    a.footstep=false;
+    if(L>0 && f.char==='dummy'&&a.gaitPhysics?.woodRun>.95&&f.state==='stand'){
       const half=Math.floor(a.gaitPhysics.u*2);
       if(a.woodStepHalf!==undefined&&half!==a.woodStepHalf)a.footstep=true;
-      a.woodStepHalf=half;
+      a.woodStepHalf=half;a.stepIdx=undefined;
     }else if (L > 0) { a.woodStepHalf=undefined; const idx = Math.floor((a.dist || 0) / L); if (a.stepIdx !== undefined && idx !== a.stepIdx) a.footstep = true; a.stepIdx = idx; }
-    else a.stepIdx = undefined;
+    else {a.stepIdx=undefined;a.woodStepHalf=undefined;}
   }
   function motion(f, a) {
     const prof = FT.fighters[f.char || "canary"] || FT.fighters.canary, run = prof.run || 6;

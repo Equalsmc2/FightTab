@@ -69,7 +69,7 @@ function collect(world,view,room,anchors,events,settings={},clock=0,frozenViewer
     const wake=history.wake;if(wake){const fade=clamp(1-((world.tick??0)-wake.tick)/9);if(fade>.03&&power>.015)wakes.push({...wake,level:power*fade*.42,spectral:fade*strength*.45,ghost:true,id:f.id});}
   }
   const stop=(world.stops||[]).find(s=>s.room===room&&s.t>0&&s.kind==='full');
-  let time=null;if(stop){const f=world.fighters.find(f=>f.id===stop.owner),age=Math.max(0,(world.tick-stop.start)/60);time={x:f?.x??view.x+view.w/2,y:(f?.y??view.y+view.h/2)-40,age,amount:frozenViewer?1:smooth(age/.23),progress:frozenViewer?1:FT.TemporalCue.entryProgress(age*60),strength,start:stop.start,world,room};}
+  let time=null;if(stop){const f=world.fighters.find(f=>f.id===stop.owner),age=Math.max(0,(world.tick-stop.start)/60);time={x:f?.x??view.x+view.w/2,y:(f?.y??view.y+view.h/2)-40,age,amount:frozenViewer?1:smooth(age/.23),progress:frozenViewer&&!projection?.galleryEntry?1:FT.TemporalCue.entryProgress(age*60),strength,start:stop.start,world,room};}
   effects.sort((a,b)=>b.priority-a.priority);effects.length=Math.min(MAX,effects.length);
   fields.sort((a,b)=>(b.id===projection?.id)-(a.id===projection?.id)||b.level-a.level);fields.length=Math.min(2,fields.length);if(fields.length<2&&wakes.length)fields.push(wakes[0]);
   breaks.sort((a,b)=>b.tier-a.tier||a.age-b.age);breaks.length=Math.min(2,breaks.length);
@@ -405,6 +405,24 @@ function drawBubble(ctx,src,target,view,{x,y,progress=0,strength=1,reverse=false
   }
   ctx.restore();
 }
+// Non-Cannon already has a separate procedural background. A clean circular
+// grade is enough at gallery scale: do not sample/refract the whole framebuffer.
+function galleryStop(plan,view,w,h){
+  if(!plan?.time||plan.effects?.length||plan.fields?.length||plan.breaks?.length||plan.fragments?.length)return null;
+  const t=plan.time,p=clamp(t.progress??t.amount),b=bubbleMetrics(view,w,h,t.x,t.y,p);
+  return {cx:b.cx,cy:b.cy,radius:b.radius,progress:p};
+}
+function galleryGrade(ctx,src,mask,scratch){
+  if(!mask||mask.progress<=0)return;
+  const w=src.width,h=src.height,sc=baseContext(sizeCanvas(scratch,w,h));
+  sc.clearRect(0,0,w,h);sc.drawImage(src,0,0);
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  if(mask.progress<1){ctx.beginPath();ctx.arc(mask.cx,mask.cy,mask.radius,0,Math.PI*2);ctx.clip();}
+  // Keep transparent overlay pixels transparent; never flatten the GL layer.
+  ctx.clearRect(0,0,w,h);ctx.filter=COLOR_GRADE;ctx.drawImage(scratch,0,0);ctx.restore();
+  // One inexpensive visible seam over both the native background and 2D layer.
+  if(mask.progress<1&&mask.radius>2){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.filter="none";ctx.beginPath();ctx.arc(mask.cx,mask.cy,mask.radius,0,Math.PI*2);ctx.strokeStyle=`rgba(244,222,177,${.53*Math.sin(Math.PI*mask.progress)**.5})`;ctx.lineWidth=1.65;ctx.stroke();ctx.restore();}
+}
 let bubbleCanvas;
 function transition(src,view,options,live=false){
   const k=clamp(options.reverse?1-options.progress:options.progress);
@@ -432,5 +450,5 @@ function gradeForeground(dest,fg){const c=baseContext(dest);c.filter=COLOR_GRADE
 function transitionTarget(src,target,view,token){return transition(src,view,{...token,target,progress:token.progress??token.amount},true);}
 // Legacy presence hook used by the renderer to avoid old full-stop overlay.
 function gold(){}
-FT.Supernatural={lensTuning,combatClarity,combatOptics,travelMap,elasticStep,bubbleExtent,travel,travelBackend:()=>travelBackend,projectionOrigin,doorStopSignal,doorColorGrade:COLOR_GRADE,profiles,collect,event,apply,reverse,entry,gold,background,reuseBackground,gradeForeground,transitionTarget,drawBubble,bubbleMetrics,recipe:Object.freeze({version:2,palette:0,distortion:'bubble-front',construction:false}),backend:()=>lastBackend,MAX};
+FT.Supernatural={lensTuning,combatClarity,combatOptics,travelMap,elasticStep,bubbleExtent,travel,travelBackend:()=>travelBackend,projectionOrigin,doorStopSignal,doorColorGrade:COLOR_GRADE,profiles,collect,event,apply,reverse,entry,gold,background,reuseBackground,gradeForeground,transitionTarget,drawBubble,bubbleMetrics,galleryStop,galleryGrade,recipe:Object.freeze({version:2,palette:0,distortion:'bubble-front',construction:false}),backend:()=>lastBackend,MAX};
 })(globalThis);
