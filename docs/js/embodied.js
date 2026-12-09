@@ -16,7 +16,6 @@
   const active = () => mode() !== 'classic';
   const fixedPanels = () => mode() !== 'embodied';
   const reduced = () => !!S().reduceMotion || !!g.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const tickNow = () => FT.Game?.world?.tick || 0;
   const TEAM = ['#7aa7f0', '#f09a55'], INK = '#1d1a22', PAPER = '#f6f1e7', BRASS = '#d9b45a';
   const ease = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
   const spring = (age, dur = 40, amp = 1) => age < 0 || age > dur ? 0 : amp * Math.exp(-age / (dur * .22)) * Math.cos(age * .55);

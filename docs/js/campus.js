@@ -329,8 +329,6 @@
     const D = (x0, floorY, a, b, label) => half.doors.push({ x0, x1: x0 + WT, y0: floorY - DOOR_H, y1: floorY, a, b, label });
     const Bk = (x0, y0, x1, y1, mat, kind, a, b, hp) => half.breakables.push({ x0, y0, x1, y1, mat, kind, a, b, hp });
     const A = (x, y, kind = "fixture") => half.anchors.push({ x, y, kind });
-    const Dc = (room, kind, x, y, w, h, extra = {}) => half.decor.push(Object.assign({ room, kind, x, y, w, h }, extra));
-    const Pr = (kind, x, y = 0, variant) => half.props.push({ kind, x, y, variant });
     // A wall with door openings at the given floor levels.
     function wall(x0, levels, top = ROOF_Y, mat = "brick") {
       // levels: floor y values that have a door. Build solid segments between openings.

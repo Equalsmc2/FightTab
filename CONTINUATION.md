@@ -1,6 +1,6 @@
-# 1.66.0 — Coherence II
+# 1.65.7 — Non-Cannon Reconstruction
 
-Release candidate from Sticky Flight. Start with COHERENCE_II.md for changes, captures, measured performance and outstanding device checks. COHERENCE_II_MERGE.md covers integration and rollback. Matched stills, movement clips, the code patch and test logs are under review/coherence-ii.
+See RECONSTRUCTION.md for the fixed-stage architecture, optical lifecycle, F8 inspector, 651-test result, actual Canvas2D captures, merge scope and limitations. Separate 1.66.0 Work Mode branch was unavailable.
 
 # 1.65.0 — Non-Cannon Continuum
 
@@ -1417,3 +1417,25 @@ See GALLERY_LOOP.md. Restores foreground 2D edge wrapping and directional roster
 
 ## 1.65.4 Sticky Flight
 See STICKY_FLIGHT.md. Removes the 100-tick thrown sticky-note expiry without altering launch speed, gravity, aim assist or collision/duplication rules. 647/647 tests passed. Continue from this build for Phase II; gallery loop and Coherence I retained.
+
+## 1.65.8 Spatial Studies (experimental)
+See SPATIAL_STUDIES.md for decisions, exact scope and QA. F9 cycles three local art presets. Compact physical stage uses new network edition, so do not mix with earlier clients. Keep 1.65.7 as rollback; no 1.66.0 merge. Artistic acceptance and WebGL runtime testing pending.
+
+## 1.65.9 — Spatial Studies II: Chamber
+See SPATIAL_STUDIES_II.md for user-selected proportions, art changes and verification. Experimental branch; no deployment.
+
+## 1.65.11 — Low Horizon
+See LOW_HORIZON.md for changes, tests and outstanding WebGL/device verification. Next: render sharpness and adaptive resolution audit, then user playtest.
+
+## 1.65.14 — Spatial Alignment
+See SPATIAL_ALIGNMENT.md for root-cause audit, verification and remaining limitations.
+
+## 1.65.15 — Original Purple
+See ORIGINAL_PURPLE.md. Original palette restored as default; geometry and ripple fixes retained.
+
+
+## 1.65.16 — Depth Order
+See DEPTH_ORDER.md. Fixed playground slime vs foreground destination compositing, including reflections and fallback. 658 tests and forced-overlap raster check passed; hardware WebGL unverified.
+
+## 1.65.17 — Maintenance
+See MAINTENANCE_1.65.17.md and MAINTENANCE_ARCHIVED_MEDIA.json. Conservative dead-local cleanup and exact cached Canvas2D grid wave constants; 179 obsolete generated review media files archived separately. Source assets and public links retained. 659/659 tests and perspective raster check passed. Network edition remains 1.65.16 for compatibility. No gameplay changes intended; hardware FPS not measured.

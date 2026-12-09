@@ -80,10 +80,7 @@
       const profile=me?f:G.ncProfile(id);
       if(host&&a&&profile&&a.char!==profile.char){remove(w,a);r.streams.delete(id);a=null;}
       if(host&&a&&!v.t&&idle(a)&&!w.roomLocked(0)){if(me){f.x=FT.NonCannon.toMenu(a.x);f.face=a.face;}remove(w,a);r.streams.delete(id);a=null;}
-      // Local depth advances below. Spawn on the arriving tick so its first
-      // playground frame already has the fighter, sound listener and native effects.
-      const arrived=me?v.d+1/duration>=1-1e-9:v.d>=.95;
-      if(host&&!a&&v.t&&arrived){
+      if(host&&!a&&v.t&&v.d>=.95){
         if(!profile)continue;
         a=w.addFighter({seat:id,team:profile.team??profile.school,char:profile.char,name:profile.name,label:profile.name,human:true});
         Object.assign(a,{x:FT.NonCannon.toPlay(me?f.x:snap.x),y:0,room:0,face:me?f.face:snap.face});
@@ -116,7 +113,8 @@
       if(r.events.length>40)r.events.splice(0,r.events.length-40);
     }else{
       for(const p of [...w.fighters,...w.props])if(Number.isFinite(p.tx)){
-        p.x+=(p.tx-p.x)*.42;p.y+=(p.ty-p.y)*.42;
+        if(Math.abs(p.tx-p.x)>FT.NonCannon.playSpan*.65){p.x=p.tx;p.y=p.ty;}
+        else{p.x+=(p.tx-p.x)*.42;p.y+=(p.ty-p.y)*.42;}
       }
     }
     if(a)f.x=FT.NonCannon.toMenu(a.x);

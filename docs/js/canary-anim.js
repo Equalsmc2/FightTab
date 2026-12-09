@@ -13,7 +13,6 @@
   const K = (y, lean, nl, fl, na, fa, ex) => Object.assign({ y, lean, nl, fl, na, fa }, ex || {});
   const AIR = { ground: false };
   const swapLR = p => Object.assign({}, p, { nl: p.fl, fl: p.nl, na: p.fa, fa: p.na });
-  const withX = (p, ex) => Object.assign({}, p, ex);
 
   // ------------------------------------------------------------------ keyframe library
   const P = {
@@ -101,7 +100,7 @@
   // forward with a small lift. Stance sweep S art units at duty D means the body travels S while a limb is planted, so the
   // cycle length is S*1.5/D world px and a planted hand never slides on the floor; the whole cycle is driven by distance.
   const CRAWL_STRIDE=16, CRAWL_DUTY=.44, CRAWL_FLOOR=1.5, CRAWL_SHX=8.8;
-  const CRAWL_LEN=CRAWL_STRIDE*1.5/CRAWL_DUTY, CRAWL_OPT={ground:false};
+  const CRAWL_LEN=CRAWL_STRIDE*1.5/CRAWL_DUTY;
   const crawlSched=(q,x0,lift)=>{q=((q%1)+1)%1;const S=CRAWL_STRIDE,D=CRAWL_DUTY;if(q<D)return [x0+S/2-S*q/D,0];const t=(q-D)/(1-D);return [x0-S/2+S*t*t*(3-2*t),lift*Math.sin(Math.PI*t)];};
   const crawlRest={na:[CRAWL_SHX+1,0],fa:[CRAWL_SHX-5.5,0],nl:[-9,0],fl:[-15,0]};
   const crawlPose=(u,w=1)=>{const f=u*Math.PI*2,c=Math.cos,s=Math.sin,mix=(a,b)=>a+(b-a)*w,H=CRAWL_SHX+1,F=-10;
@@ -759,7 +758,6 @@
       const old=spec.hit, contact=CHOREO[name]||old;
       // Keep deliberate flat/air properties, but replace the complete body pose.
       spec.hit={...old,...contact};
-      const chamber=spec.a[0][0];
       const last=spec.a[spec.a.length-1][0];
       // One purposeful intermediate chamber in longer attacks; short lights keep a single tell.
       if(spec.a.length>1)spec.a[spec.a.length-1]=[tweenPose(last,spec.hit,.34),spec.a[spec.a.length-1][1]];

@@ -19,12 +19,12 @@ test('share preview is static, public, square PNG and consistent across metadata
   assert.equal(png[25],6); // RGBA, not a baked background
   assert.ok(html.indexOf('property="og:image"')<html.indexOf('</head>'));
 });
-test('room invitation query preserved and Vastness network edition selected; no share redirect or canonical override',()=>{
+test('room invitation query preserved and Spatial Studies network edition selected; no share redirect or canonical override',()=>{
   assert.equal(meta('og:url'),undefined);
   assert.doesNotMatch(html,/<meta[^>]+http-equiv="refresh"|<link[^>]+rel="canonical"/i);
   const util = fs.readFileSync(path.join(docs,'js/util.js'),'utf8');
-  assert.match(util,/FT\.edition = "fighttab-1\.65\.0-continuum-1"/);
-  assert.match(util,/FT\.version = "1\.66\.0"/);
+  assert.match(util,/FT\.edition = "fighttab-1\.65\.16-depth-order"/);
+  assert.match(util,/FT\.version = "1\.65\.17"/);
   const main = fs.readFileSync(path.join(docs,'js/main.js'),'utf8');
   assert.match(main,/connectGateway\('join',q\.get\('room'\)\)/);
 });

@@ -10,3 +10,14 @@ test('particle compaction retains newest 260 live effects in stable order and pr
 test('draw-only cleanup prunes expired offscreen particles without changing live ordering',()=>{
  const r=Object.create(R),world={tick:4,stops:[]};r.motionWorld=world;r.motionTick=4;r.fx=[{id:1,life:1},{id:2,life:0},{id:3,life:2}];r.drawFx({},world,1/60,()=>false);assert.deepEqual(r.fx.map(p=>p.id),[1,3]);
 });
+
+test('optical events expire from simulation ticks without invoking the standard match frame',()=>{
+ require('../docs/js/supernatural.js');
+ const r=Object.create(R),w={tick:100,stops:[],fighters:[],residualTrails:[],roomLocked:()=>false};
+ Object.assign(r,{fx:[],pops:[],stopFx:[],impact:0,superEvents:[],anims:new Map(),cam:{room:-1},settings:{intense:1}});
+ r.syncMotion(w);r.consume([{t:'woodbeat',perfect:true,barrier:40,room:0,x:120,y:-30,tx:130,ty:-30,tick:100},{t:'woodexchange',room:0,x:120,y:-30,tx:130,ty:-30},{t:'resume',room:0,x:120,y:-30,tick:100}]);
+ assert.equal(r.superEvents.length,3);
+ for(let i=0;i<5;i++){w.tick++;r.syncMotion(w);}assert.ok(r.superEvents.every(e=>e.age>0));
+ const ages=r.superEvents.map(e=>e.age);r.syncMotion(w);assert.deepEqual(r.superEvents.map(e=>e.age),ages);
+ for(let i=0;i<100;i++){w.tick++;r.syncMotion(w);}assert.equal(r.superEvents.length,0);assert.equal(r.fx.length,0);
+});

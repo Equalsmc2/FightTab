@@ -16,10 +16,6 @@
   }
   const DIFF = { easy: { react: 12, guard: 0.45, combo: 0.55, aim: 0.6 }, normal: { react: 7, guard: 0.78, combo: 0.85, aim: 0.85 }, hard: { react: 3, guard: 0.94, combo: 0.97, aim: 0.98 } };
 
-  function usable(w, e) {
-    if (e.type === "skylight") return w.breaks[C.breakables.find(k => k.kind === "skylight" && Math.abs((k.x0 + k.x1) / 2 - N.nodes[e.to].x) < 900)?.id]?.broken ?? false;
-    return true;
-  }
   function path(w, from, to, jitter = 0) {
     const n = N.nodes.length, dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), via = new Array(n);
     const done = new Uint8Array(n);
@@ -319,7 +315,7 @@
       if(f.grounded && adx>18 && adx<46 && Math.abs(dy)<35 && this.rng()<.12*this.d.combo)return B.up|B.light;
       if(adx<105&&Math.abs(dy)<95){
         if(P.powers!==false&&(f.grounded||!f.lassoUsed)&&!w.nets.some(n=>n.owner===f.id)&&adx<75&&dy<5&&dy>-100&&this.rng()<.025*this.d.aim)return B.up|B.special|forward;
-        const prefix=f.grounded?"":"j";let options=[];
+        let options=[];
         for(const [id,m] of Object.entries(P.moves)){
           if(m.autoOnly||!!m.air!==!f.grounded)continue;
           const button={L:B.light,M:B.medium,H:B.heavy}[id.slice(-1)];

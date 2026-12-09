@@ -398,7 +398,6 @@
       ctx.font='800 10px Arial';ctx.textAlign='center';ctx.strokeStyle='#282131';ctx.lineWidth=3;const label=copy?'COPY':'RECALL';ctx.strokeText(label,x,y-hh-7);ctx.fillStyle=col;ctx.fillText(label,x,y-hh-7);
     }}ctx.restore();
   }
-  function freeSlotForView(w,f){if(!w.stickyReplica)return freeSlot(w,f);const m=display(w,f);return colors.findIndex((_,i)=>!(m&((1<<i)|(1<<(i+8)))));}
   function wheelAnchor(f,view,scale,W,H){
     if(!view||!scale||!f)return [W/2,H/2];
     const clamp=FT.util.clamp;
@@ -417,7 +416,7 @@
     const open=em&&!FT.Embodied.reduced()?Math.min(1,(tick-state.born+1)/12):1,eo=1-Math.pow(1-open,3);
     const slots=[];for(let i=0;i<8;i++)if(mask&(1<<i))slots.push(i);
     if(!slots.length)return;
-    const pivotY=y+12,stackLift=14*eo,noteW=30,noteH=32;
+    const pivotY=y+12,noteW=30,noteH=32;
     ctx.save();ctx.font='800 10px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
     // Shared paper stack: the notes themselves become the interface rather than sitting on a dark wheel.
     for(let s=0;s<Math.min(3,slots.length);s++){

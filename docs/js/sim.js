@@ -1317,9 +1317,9 @@
               if(p){const pt=this.cushionPropPoint(p,x,y);if(pt){const a=p.ang||0,dx=pt.x-p.x,dy=pt.y-(p.y-p.h/2);Object.assign(c,{x:pt.x,y:pt.y,ang:pt.ang,prop:p.id,u:Math.cos(a)*dx+Math.sin(a)*dy,v:-Math.sin(a)*dx+Math.cos(a)*dy,localAng:pt.ang-a,fall:false,vx:0,vy:0});break;}}
             }
           }
-          if(c.y>40||c.x<-40||c.x>C.TOTAL+40||!Number.isFinite(c.x)||!Number.isFinite(c.y))this.recoverCushion(c);
+          if(c.y>40||(!this.opt.noncannon&&(c.x<-40||c.x>C.TOTAL+40))||!Number.isFinite(c.x)||!Number.isFinite(c.y))this.recoverCushion(c);
         }
-        if(!c.recallBody&&!this.roomPaused(c.room)&&!c.carrier&&!c.target&&!c.prop&&(c.y>40||c.x<-40||c.x>C.TOTAL+40))this.recoverCushion(c);
+        if(!c.recallBody&&!this.roomPaused(c.room)&&!c.carrier&&!c.target&&!c.prop&&(c.y>40||(!this.opt.noncannon&&(c.x<-40||c.x>C.TOTAL+40))))this.recoverCushion(c);
         const room=this.roomAt(c.x,c.y);if(room>=0&&!c.carrier&&!c.target&&!c.prop)c.room=room;
         if(!c.queued||this.roomPaused(c.room))continue;
         c.spent=true;

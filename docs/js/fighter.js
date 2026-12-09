@@ -1350,7 +1350,6 @@
     w.openDoor(best, f);
     return true;
   }
-  function dropCarryIfFighter(w, f) { if (f.carry && f.carry.type === "fighter") dropCarry(w, f); }
   function doDoor(w, f, P, prevSF) {
     const d = f.door && C.doors[f.door.id];
     if (!d) { stand(f); return; }

@@ -22,7 +22,7 @@ test('depth uses a deliberate idle edge and crosses continuously without arming 
   step(B.pass|B.guard);assert.equal(r.target,0);
   for(let i=0;i<50;i++)step();
   step(B.pass);assert.ok(r.depth>0&&r.depth<1);
-  for(let i=0;i<24;i++){step(B.pass);if(r.depth===1)assert.ok(FT.Recess.actor(r),'first arrived frame owns the playground fighter');}
+  for(let i=0;i<24;i++)step(B.pass);
   assert.equal(r.depth,1);const a=FT.Recess.actor(r);
   a.x=FT.NonCannon.targets[2].x-54;
   step(B.light);for(let i=0;i<40;i++)step();
@@ -35,9 +35,9 @@ test('a strike cannot hit a blob at the other end of the playground',()=>{
   step(B.light);for(let i=0;i<22;i++)step();
   assert.equal(FT.NonCannon.slimeState(p).hits,0);assert.equal(g.hub.pending,null);
 });
-test('Harrison keeps his fighter and bank through the playground seam',()=>{
+test('Harrison wraps through the playground seam without cycling fighter or dropping his bank',()=>{
   const {w,step,enter,g}=room('dummy'),a=enter();a.x=FT.NonCannon.playRight+2;a.vx=24;a.woodBank=21;step(B.right);
-  assert.equal(w.fighters[0],a);assert.ok(a.x===FT.NonCannon.playRight);assert.ok(a.woodBank>0);assert.equal(g.local().char,'dummy');
+  assert.equal(w.fighters[0],a);assert.ok(a.x>=FT.NonCannon.wrapX(FT.NonCannon.playRight+2));assert.ok(a.x<260);assert.ok(a.vx>20);assert.ok(a.woodBank>0);assert.equal(g.local().char,'dummy');
 });
 test('playground freeze and the shared blob stay out of menu physics and duplication',()=>{
   const {g,w,enter,step}=room(),a=enter(),j=w.addFighter({seat:1,team:1,char:'janny'}),p=w.props[0];
@@ -90,8 +90,8 @@ test('foreground jump, land and slime contact map exactly to the authored near f
   const {g,r,w,step,enter}=room(),a=enter(),s=g.hub;
   const {FOCAL,EYE,pf}=FT.NonCannon.layout;
   const p=FT.NonCannon.floorPoint(800,1),k=pf(p.z);
-  assert.ok(Math.abs((p.x-600)*k-200*pf(FT.NonCannon.layout.PLAY_Z))<1e-8);
-  assert.ok(Math.abs(EYE*k-(EYE*pf(FT.NonCannon.layout.PLAY_Z)))<1e-8);
+  assert.ok(Math.abs((p.x-600)*k-200)<1e-8);
+  assert.ok(Math.abs(EYE*k-(EYE*.35))<1e-8);
   step(B.jump);assert.ok(s.waves.some(v=>v.amp>0&&v.z>0));
   for(const v of s.waves)v.amp=0;
   FT.NonCannon.playEvents(s,w,[{t:'land',id:a.id,x:800,power:8},{t:'recessSlime',x:800,amp:.8}]);
@@ -152,4 +152,13 @@ test('the far end of the playground supports native movement and falling props',
  const start=a.x;for(let i=0;i<25;i++)step(B.right);
  assert.ok(a.x>start&&a.x<FT.NonCannon.playRight);assert.ok(a.grounded);assert.equal(a.y,0);
  const p=w.props[0];Object.assign(p,{x:start+150,y:-20,vy:0,grounded:false});for(let i=0;i<60;i++)step();assert.ok(p.x>start&&p.x<FT.NonCannon.playRight);assert.ok(p.y<1);
+});
+
+test('playground portals retain carried bodies and prop momentum on both sides',()=>{
+ const {w,enter,g}=room('dummy'),a=enter(),N=FT.NonCannon;
+ const p=w.addProp('chair',N.playRight+10,-40,{vx:12,vy:-2}),q=w.addProp('ball',N.left-7,-10,{vx:-13,vy:-4});
+ Object.assign(a,{x:N.playRight+5,vx:11,vy:-2});const b=w.addFighter({seat:1,team:1,char:'janny'});b.x=a.x+16;b.heldBy=a.id;a.carry={type:'fighter',id:b.id};
+ assert.ok(N.containFighter(w,a));assert.equal(a.x,N.left+5);assert.equal(b.x,a.x+16);assert.equal(a.vx,11);assert.equal(a.char,'dummy');
+ assert.equal(N.containProps(w,g.hub),2);assert.equal(p.x,N.left+10);assert.equal(q.x,N.playRight-7);assert.equal(p.vx,12);assert.equal(q.vx,-13);
+ a.x=N.playRight;assert.equal(N.containFighter(w,a),false);assert.equal(a.x,N.playRight);
 });

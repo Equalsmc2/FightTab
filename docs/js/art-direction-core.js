@@ -1,6 +1,6 @@
 /* Shared art-only authoring primitives. Coordinates: whole native texels. */
 (function(g){'use strict';const A=typeof module==='object'?require('./art-studio-core.js'):g.FT.ArtStudio;
-const hex=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const hex=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
 const palettes={home:['#3d4145','#68746f','#8b9a8d','#b7c4ad','#d7ddc7','#eee6cc','#624b43','#8d6a51','#b69064','#d4b789','#697c90','#a4bcc0'],school:['#3d414c','#626b72','#8d9996','#b6b8aa','#d2cebb','#e9e1cc','#584b43','#8e7257','#b6a07c','#506779','#7998a7','#c0d4d1'],club:['#443d42','#655450','#947763','#bda68e','#ded0b6','#f2e0bb','#54615d','#718b80','#a0b09a','#695b71','#9b7280','#8097aa']};
 function rgb(c){return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16));}function mix(a,b,t){const x=rgb(a),y=rgb(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('');}
 function ramp(a,b,n=5){if(!hex(a)||!hex(b)||!Number.isInteger(n)||n<2||n>32)throw Error('Invalid ramp');return Array.from({length:n},(_,i)=>mix(a,b,i/(n-1)));}

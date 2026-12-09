@@ -26,14 +26,14 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec2 uRes;      // GL pixels
-uniform float uDepth;
-uniform float uBubBack;
 uniform vec4 uCam;      // x of world 600, floor line y, horizon y, pixels per unit at depth 0
 uniform vec4 uCam2;     // focal (units), background parallax (px), time, motion scale (reduced motion)
 uniform sampler2D uPanorama;
 uniform float uMedia;
 uniform float uLight;
+uniform float uStudy; // art-only: chamber, vastness, continuity, original purple
 uniform float uTravel;  // translation of the camera along the gallery
+uniform float uBallBack; // 1: playground slime behind gallery destinations
 uniform vec4 uWave[${WAVES}]; // world x, depth z, age (s), amplitude
 uniform vec4 uOrb[${ORBS}];   // screen x, y, radius px, depth z
 uniform vec4 uOrbD[${ORBS}];  // squash x, squash y, glow, wobble
@@ -45,7 +45,7 @@ uniform vec4 uShock;    // screen x, y, age (s), strength
 uniform vec4 uFlood;    // rgb, amount
 uniform vec4 uFloodC;   // screen x, y, radius px, unused
 uniform vec4 uCharR;    // reflection texture rect (GL px): x, y, w, h
-uniform vec4 uFighter;  // screen x, feet y, presence, unused
+uniform vec4 uFighter;  // screen x, feet y, presence, relative actor scale
 uniform sampler2D uChar;
 // Slime bubble (slime.js): a soft body whose outline is r(θ)=R0(1+a0+Σ a_k cos kθ + b_k sin kθ), k=2..6.
 ${paired(`uniform vec4 uBub;      // screen x, centre y, R0 px, presence
@@ -111,18 +111,44 @@ vec3 sky(vec2 p){
 #ifdef PANORAMA
   if(uMedia>0.0){
     // Cylindrical azimuth and spherical elevation across a small field of an immense panorama.
-    float yaw=atan(u.x,1.20);
+    float yaw=atan(u.x,1.20)+uTravel*.00009;
     float pitch=atan(h,sqrt(1.44+u.x*u.x));
     vec2 uv=vec2(fract(.5+yaw/TAU),clamp(.50-pitch/3.14159265,0.0,1.0));
     c=mix(c,texture2D(uPanorama,uv).rgb,uMedia*smoothstep(.0,.12,h));
   }
 #endif
+  if(uStudy>2.5)return c; // original pre-study purple light field
+  // Large architectural illumination field. Same sky function feeds the mirror,
+  // so the curved volume is reflected by the existing physical ripple surface.
+  float vast=step(.5,uStudy)*(1.0-step(1.5,uStudy));
+  float continuous=step(1.5,uStudy);
+  vec3 tint=mix(vec3(.40,.37,.46),vec3(.25,.34,.56),vast);
+  tint=mix(tint,vec3(.27,.46,.47),continuous);
+  float arch=h-(.37+.24*vast)+(.23-.125*vast)*u.x*u.x;
+  float shell=exp(-arch*arch*(30.0+10.0*vast));
+  float shoulder=exp(-pow(abs(arch+.07),2.0)*12.0);
+  vec2 areaP=vec2(u.x*.85+.16,h-.22);
+  float area=exp(-dot(areaP*areaP,vec2(1.5,7.0)));
+  float enclosed=1.0-smoothstep(.04,.24,arch);
+  float gray=dot(c,vec3(.2126,.7152,.0722));
+  c=mix(c,vec3(gray),.46+.20*continuous)*.73;
+  c+=tint*(.12*area+(.25*shell+.035*shoulder)*(1.0-.83*continuous)+.065*enclosed)*(1.0+.12*uLight);
+  // Chamber control: a readable luminous shell, directional warmth and a darker upper envelope.
+  // The same sky function is sampled in floor reflections. No extra rendering pass.
+  float chamber=1.0-step(.5,uStudy);
+  float shellEdge=exp(-pow(abs(arch+.018)/.026,2.0));
+  float shellSoft=exp(-pow(abs(arch+.035)/.085,2.0));
+  float upper=smoothstep(.015,.15,arch);
+  float sideLight=exp(-pow(abs(u.x+.42)/.85,2.0)-pow(abs(h-.27)/.30,2.0));
+  c=mix(c,c*.68,chamber*upper*.70);
+  c+=chamber*(vec3(.69,.55,.64)*(.090*shellEdge+.064*shellSoft)+vec3(.58,.40,.30)*sideLight*.080)*(1.0+.08*uLight);
   return c;
 }
 
 // Ripple field on the floor plane: bounded packets that travel, overlap and fade. Returns height and slope.
-vec3 waves(vec2 q){
+vec4 waves(vec2 q,vec2 p){
   vec3 acc=vec3(0.0);
+  float crest=0.0;
   for(int i=0;i<WAVE_N;i++){
     vec4 w=uWave[i];
     if(w.w<=0.0)continue;
@@ -133,10 +159,11 @@ vec3 waves(vec2 q){
     float env=exp(-1.7*x*x)*exp(-w.z*0.42)/(1.0+r/(6.0*lam));
     float ph=6.2831853*x;
     float hgt=w.w*sin(ph)*env;
+    crest=max(crest,clamp(abs(hgt)*2.8,0.0,1.0));
     float dr=w.w*env*(cos(ph)*6.2831853-sin(ph)*3.4*x)/lam;
     acc+=vec3(hgt,dr*d/r);
   }
-  return acc;
+  return vec4(acc,crest);
 }
 
 // Shared liquid material for the destinations and the bubble, so every soft body in the room is one
@@ -258,27 +285,18 @@ vec4 bubble(vec2 p,vec2 c,float refl){
 
 
 
-vec3 reflectedOrbs(vec3 refl,vec2 p,vec2 off){
-  for(int i=0;i<${ORBS};i++){
-    vec4 o=orb(p+off,uOrb[i],uOrbD[i],uOrbF[i],uOrbK[i],uOrbA[i],uOrbB[i],1.0);
-    float dy=p.y-uOrbF[i].z;
-    refl=mix(refl,o.rgb*1.15,o.a*step(0.0,dy)*0.85*exp(-dy/(uOrb[i].z*3.2)));
-  }
-  return refl;
-}
 vec3 floorShade(vec2 p){
   float k=max(0.004,(p.y-uCam.z)/max(1.0,uCam.y-uCam.z));
   float z=uCam2.x*(1.0/k-1.0);
   float wx=600.0+(p.x-uCam.x)/(uCam.w*k);
   vec2 q=vec2(wx,z);
-  vec3 wv=waves(q);
+  vec4 wv=waves(q,p);
   vec2 slope=wv.yz;
   // the mirror: reflections are displaced by the surface slope (true optical response, not drawn rings)
   vec2 off=vec2(slope.x,slope.y*1.9)*uCam.w*k*43.0;
   vec2 rp=vec2(p.x,2.0*uCam.z-p.y)+off;
   vec3 refl=sky(rp);
-  if(uBubBack<.5)refl=reflectedOrbs(refl,p,off);
-  // the bubble's image follows its live outline, so a dented or stretched body reflects dented or stretched
+  if(uBallBack>0.5){
 ${paired(`  if(uBub.w>0.0&&p.y>uBub2.z){
     float dy=p.y-uBub2.z,fade=exp(-dy/(uBub.z*2.6))*0.8;
     vec4 bb=bubble(p+off*1.2,vec2(uBub.x,2.0*uBub2.z-uBub.y),1.0);
@@ -286,20 +304,39 @@ ${paired(`  if(uBub.w>0.0&&p.y>uBub2.z){
     if(uBub2.y>0.0){bb=bubble(p+off*1.2,vec2(uBub.x+uBub2.x,2.0*uBub2.z-uBub.y),1.0);refl=mix(refl,bb.rgb*1.1,bb.a*fade*uBub2.y);}
   }
 `)}
-  if(uBubBack>.5)refl=reflectedOrbs(refl,p,off);
+  }
+  for(int i=0;i<${ORBS};i++){
+    vec4 o=orb(p+off,uOrb[i],uOrbD[i],uOrbF[i],uOrbK[i],uOrbA[i],uOrbB[i],1.0);
+    float dy=p.y-uOrbF[i].z;
+    refl=mix(refl,o.rgb*1.15,o.a*step(0.0,dy)*0.85*exp(-dy/(uOrb[i].z*3.2)));
+  }
+  if(uBallBack<=0.5){
+${paired(`  if(uBub.w>0.0&&p.y>uBub2.z){
+    float dy=p.y-uBub2.z,fade=exp(-dy/(uBub.z*2.6))*0.8;
+    vec4 bb=bubble(p+off*1.2,vec2(uBub.x,2.0*uBub2.z-uBub.y),1.0);
+    refl=mix(refl,bb.rgb*1.1,bb.a*fade*uBub.w);
+    if(uBub2.y>0.0){bb=bubble(p+off*1.2,vec2(uBub.x+uBub2.x,2.0*uBub2.z-uBub.y),1.0);refl=mix(refl,bb.rgb*1.1,bb.a*fade*uBub2.y);}
+  }
+`)}
+  }
   // the fighter's reflection, sampled from the crisp 2D render and bent by the same slope
   if(p.y>uFighter.y&&uFighter.z>0.0){
     vec2 cp=vec2(p.x,2.0*uFighter.y-p.y)+off*1.4;
     vec2 cu=(cp-uCharR.xy)/uCharR.zw;
     if(cu.x>0.0&&cu.x<1.0&&cu.y>0.0&&cu.y<1.0){
       vec4 ch=texture2D(uChar,cu);
-      float fade=exp(-(p.y-uFighter.y)/(uFighter.w*46.0));
+      float fade=exp(-(p.y-uFighter.y)/(uCam.w*46.0));
       refl=mix(refl,ch.rgb*0.7,ch.a*fade*0.62);
     }
   }
   float graze=clamp(1.0-k*0.55,0.0,1.0);
-  float fres=0.3+0.62*graze*graze;
+  float fres=0.30+0.56*graze*graze;
+  fres*=mix(.88,1.0,step(.5,uStudy));
   vec3 base=mix(vec3(0.018,0.015,0.044),vec3(0.032,0.025,0.074),graze);
+  vec3 material=mix(vec3(.045,.040,.052),vec3(.036,.054,.088),step(.5,uStudy));
+  material=mix(material,vec3(.050,.086,.090),step(1.5,uStudy));
+  if(uStudy>2.5){fres=0.3+0.62*graze*graze;}
+  else{base=mix(base,material,.70);}
   vec3 col=mix(base,refl,fres);
   // light pools cast by the spheres onto the floor
   for(int i=0;i<${ORBS};i++){
@@ -314,11 +351,8 @@ ${paired(`  if(uBub.w>0.0&&p.y>uBub2.z){
   }
   // mathematical structure of the surface: a fine lattice that stays near-silent at rest and is revealed
   // (and pushed) by passing waves
-  vec2 g=(q+slope*28.0)/28.0;
-  // An integer number of cells fits the gallery width. The material phase
-  // survives a 2D wrap while the distant sky keeps its orientation.
-  g.x=(q.x+slope.x*28.0+uTravel)*(59.0/1656.0);
-  g.y+=uDepth/28.0;
+  vec2 g=(q+slope*46.0)/28.0;
+  g.x+=uTravel/28.0;
   vec2 gf=0.5-abs(fract(g)-0.5);
   float px=1.0/(uCam.w*k)/28.0;
   float pzz=uCam2.x/(k*k*(uCam.y-uCam.z))/28.0;
@@ -338,14 +372,14 @@ ${paired(`  if(uBub.w>0.0&&p.y>uBub2.z){
   // The floor grid is always legible at rest (a quiet structural lattice under the purple key light) and
   // waves brighten and bend it further.
   float near=0.6+0.4*graze;
-  col+=mix(coolLight(),warmLight(),0.35)*(dotm*(0.05+energy*0.48)+lattice*(0.038*near+energy*0.18)+contour*energy*0.045)*dist;
+  col+=mix(coolLight(),warmLight(),0.35)*(dotm*(0.05+energy*0.48)+lattice*(0.085*near+energy*0.30)+contour*energy*0.045)*dist;
   // Soft light below the reflective surface has a longer falloff than a surface marking.
-  float sublight=exp(-abs(z+uDepth-340.0)/580.0);
-  col+=mix(VIOLET,coolLight(),.42)*sublight*(.026+.023*graze);
+  float sublight=exp(-abs(z-340.0)/580.0);
+  col+=mix(VIOLET,coolLight(),.42)*sublight*(.018+.018*graze);
   // glints where the surface tilts toward the horizon light
   col+=mix(PEACH,MAGENTA,0.3)*pow(clamp(-slope.y*7.0,0.0,1.0),2.0)*0.2*dist+CYAN*pow(clamp(slope.y*7.0,0.0,1.0),2.0)*0.06*dist;
   // contact shadows: the fighter, and the bubble (wider and fainter as it rises, flattened under a landing)
-  vec2 cs=(p-uFighter.xy)/(vec2(26.0,5.0)*uFighter.w);
+  vec2 cs=(p-uFighter.xy)/(vec2(26.0,5.0)*uCam.w*max(.05,uFighter.w));
   col*=1.0-0.55*uFighter.z*exp(-dot(cs,cs));
 ${paired(`  if(uBub.w>0.0){
     float hb=uBub2.w,spread=1.0+hb*0.22;
@@ -360,17 +394,11 @@ ${paired(`  if(uBub.w>0.0){
   // atmospheric depth toward the horizon
   float fog=1.0-exp(-max(z,0.0)/1500.0);
   col=mix(col,horizon(p.x)*0.9,fog*0.85);
+  // Moving grid cells remain legible in the distance, without drawn screen-space rings.
+  col+=mix(coolLight(),warmLight(),.35)*(lattice*.23+dotm*.12)*energy*max(.42,dist);
   return col;
 }
 
-vec3 destinations(vec3 col,vec2 sp){
-  for(int i=0;i<${ORBS};i++){
-    vec4 o=orb(sp,uOrb[i],uOrbD[i],uOrbF[i],uOrbK[i],uOrbA[i],uOrbB[i],0.0);
-    col+=o.rgb*(1.0-o.a)*step(o.a,0.0);
-    col=mix(col,o.rgb,o.a);
-  }
-  return col;
-}
 void main(){
   vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);
   // refractive shock from a strike: bends everything behind the sphere for a moment
@@ -382,8 +410,8 @@ void main(){
     sp+=dv/r*exp(-x*x*2.0)*uShock.w*uCam.w*7.0*exp(-uShock.z*2.4);
   }
   vec3 col=p.y<uCam.z?sky(sp):mix(sky(vec2(sp.x,uCam.z)),floorShade(sp),smoothstep(0.0,12.0*uCam.w,p.y-uCam.z));
-  if(uBubBack<.5)col=destinations(col,sp);
-  // the bubble lives in the fighter's plane, in front of every destination
+  // Playground bodies are farther away than every gallery destination.
+  if(uBallBack>0.5){
 ${paired(`  if(uBub.w>0.0){
     vec4 b=bubble(sp,uBub.xy,0.0);
     col+=b.rgb*(1.0-b.a)*step(b.a,0.0)*uBub.w;
@@ -391,7 +419,23 @@ ${paired(`  if(uBub.w>0.0){
     if(uBub2.y>0.0){b=bubble(sp,uBub.xy+vec2(uBub2.x,0.0),0.0);col=mix(col,b.rgb,b.a*uBub2.y);}
   }
 `)}
-  if(uBubBack>.5)col=destinations(col,sp);
+  }
+  // spheres, far to near (sorted on the CPU)
+  for(int i=0;i<${ORBS};i++){
+    vec4 o=orb(sp,uOrb[i],uOrbD[i],uOrbF[i],uOrbK[i],uOrbA[i],uOrbB[i],0.0);
+    col+=o.rgb*(1.0-o.a)*step(o.a,0.0);
+    col=mix(col,o.rgb,o.a);
+  }
+  // A ball in the gallery still draws in front of its own destinations.
+  if(uBallBack<=0.5){
+${paired(`  if(uBub.w>0.0){
+    vec4 b=bubble(sp,uBub.xy,0.0);
+    col+=b.rgb*(1.0-b.a)*step(b.a,0.0)*uBub.w;
+    col=mix(col,b.rgb,b.a*uBub.w);
+    if(uBub2.y>0.0){b=bubble(sp,uBub.xy+vec2(uBub2.x,0.0),0.0);col=mix(col,b.rgb,b.a*uBub2.y);}
+  }
+`)}
+  }
   // the chosen destination floods the room with its colour during the hand-off
   if(uFlood.a>0.0){
     float fd=length(p-uFloodC.xy)-uFloodC.z;
@@ -431,7 +475,7 @@ ${paired(`  if(uBub.w>0.0){
     gl.deleteShader(vs); gl.deleteShader(fs);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p));
     const u = {};
-    for (const n of ["uRes", "uDepth", "uBubBack", "uCam", "uCam2", "uTravel", "uLight", "uMedia", "uPanorama", "uWave", "uOrb", "uOrbD", "uOrbF", "uOrbK", "uOrbA", "uOrbB", "uShock", "uFlood", "uFloodC", "uCharR", "uFighter", "uChar", "uBub", "uBub2", "uBubM", "uBubE", "uNum"]) u[n] = gl.getUniformLocation(p, n);
+    for (const n of ["uRes", "uCam", "uCam2", "uTravel", "uBallBack", "uLight", "uStudy", "uMedia", "uPanorama", "uWave", "uOrb", "uOrbD", "uOrbF", "uOrbK", "uOrbA", "uOrbB", "uShock", "uFlood", "uFloodC", "uCharR", "uFighter", "uChar", "uBub", "uBub2", "uBubM", "uBubE", "uNum"]) u[n] = gl.getUniformLocation(p, n);
     for(const n of ["uBubTwin","uBubTwin2","uBubTwinM","uBubTwinE","uNumTwin"])u[n]=gl.getUniformLocation(p,n);
     gl.useProgram(p);gl.uniform1i(u.uPanorama,3);gl.uniform1i(u.uNumTwin,2); gl.uniform1i(u.uChar, 0); gl.uniform1i(u.uNum, 1);
     // Draw once now so the driver finishes compiling before the player can interact.
@@ -536,12 +580,11 @@ ${paired(`  if(uBub.w>0.0){
     prog=selected.p;U=selected.u;
     gl.viewport(0, 0, W, H); gl.useProgram(prog);
     gl.uniform2f(U.uRes, W, H);
-    gl.uniform1f(U.uDepth,c.worldZ||0);
-    gl.uniform1f(U.uBubBack,s.bubbleBehind?1:0);
     gl.uniform4f(U.uCam, c.cx * k, c.oy * k, c.hy * k, c.S * k);
     gl.uniform4f(U.uCam2, c.F, s.parallax * k, s.time, s.motion);
     if(opacity)gl.uniform1f(U.uMedia,opacity);
     gl.uniform1f(U.uLight,s.light||0);
+    gl.uniform1f(U.uStudy,s.study||0);
     gl.uniform1f(U.uTravel,(s.cameraX??600)-600);
     packWaves(s.waves, wv);
     for (let i = 0; i < ORBS; i++) {
@@ -558,7 +601,7 @@ ${paired(`  if(uBub.w>0.0){
     const sh = s.shock; gl.uniform4f(U.uShock, sh.x * k, sh.y * k, sh.age, sh.amp);
     gl.uniform4f(U.uFlood, s.flood[0], s.flood[1], s.flood[2], s.flood[3]);
     gl.uniform4f(U.uFloodC, s.floodAt[0] * k, s.floodAt[1] * k, s.floodAt[2] * k, 0);
-    const f = s.fighter; gl.uniform4f(U.uFighter, f.x * k, f.y * k, f.on, (f.scale||c.S)*k);
+    const f = s.fighter; gl.uniform4f(U.uFighter, f.x * k, f.y * k, f.on, f.scale||1);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
     if (s.charCanvas && f.on) {
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -582,6 +625,7 @@ ${paired(`  if(uBub.w>0.0){
       gl.activeTexture(unit); gl.bindTexture(gl.TEXTURE_2D, texture); gl.activeTexture(gl.TEXTURE0);
     } else gl.uniform4f((twin?U.uBubTwin:U.uBub), 0, 0, 1, 0);
     }
+    gl.uniform1f(U.uBallBack,s.ballBack?1:0);
     uploadBall(s.bub,false);uploadBall(s.twin,true);
     gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);

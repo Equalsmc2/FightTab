@@ -82,7 +82,7 @@
           }
           case "woodcrash": this.fx.push({kind:'kineticFold',x:e.x,y:e.y,room:R,angle:0,r:29,col:'#efcfaf',life:10,max:10,reverse:true});if(R===this.cam.room)this.shake(1);break;
           case "woodexchange": {
-            const absorb=e.mode?.startsWith('absorb'), release=!absorb, self=e.mode?.endsWith('Self'),col=absorb?'#b6f4ed':'#e6fff3';
+            const absorb=e.mode?.startsWith('absorb'), self=e.mode?.endsWith('Self'),col=absorb?'#b6f4ed':'#e6fff3';
             const captured=e.captured??(absorb?e.amount:0),spent=absorb?0:e.amount||0,power=Math.max(captured,spent);
             
             
@@ -723,7 +723,8 @@
       if(FT.Embodied?.active())FT.Embodied.worldFx(ctx,world,cur);
       let plan=null;
       if(FT.Supernatural){
-        this.superEvents=(this.superEvents||[]).filter(e=>{e.age=Number.isFinite(e.tick)?Math.max(0,(world.tick-e.tick)/60):e.age+(opt.hairFrozen?0:(opt.fxDt??dt));return e.age<e.duration;});
+        // Simulation-synced renderers already age optical events in advanceEffects.
+        if(this.motionWorld!==world||this.motionTick!==world.tick)this.ageSuperEvents(world,opt.hairFrozen?0:(opt.fxDt??dt)*60);
         const contacts=new Map();for(const f of world.fighters){const a=this.anims.get(f.id);if(a?.spatialContact>0&&f.grounded&&!f.frozen&&f.state==='stand')contacts.set(f.id,a.spatialContact);}
         plan=FT.Supernatural.collect(world,view,cur,this.superAnchors||new Map(),this.superEvents,this.settings,world.tick/60,!!focus?.frozen,{id:focus?.id,intro:!!opt.yoFixed,contacts,elastic:this.woodElastic});
         if(!opticalTarget&&!opt.hairFrozen&&(plan?.fields?.length||plan?.breaks?.length||plan?.fragments?.length)){
@@ -974,7 +975,7 @@
         const vf=FT.YOmotion?.render(f)||f,a=this.anim(f),x=guest&&!f.predicted&&Number.isFinite(f.tx)?f.tx:vf.x,y=guest&&!f.predicted&&Number.isFinite(f.ty)?f.ty:vf.y;
         const prev=a.motionPos,dx=prev?x-prev.x:0,dy=prev?y-prev.y:0;
         const reset=!prev||prev.room!==f.room||Math.hypot(dx,dy)>Math.max(100,ticks*(f.char==='dummy'?Math.max(18,Math.abs(f.vx||0)+12):18))||elapsed>12;
-        if(reset&&prev){a.gaitPhysics=null;a.spatialContact=0;a.moving=false;a.phaseT=0;a.trailAttack=null;a.echoLast=null;a.echoRoot=null;if(a.echoes){while(a.echoes.length){const e=a.echoes.shift();if(a.echoPool.length<4)a.echoPool.push(e.cv);}}}
+        if(reset&&prev){a.gaitPhysics=null;a.spatialContact=0;a.moving=false;a.phaseT=0;a.trailAttack=null;a.echoLast=null;a.echoRoot=null;a.stride=null;a.strikeEchoes=[];a.strikeFx=[];a.strikeKey=null;if(a.echoes){const pool=a.echoPool??=[];while(a.echoes.length){const e=a.echoes.shift();if(pool.length<4)pool.push(e.cv);}}}
         a.motionPos={x,y,room:f.room};
         if(!ticks||f.frozen||world.roomLocked?.(f.room))continue;
         if(!(f.hitstop>0)){
@@ -982,6 +983,10 @@
           this.advanceMotion(a,f.woodCaptureVisual?{...vf,...f.woodCaptureVisual}:vf,ticks/60*(f.yoRate??1),world,audioId,distance);
           // Age ghosts by live ticks even if no new pose is painted.
           a.echoClock=(a.echoClock||0)+ticks;
+          // Prune on live ticks even for fighters not painted by a custom renderer.
+          if(a.echoes){const pool=a.echoPool??=[];while(a.echoes.length&&a.echoClock-a.echoes[0].born>=a.echoes[0].duration){const e=a.echoes.shift();if(pool.length<5)pool.push(e.cv);}}
+          if(a.strikeEchoes)a.strikeEchoes=a.strikeEchoes.filter(e=>a.echoClock-e.born<11);
+          if(a.strikeFx)a.strikeFx=a.strikeFx.filter(e=>a.echoClock-e.born<12);
         }
         // Capture the actual stride-aware geometry even on an unpainted tick.
         // This is a pose calculation, not an extra raster pass; the real
@@ -1287,7 +1292,16 @@
       if(p.vx!==undefined){p.x+=p.vx*step;p.y+=p.vy*step;p.vy+=(p.g||0)*step;p.vx*=Math.pow(p.hitParticle?.96:.92,step);}
       if(p.rot!==undefined||(p.kind==='glass'||p.kind==='wood'||p.kind==='chip'))p.rot=(p.rot||0)+.16*step;
     }
+    ageSuperEvents(world,ticks=0){
+      const delta=Math.max(0,Number.isFinite(ticks)?ticks:0)/60;
+      this.superEvents=(this.superEvents||[]).filter(e=>{
+        const age=(Number.isFinite(e.age)?e.age:0)+delta;
+        e.age=Number.isFinite(e.tick)&&Number.isFinite(world.tick)?Math.max(age,(world.tick-e.tick)/60):age;
+        return Number.isFinite(e.duration)&&e.age<e.duration;
+      });
+    }
     advanceEffects(world,ticks){
+      this.ageSuperEvents(world,ticks);
       const stopped=new Set(world.stops.map(s=>s.room));
       for(const p of this.fx)if(!this.effectFrozen(p,world,stopped))for(let i=0;i<ticks&&p.life>0;i++)this.advanceEffect(p,1);
       retainEffects(this.fx,"life",0,true,260);
