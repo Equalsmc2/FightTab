@@ -117,33 +117,66 @@
   }
   const rgb=(a,b,t)=>a.map((v,i)=>Math.round(mix(v,b[i],t)));
   const css=(c,a=1)=>`rgba(${c.join(',')},${a})`;
-  function paintMembrane(ctx,nodes,p,energy,phase,active,open){
-    const closed=open<1e-5, N=nodes.length-1;
-    const normals=nodes.map((n,i)=>{const a=nodes[i===0?(closed?N-1:0):i-1],b=nodes[i===N?(closed?1:N):i+1];const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1;return [-dy/l,dx/l];});
-    // Continuous projected surface bands, not independent glowing outlines.
-    // Cross-section normal drives light and dark sides, with a luminous core.
-    const point=(i,q)=>{const n=nodes[i],v=normals[i];return [n.x+v[0]*n.thickness*q,n.y+v[1]*n.thickness*q];};
-    const trace=(q)=>{for(let i=0;i<=N;i++){const [x,y]=point(i,q);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}};
-    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
-    ctx.beginPath();trace(0);ctx.lineWidth=2*nodes[0].thickness+3;ctx.strokeStyle=css(p.core,.16);ctx.stroke();
-    const bands=14;
-    for(let j=0;j<bands;j++){
-      const lo=-1+2*j/bands,hi=-1+2*(j+1)/bands,q=(lo+hi)/2,z=Math.sqrt(Math.max(0,1-q*q));
-      ctx.beginPath();trace(lo);for(let i=N;i>=0;i--){const [x,y]=point(i,hi);ctx.lineTo(x,y);}ctx.closePath();
-      const dark=rgb(p.body,[21,15,32],.53),base=rgb(dark,p.core,z*.76),lit=rgb(base,p.light,Math.exp(-(((q+.35)/.38)**2))*.65);
-      const grad=ctx.createLinearGradient(0,0,Math.max(1,nodes[N].x),Math.max(1,Math.max(...nodes.map(n=>n.y))));
-      grad.addColorStop(0,css(rgb(lit,p.body,.15)));grad.addColorStop(.54,css(lit));grad.addColorStop(1,css(rgb(lit,p.cool||p.light,.10+z*.17)));
-      ctx.fillStyle=grad;ctx.fill();
+  // Persistent annular optic. The field extends independently, so opening the
+  // credits never destroys the silhouette. No round tube ends or wet highlights.
+  function opticalGeometry(w,h,open,m,active,phase,clock,size,p,touch){
+    const k=size||1,e=active?clamp(m.energy):0,b=active?clamp(m.bass):0,mid=active?clamp(m.mid):0,hi=active?clamp(m.high):0;
+    const t=active?(clock||0):0,transient=active?clamp(m.transient||0):0;
+    const cx=w-28*k,cy=h*.5,breath=active?.55*Math.sin(t*1.15):0;
+    const r=k*(18.5+breath+b*2.1+transient*.8), tilt=1-.08*mid;
+    const ring=[];
+    for(let i=0;i<=96;i++){
+      const a=i/96*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+      const local=active&&touch?clamp(touch.strength||0)*Math.exp(-((cx+r*ca-touch.x)**2+(cy+r*sa-touch.y)**2)/(2*(11*k)**2)):0;
+      const R=r+k*(.65*b*Math.cos(2*a-t*.9)-2.1*local);
+      const thick=k*(3.1+.8*e+.55*mid*Math.cos(2*a+t*.7)-.5*local);
+      ring.push({ox:cx+ca*(R+thick),oy:cy+sa*(R+thick)*tilt,ix:cx+ca*(R-thick),iy:cy+sa*(R-thick)*tilt,
+        x:cx+ca*R,y:cy+sa*R*tilt,a,thick});
     }
-    // Localized light travels within the material, never outside the silhouette.
-    if(active){for(let i=1;i<N;i++){
-      const n=nodes[i],pulse=Math.max(0,Math.sin(n.u*13-(phase||0)*1.2))**4;
-      if(pulse<.04)continue;
-      const [x,y]=point(i,-.18);ctx.beginPath();ctx.arc(x,y,n.thickness*(.25+.16*energy),0,Math.PI*2);ctx.fillStyle=css(p.light,pulse*(.12+.21*energy));ctx.fill();
-    }}
-    // Wet membrane glints: thin, discontinuous, directional highlights.
-    for(let i=1;i<=N;i++){const n=nodes[i],v=normals[i],shine=clamp(.40+v[0]*.30-v[1]*.45);if(shine<.25)continue;const a=point(i-1,-.58),b=point(i,-.58);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineWidth=.72;ctx.strokeStyle=css(p.light,.24+shine*.54);ctx.stroke();}
-    if(!closed){for(const i of [0,N]){const n=nodes[i];ctx.beginPath();ctx.arc(n.x,n.y,n.thickness,0,Math.PI*2);const g=ctx.createRadialGradient(n.x-1,n.y-1,0,n.x,n.y,n.thickness);g.addColorStop(0,css(p.light,.9));g.addColorStop(.6,css(p.core));g.addColorStop(1,css(p.body));ctx.fillStyle=g;ctx.fill();}}
+    Object.assign(ring[96],ring[0],{a:Math.PI*2});
+    const u=clamp(open),o=u*u*(3-2*u),right=cx-r*.67,left=mix(right,9*k,o),film=[];
+    for(let i=0;i<=64;i++){
+      const f=i/64,env=Math.sin(Math.PI*f)**.85;
+      const raw=active?mix(m.wave[Math.floor(f*23)]||0,m.wave[Math.min(23,Math.ceil(f*23))]||0,f*23-Math.floor(f*23)):0;
+      const y=mix(h*.84,cy+r*.70,f*f*f)+k*env*(mid*3.4*Math.sin(f*8-t*1.8)+raw*1.5+transient*Math.sin(f*12-t*3)*1.5);
+      const half=k*o*env*(2.8+e*3.8+mid*2.3*Math.sin(f*5+t*.7));
+      film.push({x:mix(left,right,f),y:clamp(y,half+.5,h-half-.5),half,raw});
+    }
+    return {cx,cy,r,ring,film,open:o,energy:e,mid,high:hi,transient,t};
+  }
+  function paintOptics(ctx,g,p){
+    const {cx,cy,r,ring,film,open,energy,mid,high,transient,t}=g;
+    const trace=(nodes,x,y,reverse=false)=>{for(let j=0;j<nodes.length;j++){const n=nodes[reverse?nodes.length-1-j:j];if(j===0)ctx.moveTo(n[x],n[y]);else ctx.lineTo(n[x],n[y]);}ctx.closePath();};
+    ctx.save();ctx.lineJoin='round';
+    if(open>.005){
+      const path=(lo,hi)=>{ctx.beginPath();film.forEach((n,i)=>i?ctx.lineTo(n.x,n.y+n.half*lo):ctx.moveTo(n.x,n.y+n.half*lo));for(let i=film.length-1;i>=0;i--){const n=film[i];ctx.lineTo(n.x,n.y+n.half*hi);}ctx.closePath();};
+      const grad=ctx.createLinearGradient(film[0].x,0,film.at(-1).x+1,0);
+      grad.addColorStop(0,css(p.core,0));grad.addColorStop(.22,css(p.core,.13*open));grad.addColorStop(.6,css(p.light,.32*open));grad.addColorStop(1,css(p.core,.56*open));
+      path(-1,1);ctx.fillStyle=grad;ctx.fill();
+      // Subsurface interference: overlapping translucent sheets, tapered to zero.
+      path(-.72,-.16);ctx.fillStyle=css(p.light,.22*open);ctx.fill();
+      path(.02,.54);ctx.fillStyle=css(p.cool||p.core,.26*open);ctx.fill();
+      const edge=ctx.createLinearGradient(film[0].x,0,film.at(-1).x+1,0);edge.addColorStop(0,css(p.light,0));edge.addColorStop(.35,css(p.light,.46*open));edge.addColorStop(1,css(p.light,.83*open));
+      ctx.beginPath();film.forEach((n,i)=>i?ctx.lineTo(n.x,n.y-n.half*.74):ctx.moveTo(n.x,n.y-n.half*.74));ctx.strokeStyle=edge;ctx.lineWidth=.75;ctx.stroke();
+      ctx.beginPath();film.forEach((n,i)=>{const y=n.y+n.half*.2*Math.sin(i*.20-t*1.4);i?ctx.lineTo(n.x,y):ctx.moveTo(n.x,y);});ctx.strokeStyle=css(p.light,(.16+high*.24)*open);ctx.lineWidth=.55;ctx.stroke();
+    }
+    // Annular surface is a true closed filled shape with a transparent hole.
+    ctx.beginPath();trace(ring,'ox','oy');trace(ring,'ix','iy',true);
+    const shell=ctx.createLinearGradient(cx-r,cy-r,cx+r,cy+r);
+    shell.addColorStop(0,css(rgb(p.light,p.core,.25),.94));shell.addColorStop(.27,css(p.core,.78));shell.addColorStop(.56,css(rgb(p.body,p.core,.32),.53));shell.addColorStop(.83,css(p.cool||p.core,.83));shell.addColorStop(1,css(p.light,.94));
+    ctx.fillStyle=shell;ctx.fill('evenodd');
+    // Separate nested refractive surface; broad asymmetrical light, not a glossy tube.
+    ctx.save();ctx.clip('evenodd');
+    const lens=ctx.createRadialGradient(cx-r*.42,cy-r*.5,0,cx,cy,r*1.6);
+    lens.addColorStop(0,css(p.light,.66));lens.addColorStop(.5,css(p.light,.13));lens.addColorStop(1,css(p.body,.04));ctx.fillStyle=lens;ctx.fillRect(cx-r*1.5,cy-r*1.5,r*3,r*3);
+    for(let j=0;j<3;j++){
+      ctx.beginPath();ring.forEach((n,i)=>{const q=.23+j*.23+.055*mid*Math.sin(n.a*3-t*1.4+j);const x=mix(n.ix,n.ox,q),y=mix(n.iy,n.oy,q);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();
+      ctx.strokeStyle=css(j===1?p.light:p.cool||p.light,.16+j*.065+energy*.12);ctx.lineWidth=.55;ctx.stroke();
+    }
+    // Small optical detail moves within the surface only; no decorative particles.
+    for(let i=0;i<96;i+=2){const n=ring[i],v=Math.max(0,Math.cos(n.a*2-t*.8))**6;ctx.beginPath();ctx.moveTo(mix(n.ix,n.ox,.56),mix(n.iy,n.oy,.56));ctx.lineTo(mix(n.ix,n.ox,.83),mix(n.iy,n.oy,.83));ctx.strokeStyle=css(p.light,v*(.12+.4*high+.14*transient));ctx.lineWidth=.65;ctx.stroke();}
+    ctx.restore();
+    for(const [x,y,alpha] of [['ox','oy',.36],['ix','iy',.48]]){ctx.beginPath();trace(ring,x,y);ctx.strokeStyle=css(p.light,alpha);ctx.lineWidth=.65;ctx.stroke();}
     ctx.restore();
   }
   function createState(){return {id:null,lastAudible:-Infinity,started:-Infinity,announcements:0};}
@@ -152,11 +185,11 @@
     if(id){if(id!==s.id||now-s.lastAudible>12000){s.id=id;s.started=now;s.announcements++;}s.lastAudible=now;}
     return !!id;
   }
-  FT.MusicCredits={tracks,sample,combined,visualSignal,visualCombined,geometry,membraneGeometry,materials,dominant,createState,updateState,typographyState};
+  FT.MusicCredits={tracks,sample,combined,visualSignal,visualCombined,geometry,membraneGeometry,materials,dominant,createState,updateState,typographyState,opticalGeometry,paintOptics};
   if(!g.document?.getElementById)return;
   const doc=g.document,root=doc.getElementById('music-resonance');if(!root)return;
   const cv=root.querySelector('canvas'),ctx=cv.getContext('2d'),button=root.querySelector('button'),text=root.querySelector('.music-credit-text'),title=root.querySelector('.music-credit-title'),artist=root.querySelector('.music-credit-artist'),details=root.querySelector('.music-credit-details'),source=details.querySelector('a'),fields=Array.from(details.querySelectorAll('[data-credit]'));
-  const state=createState(),motion={open:0,v:0,energy:0,bass:0,mid:0,high:0,wave:Array(24).fill(0)};
+  const state=createState(),motion={open:0,v:0,energy:0,bass:0,mid:0,high:0,transient:0,wave:Array(24).fill(0)};
   let pinned=false,hover=false,hoverSince=0,previous=0,lastDraw=0,displayId=null;
   const touch={x:0,y:0,strength:0,target:0};
   const contact=e=>{const rect=cv.getBoundingClientRect();touch.x=e.clientX-rect.left;touch.y=e.clientY-rect.top;touch.target=1;};
@@ -172,8 +205,8 @@
     if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
     const active=full&&!reduced,preset=materials[meta.material]||materials.ribbon;
-    const nodes=membraneGeometry(w,h,open,motion,active,motion.phase,motion.clock,motion.size,preset,touch);
-    paintMembrane(ctx,nodes,preset,active?motion.energy:0,motion.phase,active,open);
+    const optic=opticalGeometry(w,h,open,motion,active,motion.phase,motion.clock,motion.size,preset,touch);
+    paintOptics(ctx,optic,preset);
   }
   // The membrane's opening, not raw beat amplitude, drives readable glyph spacing.
   // Once unfolded the glyph positions are fixed; music only affects surface light.
@@ -227,10 +260,11 @@
     const open=pinned||(hover&&now-hoverSince>360)||now-state.started<6200;
     const target=open?1:0;
     if(reduced){motion.open=target;motion.v=0;}else{motion.v+=(target-motion.open)*dt*85;motion.v*=Math.exp(-dt*13);motion.open=clamp(motion.open+motion.v*dt);}
-    const full=setting==='full',s=full&&!reduced?visualCombined(rows,state.id):null,alpha=1-Math.exp(-dt*15);
+    const full=setting==='full',s=full&&!reduced?visualCombined(rows,state.id):null;
     const playhead=rows.find(r=>r.id===state.id)?.time;motion.phase=Number.isFinite(playhead)?playhead*3.5:0;
-    for(const k of ['energy','bass','mid','high'])motion[k]=mix(motion[k],s?.[k]||0,alpha);
-    for(let k=0;k<24;k++)motion.wave[k]=mix(motion.wave[k],s?.wave[k]||0,1-Math.exp(-dt*45));
+    motion.transient=full&&!reduced?Math.max(motion.transient*Math.exp(-dt*5),clamp(((s?.energy||0)-motion.energy)*2.4)):0;
+    for(const k of ['energy','bass','mid','high'])motion[k]=mix(motion[k],s?.[k]||0,1-Math.exp(-dt*({energy:7,bass:4,mid:9,high:15}[k])));
+    for(let k=0;k<24;k++)motion.wave[k]=mix(motion.wave[k],s?.wave[k]||0,1-Math.exp(-dt*12));
     root.style.setProperty('--music-open',motion.open.toFixed(3));
     text.style.visibility=motion.open>.12?'visible':'hidden';details.hidden=!pinned;
     root.classList.toggle('music-minimal',!full);applyTypography(meta,motion.open,reduced,full);draw(meta,motion.open,reduced,full);

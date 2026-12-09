@@ -101,6 +101,7 @@
   // Listener state (set in sync) and per-event placement (set in consume): stereo position and distance.
   const LP = { x: NaN, id: -1, char: "", world: null, fighter: null, stopped: false };
   let cur = null;
+  function withWorldListener(world,listener,fn){const prior={...LP};Object.assign(LP,{world,fighter:listener,x:listener?.x??NaN,id:listener?.id??-1,char:listener?.char||'',stopped:!!world.stops?.some(s=>s.room===listener?.room)});try{return fn();}finally{Object.assign(LP,prior);}}
   function place(e) {
     if (!e || !Number.isFinite(e.x) || !Number.isFinite(LP.x) || (LP.id >= 0 && (e.id === LP.id || e.by === LP.id))) return null;
     const dx = e.x - LP.x, d = Math.abs(dx);
@@ -348,7 +349,7 @@
     return playSample("slimeSoft", .16 + f * .34, { gap: .045, rate: (rateHint || 1) * (1.12 - Math.min(.3, f * .22)) }) || interfaceSound("tap", Math.min(1.2, .3 + f), rateHint);
   }
   // --- event mapping (only events in the listener's room or loud global ones)
-  function consume(events, room, localTeam) {
+  function consume(events, room, localTeam, contextEvents=events) {
     if (!ac || !started) return;
     if(ac.state!=="running")unlock();
     // Reset stale room audio before processing new-room events.
@@ -430,14 +431,14 @@
           // Shared fallback for throws and carried items.
         case "pass": case "throwprop": case "toss": if(e.kind === "trombone") sound("toss",SFX.toss,.5); else sound("throw",SFX.throw,.48); break;
         case "ko": sound("ko",SFX.ko,.72); break;
-        case "counter": if(!events.some(q=>(q.t==="mini"||q.t==="stop")&&q.id===e.id))sound("counter",SFX.counter,.36);break;
-        case "mini": case "stop": cut("charge");cut("resume");sound("stop",SFX.stop,.85,{tag:"stop",fixed:true,gap:0});if(recessDepth<=.5)duck(true);break;
+        case "counter": if(!contextEvents.some(q=>(q.t==="mini"||q.t==="stop")&&q.id===e.id))sound("counter",SFX.counter,.36);break;
+        case "mini": case "stop": if(recessDepth<=.5){cut("charge");cut("resume");sound("stop",SFX.stop,.85,{tag:"stop",fixed:true,gap:0});duck(true);}else sound("stop",SFX.stop,.85,{fixed:true,gap:.08});break;
         case "stickyThrow": sound("jannyFlick",()=>{if(ok("stickyThrow",.045))noise("bandpass",2200,3400,.065,.11,0,1.6);},.22,{gap:.045,char:"janny"});break;
         case "stickyPlace": sound("jannyPlace",()=>{if(ok("stickyPlace",.045)){noise("highpass",4100,1800,.035,.13);tone("triangle",880,560,.045,.06);}},.34,{gap:.045});break;
         case "stickyRecall": if(ok("stickyRecall",.09)){
           // Stage 3-4: the note is peeled off, then both objects accelerate toward each other.
-          const pl=cur;sound("jannyPeel",()=>{noise("highpass",3200,1200,.06,.095);tone("triangle",680,390,.075,.08);},.3,{gap:.09});
-          setTimeout(()=>{cur=pl;playSample("jannyPull",.34,{gap:.12});cur=null;},70);}break;
+          const pl=cur,rs=ringSound,rd=recessDepth;sound("jannyPeel",()=>{noise("highpass",3200,1200,.06,.095);tone("triangle",680,390,.075,.08);},.3,{gap:.09});
+          setTimeout(()=>{const prev=cur,old=ringSound;cur=pl;ringSound=rs;try{withRecessDepth(rd,()=>playSample("jannyPull",.34,{gap:.12}));}finally{cur=prev;ringSound=old;}},70);}break;
         case "stickyMerge": if(ok("stickyMerge",.045)){
           // Stage 5: reunification. Embodied-information: a quiet SND01 notice for the Janny who made the pair.
           sound("jannyMerge",()=>{noise("bandpass",2600,850,.075,.16);tone("triangle",530,170,.09,.12);tone("sine",155,75,.10,.09);},.46,{gap:.06});
@@ -490,7 +491,7 @@
         case "counterstance": sound("cloth",SFX.grab,.22);break;
         case "counterready": tone("triangle",650,480,.05,.12);break;
         case "stopwind": break; // pull cadence is driven by the real rev state in sync()
-        case "resume": if(e.roomStillStopped)break; cut("stop");sound("resume",SFX.resume,.78,{tag:"resume",fixed:true,gap:0});if(recessDepth<=.5)duck(false);break;
+        case "resume": if(e.roomStillStopped)break;if(recessDepth<=.5){cut("stop");sound("resume",SFX.resume,.78,{tag:"resume",fixed:true,gap:0});duck(false);}else sound("resume",SFX.resume,.78,{fixed:true,gap:.08});break;
         case "stopclash": sound("clash",SFX.clash,.45);break;
         case "pickup": SFX.pickup(); break; case "score": SFX.score(e.team); break; case "drop": SFX.drop(); break; case "return": SFX.pickup(); break;
         case "deny": sound("deny",SFX.deny,.23); break;
@@ -737,7 +738,7 @@
     tables:{canarySlaps:[...canarySlaps],canaryCoats:[...canaryCoats],legs:[...legs]},
     route:(f,t)=>route(f,t),movementSurface,slimeImpact, matImpact: (e,t,p)=>matImpact(e,t,p), matName, harrisonVoice, combat:()=>({fade:combatFade,owns:combatOwns(),err:combatErr,xf:combatXf,t:cel?cel[0].currentTime:0,paused:cel?cel[0].paused:true,duck:combatDuck}),
     previewSample:(key,volume=.65,index)=>{if(ac&&ac.state!=='running')ac.resume?.();return playSample(key,volume,{gap:0,index});},
-    interfaceSound, withRecessDepth, withRingSound, ringSoundProfile, heard, mix: apply, loaded: name => buffers.has(name),
+    interfaceSound, withWorldListener, withRecessDepth, withRingSound, ringSoundProfile, heard, mix: apply, loaded: name => buffers.has(name),
     S, SFX, consume, music, duck, fx: { tone: (...a) => tone(...a), noise: (...a) => noise(...a), ready: () => !!(ac && started) },
     urgency(v) { urgency = Math.max(0, Math.min(1, v)); },
  unlock, sync, fadeYOmotion, resetEffects, loadSamples, hitKey, swingKey, materialKey,

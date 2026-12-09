@@ -1,4 +1,4 @@
-/* Non-Cannon's near floor. Only the room host advances its combat World.
+/* Non-Cannon's playground floor. Only the room host advances its combat World.
    The menu world keeps its own clock, fighter, props and room-local abilities. */
 (function(g){
   "use strict";
@@ -17,7 +17,7 @@
   }
   function init(s,menu){
     const w=new FT.World({seed:11,mode:'practice',noncannon:true,recess:true,noProps:true,friendlyFire:true});
-    w.recessSpan=FT.NonCannon.playSpan;
+    
     w.banners=[];w.props=menu.props;menu.props=[];for(const p of w.props)p.x=FT.NonCannon.toPlay(p.x);
     // Distinct IDs also keep the renderer's cloth and gait caches independent.
     w.nextId=Math.max(10000,...w.props.map(p=>p.id+1));
@@ -80,7 +80,10 @@
       const profile=me?f:G.ncProfile(id);
       if(host&&a&&profile&&a.char!==profile.char){remove(w,a);r.streams.delete(id);a=null;}
       if(host&&a&&!v.t&&idle(a)&&!w.roomLocked(0)){if(me){f.x=FT.NonCannon.toMenu(a.x);f.face=a.face;}remove(w,a);r.streams.delete(id);a=null;}
-      if(host&&!a&&v.t&&v.d>=.95){
+      // Local depth advances below. Spawn on the arriving tick so its first
+      // playground frame already has the fighter, sound listener and native effects.
+      const arrived=me?v.d+1/duration>=1-1e-9:v.d>=.95;
+      if(host&&!a&&v.t&&arrived){
         if(!profile)continue;
         a=w.addFighter({seat:id,team:profile.team??profile.school,char:profile.char,name:profile.name,label:profile.name,human:true});
         Object.assign(a,{x:FT.NonCannon.toPlay(me?f.x:snap.x),y:0,room:0,face:me?f.face:snap.face});
@@ -104,32 +107,37 @@
       for(const p of w.fighters)p.hp=FT.fighters[p.char].hp;
       w.step(inputs);
       for(const p of w.fighters){
-        const x=FT.NonCannon.wrapX(p.x,w.recessSpan),dx=x-p.x;
-        if(Math.abs(dx)>1){p.x=x;if(p.blitzPrev)p.blitzPrev.x+=dx;for(const obj of [...w.props,...w.cushions])if(obj.carrier===p.id)obj.x+=dx;}
+        FT.NonCannon.containFighter(w,p);
         p.hp=FT.fighters[p.char].hp;
       }
-      FT.NonCannon.wrapProps(w,s);FT.NonCannon.stepPlaySlime(w,s,a);
+      FT.NonCannon.containProps(w,s);FT.NonCannon.stepPlaySlime(w,s,a);
       if(s.online)r.events.push(...w.events.map(e=>({...e,_eid:++r.seen})));
       while(r.events.length&&w.tick-r.events[0].tick>30)r.events.shift();
       if(r.events.length>40)r.events.splice(0,r.events.length-40);
     }else{
       for(const p of [...w.fighters,...w.props])if(Number.isFinite(p.tx)){
-        const dx=FT.NonCannon.ringDelta(p.tx,p.x,w.recessSpan);p.x=FT.NonCannon.wrapX(p.x+dx*.42,w.recessSpan);p.y+=(p.ty-p.y)*.42;
+        p.x+=(p.tx-p.x)*.42;p.y+=(p.ty-p.y)*.42;
       }
     }
     if(a)f.x=FT.NonCannon.toMenu(a.x);
     if(w.fighters.length&&!r.fx&&G.cv?.getContext)r.fx=new FT.Renderer(G.cv,G.settings);
     if(!host){w.events=r.incoming.splice(0);r.displayTick=Math.min(w.tick+6,Math.max(w.tick,r.displayTick)+1);}else r.displayTick=w.tick;
-    if(r.fx){r.fx.syncMotion(w,a?.id,!host,a);r.fx.consume(w.events);for(const id of r.fx.anims.keys())if(!w.fighter(id))r.fx.anims.delete(id);
-      for(const p of w.fighters){const n=r.fx.anims.get(p.id)?.stepCount|0,old=r.steps.get(p.id);if(old!==undefined&&old!==n&&p.grounded)FT.NonCannon.floorPulse(s,p.x,1,.19);r.steps.set(p.id,n);}
-      for(const id of r.steps.keys())if(!w.fighter(id))r.steps.delete(id);
-    }
-    FT.NonCannon.playEvents(s,w,w.events);
+    // Synchronize the actual active combat world, rather than the parked menu avatar.
+    // Scope the listener for off-floor events without resetting continuous audio state.
+    if(a)FT.Audio.sync?.(w,0,a,false);
     const listener=a?.x??FT.NonCannon.toPlay(f.x);
-    if(FT.Audio.withRingSound){for(const e of w.events){if(e.t==='recessSlime')continue;const source=Number.isFinite(e.x)?e.x:w.fighter(e.id)?.x??listener;
-      FT.Audio.withRingSound(FT.NonCannon.ringDelta(source,listener,w.recessSpan),1-r.depth,()=>FT.Audio.consume?.([e],0,a?.team??f.team));}}
-    else{const hear=()=>FT.Audio.consume?.(w.events,0,a?.team??f.team);if(FT.Audio.withRecessDepth)FT.Audio.withRecessDepth(1-r.depth,hear);else if(r.target&&a)hear();}
-    if(r.target&&a){FT.Embodied?.events(w,a);FT.Mobile?.feedback(w.events);}
+    const scoped=fn=>FT.Audio.withWorldListener?FT.Audio.withWorldListener(w,a||{x:listener,id:-1,char:''},fn):fn();
+    scoped(()=>{
+      if(r.fx){r.fx.syncMotion(w,a?.id,!host,a);r.fx.consume(w.events,w,a?.team??f.team);for(const id of r.fx.anims.keys())if(!w.fighter(id))r.fx.anims.delete(id);
+        for(const p of w.fighters){const n=r.fx.anims.get(p.id)?.stepCount|0,old=r.steps.get(p.id);if(old!==undefined&&old!==n&&p.grounded)FT.NonCannon.floorPulse(s,p.x,1,.19);r.steps.set(p.id,n);}
+        for(const id of r.steps.keys())if(!w.fighter(id))r.steps.delete(id);
+      }
+      FT.NonCannon.playEvents(s,w,w.events);
+      if(FT.Audio.withRingSound){for(const e of w.events){if(e.t==='recessSlime')continue;const source=Number.isFinite(e.x)?e.x:w.fighter(e.id)?.x??listener;
+        FT.Audio.withRingSound(source-listener,1-r.depth,()=>FT.Audio.consume?.([e],0,a?.team??f.team,w.events));}}
+      else{const hear=()=>FT.Audio.consume?.(w.events,0,a?.team??f.team);if(FT.Audio.withRecessDepth)FT.Audio.withRecessDepth(1-r.depth,hear);else if(r.target&&a)hear();}
+    });
+    if(a){FT.Embodied?.events(w,a);FT.Mobile?.feedback(w.events);}
     for(const id of s.slimes.keys())if(!w.prop(id))s.slimes.delete(id);
     if(!host)w.events=[];
   }

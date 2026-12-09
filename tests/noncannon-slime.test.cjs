@@ -73,8 +73,8 @@ test('meaningful ground contact ends a streak once; resting contact never re-tri
 
 test('the seam carries the bubble and its streak; carrying keeps it; a throw that lands ends it',()=>{
  const {f,p,st,step}=setup();try{
-  const s=st();s.n=3;Object.assign(p,{x:1000,y:-80,vx:9,vy:-2,grounded:false});for(let i=0;i<3;i++)step();
-  assert.ok(p.x>=200&&p.x<240,'wrapped to the left edge');assert.equal(s.n,3,'streak preserved through the seam');assert.equal(st(),s,'same body state');
+  const s=st();s.n=3;Object.assign(p,{x:1852,y:-80,vx:9,vy:-2,grounded:false});for(let i=0;i<3;i++)step();
+  assert.ok(p.x>1820&&p.x<=1856,'stayed at the right end');assert.equal(s.n,3,'streak preserved through the seam');assert.equal(st(),s,'same body state');
   Object.assign(p,{x:600,y:0,vx:0,vy:0,grounded:true});s.n=2;s.restTicks=0;f.x=574;f.face=1;f.vx=0;f.state='stand';
   // picking up from the floor is not an ending (the bubble was already resting with an active streak only in this synthetic setup)
   for(let i=0;i<20;i++)step(i===0?B.grab:0);assert.equal(f.carry?.id,p.id,'native pickup');s.n=2;

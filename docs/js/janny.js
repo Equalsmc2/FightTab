@@ -58,7 +58,8 @@
   function placeNet(w,f,p,slot){
     const n=p.net;
     for(const offset of [f.face*(p.w+6),-f.face*(p.w+6)]){
-      const x=FT.NonCannon.wrapX(p.x+offset,w.recessSpan),dx=x-p.x;
+      const x=p.x+offset,dx=offset;
+      if(FT.NonCannon.boundX(x-p.w/2)!==x-p.w/2||FT.NonCannon.boundX(x+p.w/2)!==x+p.w/2)continue;
       if(w.blockers(null,x-p.w/2,n.y0,x+p.w/2,n.y1,[]).length)continue;
       const twin={...n,id:w.nextId++,x0:n.x0+dx,x1:n.x1+dx,escaped:[]};
       delete twin.ax;delete twin.ay;
@@ -144,14 +145,16 @@
     // Start inside the thrower's footprint; do not spawn beyond a wall.
     const sy=f.y-FT.Fighter.height(f)*.46-1,tx=f.x+dx*12,ty=sy+dy*12;
     const handClear=clear(w,f.x,sy,tx,ty,[]);
-    const p=w.addProp("stickyNote",handClear?tx:f.x,(handClear?ty:sy)+4,{owner:f.id,team:f.team,variant:String(slot),vx:dx*17,vy:dy*17,life:100,ang:Math.atan2(dy,dx)});
+    const p=w.addProp("stickyNote",handClear?tx:f.x,(handClear?ty:sy)+4,{owner:f.id,team:f.team,variant:String(slot),vx:dx*17,vy:dy*17,ang:Math.atan2(dy,dx)});
     p.guide=selected?.id||0;
     animate(w,f,slot,dx,dy);
     w.ev("stickyThrow",{id:f.id,x:p.x,y:cy(p),room:p.room,slot,dx,dy});return true;
   }
   function flight(w,p) {
     if(p.frozen||w.roomPaused(p.room))return;
-    const f=w.fighter(p.owner);if(!f||--p.life<=0||offMap(p)){p.dead=true;return;}
+    // Paper survives for its entire physical flight. A missed note releases its
+    // color only on contact, when it leaves the world, or when its owner is gone.
+    const f=w.fighter(p.owner);if(!f||offMap(p)||!Number.isFinite(p.vx)||!Number.isFinite(p.vy)){p.dead=true;return;}
     const q=p.guide&&findTarget(w,p.guide);
     if(q&&eligible(q,w)){
       const dx=dxRing(w,q.x,p.x),dy=cy(q)-cy(p),n=Math.hypot(dx,dy)||1;

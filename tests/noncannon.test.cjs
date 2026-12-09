@@ -11,8 +11,8 @@ function close(){FT.Hub.leave();FT.CampusSet.use('match');}
 test('Non-Cannon is isolated and player settles in real world',()=>{
  const G=setup(),w=G.world,f=G.local();try{
  assert.equal(FT.CampusSet.current,'noncannon');assert.equal(w.banners.length,0);assert.equal(w.fighters.length,1);assert.equal(f.x,600);
- for(let i=0;i<120;i++){w.step({0:B.right});FT.NonCannon.afterStep(w);}
- assert.ok(f.x>=200&&f.x<1004);assert.notEqual(f.char,"canary","walking through the seam advances the roster");assert.equal(f.y,0);assert.equal(G.hub.pending,null,'walking never activates a target');
+ for(let i=0;i<420;i++){w.step({0:B.right});FT.NonCannon.afterStep(w);}
+ assert.ok(f.x>=200&&f.x<=FT.NonCannon.playRight);assert.equal(f.char,FT.NonCannon.rosterNext("canary",1),"walking through the gallery edge advances the roster");assert.equal(f.y,0);assert.equal(G.hub.pending,null,'walking never activates a target');
  }finally{close()}
  assert.equal(FT.campus,FT.campus);assert.equal(FT.CampusSet.current,'match');
 });
@@ -63,7 +63,7 @@ test('walking, running and jumping through every sphere never activates one',()=
  for(const char of ['canary','dummy','janny']){const G=setup(char),w=G.world,f=G.local();try{
   for(let i=0;i<900;i++){const dir=Math.floor(i/150)%2?B.left:B.right;w.step({0:dir|(i%90===0?B.jump:0)});FT.NonCannon.afterStep(w);
    assert.equal(G.hub.pending,null,char+' tick '+i);}
-  assert.ok(f.x>=200&&f.x<=1004,'the player stays inside the periodic room');
+  assert.ok(f.x>=200&&f.x<=FT.NonCannon.playRight,'the player stays inside the finite room');
  }finally{close()}}
 });
 test('one strike, one transition: attacks during the hand-off are ignored',async()=>{
@@ -91,18 +91,14 @@ test('environment renderer is optional: no DOM means no WebGL and the lobby stil
  require('../docs/js/noncannon-gl.js');assert.equal(FT.NonCannonGL.available(),false);
  const G=setup('canary');try{for(let i=0;i<30;i++){G.world.step({0:0});FT.NonCannon.afterStep(G.world);}assert.equal(G.hub.pending,null);}finally{close()}
 });
-test('lobby fighter crop follows full-height jumps and protects the entire character cel',()=>{
+test('lobby camera protects fighter crop and both floor anchors through high jumps and depth transitions',()=>{
  const {fighterRect,cameraFrame}=FT.NonCannon.layout;
- // Native cel: 104 x 92 logical pixels, feet at 52,70; PX=1.5.
- for(const [W,H] of [[1280,720],[1536,864],[800,600],[480,800],[2560,1080]]){
-  for(const y of [0,-40,-190,-225,-300,-380]){
-   const f={x:600,y}, {S,cx,oy}=cameraFrame(W,H,f),r=fighterRect(f,S,cx,oy);
-   const feet=oy+Math.round(y/1.5)*1.5*S,top=feet-105*S,bottom=feet+33*S;
-   assert.ok(top>=r.y&&bottom<=r.y+r.h,`crop includes full cel at ${W}x${H} y=${y}`);
-   assert.ok(top>=0&&bottom<=H,`viewport includes full cel at ${W}x${H} y=${y}`);
-   assert.ok(oy<H,`ground remains visible at ${W}x${H} y=${y}`);
-  }
-  const ground=cameraFrame(W,H,{y:0});assert.equal(ground.S,Math.min(W/880,H/490));assert.equal(ground.hy,Math.round(H*.525));
+ for(const [W,H] of [[1280,720],[1536,864],[800,600],[480,800],[2560,1080]])for(const depth of [0,.25,.5,.75,1])for(const y of [0,-40,-190,-225,-300,-380]){
+   const f={x:600,y}, {S,cx,oy,hy}=cameraFrame(W,H,f,depth),a=FT.NonCannon.sceneProjection(f.x,0,depth,600,S,cx,oy,hy),b=FT.NonCannon.sceneProjection(f.x,1,depth,600,S,cx,oy,hy),eye=FT.NonCannon.sceneProjection(f.x,depth,depth,600,S,cx,oy,hy),scale=eye.scale,fy=eye.fy,r=fighterRect(f,scale,cx,fy);
+   const feet=fy+Math.round(y/1.5)*1.5*scale,top=feet-105*scale,bottom=feet+33*scale;
+   assert.ok(top>=r.y&&bottom<=r.y+r.h,`crop ${W}x${H} y=${y} d=${depth}`);
+   assert.ok(top>=0&&feet<H,`viewport ${W}x${H} y=${y} d=${depth}`);
+   assert.ok(a.fy<H&&b.fy<H,`both floors visible ${W}x${H} y=${y} d=${depth}`);
  }
 });
 
@@ -115,35 +111,52 @@ test('ripple packing retains latest live events for reduced-quality shader tier'
  assert.deepEqual(Array.from({length:8},(_,i)=>dst[i*4]),[15,14,13,12,11,10,9,8]);
  assert.ok(dst.slice(52).every(x=>x===0),'expired entries are cleared');
 });
-test('loose props wrap both ways with their original identity, momentum and rotation; sound is edge-only',()=>{
+test('loose props rebound at both ends and retain identity and rotation',()=>{
  const G=setup(),w=G.world,s=G.hub,cues=[];FT.Audio.interfaceSound=(...a)=>cues.push(a);
- try{const chair=w.addProp('chair',1012,-20,{vx:19,vy:-2,ang:.7,av:.11,owner:17});const ball=w.addProp('ball',196,-10,{vx:-8,vy:4});
- assert.equal(FT.NonCannon.wrapProps(w,s),2);assert.equal(chair.x,208);assert.equal(ball.x,1000);assert.equal(chair.vx,19);assert.equal(chair.vy,-2);assert.equal(chair.ang,.7);assert.equal(chair.av,.11);assert.equal(chair.owner,17);assert.equal(w.props[0],chair);assert.deepEqual(cues,[['swipe',.58]]);
- assert.equal(FT.NonCannon.wrapProps(w,s),0);assert.equal(cues.length,1);
+ try{const chair=w.addProp('chair',1864,-20,{vx:19,vy:-2,ang:.7,av:.11,owner:17});const ball=w.addProp('ball',196,-10,{vx:-8,vy:4});
+ assert.equal(FT.NonCannon.wrapProps(w,s),2);assert.equal(chair.x,1856);assert.equal(ball.x,200);assert.equal(chair.vx,-6.08);assert.equal(chair.vy,-2);assert.equal(chair.ang,.7);assert.equal(chair.av,.11);assert.equal(chair.owner,17);assert.equal(w.props[0],chair);assert.deepEqual(cues,[]);
+ assert.equal(FT.NonCannon.wrapProps(w,s),0);assert.equal(cues.length,0);
  }finally{close();}
 });
-test('actual world step loops a thrown chair and keeps it across character changes',()=>{
- const G=setup(),w=G.world,f=G.local();try{const p=w.addProp('chair',1000,-40,{vx:17,vy:0,armed:10});w.step({0:0});FT.NonCannon.afterStep(w);assert.ok(p.x>=200&&p.x<230);assert.ok(p.vx>0);const old=f.char;f.x=1007;FT.NonCannon.afterStep(w);assert.notEqual(f.char,old);assert.equal(w.props[0],p);assert.equal(w.props.length,1);}finally{close();}
+test('actual world step contains a thrown chair and keeps it across character changes',()=>{
+ const G=setup(),w=G.world,f=G.local();try{const p=w.addProp('chair',1852,-40,{vx:17,vy:0,armed:10});w.step({0:0});FT.NonCannon.afterStep(w);assert.ok(p.x===1856);assert.ok(p.vx<0);const old=f.char;f.x=1859;FT.NonCannon.afterStep(w);assert.equal(f.char,FT.NonCannon.rosterNext(old,1));assert.equal(f.x,203);assert.equal(w.props[0],p);assert.equal(w.props.length,1);}finally{close();}
 });
-test('cushions follow wrapped props and free cushions wrap with velocity intact',()=>{
- const G=setup(),w=G.world,s=G.hub;try{const p=w.addProp('chair',1008,-20);const c={x:1011,y:-22,prop:p.id,safeX:1011},free={x:194,y:-22,vx:-11,fall:true,safeX:194};w.cushions.push(c,free);FT.NonCannon.wrapProps(w,s);assert.equal(c.x,207);assert.equal(free.x,998);assert.equal(free.vx,-11);assert.equal(free.safeX,998);}finally{close();}
+test('attached cushions follow their prop and loose cushions rebound',()=>{
+ const G=setup(),w=G.world,s=G.hub;try{const p=w.addProp('chair',1860,-20);const c={x:1863,y:-22,prop:p.id,safeX:1863},free={x:194,y:-22,vx:-11,fall:true,safeX:194};w.cushions.push(c,free);FT.NonCannon.wrapProps(w,s);assert.equal(c.x,1859);assert.equal(free.x,200);assert.equal(free.vx,3.52);assert.equal(free.safeX,200);}finally{close();}
 });
-test('fighter seam produces one swipe; ordinary furniture survives while ability props reset',()=>{
- const G=setup(),w=G.world,f=G.local(),s=G.hub,cues=[];FT.Audio.interfaceSound=(...a)=>cues.push(a);try{const chair=w.addProp('chair',700,0),kit=w.addProp('springboard',800,0,{kitOwner:f.id});f.x=1005;FT.NonCannon.cycleAtEdge(w,s,f);assert.deepEqual(w.props,[chair]);assert.deepEqual(cues,[['swipe',1]]);FT.NonCannon.cycleAtEdge(w,s,f);assert.equal(cues.length,1);assert.equal(f.x,201);s.gateway=true;s.connecting=true;const char=f.char;f.x=199;FT.NonCannon.cycleAtEdge(w,s,f);assert.equal(f.char,char);assert.equal(f.x,1003);assert.equal(cues.length,2);}finally{close();}
+test('boundary contact is silent, does not select or remove equipment; explicit selection preserves ordinary furniture',()=>{
+ const G=setup(),w=G.world,f=G.local(),s=G.hub,cues=[];FT.Audio.interfaceSound=(...a)=>cues.push(a);try{const chair=w.addProp('chair',700,0),kit=w.addProp('springboard',800,0,{kitOwner:f.id});const char=f.char;f.x=1857;assert.ok(FT.NonCannon.containFighter(w,f));assert.deepEqual(w.props,[chair,kit]);assert.equal(f.char,char);assert.deepEqual(cues,[]);assert.equal(f.x,1856);assert.ok(FT.NonCannon.selectFighter(FT.NonCannon.rosterNext(char,1)));assert.deepEqual(w.props,[chair]);assert.equal(f.x,1856);s.gateway=true;s.connecting=true;assert.equal(FT.NonCannon.selectFighter(char),false);f.x=199;FT.NonCannon.containFighter(w,f);assert.equal(f.x,200);assert.equal(cues.length,0);}finally{close();}
 });
-test('held ordinary chair travels with the fighter through the roster seam',()=>{
- const G=setup(),w=G.world,f=G.local(),s=G.hub;try{f.x=1007;const p=w.addProp('chair',1027,-12,{carrier:f.id,cdx:20,cdy:-12,carryFor:f.id});f.carry={type:'prop',id:p.id,mass:p.mass};FT.NonCannon.cycleAtEdge(w,s,f);assert.equal(f.x,203);assert.equal(p.x,223);assert.equal(p.carrier,f.id);assert.equal(f.carry.id,p.id);assert.equal(w.props[0],p);assert.equal(FT.NonCannon.wrapProps(w,s),0);}finally{close();}
+test('held ordinary chair stays attached at the finite boundary',()=>{
+ const G=setup(),w=G.world,f=G.local(),s=G.hub;try{f.x=1859;const p=w.addProp('chair',1879,-12,{carrier:f.id,cdx:20,cdy:-12,carryFor:f.id});f.carry={type:'prop',id:p.id,mass:p.mass};FT.NonCannon.containFighter(w,f);assert.equal(f.x,1856);assert.equal(p.x,1876);assert.equal(p.carrier,f.id);assert.equal(f.carry.id,p.id);assert.equal(w.props[0],p);assert.equal(FT.NonCannon.wrapProps(w,s),0);}finally{close();}
 });
 test('Credits sphere opens the native credits screen without exiting the lobby',async()=>{const G=setup('canary'),f=G.local(),w=G.world,t=FT.NonCannon.targets.find(t=>t.id==='credits');let seen;FT.UI.show=n=>{seen=n;};try{Object.assign(f,{x:t.x-56,y:0,face:1,grounded:true});for(let i=0;i<80;i++){w.step({0:i===0?B.light:0});FT.NonCannon.afterStep(w);}await new Promise(r=>setTimeout(r,10));assert.equal(seen,'ncCredits');assert.equal(G.hub.noncannon,true);assert.equal(G.hubOverlay,true);}finally{close();}});
 
 test('all Non-Cannon room rows are independently centered with symmetric seam approach and current hit circles',()=>{
  for(const ts of [FT.NonCannon.targets,FT.NonCannon.gatewayTargets,FT.NonCannon.onlineTargets]){
-  assert.equal(ts[0].x-200,1004-ts.at(-1).x);
+  assert.equal(ts[0].x-200,FT.NonCannon.playRight-ts.at(-1).x);
   const pitch=ts[1].x-ts[0].x;
   for(let i=0;i<ts.length;i++){
    const t=ts[i];assert.equal(t.x0,t.x-t.r);assert.equal(t.x1,t.x+t.r);
    if(i)assert.ok(Math.abs(t.x-ts[i-1].x-pitch)<1e-8);
-   assert.ok(t.x-56>=200&&t.x+56<=1004);
+   assert.ok(t.x-56>=200&&t.x+56<=FT.NonCannon.playRight);
   }
  }
+});
+
+test('gallery seam preserves momentum, carried props and camera anchor, with a single swipe and no flash',()=>{
+ const G=setup(),w=G.world,f=G.local(),s=G.hub,cues=[];FT.Audio.interfaceSound=(...a)=>cues.push(a);try{
+ const p=w.addProp('chair',1879,-12,{carrier:f.id,cdx:20,cdy:-12,carryFor:f.id});f.carry={type:'prop',id:p.id,mass:p.mass};Object.assign(f,{x:1859,vx:6,vy:-2,face:1});s.travelCamera={x:1840};const shock={...s.shock},old=f.char;
+ assert.ok(FT.NonCannon.cycleGalleryEdge(w,s,f));assert.equal(f.char,FT.NonCannon.rosterNext(old,1));assert.equal(f.x,203);assert.equal(f.vx,6);assert.equal(f.vy,-2);assert.equal(p.x,223);assert.equal(f.carry.id,p.id);assert.equal(s.travelCamera.x,184);assert.deepEqual(s.shock,shock);assert.deepEqual(cues,[['swipe']]);assert.equal(FT.NonCannon.cycleGalleryEdge(w,s,f),false);
+ s.gateway=true;s.connecting=true;f.x=199;assert.ok(FT.NonCannon.cycleGalleryEdge(w,s,f));assert.equal(f.x,200);assert.equal(cues.length,1);
+ }finally{close();}
+});
+
+test('gallery attacks can contact the repeated rim at the seam only within reach',()=>{
+ const G=setup();try{
+   const N=FT.NonCannon,t=N.targets[0],p=N.orbAt(t,G.hub),x=p.x+N.span-p.r;
+   const box=offset=>({r:{x0:x+offset-3,x1:x+offset,y0:p.y-1,y1:p.y+1}});
+   assert.equal(N.hitTarget(G.local(),[box(-2)]),null);
+   assert.equal(N.hitTarget(G.local(),[box(2)]),t);
+ }finally{close()}
 });

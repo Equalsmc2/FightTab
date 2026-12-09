@@ -271,3 +271,24 @@ test('embodied note fan reaches directional positions even when hold counter sat
  assert.equal(stack.length,0);
  }finally{FT.Embodied=prior;}
 });
+
+
+test('sticky paper remains airborne beyond its former 100-tick lifetime and frees the slot on landing',()=>{
+  const {w,f,p}=scene();p.dead=true;
+  // Isolate a long unobstructed ballistic throw, without campus walls/ceilings.
+  w.blockers=()=>[];w.plats=()=>[{x0:0,x1:FT.campus.TOTAL,y0:0,y1:0}];w.surfaceY=()=>0;
+  assert.ok(J.throwNote(w,f,B.up|B.right));const note=w.props.find(q=>q.kind==='stickyNote');
+  assert.equal(note.life,0);assert.equal(note.guide,0);
+  const initialX=note.x;
+  for(let i=0;i<105;i++){J.flight(w,note);assert.ok(!note.dead,`note expired at ${i}`);}
+  assert.ok(note.x>initialX+1200);assert.ok(note.y<0);assert.equal(J.display(w,f),256);
+  for(let i=0;i<100&&!note.dead;i++)J.flight(w,note);
+  assert.ok(note.dead);assert.equal(J.display(w,f),0);
+});
+test('untimed notes still clean up after leaving the world or losing their owner',()=>{
+  const {w,f,p}=scene();p.dead=true;
+  assert.ok(J.throwNote(w,f,B.up));let note=w.props.find(q=>q.kind==='stickyNote');
+  note.x=FT.campus.TOTAL+61;J.flight(w,note);assert.ok(note.dead);assert.equal(J.display(w,f),0);
+  assert.ok(J.throwNote(w,f,B.up));note=w.props.find(q=>q.kind==='stickyNote'&&!q.dead);
+  w.fighters=[];J.flight(w,note);assert.ok(note.dead);
+});

@@ -236,11 +236,12 @@
   }
   function afterStep(w) {
     const me = Game.local();
-    Game.renderers.forEach((r,i)=>{const seat=Game.locals[i]||Game.locals[0],focus=w.fighters.find(f=>f.seat===seat?.seat);r.syncMotion(w,i===0?me?.id:undefined,!!(Game.net&&!Game.net.host),focus);r.consume(w.events);});
-    FT.Audio.consume(w.events, me ? me.room : -1, me ? me.team : 0);
-    FT.Mobile?.feedback(w.events);
-    FT.Embodied?.events(w, me);
-    FT.Audio.sync(w, me ? me.room : -1, me, !Game.net && !Game.hub && Game.locals.length === 1);
+    const recess=Game.hub?.noncannon&&Game.hub.recess, inPlay=!!(recess&&FT.Recess.actor(recess));
+    if(recess&&!inPlay)FT.Audio.sync(w, me ? me.room : -1, me, false);
+    Game.renderers.forEach((r,i)=>{const seat=Game.locals[i]||Game.locals[0],focus=w.fighters.find(f=>f.seat===seat?.seat);r.syncMotion(w,i===0&&!inPlay?me?.id:undefined,!!(Game.net&&!Game.net.host),focus);r.consume(w.events);});
+    if(!inPlay)FT.Audio.consume(w.events, me ? me.room : -1, me ? me.team : 0);
+    if(!inPlay){FT.Mobile?.feedback(w.events);FT.Embodied?.events(w, me);}
+    if(!recess)FT.Audio.sync(w, me ? me.room : -1, me, !Game.net && !Game.hub && Game.locals.length === 1);
     for (const e of w.events) feedEvent(w, e);
     if(Game.practice)practiceTrack(w);
     if(Game.hub)FT.Hub.afterStep(w);

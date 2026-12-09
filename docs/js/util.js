@@ -2,9 +2,9 @@
 (function (g) {
   "use strict";
   const FT = g.FT || (g.FT = {});
-  // Convergence: both branches share this new network edition.
-  FT.edition = "fighttab-1.64.0-convergence-1";
-  FT.version = "1.64.5";
+  // Continuum peers use the same linear coordinates on both lobby floors.
+  FT.edition = "fighttab-1.65.0-continuum-1";
+  FT.version = "1.66.0";
   // Authoritative authored impulse profile, sampled on Harrison's local clock.
   // Dimensionless capturable impulse (not a second bank or real-world free energy).
   const impulseSamples=Object.freeze([0,0,0,0,0,0,0,0,.01,.03,.06,.12,.22,.38,.57,.75,.89,.97,1,.96,.87,.63,.36,.12,0]);

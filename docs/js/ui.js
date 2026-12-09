@@ -233,7 +233,7 @@
         <div class="paper"><div class="seatrow"><b>The route, school to bed</b> <span class="sub">(▶ = you are here)</span></div>${(FT.Segments?.list || []).slice().reverse().map(sg => `<div class="seatrow"><span class="chip">${cur === sg.id ? "▶" : "·"}</span>${esc(sg.name)}${can ? ` <button class="btn sm" data-act="hubWarp" data-to="${sg.id}">Go</button>` : ""}</div>`).join("")}</div>
         <div class="row end"><button class="btn" data-act="back">Done</button></div></div>`;
     },
-    pause: () => G.hub?.noncannon ? `<div class="panel narrow nc-panel"><div class="nc-eyebrow">NON-CANNON</div><h1>Paused</h1><nav class="stack"><button class="btn big" data-act="resume">Resume</button><label>Character <select data-set="char">${chars(G.settings.char)}</select></label><button class="btn" data-act="goControls">Controls</button><button class="btn" data-act="goSettings">Settings</button><button class="btn" data-act="hubRecover">Reset position</button></nav></div>` : G.hub ? `<div class="panel narrow">
+    pause: () => G.hub?.noncannon ? `<div class="panel narrow nc-panel"><div class="nc-eyebrow">NON-CANNON</div><h1>Paused</h1><nav class="stack"><button class="btn big" data-act="resume">Resume</button><label>Character <select data-set="char" ${G.hub.recess&&(G.hub.recess.depth||G.hub.recess.target||G.hub.recess.exitPending)||G.hub.connecting||G.hub.pending?"disabled":""}>${chars(G.local()?.char||G.settings.char)}</select></label><p class="sub">Choose a fighter in the gallery. Return from the playground first.</p><button class="btn" data-act="goControls">Controls</button><button class="btn" data-act="goSettings">Settings</button><button class="btn" data-act="hubRecover">Reset position</button></nav></div>` : G.hub ? `<div class="panel narrow">
         <h1>Paused</h1>
         <nav class="stack"><button class="btn big" data-act="resume">Resume</button>
         <div class="row"><button class="btn sm" data-act="goControls">Controls</button><button class="btn sm" data-act="goSettings">Settings</button></div>
@@ -310,7 +310,7 @@
     G.paused=false;G.hubOverlay=false;FT.Input.clear();UI.clearStack();UI.show(null);
     const active=()=>G.hub===s&&s.connectToken===token;
     const fail=m=>{if(!active())return;clearTimeout(token.timer);G.endNet();s.connecting=false;s.connectToken=null;s.notice=String(m);s.noticeUntil=performance.now()/1000+9;FT.Audio.interfaceSound('caution');};
-    const cb={lobby:()=>{if(!active()){if(G.hub?.online&&G.net===token.net)netCb.lobby();return;}const n=G.net;if(n&&(n.host&&n.room.code||!n.host&&n.room.local>0&&n.room.fighters[n.room.local])){clearTimeout(token.timer);s.connecting=false;s.connectToken=null;G.ncEnter();}},error:m=>{if(active())fail(m);else if(G.net===token.net){if(G.net?.mass){G.toMenu();if(G.hub){G.hub.notice=m;G.hub.noticeUntil=performance.now()/1000+8;}}else netCb.error(m);}},status:m=>{if(active())s.notice=String(m);else if(G.hub?.online&&G.net===token.net)netCb.status(m);}};
+    const cb={lobby:()=>{if(!active()){if(G.hub?.online&&G.net===token.net)netCb.lobby();return;}const n=G.net;if(n&&(n.host&&n.room.code||!n.host&&n.room.local>0&&n.room.fighters[n.room.local]&&(!n.mass||n.lobby?.slots?.[n.room.local]))){clearTimeout(token.timer);s.connecting=false;s.connectToken=null;G.ncEnter();}},error:m=>{if(active())fail(m);else if(G.net===token.net){if(G.net?.mass){G.toMenu();if(G.hub){G.hub.notice=m;G.hub.noticeUntil=performance.now()/1000+8;}}else netCb.error(m);}},status:m=>{if(active())s.notice=String(m);else if(G.hub?.online&&G.net===token.net)netCb.status(m);}};
     token.timer=setTimeout(()=>fail('Connection timed out. Strike Host or Join to try again.'),35000);
     try{let n;if(kind==='mass'){let found=await FTNet.findGathering(s.lan);if(!active())return false;let promise=found?G.joinRoom(s.lan,found.code,profile,cb,true):G.hostRoom(s.lan,profile,cb,true);token.net=G.net;try{n=await promise;}catch(e){if(!e.gatheringRace||!active())throw e;found=await FTNet.findGathering(s.lan);if(!found||!active())throw e;promise=G.joinRoom(s.lan,found.code,profile,cb,true);token.net=G.net;n=await promise;}}else{const promise=kind==='host'?G.hostRoom(s.lan,profile,cb):G.joinRoom(s.lan,code,profile,cb);token.net=G.net;n=await promise;}if(active()&&G.net===n&&n.host&&n.room.code){clearTimeout(token.timer);s.connecting=false;s.connectToken=null;G.ncEnter();}return active()||G.net===n&&!!G.hub?.online;}catch(e){fail(FTNet.pretty(e));return false;}
   };
@@ -377,7 +377,7 @@
       case "ready": G.net.readyMe = !G.net.readyMe; G.sendReady(G.net.readyMe); FT.Audio.interfaceSound(G.net.readyMe?"on":"off"); UI.show("lobby"); break;
       case "hostStart": { const err = G.hostStart(); if (err) {status(err);FT.Audio.interfaceSound("disabled");} else FT.Audio.interfaceSound("enter"); break; }
       case "leave": G.endNet(); stack = []; if (G.hub) { G.paused = false; G.hubOverlay = false; UI.show(null); FT.Hub.say("You left the room."); } else if(G.ncOnlineReturn){G.ncOnlineReturn=false;G.toMenu();}else UI.show("menu"); break;
-      case "resume": if(G.hub?.online){G.paused=false;G.hubOverlay=false;UI.show(null);break;} if(G.hub?.noncannon&&G.local()?.char!==FT.characterId(G.settings.char)){FT.NonCannon.enter();break;} if (!G.net) G.paused = false; UI.show(null); break;
+      case "resume": if(G.hub?.online){G.paused=false;G.hubOverlay=false;UI.show(null);break;}  if (!G.net) G.paused = false; UI.show(null); break;
       case "quit": stack = []; G.toMenu(); break;
       case "ncReturn": G.ncReturn();break;
       case "massBalance": G.massBalance();UI.show("lobby");break;
@@ -403,6 +403,7 @@
       if(!net.host)return;net.cfg[key] = key === "size" ? +v : key === "fill" ? v === "1" : v; G.lobbyBroadcast(); UI.show("lobby"); return;
     }
     if (k.startsWith("p.")) { G.practiceCmd(k.slice(2), k === "p.room" ? +v : v); if(G.practice?.track)el.blur(); return; }
+    if(k==="char"&&G.hub?.noncannon){FT.NonCannon.selectFighter(v);UI.show(UI.current,UI.opts);return;}
     G.settings[k] = el.type === "range" ? +v : el.type === "checkbox" ? v : k === "size" ? +v : v;
     G.saveSettings();
     if(k==="char"){if(G.hub?.online){G.settings.char=G.local().char;G.saveSettings();return;}if(G.hub?.noncannon&&UI.current==="pause"){const gateway=G.hub.gateway,lan=G.hub.lan;if(G.hub.connecting){G.settings.char=G.local().char;G.saveSettings();return;}FT.NonCannon.enter();if(gateway)FT.NonCannon.setGateway(true,{lan});return;}UI.show(UI.current,UI.opts);}

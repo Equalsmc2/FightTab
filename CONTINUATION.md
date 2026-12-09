@@ -1,3 +1,11 @@
+# 1.66.0 — Coherence II
+
+Release candidate from Sticky Flight. Start with COHERENCE_II.md for changes, captures, measured performance and outstanding device checks. COHERENCE_II_MERGE.md covers integration and rollback. Matched stills, movement clips, the code patch and test logs are under review/coherence-ii.
+
+# 1.65.0 — Non-Cannon Continuum
+
+Continue from CONTINUUM.md for launch instructions, artistic review, benchmark results, projection support, merge paths and rollback checkpoints. Matched captures and the tested patch are under review/continuum.
+
 # 1.64.0 — Convergence
 
 Merged Embodied Materiality and Vastness. See CONVERGENCE_MERGE.md.
@@ -1397,3 +1405,15 @@ Presentation-only follow-up to 1.64.0 Convergence. Music credits now use playbac
 
 ## 1.64.2 — Resonant Halo
 See RESONANT_HALO.md. Top-right music credits morph into a hollow reactive ring and use per-track visual normalization; audio and gameplay remain unchanged. 640 Node tests passed; isolated Chromium overlay checks passed.
+
+## 1.65.1 — Resonant Optics fallback
+See RESONANT_OPTICS.md. Independent UI-only continuation of intact 1.65.0; original Work Mode files not recovered. Preserve both branches until compared. 644 tests pass; isolated overlay browser checks pass.
+
+## 1.65.2 Coherence I
+Continues 1.65.1 Resonant Optics Fallback. See COHERENCE_I.md for exact scope, verification and remaining Phase II assignments. Finite bounds, explicit Pause character selection, framing, native combat effects and active-world audio restored. Original art/GL shader and network edition retained. Full suite 644/644; Chromium Canvas2D smoke passed; hardware WebGL/audio listening and deployed multiplayer remain unverified. Do not restart from an older baseline for Phase II.
+
+## 1.65.3 Gallery Loop
+See GALLERY_LOOP.md. Restores foreground 2D edge wrapping and directional roster cycling with momentum and SND01 swipe; no circular projection, wall flash or camera sweep. Playground remains bounded. 645/645 automated tests passed. Browser/hardware/listening/live multiplayer unverified in this patch. Continue Phase II from this build.
+
+## 1.65.4 Sticky Flight
+See STICKY_FLIGHT.md. Removes the 100-tick thrown sticky-note expiry without altering launch speed, gravity, aim assist or collision/duplication rules. 647/647 tests passed. Continue from this build for Phase II; gallery loop and Coherence I retained.

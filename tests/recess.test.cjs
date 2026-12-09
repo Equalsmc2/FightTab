@@ -22,22 +22,22 @@ test('depth uses a deliberate idle edge and crosses continuously without arming 
   step(B.pass|B.guard);assert.equal(r.target,0);
   for(let i=0;i<50;i++)step();
   step(B.pass);assert.ok(r.depth>0&&r.depth<1);
-  for(let i=0;i<24;i++)step(B.pass);
+  for(let i=0;i<24;i++){step(B.pass);if(r.depth===1)assert.ok(FT.Recess.actor(r),'first arrived frame owns the playground fighter');}
   assert.equal(r.depth,1);const a=FT.Recess.actor(r);
   a.x=FT.NonCannon.targets[2].x-54;
   step(B.light);for(let i=0;i<40;i++)step();
   assert.equal(g.hub.pending,null);
   step(B.pass);for(let i=0;i<24;i++)step();assert.equal(r.depth,0);assert.equal(w.fighters.length,0);
 });
-test('the same periodic hitbox strikes the shared blob once across the seam',()=>{
+test('a strike cannot hit a blob at the other end of the playground',()=>{
   const {w,g,step,enter}=room(),a=enter(),p=w.props[0];
   Object.assign(a,{x:FT.NonCannon.playRight-14,face:1});Object.assign(p,{x:210,y:-15,grounded:false});
   step(B.light);for(let i=0;i<22;i++)step();
-  assert.equal(FT.NonCannon.slimeState(p).hits,1);assert.equal(g.hub.pending,null);
+  assert.equal(FT.NonCannon.slimeState(p).hits,0);assert.equal(g.hub.pending,null);
 });
 test('Harrison keeps his fighter and bank through the playground seam',()=>{
   const {w,step,enter,g}=room('dummy'),a=enter();a.x=FT.NonCannon.playRight+2;a.vx=24;a.woodBank=21;step(B.right);
-  assert.equal(w.fighters[0],a);assert.ok(a.x<300);assert.ok(a.woodBank>0);assert.equal(g.local().char,'dummy');
+  assert.equal(w.fighters[0],a);assert.ok(a.x===FT.NonCannon.playRight);assert.ok(a.woodBank>0);assert.equal(g.local().char,'dummy');
 });
 test('playground freeze and the shared blob stay out of menu physics and duplication',()=>{
   const {g,w,enter,step}=room(),a=enter(),j=w.addFighter({seat:1,team:1,char:'janny'}),p=w.props[0];
@@ -47,9 +47,9 @@ test('playground freeze and the shared blob stay out of menu physics and duplica
   assert.ok(j.frozen);assert.equal(g.local().frozen,false);assert.equal(g.world.stops.length,0);assert.equal(g.world.stickyPairs.length,0);
   FT.Fighter.ko(w,a,j);assert.notEqual(a.state,'ko');assert.equal(j.stats.kos,0);
 });
-test('armed thrown blob contacts a fighter across the seam and spends its hit once',()=>{
+test('thrown blob only contacts a fighter when physically close and spends its hit once',()=>{
   const {w,enter}=room(),a=enter(),p=w.props[0];Object.assign(a,{x:203,y:0});Object.assign(p,{x:FT.NonCannon.playRight-5,y:-12,vx:12,vy:0,owner:0,team:-1,armed:20});
-  assert.equal(w.propContact(p),true);assert.equal(w.propContact(p),false);
+  assert.equal(w.propContact(p),false);p.x=a.x;assert.equal(w.propContact(p),true);assert.equal(w.propContact(p),false);
 });
 test('ball twins have independent counts and native recall leaves one original',()=>{
   const {w,g,enter}=room('janny'),j=enter(),p=w.props[0];j.x=p.x-24;
@@ -90,9 +90,9 @@ test('foreground jump, land and slime contact map exactly to the authored near f
   const {g,r,w,step,enter}=room(),a=enter(),s=g.hub;
   const {FOCAL,EYE,pf}=FT.NonCannon.layout;
   const p=FT.NonCannon.floorPoint(800,1),k=pf(p.z);
-  assert.ok(Math.abs((p.x-600)*k-200*1.12)<1e-8);
-  assert.ok(Math.abs(EYE*k-(EYE+70))<1e-8);
-  step(B.jump);assert.ok(s.waves.some(v=>v.amp>0&&v.z<0));
+  assert.ok(Math.abs((p.x-600)*k-200*pf(FT.NonCannon.layout.PLAY_Z))<1e-8);
+  assert.ok(Math.abs(EYE*k-(EYE*pf(FT.NonCannon.layout.PLAY_Z)))<1e-8);
+  step(B.jump);assert.ok(s.waves.some(v=>v.amp>0&&v.z>0));
   for(const v of s.waves)v.amp=0;
   FT.NonCannon.playEvents(s,w,[{t:'land',id:a.id,x:800,power:8},{t:'recessSlime',x:800,amp:.8}]);
   assert.equal(s.waves.filter(v=>v.amp>0&&Math.abs(v.z-p.z)<1e-8).length,2);
@@ -147,9 +147,9 @@ test('counter bitmap changes only when glyph or crossfade changes, not when shad
   FT.Slime.numberCanvas({...a,text:'7'});assert.ok(draws.length>n);
  }finally{global.document=prior;}
 });
-test('the expanded outer ring has real ground and native movement beyond the old campus boundary',()=>{
+test('the far end of the playground supports native movement and falling props',()=>{
  const {w,step,enter}=room('dummy'),a=enter();a.x=FT.NonCannon.playRight-500;a.y=0;a.grounded=true;
  const start=a.x;for(let i=0;i<25;i++)step(B.right);
  assert.ok(a.x>start&&a.x<FT.NonCannon.playRight);assert.ok(a.grounded);assert.equal(a.y,0);
- const p=w.props[0];Object.assign(p,{x:start+150,y:-20,vy:0,grounded:false});for(let i=0;i<60;i++)step();assert.ok(p.x>2200&&p.x<FT.NonCannon.playRight);assert.ok(p.y<1);
+ const p=w.props[0];Object.assign(p,{x:start+150,y:-20,vy:0,grounded:false});for(let i=0;i<60;i++)step();assert.ok(p.x>start&&p.x<FT.NonCannon.playRight);assert.ok(p.y<1);
 });
